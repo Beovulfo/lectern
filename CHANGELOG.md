@@ -21,6 +21,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ### Changed
 - Cleaner player toolbar without the playlist title, the playlist name under the chapter title, and dark labels on accent buttons for contrast.
 - The AirPlay button follows the theme colour.
+- Removing a playlist asks first, the empty library explains how to start, and the player controls stay readable at the largest text sizes.
 
 ### Fixed
 - End of chapter now stops at the end of the chapter instead of playing on (#17).

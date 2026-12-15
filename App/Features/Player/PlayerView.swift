@@ -63,6 +63,8 @@ struct PlayerView: View {
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.inkMuted)
             }
+            // Fixed-size controls: past this size the skip labels truncate. VoiceOver still reads them in full.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.top, 20)
 
             if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 18) }
@@ -98,6 +100,8 @@ struct PlayerView: View {
             }
             .font(.subheadline)
             .foregroundStyle(Theme.inkSubtle)
+            .lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .padding(.top, 14)
         }
         .padding(.horizontal, 22)
