@@ -1,0 +1,87 @@
+import SwiftUI
+
+/// Shows `content` when extras are available, otherwise a short card that opens the unlock.
+/// While `Features.extrasNeedUnlock` is off this always shows `content`.
+struct ExtrasGate<Content: View>: View {
+    @Environment(ExtrasStore.self) private var extras
+    @ViewBuilder var content: () -> Content
+    @State private var isShowingUnlock = false
+
+    var body: some View {
+        if extras.hasExtras {
+            content()
+        } else {
+            ContentUnavailableView {
+                Label("Part of Lectern Extras", systemImage: "sparkles")
+            } description: {
+                Text("Unlock once to get stats, clip sharing, themes and sync on all your devices.")
+            } actions: {
+                Button("See Extras") { isShowingUnlock = true }
+                    .buttonStyle(.borderedProminent)
+            }
+            .sheet(isPresented: $isShowingUnlock) { UnlockView() }
+        }
+    }
+}
+
+/// The one-time unlock: what it includes, the button and Restore.
+struct UnlockView: View {
+    @Environment(ExtrasStore.self) private var extras
+    @Environment(\.dismiss) private var dismiss
+
+    private let items: [(icon: String, title: String)] = [
+        ("chart.bar", "Listening stats and streaks"),
+        ("waveform.badge.plus", "Share audio clips with a note"),
+        ("paintpalette", "Themes and app icons"),
+        ("icloud", "Positions and bookmarks on all your devices")
+    ]
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("Lectern Extras")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundStyle(Theme.ink)
+                Text("Unlock once, keep it for good. Playback, notes and bookmarks always stay open to everyone.")
+                    .foregroundStyle(Theme.inkSubtle)
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(items, id: \.title) { item in
+                        Label(item.title, systemImage: item.icon)
+                            .foregroundStyle(Theme.inkMuted)
+                    }
+                }
+                Spacer()
+                Button {
+                    Task {
+                        await extras.unlock()
+                        if extras.isUnlocked { dismiss() }
+                    }
+                } label: {
+                    Text(extras.product.map { "Unlock for \($0.displayPrice)" } ?? "Unlock")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(extras.product == nil || extras.isWorking)
+                Button("Restore purchase") {
+                    Task {
+                        await extras.restore()
+                        if extras.isUnlocked { dismiss() }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .disabled(extras.isWorking)
+            }
+            .padding(24)
+            .background { Theme.background }
+            .toolbar {
+                Button("Close", systemImage: "xmark") { dismiss() }
+            }
+            .alert("Couldn't complete", isPresented: .constant(extras.errorMessage != nil)) {
+                Button("OK") { extras.errorMessage = nil }
+            } message: {
+                Text(extras.errorMessage ?? "")
+            }
+        }
+    }
+}
