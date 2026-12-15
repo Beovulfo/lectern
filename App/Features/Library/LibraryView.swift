@@ -49,8 +49,15 @@ struct LibraryView: View {
             }
             .navigationTitle("Playlists")
             .toolbar {
-                NavigationLink { ExtrasGate { StatsView() } } label: { Label("Stats", systemImage: "chart.bar") }
-                Button("Add folder", systemImage: "plus") { isPickingFolder = true }
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { ExtrasGate { AppearanceView() } } label: {
+                        Label("Appearance", systemImage: "paintpalette")
+                    }
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    NavigationLink { ExtrasGate { StatsView() } } label: { Label("Stats", systemImage: "chart.bar") }
+                    Button("Add folder", systemImage: "plus") { isPickingFolder = true }
+                }
             }
             .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
                 addFolder(result)
