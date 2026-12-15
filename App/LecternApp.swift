@@ -7,6 +7,7 @@ struct LecternApp: App {
     @State private var notes = NotesStore()
     @State private var nowPlaying: NowPlayingController?
     @State private var tracker: ListeningTracker?
+    @State private var progressKeeper: ChapterProgressKeeper?
     @State private var extras = ExtrasStore()
     @State private var sync: PositionSync?
     @State private var transcriber = EpisodeTranscriber()
@@ -36,6 +37,9 @@ struct LecternApp: App {
                     }
                     if tracker == nil {
                         tracker = ListeningTracker(player: player, context: container.mainContext)
+                    }
+                    if progressKeeper == nil {
+                        progressKeeper = ChapterProgressKeeper(player: player, context: container.mainContext)
                     }
                     #if CARPLAY
                     CarPlaySceneDelegate.player = player

@@ -150,7 +150,7 @@ struct PlayerView: View {
             }
         }
         .sheet(isPresented: $showsChapters) {
-            ChapterListView(playlist: playlist)
+            ChapterListView(playlist: playlist) { player.play($0, in: playlist) }
         }
         .sheet(isPresented: $showsNotes) {
             VoiceNotesView()
@@ -173,9 +173,6 @@ struct PlayerView: View {
         .onAppear {
             playerWasOpen = true
             QuickActions.shared.addBookmark = { addBookmark() }
-            player.onChapterFinished = { [playlist] id in
-                if !playlist.finishedChapterIDs.contains(id) { playlist.finishedChapterIDs.append(id) }
-            }
         }
         .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
             guard QuickActions.shared.recordNoteRequested else { return }
@@ -229,11 +226,13 @@ struct PlayerView: View {
         .accessibilityLabel(interval.label)
     }
 
-    /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one.
+    /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one, and
+    /// "3 left" while playing only what's left or what's flagged.
     private var chapterCaption: String {
-        let position = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
-        guard let section = player.currentChapter?.chapter.sectionTitle else { return position }
-        return "\(section) · \(position)"
+        var caption = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
+        if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
+        if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
+        return caption
     }
 
     private func savePosition() {
@@ -242,6 +241,9 @@ struct PlayerView: View {
         playlist.lastPlayedAt = .now
         playlist.chapterCount = player.chapters.count
         playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
+        if let current = player.currentChapter {
+            playlist.recordStop(chapterID: current.id, position: player.currentTime, duration: player.duration)
+        }
         // Write now: when iOS closes the app in the background there is no later chance to save.
         try? modelContext.save()
     }

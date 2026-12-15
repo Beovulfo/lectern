@@ -5,7 +5,20 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
+- Listened chapters: a chapter gets a check mark once it has played to 95%. Tap the circle in **Chapters**, or swipe right, to mark or unmark it by hand; unmarking starts it over from the beginning.
+- Started chapters show a small ring with how much has played, and pick up where you left them.
+- **Preview** a playlist from the library (swipe right, or touch and hold): the same chapter list, without starting playback.
+- Each playlist card shows "5 of 12 listened" with a thin progress bar.
+- Flag chapters for review (swipe left) and see them under **Flagged**.
+- **Play what's left** plays only the chapters not yet listened, or only the flagged ones, in order.
+- **Mark all listened** and **Mark all unlistened** (a fresh pass from the first chapter) in the chapter list's menu.
 - **Save and share** when recording a voice note: once it's transcribed, the share sheet opens with the recording and a ready-made message (episode, moment, what was said just before, and your note), so you can ask Claude, ChatGPT or any app about it.
+
+### Fixed
+- Tapping the chapter that is playing in **Chapters** carries on instead of restarting it.
+- The chapter list no longer redraws itself twice a second while playing, which saves battery.
+- Chapters are marked listened also when playback was started from the lock screen or CarPlay, and in the right playlist.
+- Chapters removed in Edit no longer count towards a playlist's progress, and CarPlay follows the playlist's own order.
 
 ## [0.4.2] - 2026-12-15
 

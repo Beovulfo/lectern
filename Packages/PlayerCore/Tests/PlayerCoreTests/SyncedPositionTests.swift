@@ -20,9 +20,9 @@ struct SyncedPositionTests {
         #expect(!remote.isNewer(than: base.addingTimeInterval(60)))
     }
 
-    @Test func finishedChaptersAreMerged() {
+    @Test func newerListenedChaptersWinSoUnmarkingSyncs() {
         let remote = SyncedPosition(chapterIndex: 0, position: 0, finishedChapterIDs: ["b", "c"], updatedAt: base)
-        #expect(remote.mergedFinished(with: ["a", "b"]) == ["a", "b", "c"])
+        #expect(remote.mergedFinished(with: ["a", "b"]) == ["b", "c"])
     }
 
     @Test func encodesAndDecodes() throws {

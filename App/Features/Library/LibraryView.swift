@@ -13,6 +13,9 @@ struct LibraryView: View {
     @State private var isPickingFolder = false
     @State private var openPlaylist: PlaylistRecord?
     @State private var editingPlaylist: PlaylistRecord?
+    @State private var previewingPlaylist: PlaylistRecord?
+    /// A chapter picked in a preview, played once the preview has closed.
+    @State private var pendingPick: (playlist: PlaylistRecord, pick: ChapterPick)?
     @State private var searchText = ""
     @State private var showsStats = false
     @State private var showsAppearance = false
@@ -34,11 +37,14 @@ struct LibraryView: View {
                         }
                         .listRowBackground(Theme.panel)
                         .contextMenu {
+                            Button("Preview chapters", systemImage: "checklist") { previewingPlaylist = playlist }
                             Button("Edit playlist", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
                         }
                         .swipeActions(edge: .leading) {
                             Button("Edit", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
                                 .tint(Theme.hairline)
+                            Button("Preview", systemImage: "checklist") { previewingPlaylist = playlist }
+                                .tint(Theme.accent)
                         }
                     }
                     .onDelete(perform: delete)
@@ -146,6 +152,9 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showsStats) { ExtrasGate(extra: .stats) { StatsView() } }
             .navigationDestination(isPresented: $showsAppearance) { ExtrasGate(extra: .themes) { AppearanceView() } }
+            .sheet(item: $previewingPlaylist, onDismiss: playPendingPick) { playlist in
+                ChapterListView(playlist: playlist) { pendingPick = (playlist, $0) }
+            }
             .sheet(item: $editingPlaylist) { playlist in
                 PlaylistEditView(playlist: playlist) { reloadIfLoaded(playlist, edit: $0) }
             }
@@ -218,11 +227,7 @@ struct LibraryView: View {
     /// Reads the playlist's folder, applies its own order and removals, and loads it paused.
     private func load(_ playlist: PlaylistRecord, at index: Int, position: TimeInterval) throws {
         let folder = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
-        let all = try FolderAccess.chapters(in: folder)
-        let urls = Dictionary(all.map { ($0.chapter.id, $0.url) }, uniquingKeysWith: { first, _ in first })
-        let chapters = PlaylistArrangement.arranged(all.map(\.chapter), order: playlist.chapterOrder,
-                                                    hidden: playlist.hiddenChapters)
-            .compactMap { chapter in urls[chapter.id].map { (chapter: chapter, url: $0) } }
+        let chapters = try playlist.arrangedChapters(in: folder)
         player.load(name: playlist.name, folder: folder, chapters: chapters,
                     startIndex: min(index, max(chapters.count - 1, 0)), position: position)
         notes.load(folder: folder, chapters: chapters.map(\.chapter))
@@ -245,6 +250,15 @@ struct LibraryView: View {
         }
     }
 
+    /// Opens the player on the playlist a preview was for, and plays what was picked there.
+    private func playPendingPick() {
+        guard let pending = pendingPick else { return }
+        pendingPick = nil
+        open(pending.playlist)
+        guard player.playlistName == pending.playlist.name else { return }  // the folder could not be read
+        player.play(pending.pick, in: pending.playlist)
+    }
+
     /// The playlist loaded in the player, for the mini player.
     private var nowPlayingRecord: PlaylistRecord? {
         guard !player.chapters.isEmpty else { return nil }
@@ -257,7 +271,7 @@ struct LibraryView: View {
     }
 }
 
-/// One playlist in the library: name, where you are, and how much is finished.
+/// One playlist in the library: name, where you are, and how much is listened.
 private struct PlaylistCard: View {
     let playlist: PlaylistRecord
 
@@ -270,11 +284,17 @@ private struct PlaylistCard: View {
                 Text(caption)
                     .font(.subheadline)
                     .foregroundStyle(Theme.inkSubtle)
-                if playlist.chapterCount > 0 {
-                    ProgressView(value: Double(min(playlist.finishedChapterIDs.count, playlist.chapterCount)),
-                                 total: Double(playlist.chapterCount))
-                        .tint(Theme.accent)
-                        .accessibilityLabel("\(playlist.finishedChapterIDs.count) of \(playlist.chapterCount) finished")
+                if playlist.chapterCount > 1 {
+                    let listened = playlist.listenedCount
+                    HStack(spacing: 10) {
+                        ListenedBar(value: Double(listened), total: Double(playlist.chapterCount))
+                        Text("\(listened) of \(playlist.chapterCount) listened")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(listened == playlist.chapterCount ? Theme.accent : Theme.inkSubtle)
+                            .fixedSize()
+                    }
+                    .padding(.top, 2)
+                    .accessibilityElement(children: .combine)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -289,7 +309,9 @@ private struct PlaylistCard: View {
 
     /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
     private var caption: String {
-        if playlist.chapterCount == 1 { return "Single episode" }
+        if playlist.chapterCount == 1 {
+            return playlist.listenedCount == 1 ? "Single episode · Listened" : "Single episode"
+        }
         var text = "Chapter \(playlist.currentChapterIndex + 1)"
         if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
         if let section = playlist.currentSectionTitle { text += " · \(section)" }
