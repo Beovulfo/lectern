@@ -34,6 +34,9 @@ struct LecternApp: App {
                     if tracker == nil {
                         tracker = ListeningTracker(player: player, context: container.mainContext)
                     }
+                    #if CARPLAY
+                    CarPlaySceneDelegate.player = player
+                    #endif
                     await extras.start()
                     if Features.iCloudSync, extras.hasExtras, sync == nil {
                         sync = PositionSync(context: container.mainContext)
