@@ -37,12 +37,12 @@ public struct ClipRange: Equatable, Sendable {
         end = min(max(value, lower), upper)
     }
 
-    /// "Episode title, 12.30–13.00.m4a", safe for a file name.
+    /// "Episode title 12.30-13.00 Lectern.m4a": plain characters only, which every chat app accepts.
     public func fileName(episodeTitle: String) -> String {
         let unsafe = CharacterSet(charactersIn: "/\\:?%*|\"<>")
         let title = episodeTitle.components(separatedBy: unsafe).joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
-        return "\(title.isEmpty ? "Clip" : title), \(Self.stamp(start))–\(Self.stamp(end)) – Lectern.m4a"
+        return "\(title.isEmpty ? "Clip" : title) \(Self.stamp(start))-\(Self.stamp(end)) Lectern.m4a"
     }
 
     /// "1.05.09" or "12.30": minutes and seconds, with hours when needed.
