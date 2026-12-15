@@ -60,6 +60,15 @@ struct StatsView: View {
             }
             .listRowBackground(Theme.panel)
 
+            if days.isEmpty {
+                Text("Time you spend listening shows up here, day by day.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSubtle)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .listRowBackground(Color.clear)
+            }
+
             if !playlists.isEmpty {
                 Section("By playlist") {
                     ForEach(playlists, id: \.name) { entry in
@@ -71,15 +80,6 @@ struct StatsView: View {
         }
         .scrollContentBackground(.hidden)
         .background { Theme.background }
-        .overlay {
-            if days.isEmpty {
-                ContentUnavailableView(
-                    "No listening yet",
-                    systemImage: "chart.bar",
-                    description: Text("Time you spend listening shows up here, day by day.")
-                )
-            }
-        }
         .navigationTitle("Stats")
         .navigationBarTitleDisplayMode(.inline)
     }
