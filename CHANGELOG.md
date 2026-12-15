@@ -4,10 +4,12 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
 ### Added
-- Transcribe an episode on the iPhone when it has no transcript. Nothing runs until you tap **Transcribe this episode**; the result is saved once as a `.vtt` next to the audio, and transcribing stops when Lectern goes to the background or Low Power Mode is on.
-- With a transcript, the player shows the line being spoken, with the lines before and after, in place of the sound waves.
-- **Keep downloaded** in a playlist's Edit screen keeps every episode on the iPhone, so iCloud Drive playlists play without a connection.
+- Transcribe an episode on the iPhone when it has no transcript. Nothing runs until you tap **Transcribe this episode**; the result is saved once as a `.vtt` next to the audio, and transcribing stops when Lectern goes to the background or Low Power Mode is on (#53).
+- With a transcript, the player shows the line being spoken, with the lines before and after, in place of the sound waves (#53).
+- **Keep downloaded** in a playlist's Edit screen keeps every episode on the iPhone, so iCloud Drive playlists play without a connection (#54).
 
 ### Fixed
 - The sound waves use less battery while they play: about 40% less work for the phone, with the same look (#55).
@@ -79,7 +81,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Beovulfo/lectern/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Beovulfo/lectern/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Beovulfo/lectern/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Beovulfo/lectern/compare/v0.1.0...v0.2.0
