@@ -1,5 +1,7 @@
 import AVFoundation
+import CoreTransferable
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The playlist's voice notes, newest first. Tap a note to jump to that moment; play it back; swipe to delete.
 struct VoiceNotesView: View {
@@ -39,7 +41,19 @@ struct VoiceNotesView: View {
             .navigationTitle("Notes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarLeading) {
+                    ShareLink(
+                        item: NotesFile(name: "\(player.playlistName) notes",
+                                        markdown: store.exportMarkdown(playlist: player.playlistName)),
+                        preview: SharePreview("\(player.playlistName) notes")
+                    ) {
+                        Label("Share notes", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(store.notes.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
             }
             .onDisappear { notePlayer?.stop() }
         }
@@ -110,5 +124,20 @@ struct VoiceNotesView: View {
             playingNoteID = nil
         }
         store.delete(note)
+    }
+}
+
+/// The shared notes: a Markdown file for Files, Mail and AirDrop, and plain text for apps that take text.
+private struct NotesFile: Transferable {
+    let name: String
+    let markdown: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: UTType("net.daringfireball.markdown") ?? .plainText) { file in
+            let url = URL.temporaryDirectory.appending(path: "\(file.name).md")
+            try file.markdown.write(to: url, atomically: true, encoding: .utf8)
+            return SentTransferredFile(url)
+        }
+        ProxyRepresentation(exporting: \.markdown)
     }
 }
