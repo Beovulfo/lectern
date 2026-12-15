@@ -18,16 +18,18 @@ final class NotesStore {
     private(set) var notes: [Note] = []
 
     @ObservationIgnored private var folder: URL?
+    @ObservationIgnored private var chapters: [Chapter] = []
 
     /// Reads every episode's notes file in the folder.
     func load(folder: URL, chapters: [Chapter]) {
         self.folder = folder
+        self.chapters = chapters
         var loaded: [Note] = []
         for chapter in chapters {
             let url = folder.appending(path: NotesDocument.path(forChapterPath: chapter.relativePath))
             guard let text = read(url) else { continue }
             loaded += NotesDocument.parse(text).map {
-                Note(chapterID: chapter.id, chapterTitle: chapter.title, entry: $0)
+                Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: $0)
             }
         }
         notes = loaded.sorted { $0.entry.createdAt > $1.entry.createdAt }
@@ -47,7 +49,7 @@ final class NotesStore {
         try updateFile(forChapterPath: chapter.relativePath) {
             NotesDocument.appending(entry, to: $0, chapterTitle: chapter.title)
         }
-        notes.insert(Note(chapterID: chapter.id, chapterTitle: chapter.title, entry: entry), at: 0)
+        notes.insert(Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: entry), at: 0)
 
         Task { [weak self] in
             let transcript = await NoteTranscriber.transcribe(fileAt: audioURL)
@@ -62,6 +64,12 @@ final class NotesStore {
         }
         if let url = audioURL(for: note) { try? FileManager.default.removeItem(at: url) }
         notes.removeAll { $0.id == note.id }
+    }
+
+    /// Every note as one Markdown document for sharing, grouped by episode in playlist order.
+    func exportMarkdown(playlist: String) -> String {
+        NotesExport.markdown(playlist: playlist, chapters: chapters,
+                             notes: notes.map { ($0.chapterID, $0.entry) })
     }
 
     func audioURL(for note: Note) -> URL? {
