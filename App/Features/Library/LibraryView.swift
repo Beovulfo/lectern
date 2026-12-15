@@ -49,7 +49,7 @@ struct LibraryView: View {
             }
             .navigationTitle("Playlists")
             .toolbar {
-                NavigationLink { StatsView() } label: { Label("Stats", systemImage: "chart.bar") }
+                NavigationLink { ExtrasGate { StatsView() } } label: { Label("Stats", systemImage: "chart.bar") }
                 Button("Add folder", systemImage: "plus") { isPickingFolder = true }
             }
             .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in

@@ -7,6 +7,7 @@ struct LecternApp: App {
     @State private var notes = NotesStore()
     @State private var nowPlaying: NowPlayingController?
     @State private var tracker: ListeningTracker?
+    @State private var extras = ExtrasStore()
 
     private let container: ModelContainer = {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: UITestSupport.isActive)
@@ -22,6 +23,7 @@ struct LecternApp: App {
             LibraryView()
                 .environment(player)
                 .environment(notes)
+                .environment(extras)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .task {
@@ -31,6 +33,7 @@ struct LecternApp: App {
                     if tracker == nil {
                         tracker = ListeningTracker(player: player, context: container.mainContext)
                     }
+                    await extras.start()
                 }
         }
         .modelContainer(container)

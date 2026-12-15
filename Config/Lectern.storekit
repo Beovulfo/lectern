@@ -1,0 +1,29 @@
+{
+  "identifier" : "4C1E5A7B",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : true,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Stats, clip sharing, themes and sync.",
+          "displayName" : "Lectern Extras",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "io.github.beovulfo.lectern.extras",
+      "referenceName" : "Extras",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

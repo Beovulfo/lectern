@@ -55,6 +55,9 @@ schemes:
     build:
       targets:
         Lectern: all
+    run:
+      # Local test product for the unlock; lets the purchase flow run in the simulator.
+      storeKitConfiguration: Config/Lectern.storekit
     test:
       targets:
         - LecternUITests
