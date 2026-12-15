@@ -21,7 +21,7 @@ Lectern is also an experiment in building a real app with AI: the spec, code, te
 - Playback speed 0.75x to 2x
 - Voice notes: tap the microphone, playback pauses, speak; the note is transcribed on the iPhone and saved in the folder next to its episode
 
-**Planned:** transcript anchors to jump between topics, bookmarks, Google Drive and other cloud providers. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Planned:** transcript anchors to jump between topics, bookmarks, Google Drive and other cloud providers.
 
 No ads, no accounts, no tracking. Files are read in place and never leave your phone or your iCloud Drive.
 
