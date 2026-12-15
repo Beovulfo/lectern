@@ -69,3 +69,19 @@ struct ChapterListTests {
         #expect(ChapterList.sections(of: []).isEmpty)
     }
 }
+
+@Suite("Audio formats")
+struct AudioFormatTests {
+    @Test func playsWhatAVFoundationPlays() {
+        for name in ["a.mp3", "a.M4A", "a.m4b", "a.aac", "a.wav", "a.aiff", "a.aif", "a.caf",
+                     "a.flac", "a.mp4", "a.mov", "a.amr", "a.ac3"] {
+            #expect(ChapterList.isAudioFile(name), "\(name)")
+        }
+    }
+
+    @Test func skipsEverythingElse() {
+        for name in ["a.ogg", "a.opus", "a.wma", "a.txt", "a.notes.md", "a.jpg", "a.srt", "a.vtt", "noext"] {
+            #expect(!ChapterList.isAudioFile(name), "\(name)")
+        }
+    }
+}

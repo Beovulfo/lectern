@@ -33,6 +33,13 @@ targets:
         NSSpeechRecognitionUsageDescription: Lectern turns your voice notes into text on your iPhone.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # "Open in Lectern" for audio files in Files, Mail and the share sheet. Lectern gets a copy.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.audio, public.mpeg-4, com.apple.quicktime-movie]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.beovulfo.lectern
