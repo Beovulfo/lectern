@@ -16,6 +16,10 @@ final class PlaylistRecord {
     /// Shown on the library card; filled in when the playlist is opened and as it plays.
     var chapterCount: Int = 0
     var currentSectionTitle: String?
+    /// Episode order set in Edit, by path in the folder; empty keeps the folder's own order.
+    var chapterOrder: [String] = []
+    /// Episodes removed in Edit. The files stay in the folder.
+    var hiddenChapters: [String] = []
 
     init(name: String, bookmarkData: Data) {
         self.name = name

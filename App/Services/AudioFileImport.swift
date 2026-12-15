@@ -1,4 +1,5 @@
 import Foundation
+import PlayerCore
 
 /// A single audio file becomes a one-episode playlist: Lectern copies it into its own
 /// Documents/Imported folder, so its notes and bookmarks have a folder to live in.
@@ -32,6 +33,25 @@ enum AudioFileImport {
             throw error
         }
         return folder
+    }
+
+    /// Copies a picked file into a playlist folder, renaming it on a clash, and returns its new name.
+    static func addFile(at url: URL, to folder: URL) throws -> String {
+        let didStart = url.startAccessingSecurityScopedResource()
+        defer { if didStart { url.stopAccessingSecurityScopedResource() } }
+        let existing = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+        let name = PlaylistArrangement.uniqueFileName(url.lastPathComponent, existing: existing)
+        var coordinationError: NSError?
+        var copyError: Error?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: .forUploading, error: &coordinationError) { readURL in
+            do {
+                try FileManager.default.copyItem(at: readURL, to: folder.appending(path: name))
+            } catch {
+                copyError = error
+            }
+        }
+        if let error = coordinationError ?? copyError { throw error }
+        return name
     }
 
     /// The imported folder a saved bookmark pointed at, found again by name: the app's
