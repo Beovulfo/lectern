@@ -1,9 +1,12 @@
 name: CI
 
 on:
+  # Text and image changes don't need CI.
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'Design/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'Design/**']
   workflow_dispatch:
 
 concurrency:
@@ -11,26 +14,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Lint runs on Linux, which is always available; the same SwiftLint version as on the Mac.
   lint:
     name: SwiftLint
-    runs-on: macos-26
+    runs-on: ubuntu-latest
+    container: ghcr.io/realm/swiftlint:0.65.1
     steps:
       - uses: actions/checkout@v4
-      - run: brew install swiftlint
       - run: swiftlint lint --strict --reporter github-actions-logging
 
-  test-core:
-    name: Core logic tests
+  # One Mac job instead of two: GitHub's Mac machines are often short, and each job waits for one.
+  build:
+    name: Core tests and app build
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - run: swift test --package-path Packages/PlayerCore
-
-  build:
-    name: Build app
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: xcodegen generate
       - run: >
