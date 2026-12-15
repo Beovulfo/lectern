@@ -8,6 +8,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Episodes under 20 minutes without a transcript file are transcribed automatically while they play, once, and the transcript replaces the waves. Longer episodes still wait for a tap. Turn it off under **Transcripts** in the Appearance screen.
 - Voice notes and episode transcripts detect the spoken language among your iPhone's languages (Settings › General › Language & Region), so a Spanish note is no longer transcribed as English.
 
+### Fixed
+- **Save and share** opens the share sheet also when the note's transcript is ready at once or can't be made; before, the sheet sometimes didn't appear (#68).
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

@@ -41,6 +41,8 @@ private struct NoteSharing: ViewModifier {
             }
             .task(id: pending?.noteID) {
                 guard let share = pending else { return }
+                // The recording sheet must finish closing first, or UIKit refuses to show the share sheet.
+                try? await Task.sleep(for: .milliseconds(600))
                 // The transcript usually takes a second or two; after 20 s the recording goes alone.
                 for _ in 0..<40 where note(share.noteID)?.entry.isTranscribing == true {
                     try? await Task.sleep(for: .milliseconds(500))
