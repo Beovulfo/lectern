@@ -13,6 +13,7 @@ Lectern is also an experiment in building a real app with AI: the spec, code, te
 **v1 (in progress)**
 
 - Add a folder from your iPhone or iCloud Drive as a playlist; files play as chapters in natural order (2 before 10)
+- Subfolders become sections of the same playlist, and playback runs straight through them
 - Next and previous chapter, auto-advance to the next chapter
 - Skip back 15 s and 30 s, forward 15 s and 30 s
 - Resume where you left off, per playlist

@@ -26,28 +26,23 @@ enum FolderAccess {
         return url
     }
 
-    /// Lists the folder's audio files as ordered chapters, with their file URLs.
+    /// Lists the audio files in the folder and all its subfolders as ordered chapters, with their file URLs.
     static func chapters(in folder: URL) throws -> [(chapter: Chapter, url: URL)] {
         let coordinator = NSFileCoordinator()
         var coordinationError: NSError?
-        var names: [String] = []
+        var paths: [String] = []
         var listingError: Error?
         coordinator.coordinate(readingItemAt: folder, options: [], error: &coordinationError) { readURL in
             do {
-                names = try FileManager.default.contentsOfDirectory(atPath: readURL.path)
+                paths = try FileManager.default.subpathsOfDirectory(atPath: readURL.path)
             } catch {
                 listingError = error
             }
         }
         if let error = coordinationError ?? listingError { throw error }
 
-        // iCloud placeholders look like ".Name.mp3.icloud" until downloaded.
-        let realNames = names.map { name -> String in
-            guard name.hasPrefix("."), name.hasSuffix(".icloud") else { return name }
-            return String(name.dropFirst().dropLast(".icloud".count))
-        }
-        return ChapterList.make(fromFileNames: realNames).map { chapter in
-            (chapter, folder.appending(path: chapter.fileName))
+        return ChapterList.make(fromRelativePaths: paths).map { chapter in
+            (chapter, folder.appending(path: chapter.relativePath))
         }
     }
 
