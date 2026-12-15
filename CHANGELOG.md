@@ -4,6 +4,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- **Keep downloaded** in a playlist's Edit screen keeps every episode on the iPhone, so iCloud Drive playlists play without a connection.
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed

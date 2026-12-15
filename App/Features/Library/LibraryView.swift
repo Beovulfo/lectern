@@ -226,6 +226,8 @@ struct LibraryView: View {
         player.load(name: playlist.name, folder: folder, chapters: chapters,
                     startIndex: min(index, max(chapters.count - 1, 0)), position: position)
         notes.load(folder: folder, chapters: chapters.map(\.chapter))
+        // iOS can free up space by removing downloaded iCloud files; fetch them again on open.
+        if playlist.keepDownloaded { chapters.forEach { FolderAccess.prefetch($0.url) } }
     }
 
     /// After an edit, picks up the new episodes, order and name in the player. The editor has

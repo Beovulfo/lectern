@@ -20,6 +20,8 @@ final class PlaylistRecord {
     var chapterOrder: [String] = []
     /// Episodes removed in Edit. The files stay in the folder.
     var hiddenChapters: [String] = []
+    /// Keeps every episode downloaded from iCloud, so the playlist plays offline (in the car, on a plane).
+    var keepDownloaded = false
 
     init(name: String, bookmarkData: Data) {
         self.name = name

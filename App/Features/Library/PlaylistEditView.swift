@@ -19,6 +19,7 @@ struct PlaylistEditView: View {
     let onSave: (Result) -> Void
 
     @State private var name = ""
+    @State private var keepDownloaded = false
     @State private var episodes: [Chapter] = []
     @State private var removed: [Chapter] = []
     @State private var folder: URL?
@@ -35,6 +36,11 @@ struct PlaylistEditView: View {
                     TextField("Playlist name", text: $name)
                         .foregroundStyle(Theme.ink)
                         .submitLabel(.done)
+                    Toggle("Keep downloaded", isOn: $keepDownloaded)
+                        .foregroundStyle(Theme.ink)
+                        .tint(Theme.accent)
+                } footer: {
+                    Text("Keeps every episode on this iPhone, so it plays without a connection.")
                 }
                 .listRowBackground(Theme.panel)
 
@@ -133,6 +139,7 @@ struct PlaylistEditView: View {
     private func loadEpisodes() {
         guard folder == nil else { return }
         name = playlist.name
+        keepDownloaded = playlist.keepDownloaded
         do {
             let opened = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
             folder = opened
@@ -190,6 +197,10 @@ struct PlaylistEditView: View {
             playlist.positionSeconds = 0
         }
         playlist.chapterCount = ids.count
+        playlist.keepDownloaded = keepDownloaded
+        if keepDownloaded, let folder {
+            for chapter in episodes { FolderAccess.prefetch(folder.appending(path: chapter.relativePath)) }
+        }
         onSave(Result(previousName: previousName, keptCurrentEpisode: kept != nil))
         dismiss()
     }
