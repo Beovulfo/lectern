@@ -7,6 +7,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ### Added
 - Transcribe an episode on the iPhone when it has no transcript. Nothing runs until you tap **Transcribe this episode**; the result is saved once as a `.vtt` next to the audio, and transcribing stops when Lectern goes to the background or Low Power Mode is on.
 - With a transcript, the player shows the line being spoken, with the lines before and after, in place of the sound waves.
+- **Keep downloaded** in a playlist's Edit screen keeps every episode on the iPhone, so iCloud Drive playlists play without a connection.
 
 ## [0.3.1] - 2026-12-15
 
