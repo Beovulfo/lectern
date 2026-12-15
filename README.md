@@ -2,7 +2,7 @@
 
 <h1 align="center">Lectern</h1>
 
-<p align="center"><strong>An ad-free player for your study podcasts, including the ones you generate with AI.</strong></p>
+<p align="center"><strong>A lightweight, ad-free player for your study podcasts. Simple and powerful, and designed for the episodes you generate with AI: ask questions with your own voice and send them straight back to your AI.</strong></p>
 
 <p align="center">
   <!-- App Store link: replace with the real badge and URL once Lectern is published. -->
