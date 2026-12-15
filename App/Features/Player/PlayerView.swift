@@ -110,6 +110,19 @@ struct PlayerView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Picker("Sleep timer", selection: Binding(get: { player.sleepTimer },
+                                                             set: { player.setSleepTimer($0) })) {
+                        Text("Off").tag(SleepTimer?.none)
+                        ForEach(SleepTimer.presets, id: \.self) { Text($0.label).tag(SleepTimer?.some($0)) }
+                    }
+                } label: {
+                    Image(systemName: player.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
+                }
+                .accessibilityLabel("Sleep timer")
+                .accessibilityValue(player.sleepTimer?.label ?? "Off")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
                     Picker("Speed", selection: $player.rate) {
                         ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
                     }
@@ -265,6 +278,19 @@ private struct ProgressSlider: View {
             HStack {
                 Text(Duration.seconds(scrubPosition ?? player.currentTime), format: .time(pattern: .minuteSecond))
                 Spacer()
+                if let left = player.sleepTimeLeft {
+                    // Sleep timer countdown, centred between the elapsed and remaining times.
+                    Label {
+                        Text(player.sleepTimer == .endOfChapter
+                             ? "End of chapter"
+                             : Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
+                    } icon: {
+                        Image(systemName: "moon.zzz.fill")
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityLabel("Sleep timer")
+                    Spacer()
+                }
                 HStack(spacing: 0) {
                     Text(verbatim: "-")
                     Text(
