@@ -25,6 +25,15 @@ struct LibraryView: View {
                     .listRowBackground(Theme.panel)
                 }
                 .onDelete(perform: delete)
+
+                if !playlists.isEmpty {
+                    Text(AppVersion.displayString)
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(Theme.inkSubtle)
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                        .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                }
             }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
