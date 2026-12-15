@@ -13,7 +13,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Mini player in the playlist library, a progress line on each playlist card, and chapter lengths in the chapter list (#5).
 - Lock screen artwork from the folder's cover image, "Playlist · Section" as the subtitle, and a "Record a voice note" shortcut for Siri, Shortcuts and the Action button (#7).
 - The version and build number at the bottom of the playlist library.
-- CI runs SwiftLint and UI tests that play a generated sample folder in the iPhone simulator (#4).
+- CI runs SwiftLint and UI tests that play a generated sample folder in the iPhone simulator (#4). Pull requests run lint and core tests; the UI tests run after merging to main (#9).
 
 ### Changed
 - Midnight design: navy-black canvas, hairline panels and a single yellow accent (#1).
