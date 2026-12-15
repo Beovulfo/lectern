@@ -20,7 +20,6 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Edit a playlist: add audio files, reorder, remove and rename chapters (#29).
 - Search playlists and episodes from the library (#41).
 - Chapters stored inside an M4B or M4A file show in the chapter list under "In this episode"; tap one to jump there (#43).
-- Each extra can be marked as needing the one-time unlock in one list; all are open for now (#42).
 
 ### Changed
 - Playback speed is remembered, playback pauses when headphones are unplugged, resumes after a call, and rewinds a few seconds after a long pause (#31).
@@ -33,6 +32,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ### Fixed
 - End of chapter now stops at the end of the chapter instead of playing on (#17).
 - Playlists could not be opened after Lectern reopened on the player (#25).
+- Sharing a clip as a video always failed; it now writes the picture and the sound in one pass (#32).
+- The stats chart no longer shows labels like 0,05 min after a first short listen (#46).
 
 ## [0.2.0] - 2026-12-15
 
