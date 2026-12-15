@@ -143,6 +143,11 @@ struct PlayerView: View {
                 if !playlist.finishedChapterIDs.contains(id) { playlist.finishedChapterIDs.append(id) }
             }
         }
+        .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
+            guard QuickActions.shared.recordNoteRequested else { return }
+            QuickActions.shared.recordNoteRequested = false
+            if !recorder.isRecording { startNote() }
+        }
         .onChange(of: player.navigator.currentIndex) { savePosition() }
         .onChange(of: player.isPlaying) { savePosition() }
         .onChange(of: scenePhase) { savePosition() }

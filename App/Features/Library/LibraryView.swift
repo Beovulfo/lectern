@@ -59,6 +59,13 @@ struct LibraryView: View {
                     modelContext.insert(record)
                 }
             }
+            .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
+                // The note shortcut: open the playlist last listened to; the player starts the note.
+                guard QuickActions.shared.recordNoteRequested, openPlaylist == nil else { return }
+                let recent = nowPlayingRecord
+                    ?? playlists.max { ($0.lastPlayedAt ?? $0.addedAt) < ($1.lastPlayedAt ?? $1.addedAt) }
+                if let recent { open(recent) } else { QuickActions.shared.recordNoteRequested = false }
+            }
             .navigationDestination(item: $openPlaylist) { playlist in
                 PlayerView(playlist: playlist)
             }
