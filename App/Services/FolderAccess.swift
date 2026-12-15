@@ -22,10 +22,13 @@ enum FolderAccess {
     /// Resolves a saved bookmark and starts access. Call `stopAccessingSecurityScopedResource()` when done.
     static func openFolder(bookmark: Data) throws -> URL {
         var isStale = false
-        let url = try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale)
-        _ = url.startAccessingSecurityScopedResource()
-        guard (try? url.checkResourceIsReachable()) == true else { throw AccessError.permissionDenied }
-        return url
+        let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale)
+        if let url {
+            _ = url.startAccessingSecurityScopedResource()
+            if (try? url.checkResourceIsReachable()) == true { return url }
+        }
+        if let imported = AudioFileImport.relocated(bookmark: bookmark) { return imported }
+        throw AccessError.permissionDenied
     }
 
     /// Lists the audio files in the folder and all its subfolders as ordered chapters, with their file URLs.

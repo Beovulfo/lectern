@@ -73,7 +73,7 @@ struct LibraryView: View {
                     Button("Add folder", systemImage: "plus") { isPickingFolder = true }
                 }
             }
-            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
+            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent]) { result in
                 addFolder(result)
             }
             .task {
@@ -98,6 +98,12 @@ struct LibraryView: View {
                     ?? playlists.max { ($0.lastPlayedAt ?? $0.addedAt) < ($1.lastPlayedAt ?? $1.addedAt) }
                 if let recent { open(recent) } else { QuickActions.shared.recordNoteRequested = false }
             }
+            // "Open in Lectern" from Files, Mail or the share sheet.
+            .onOpenURL { url in
+                guard url.isFileURL else { return }
+                add(url)
+                if url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
+            }
             .navigationDestination(isPresented: $showsStats) { ExtrasGate { StatsView() } }
             .navigationDestination(isPresented: $showsAppearance) { ExtrasGate { AppearanceView() } }
             .navigationDestination(item: $openPlaylist) { playlist in
@@ -113,9 +119,20 @@ struct LibraryView: View {
 
     private func addFolder(_ result: Result<URL, Error>) {
         do {
-            let url = try result.get()
+            add(try result.get())
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Adds a folder in place, or copies a single audio file in as a one-episode playlist.
+    private func add(_ picked: URL) {
+        do {
+            let isFolder = picked.hasDirectoryPath
+            let url = isFolder ? picked : try AudioFileImport.importFile(at: picked)
             let bookmark = try FolderAccess.makeBookmark(for: url)
-            let record = PlaylistRecord(name: url.lastPathComponent, bookmarkData: bookmark)
+            let name = isFolder ? url.lastPathComponent : picked.deletingPathExtension().lastPathComponent
+            let record = PlaylistRecord(name: name, bookmarkData: bookmark)
             modelContext.insert(record)
             try? modelContext.save()  // write now: iOS may close the app before SwiftData autosaves
             open(record)
