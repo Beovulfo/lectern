@@ -1,0 +1,104 @@
+import Charts
+import PlayerCore
+import SwiftData
+import SwiftUI
+
+/// Listening time per day and per playlist, the current streak and chapters finished.
+struct StatsView: View {
+    @Query(sort: \ListeningDay.day) private var days: [ListeningDay]
+
+    private var secondsByDay: [Date: TimeInterval] {
+        Dictionary(days.map { ($0.day, $0.seconds) }, uniquingKeysWith: +)
+    }
+
+    private var today: ListeningDay? {
+        days.first { Calendar.current.isDateInToday($0.day) }
+    }
+
+    private var week: [(day: Date, seconds: TimeInterval)] {
+        ListeningStats.lastDays(7, from: secondsByDay, today: .now)
+    }
+
+    private var playlists: [(name: String, seconds: Double)] {
+        var totals: [String: Double] = [:]
+        for day in days {
+            totals.merge(day.secondsByPlaylist, uniquingKeysWith: +)
+        }
+        return totals.map { (name: $0.key, seconds: $0.value) }.sorted { $0.seconds > $1.seconds }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 12) {
+                    tile(value: ListeningStats.formatted(today?.seconds ?? 0), label: "Today")
+                    tile(value: "\(ListeningStats.streak(days: secondsByDay, today: .now))", label: "Day streak")
+                    tile(value: "\(days.reduce(0) { $0 + $1.chaptersFinished })", label: "Chapters done")
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+
+            Section("Last 7 days") {
+                Chart(week, id: \.day) { entry in
+                    BarMark(
+                        x: .value("Day", entry.day, unit: .day),
+                        y: .value("Minutes", entry.seconds / 60)
+                    )
+                    .foregroundStyle(Calendar.current.isDateInToday(entry.day) ? Theme.accent : Theme.inkSubtle)
+                    .cornerRadius(3)
+                }
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day)) {
+                        AxisValueLabel(format: .dateTime.weekday(.narrow))
+                    }
+                }
+                .chartYAxisLabel("min")
+                .frame(height: 160)
+                .padding(.vertical, 8)
+                .accessibilityLabel("Minutes listened on each of the last 7 days")
+            }
+            .listRowBackground(Theme.panel)
+
+            if !playlists.isEmpty {
+                Section("By playlist") {
+                    ForEach(playlists, id: \.name) { entry in
+                        LabeledContent(entry.name, value: ListeningStats.formatted(entry.seconds))
+                    }
+                }
+                .listRowBackground(Theme.panel)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background { Theme.background }
+        .overlay {
+            if days.isEmpty {
+                ContentUnavailableView(
+                    "No listening yet",
+                    systemImage: "chart.bar",
+                    description: Text("Time you spend listening shows up here, day by day.")
+                )
+            }
+        }
+        .navigationTitle("Stats")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func tile(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value)
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(Theme.inkSubtle)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.control).fill(Theme.panel))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
+        .accessibilityElement(children: .combine)
+    }
+}
