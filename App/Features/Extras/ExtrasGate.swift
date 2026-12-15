@@ -1,14 +1,16 @@
+import PlayerCore
 import SwiftUI
 
 /// Shows `content` when extras are available, otherwise a short card that opens the unlock.
-/// While `Features.extrasNeedUnlock` is off this always shows `content`.
+/// While `extra` isn't in `Features.needingUnlock` this always shows `content`.
 struct ExtrasGate<Content: View>: View {
     @Environment(ExtrasStore.self) private var extras
+    let extra: Extra
     @ViewBuilder var content: () -> Content
     @State private var isShowingUnlock = false
 
     var body: some View {
-        if extras.hasExtras {
+        if extras.has(extra) {
             content()
         } else {
             ContentUnavailableView {

@@ -38,7 +38,7 @@ struct LecternApp: App {
                     CarPlaySceneDelegate.player = player
                     #endif
                     await extras.start()
-                    if Features.iCloudSync, extras.hasExtras, sync == nil {
+                    if Features.iCloudSync, extras.has(.sync), sync == nil {
                         sync = PositionSync(context: container.mainContext)
                     }
                 }

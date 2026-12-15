@@ -144,8 +144,8 @@ struct LibraryView: View {
                 add(url)
                 if url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
             }
-            .navigationDestination(isPresented: $showsStats) { ExtrasGate { StatsView() } }
-            .navigationDestination(isPresented: $showsAppearance) { ExtrasGate { AppearanceView() } }
+            .navigationDestination(isPresented: $showsStats) { ExtrasGate(extra: .stats) { StatsView() } }
+            .navigationDestination(isPresented: $showsAppearance) { ExtrasGate(extra: .themes) { AppearanceView() } }
             .sheet(item: $editingPlaylist) { playlist in
                 PlaylistEditView(playlist: playlist) { reloadIfLoaded(playlist, edit: $0) }
             }

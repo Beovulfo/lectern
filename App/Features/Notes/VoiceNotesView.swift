@@ -74,7 +74,7 @@ struct VoiceNotesView: View {
             }
             .onDisappear { notePlayer?.stop() }
             .sheet(item: $clipNote) { note in
-                ExtrasGate {
+                ExtrasGate(extra: .clips) {
                     ShareClipFromNoteView(chapterID: note.chapterID, position: note.entry.position)
                 }
             }
