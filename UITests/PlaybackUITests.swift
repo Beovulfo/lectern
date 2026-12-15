@@ -39,7 +39,7 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["Chapters"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["Part 1"].waitForExistence(timeout: 5),
                       "Subfolder header should show")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH '02 Review'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Review'")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5))
     }
 

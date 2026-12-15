@@ -24,6 +24,14 @@ public struct Chapter: Identifiable, Hashable, Sendable {
 
     public var relativePath: String { id }
 
+    /// The title shown to people: `title` without a leading sort number such as "01 ", "2 - " or "03_".
+    /// Titles that are only a number keep it.
+    public var displayTitle: String {
+        guard let match = title.firstMatch(of: /^\d+\s*[-._:)]?\s+|^\d+[-._:)]\s*/) else { return title }
+        let rest = title[match.range.upperBound...]
+        return rest.isEmpty ? title : String(rest)
+    }
+
     /// The section shown to people: subfolders joined with " / ", nil at the top level.
     public var sectionTitle: String? {
         section.isEmpty ? nil : section.split(separator: "/").joined(separator: " / ")

@@ -13,6 +13,9 @@ final class PlaylistRecord {
     var finishedChapterIDs: [String]
     var addedAt: Date
     var lastPlayedAt: Date?
+    /// Shown on the library card; filled in when the playlist is opened and as it plays.
+    var chapterCount: Int = 0
+    var currentSectionTitle: String?
 
     init(name: String, bookmarkData: Data) {
         self.name = name

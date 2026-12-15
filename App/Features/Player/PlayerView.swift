@@ -37,7 +37,7 @@ struct PlayerView: View {
                 Text(chapterCaption)
                     .font(.footnote)
                     .foregroundStyle(Theme.inkSubtle)
-                Text(player.currentChapter?.chapter.title ?? "No audio files in this folder")
+                Text(player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder")
                     .font(.title2.weight(.semibold))
                     .tracking(-0.4)
                     .foregroundStyle(Theme.ink)
@@ -81,9 +81,11 @@ struct PlayerView: View {
             Spacer()
 
             Divider().overlay(Theme.track)
-            HStack {
-                Button("Chapters") { showsChapters = true }
-                Spacer()
+            // Three equal columns so the record button sits in the middle.
+            HStack(spacing: 0) {
+                Button { showsChapters = true } label: {
+                    Label("Chapters", systemImage: "list.bullet").frame(maxWidth: .infinity, alignment: .leading)
+                }
                 Button("Record a note", systemImage: "mic.fill") { startNote() }
                     .labelStyle(.iconOnly)
                     .font(.title3)
@@ -91,17 +93,9 @@ struct PlayerView: View {
                     .frame(width: 48, height: 48)
                     .background(Circle().fill(Theme.accent))
                     .disabled(player.currentChapter == nil)
-                Spacer()
-                Button("Notes") { showsNotes = true }
-                    .padding(.trailing, 12)
-                Menu {
-                    Picker("Speed", selection: $player.rate) {
-                        ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
-                    }
-                } label: {
-                    Text("\(player.rate, specifier: "%g")x").monospacedDigit()
+                Button { showsNotes = true } label: {
+                    Label("Notes", systemImage: "text.bubble").frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                .accessibilityLabel("Playback speed")
             }
             .font(.subheadline)
             .foregroundStyle(Theme.inkSubtle)
@@ -113,6 +107,18 @@ struct PlayerView: View {
         .navigationTitle(playlist.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Speed", selection: $player.rate) {
+                        ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
+                    }
+                } label: {
+                    Text("\(player.rate, specifier: "%g")x").monospacedDigit()
+                }
+                .accessibilityLabel("Playback speed")
+            }
+        }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist)
         }
@@ -122,7 +128,7 @@ struct PlayerView: View {
         .sheet(isPresented: .constant(recorder.isRecording)) {
             RecordingSheet(
                 recorder: recorder,
-                chapterTitle: player.currentChapter?.chapter.title ?? "",
+                chapterTitle: player.currentChapter?.chapter.displayTitle ?? "",
                 onDone: saveNote,
                 onCancel: cancelNote
             )
@@ -199,6 +205,8 @@ struct PlayerView: View {
         playlist.currentChapterIndex = player.navigator.currentIndex
         playlist.positionSeconds = player.currentTime
         playlist.lastPlayedAt = .now
+        playlist.chapterCount = player.chapters.count
+        playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
     }
 }
 
@@ -208,19 +216,20 @@ private struct ProgressSlider: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Slider(
-                value: Binding(
-                    get: { scrubPosition ?? player.currentTime },
-                    set: { scrubPosition = $0 }
-                ),
-                in: 0...max(player.duration, 1)
-            ) { editing in
-                if !editing, let target = scrubPosition {
-                    player.seek(to: target)
+            ScrubBar(
+                value: scrubPosition ?? player.currentTime,
+                total: max(player.duration, 1),
+                onScrub: { scrubPosition = $0 },
+                onEnd: {
+                    if let target = scrubPosition { player.seek(to: target) }
                     scrubPosition = nil
                 }
+            )
+            // VoiceOver gets a standard adjustable slider.
+            .accessibilityRepresentation {
+                Slider(value: Binding(get: { player.currentTime }, set: { player.seek(to: $0) }),
+                       in: 0...max(player.duration, 1)) { Text("Position") }
             }
-            .tint(Theme.accent)
             HStack {
                 Text(Duration.seconds(scrubPosition ?? player.currentTime), format: .time(pattern: .minuteSecond))
                 Spacer()
@@ -235,5 +244,44 @@ private struct ProgressSlider: View {
             .font(.caption.monospacedDigit())
             .foregroundStyle(Theme.inkSubtle)
         }
+    }
+}
+
+/// A thin progress track with a small thumb; the system slider's thumb is too large for this screen.
+private struct ScrubBar: View {
+    let value: Double
+    let total: Double
+    let onScrub: (Double) -> Void
+    let onEnd: () -> Void
+    @State private var isDragging = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let fraction = min(max(value / total, 0), 1)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.track).frame(height: 4)
+                Capsule().fill(Theme.accent).frame(width: width * fraction, height: 4)
+                Circle()
+                    .fill(Theme.ink)
+                    .frame(width: isDragging ? 20 : 14, height: isDragging ? 20 : 14)
+                    .offset(x: width * fraction - (isDragging ? 10 : 7))
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        isDragging = true
+                        onScrub(min(max(drag.location.x / width, 0), 1) * total)
+                    }
+                    .onEnded { _ in
+                        isDragging = false
+                        onEnd()
+                    }
+            )
+            .animation(.easeOut(duration: 0.15), value: isDragging)
+        }
+        .frame(height: 28)
     }
 }
