@@ -18,6 +18,8 @@ final class AudioPlayer {
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
     private(set) var duration: TimeInterval = 0
+    /// Chapters embedded in the current file (common in .m4b audiobooks); empty when it has none.
+    private(set) var markers: [EpisodeMarker] = []
     var rate: Float = 1.0 {
         didSet { if isPlaying { player.rate = rate } }
     }
@@ -90,6 +92,7 @@ final class AudioPlayer {
         player.replaceCurrentItem(with: item)
         currentTime = position
         duration = 0
+        markers = []
         if position > 0 { seek(to: position) }
         observeEnd(of: item)
         prefetchNextChapter()
@@ -99,6 +102,27 @@ final class AudioPlayer {
                   let self, player.currentItem === item, duration == 0 else { return }
             duration = length.seconds
         }
+        Task { [weak self] in
+            let found = await Self.embeddedMarkers(in: item.asset)
+            guard let self, player.currentItem === item else { return }
+            markers = found
+        }
+    }
+
+    /// Reads the chapter markers stored inside an audio file, if any.
+    private static func embeddedMarkers(in asset: AVAsset) async -> [EpisodeMarker] {
+        let languages = Locale.preferredLanguages
+        guard let groups = try? await asset.loadChapterMetadataGroups(bestMatchingPreferredLanguages: languages)
+        else { return [] }
+        var raw: [EpisodeMarker] = []
+        for group in groups {
+            let titleItem = AVMetadataItem.metadataItems(
+                from: group.items, filteredByIdentifier: .commonIdentifierTitle
+            ).first
+            let title = try? await titleItem?.load(.stringValue)
+            raw.append(EpisodeMarker(title: (title ?? nil) ?? "", start: group.timeRange.start.seconds))
+        }
+        return EpisodeMarkers.cleaned(raw)
     }
 
     private func observeEnd(of item: AVPlayerItem) {
