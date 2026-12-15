@@ -27,10 +27,14 @@ struct StatsView: View {
         return totals.map { (name: $0.key, seconds: $0.value) }.sorted { $0.seconds > $1.seconds }
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        // Three tiles side by side split their labels mid-word at the largest text sizes: stack them.
+        let tiles = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         List {
             Section {
-                HStack(spacing: 12) {
+                tiles {
                     tile(value: ListeningStats.formatted(today?.seconds ?? 0), label: "Today")
                     tile(value: "\(ListeningStats.streak(days: secondsByDay, today: .now))", label: "Day streak")
                     tile(value: "\(days.reduce(0) { $0 + $1.chaptersFinished })", label: "Chapters done")

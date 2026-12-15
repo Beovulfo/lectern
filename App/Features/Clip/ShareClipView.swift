@@ -86,7 +86,10 @@ struct ShareClipView: View {
                     shareButton
                 }
             }
-            .background { Theme.background }            .navigationTitle("Share a clip")
+            .background { Theme.background }
+            // The trimmer and the two preview buttons need a row's width; past this size they break up.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .navigationTitle("Share a clip")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

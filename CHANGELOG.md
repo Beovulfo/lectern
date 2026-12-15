@@ -34,6 +34,10 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Playlists could not be opened after Lectern reopened on the player (#25).
 - In the clip trimmer, moving one handle no longer shifts the other: each moves on its own, and dragging the waves moves along the episode (#47).
 - After sending a clip to WhatsApp, one tap opens WhatsApp with the note and transcript ready to send (#47).
+- Adding a folder with no audio is refused with a message, instead of opening an empty player (#50).
+- Picking a folder that is already in the library opens its playlist instead of adding it twice (#50).
+- The clip sheet and Stats stay readable at the largest text sizes (#50).
+- CarPlay shows the Lectern icon in its sidebar, and previous/next episode buttons on Now Playing (#50).
 - The stats chart no longer shows labels like 0,05 min after a first short listen (#46).
 
 ## [0.2.0] - 2026-12-15

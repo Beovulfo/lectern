@@ -1,3 +1,4 @@
+import AVFoundation
 import MediaPlayer
 import UIKit
 import Observation
@@ -14,6 +15,20 @@ final class NowPlayingController {
         self.player = player
         registerCommands()
         observePlayer()
+        showChapterButtonsInTheCar()
+        NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil,
+                                               queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.showChapterButtonsInTheCar() }
+        }
+    }
+
+    /// CarPlay's Now Playing screen shows the 15 s skip buttons in place of previous/next whenever
+    /// skipping is on, so in the car skipping is turned off and the buttons move between episodes.
+    private func showChapterButtonsInTheCar() {
+        let inCar = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .carAudio }
+        let center = MPRemoteCommandCenter.shared()
+        center.skipBackwardCommand.isEnabled = !inCar
+        center.skipForwardCommand.isEnabled = !inCar
     }
 
     private func registerCommands() {
