@@ -10,6 +10,7 @@ struct PlayerView: View {
     @Environment(NotesStore.self) private var notes
     @State private var showsChapters = false
     @State private var showsNotes = false
+    @State private var showsClip = false
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
@@ -102,6 +103,10 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Button("Share a clip", systemImage: "waveform.badge.plus") { showsClip = true }
+                    .disabled(player.currentChapter == nil)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Speed", selection: $player.rate) {
                         ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
@@ -114,6 +119,14 @@ struct PlayerView: View {
         }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist)
+        }
+        .sheet(isPresented: $showsClip) {
+            if let chapter = player.currentChapter {
+                ExtrasGate {
+                    ShareClipView(chapter: chapter, position: player.currentTime, episodeLength: player.duration)
+                }
+                .presentationDetents([.large])
+            }
         }
         .sheet(isPresented: $showsNotes) {
             VoiceNotesView()
