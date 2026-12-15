@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
 ### Added
 - Listened chapters: a chapter gets a check mark once it has played to 95%. Tap the circle in **Chapters**, or swipe right, to mark or unmark it by hand; unmarking starts it over from the beginning.
 - Started chapters show a small ring with how much has played, and pick up where you left them.
@@ -107,7 +109,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Beovulfo/lectern/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/Beovulfo/lectern/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Beovulfo/lectern/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Beovulfo/lectern/compare/v0.3.1...v0.4.0
