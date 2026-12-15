@@ -46,7 +46,7 @@ Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 
 **Studying**
 - Chapters you have listened to get a check mark, started ones a progress ring. Mark or unmark them by hand, flag the ones to hear again, and **Play what's left** before an exam or interview.
 - Preview a playlist's chapters from the library to see what is done and what is missing.
-- Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode.
+- Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode. **Save and share** sends the recording with the moment's context to Claude, ChatGPT or any app.
 - Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
 - Transcripts: add a `.vtt` or `.srt` file next to an episode, or tap **Transcribe this episode** to make one on the iPhone, privately and offline after a one-time download of Apple's speech model. The player then shows the lines being spoken in place of the waves.
 - Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
