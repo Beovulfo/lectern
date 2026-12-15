@@ -1,4 +1,5 @@
 import MediaPlayer
+import UIKit
 import Observation
 import PlayerCore
 
@@ -6,6 +7,8 @@ import PlayerCore
 @MainActor
 final class NowPlayingController {
     private let player: AudioPlayer
+    /// Artwork per folder, so the cover file is read once.
+    private var artworkCache: [URL: MPMediaItemArtwork] = [:]
 
     init(player: AudioPlayer) {
         self.player = player
@@ -18,14 +21,14 @@ final class NowPlayingController {
         handle(center.playCommand) { $0.play() }
         handle(center.pauseCommand) { $0.pause() }
         handle(center.togglePlayPauseCommand) { $0.togglePlayPause() }
-        handle(center.nextTrackCommand) { $0.nextChapter() }
-        handle(center.previousTrackCommand) { $0.previousChapter() }
-
-        // iOS shows one skip size per direction on the lock screen.
+        // The lock screen and Control Center show the 15 s skip buttons. Headphone next/previous
+        // gestures (such as an AirPods double or triple press) arrive as track commands: chapters.
         center.skipBackwardCommand.preferredIntervals = [15]
         center.skipForwardCommand.preferredIntervals = [15]
         handle(center.skipBackwardCommand) { $0.skip(.back15) }
         handle(center.skipForwardCommand) { $0.skip(.forward15) }
+        handle(center.nextTrackCommand) { $0.nextChapter() }
+        handle(center.previousTrackCommand) { $0.previousChapter() }
 
         center.changePlaybackPositionCommand.addTarget { [weak self] event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
@@ -61,16 +64,43 @@ final class NowPlayingController {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        let subtitle = [player.playlistName, chapter.chapter.sectionTitle].compactMap { $0 }.joined(separator: " · ")
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: chapter.chapter.displayTitle,
-            MPMediaItemPropertyAlbumTitle: [player.playlistName, chapter.chapter.sectionTitle]
-                .compactMap { $0 }
-                .joined(separator: " · "),
+            MPMediaItemPropertyArtist: subtitle,
+            MPMediaItemPropertyAlbumTitle: player.playlistName,
             MPMediaItemPropertyPlaybackDuration: player.duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: player.currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? Double(player.rate) : 0,
             MPNowPlayingInfoPropertyPlaybackQueueIndex: player.navigator.currentIndex,
             MPNowPlayingInfoPropertyPlaybackQueueCount: player.chapters.count
         ]
+        if let folder = player.folderURL {
+            info[MPMediaItemPropertyArtwork] = artwork(for: folder, section: chapter.chapter.section)
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    /// The chapter's subfolder cover, else the playlist folder's cover, else the Lectern artwork.
+    private func artwork(for folder: URL, section: String) -> MPMediaItemArtwork? {
+        let folders = section.isEmpty ? [folder] : [folder.appending(path: section), folder]
+        if let cached = artworkCache[folders[0]] { return cached }
+        let image = folders.lazy.compactMap(Self.coverImage(in:)).first ?? UIImage(named: "Artwork")
+        let artwork = image.map(Self.makeArtwork)
+        artworkCache[folders[0]] = artwork
+        return artwork
+    }
+
+    /// A cover.jpg, cover.png, folder.jpg or folder.png in the folder, any letter case.
+    private static func coverImage(in folder: URL) -> UIImage? {
+        let names: Set = ["cover.jpg", "cover.jpeg", "cover.png", "folder.jpg", "folder.jpeg", "folder.png"]
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        return files.first { names.contains($0.lastPathComponent.lowercased()) }
+            .flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+
+    /// Nonisolated so the request handler is not tied to the main actor; iOS calls it from other threads.
+    private nonisolated static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 }
