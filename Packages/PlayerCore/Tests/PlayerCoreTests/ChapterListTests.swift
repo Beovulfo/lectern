@@ -13,4 +13,53 @@ struct ChapterListTests {
     @Test func titleDropsExtension() {
         #expect(Chapter(fileName: "Lesson 3.mp3").title == "Lesson 3")
     }
+
+    @Test func walksSubfoldersFilesFirstThenFoldersInNaturalOrder() {
+        let chapters = ChapterList.make(fromRelativePaths: [
+            "Part 10/01.mp3",
+            "Part 2/02 Second.mp3",
+            "Part 2/01 First.mp3",
+            "Part 2",
+            "Part 2/Extras/Bonus.mp3",
+            "Welcome.mp3",
+            "Part 2/notes.pdf"
+        ])
+        #expect(chapters.map(\.id) == [
+            "Welcome.mp3",
+            "Part 2/01 First.mp3",
+            "Part 2/02 Second.mp3",
+            "Part 2/Extras/Bonus.mp3",
+            "Part 10/01.mp3"
+        ])
+    }
+
+    @Test func skipsHiddenFoldersAndResolvesICloudPlaceholders() {
+        let chapters = ChapterList.make(fromRelativePaths: [
+            ".Trash/old.mp3",
+            "Part 1/.02 Later.mp3.icloud",
+            "Part 1/01 Now.mp3"
+        ])
+        #expect(chapters.map(\.id) == ["Part 1/01 Now.mp3", "Part 1/02 Later.mp3"])
+    }
+
+    @Test func chapterKnowsItsSection() {
+        let nested = Chapter(relativePath: "Part 1/Week 2/03 Recall.mp3")
+        #expect(nested.title == "03 Recall")
+        #expect(nested.section == "Part 1/Week 2")
+        #expect(nested.sectionTitle == "Part 1 / Week 2")
+        #expect(Chapter(relativePath: "Intro.mp3").sectionTitle == nil)
+    }
+
+    @Test func groupsConsecutiveChaptersIntoSections() {
+        let chapters = ChapterList.make(fromRelativePaths: [
+            "Intro.mp3", "A/1.mp3", "A/2.mp3", "B/1.mp3"
+        ])
+        let sections = ChapterList.sections(of: chapters)
+        #expect(sections == [
+            ChapterSection(title: nil, indices: 0..<1),
+            ChapterSection(title: "A", indices: 1..<3),
+            ChapterSection(title: "B", indices: 3..<4)
+        ])
+        #expect(ChapterList.sections(of: []).isEmpty)
+    }
 }

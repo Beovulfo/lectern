@@ -63,7 +63,9 @@ final class NowPlayingController {
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: chapter.chapter.title,
-            MPMediaItemPropertyAlbumTitle: player.playlistName,
+            MPMediaItemPropertyAlbumTitle: [player.playlistName, chapter.chapter.sectionTitle]
+                .compactMap { $0 }
+                .joined(separator: " · "),
             MPMediaItemPropertyPlaybackDuration: player.duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: player.currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? Double(player.rate) : 0,

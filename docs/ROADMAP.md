@@ -6,6 +6,7 @@
 - [x] App skeleton: library, player screen, chapter list, background audio, lock screen controls
 - [ ] First run on a real iPhone; fix what breaks
 - [ ] Handle route changes (pause when headphones are unplugged)
+- [x] Subfolders as sections of one playlist, played in order
 - [ ] Refresh a playlist when files are added to the folder
 - [x] App icon
 - [ ] A week of daily use on real study podcasts
@@ -20,6 +21,7 @@
 
 ## Backlog
 
+- "Ask about this": ask an AI about the passage being played (parked to keep the app simple)
 - Google Drive, OneDrive and other cloud providers through the Files picker
 - Manual chapter reordering
 - Sleep timer

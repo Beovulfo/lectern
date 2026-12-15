@@ -29,7 +29,7 @@ struct PlayerView: View {
                 .padding(.top, 24)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)")
+                Text(chapterCaption)
                     .font(.footnote)
                     .foregroundStyle(Theme.inkSubtle)
                 Text(player.currentChapter?.chapter.title ?? "No audio files in this folder")
@@ -120,6 +120,13 @@ struct PlayerView: View {
         }
         .buttonStyle(PanelButtonStyle())
         .accessibilityLabel(interval.label)
+    }
+
+    /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one.
+    private var chapterCaption: String {
+        let position = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
+        guard let section = player.currentChapter?.chapter.sectionTitle else { return position }
+        return "\(section) · \(position)"
     }
 
     private func savePosition() {
