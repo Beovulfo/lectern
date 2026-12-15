@@ -30,6 +30,8 @@ What I couldn't find was a simple player for that. I wanted folders that play as
 
 Lectern turns a folder on your iPhone or in iCloud Drive into a playlist, with each audio file as a chapter. It remembers where you stopped and keeps going. It has no ads, no accounts and no tracking, and your files stay where they are. The free app covers the whole use case I built it for. A few optional extras can be unlocked once if you'd like to support the project. I hope it helps you study too.
 
+[Meet the creator →](https://lessdatamorestories.com/about)
+
 ## Make your own study podcasts with AI
 
 This is how I make my episodes. Any AI tool that can turn sources into audio, such as Gemini Notebook, works. Give it your material and a prompt like this one:
