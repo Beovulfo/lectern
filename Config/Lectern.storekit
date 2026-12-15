@@ -1,29 +1,74 @@
 {
-  "identifier" : "4C1E5A7B",
-  "nonRenewingSubscriptions" : [],
-  "products" : [
+  "identifier": "4C1E5A7B",
+  "nonRenewingSubscriptions": [],
+  "products": [
     {
-      "displayPrice" : "0.99",
-      "familyShareable" : true,
-      "internalID" : "6740000001",
-      "localizations" : [
+      "displayPrice": "0.99",
+      "familyShareable": true,
+      "internalID": "6740000001",
+      "localizations": [
         {
-          "description" : "Stats, clip sharing, themes and sync.",
-          "displayName" : "Lectern Extras",
-          "locale" : "en_US"
+          "description": "Stats, clip sharing, themes and sync.",
+          "displayName": "Lectern Extras",
+          "locale": "en_US"
         }
       ],
-      "productID" : "io.github.beovulfo.lectern.extras",
-      "referenceName" : "Extras",
-      "type" : "NonConsumable"
+      "productID": "io.github.beovulfo.lectern.extras",
+      "referenceName": "Extras",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6740000011",
+      "localizations": [
+        {
+          "description": "A tip to support Lectern. Unlocks nothing extra.",
+          "displayName": "Small tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "io.github.beovulfo.lectern.tip.small",
+      "referenceName": "Small tip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "6740000012",
+      "localizations": [
+        {
+          "description": "A tip to support Lectern. Unlocks nothing extra.",
+          "displayName": "Kind tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "io.github.beovulfo.lectern.tip.medium",
+      "referenceName": "Kind tip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6740000013",
+      "localizations": [
+        {
+          "description": "A tip to support Lectern. Unlocks nothing extra.",
+          "displayName": "Generous tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "io.github.beovulfo.lectern.tip.large",
+      "referenceName": "Generous tip",
+      "type": "Consumable"
     }
   ],
-  "settings" : {
-    "_failTransactionsEnabled" : false
+  "settings": {
+    "_failTransactionsEnabled": false
   },
-  "subscriptionGroups" : [],
-  "version" : {
-    "major" : 4,
-    "minor" : 0
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
   }
 }

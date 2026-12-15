@@ -48,6 +48,11 @@ struct UnlockView: View {
                     .foregroundStyle(Theme.ink)
                 Text("Unlock once, keep it for good. Playback, notes and bookmarks always stay open to everyone.")
                     .foregroundStyle(Theme.inkSubtle)
+                if Features.iCloudSync {
+                    Text("Sync uses your own iCloud account. Lectern has no servers and keeps no copy of your data.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.inkSubtle)
+                }
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(items, id: \.title) { item in
                         Label {
@@ -80,6 +85,7 @@ struct UnlockView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .disabled(extras.isWorking)
+                if Features.tips { TipJarView().padding(.top, 8) }
             }
             .padding(24)
             .background { Theme.background }

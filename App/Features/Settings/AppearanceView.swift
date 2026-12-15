@@ -40,6 +40,11 @@ struct AppearanceView: View {
                 .padding(.vertical, 8)
             }
             .listRowBackground(Theme.panel)
+
+            if Features.tips {
+                Section { TipJarView().padding(.vertical, 8) }
+                    .listRowBackground(Theme.panel)
+            }
         }
         .scrollContentBackground(.hidden)
         .background { Theme.background }
