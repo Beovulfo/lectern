@@ -9,6 +9,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - With a transcript, the player shows the line being spoken, with the lines before and after, in place of the sound waves.
 - **Keep downloaded** in a playlist's Edit screen keeps every episode on the iPhone, so iCloud Drive playlists play without a connection.
 
+### Fixed
+- The sound waves use less battery while they play: about 40% less work for the phone, with the same look (#55).
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed

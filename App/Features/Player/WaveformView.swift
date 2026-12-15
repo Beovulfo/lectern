@@ -12,10 +12,8 @@ struct WaveformView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chunks: [Int: [Float]] = [:]
     @State private var cues: [TranscriptCue] = []
+    @State private var timeReported = Date.now
 
-    private static let barCount = 41
-    /// The playhead sits a quarter of the way in: a little of what was said, more of what's coming.
-    private static let playheadIndex = 10
     private static let maxBarHeight: CGFloat = 150
 
     var body: some View {
@@ -50,19 +48,15 @@ struct WaveformView: View {
 
     private func waves(time: TimeInterval, url: URL?) -> some View {
         VStack(spacing: 20) {
-            HStack(alignment: .center, spacing: 3) {
-                ForEach(0..<Self.barCount, id: \.self) { index in
-                    let offset = index - Self.playheadIndex
-                    let barTime = time + Double(offset) / AudioLevels.perSecond
-                    Capsule()
-                        .fill(offset <= 0 ? Theme.accent : Theme.inkSubtle.opacity(0.45))
-                        .frame(width: 4, height: max(4, CGFloat(level(at: barTime)) * Self.maxBarHeight))
-                        // Nothing before the start or after the end of the chapter.
-                        .opacity(barTime < 0 || barTime > player.duration ? 0 : 1)
-                }
+            // The player reports the time twice a second; in between, the bars slide on from the last
+            // report at 30 frames a second, drawn as one Canvas. Paused, nothing redraws.
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !player.isPlaying)) { frame in
+                let elapsed = min(max(frame.date.timeIntervalSince(timeReported), 0), 0.6)
+                let shown = player.isPlaying && !reduceMotion ? time + elapsed * Double(player.rate) : time
+                WaveBars(time: shown, duration: player.duration, level: level(at:))
             }
             .frame(height: Self.maxBarHeight)
-            .animation(reduceMotion ? nil : .linear(duration: 0.5), value: time)
+            .onChange(of: time) { timeReported = .now }
             .accessibilityHidden(true)
 
             transcribeControl(url: url)
@@ -119,6 +113,43 @@ struct WaveformView: View {
     private struct ChunkRequest: Equatable {
         let url: URL?
         let chunk: Int
+    }
+}
+
+/// The bars around the playhead, drawn in one Canvas.
+private struct WaveBars: View {
+    let time: TimeInterval
+    let duration: TimeInterval
+    let level: (TimeInterval) -> Float
+
+    private static let barCount = 41
+    /// The playhead sits a quarter of the way in: a little of what was said, more of what's coming.
+    private static let playheadIndex = 10
+    private static let barWidth: CGFloat = 4
+    private static let spacing: CGFloat = 3
+
+    var body: some View {
+        Canvas { context, size in
+            let step = Self.barWidth + Self.spacing
+            let left = (size.width - step * CGFloat(Self.barCount) + Self.spacing) / 2
+            let played = Theme.accent
+            let coming = Theme.inkSubtle.opacity(0.45)
+            for index in 0..<Self.barCount {
+                let offset = index - Self.playheadIndex
+                let barTime = time + Double(offset) / AudioLevels.perSecond
+                // Nothing before the start or after the end of the chapter.
+                guard barTime >= 0, barTime <= duration else { continue }
+                // Blend the two nearest loudness values, so heights morph smoothly between frames.
+                let position = barTime * AudioLevels.perSecond
+                let fraction = Float(position - position.rounded(.down))
+                let before = level(position.rounded(.down) / AudioLevels.perSecond)
+                let after = level((position.rounded(.down) + 1) / AudioLevels.perSecond)
+                let height = max(4, CGFloat(before + (after - before) * fraction) * size.height)
+                let rect = CGRect(x: left + CGFloat(index) * step, y: (size.height - height) / 2,
+                                  width: Self.barWidth, height: height)
+                context.fill(Capsule().path(in: rect), with: .color(offset <= 0 ? played : coming))
+            }
+        }
     }
 }
 
