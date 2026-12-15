@@ -16,12 +16,14 @@ struct ExtrasGate<Content: View>: View {
             ContentUnavailableView {
                 Label("Part of Lectern Extras", systemImage: "sparkles")
             } description: {
-                Text("Unlock once to get stats, clip sharing, themes and sync on all your devices.")
+                Text("Unlock once to get listening stats, clip sharing, themes and app icons.")
             } actions: {
                 Button("See Extras") { isShowingUnlock = true }
                     .buttonStyle(.borderedProminent)
                     .foregroundStyle(Theme.canvas)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { Theme.background }
             .sheet(isPresented: $isShowingUnlock) { UnlockView() }
         }
     }
@@ -35,9 +37,8 @@ struct UnlockView: View {
     private let items: [(icon: String, title: String)] = [
         ("chart.bar", "Listening stats and streaks"),
         ("waveform.badge.plus", "Share audio clips with a note"),
-        ("paintpalette", "Themes and app icons"),
-        ("icloud", "Positions and bookmarks on all your devices")
-    ]
+        ("paintpalette", "Themes and app icons")
+    ] + (Features.iCloudSync ? [("icloud", "Positions and bookmarks on all your devices")] : [])
 
     var body: some View {
         NavigationStack {
@@ -49,8 +50,12 @@ struct UnlockView: View {
                     .foregroundStyle(Theme.inkSubtle)
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(items, id: \.title) { item in
-                        Label(item.title, systemImage: item.icon)
-                            .foregroundStyle(Theme.inkMuted)
+                        Label {
+                            Text(item.title)
+                        } icon: {
+                            Image(systemName: item.icon).frame(width: 28)  // one column for the text
+                        }
+                        .foregroundStyle(Theme.inkMuted)
                     }
                 }
                 Spacer()
