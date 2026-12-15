@@ -13,6 +13,7 @@ struct LibraryView: View {
     @State private var isPickingFolder = false
     @State private var openPlaylist: PlaylistRecord?
     @State private var editingPlaylist: PlaylistRecord?
+    @State private var searchText = ""
     @State private var showsStats = false
     @State private var showsAppearance = false
     @State private var didRestore = false
@@ -63,6 +64,15 @@ struct LibraryView: View {
                     }
                 }
             }
+            .overlay {
+                if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
+                    LibrarySearchResults(query: searchText, playlists: playlists, openPlaylist: open) { playlist, id in
+                        open(playlist)
+                        _ = player.jump(toChapterID: id, at: 0)
+                    }
+                }
+            }
+            .searchable(text: $searchText, prompt: "Playlists and episodes")
             .safeAreaInset(edge: .bottom) {
                 if let playing = nowPlayingRecord {
                     MiniPlayer { open(playing) }
