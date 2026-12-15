@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>Lectern</title>
-  <rect width="1024" height="1024" fill="#FCDD09"/>
-  <rect width="150" height="1024" fill="#0072BC"/>
-  <!-- the L and the wave bars: four red verticals, like the Senyera's four bars -->
+  <rect width="1024" height="1024" fill="#003A8C"/>
+  <rect width="150" height="1024" fill="#FCDD09"/>
   <path d="M340 290 V730 H500 V590 M590 730 V450 M680 730 V530 M770 730 V630"
         fill="none" stroke="#DA121A" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
