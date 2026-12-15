@@ -15,8 +15,8 @@ struct ShareClipView: View {
     @State private var shareItems: [Any]?
     @State private var errorMessage: String?
     @State private var includeTranscript = true
-    /// Video keeps the note and transcript visible in apps that drop text sent with audio.
-    @AppStorage("clipAsVideo") private var asVideo = true
+    /// Optional: a video keeps the note and transcript visible in apps that drop text sent with audio.
+    @AppStorage("clipAsVideo") private var asVideo = false
     @State private var copiedText = false
     @State private var preview = ClipPreview()
     /// Timed lines from the episode's .vtt or .srt file, when it has one.
@@ -60,10 +60,17 @@ struct ShareClipView: View {
                     transcriptSection
 
                     Picker("Share as", selection: $asVideo) {
+                        Text("Audio").tag(false)
                         Text("Video with text").tag(true)
-                        Text("Audio only").tag(false)
                     }
                     .pickerStyle(.segmented)
+
+                    Text(asVideo
+                         ? "The note and transcript appear on screen in the video, and are copied too."
+                         : "WhatsApp sends audio without text, so your note and the transcript are copied: "
+                            + "paste them in the chat after the clip.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.inkSubtle)
 
                     TextField("Add a note (optional)", text: $note, axis: .vertical)
                         .lineLimit(2...5)
@@ -98,7 +105,7 @@ struct ShareClipView: View {
                 .padding(.bottom, 8)
                 .overlay(alignment: .top) {
                     if copiedText {
-                        Label("Text copied: paste it in the chat", systemImage: "doc.on.clipboard")
+                        Label("Text copied: paste it in the chat", systemImage: "doc.on.clipboard.fill")
                             .font(.footnote)
                             .foregroundStyle(Theme.inkSubtle)
                             .offset(y: -26)
