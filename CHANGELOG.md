@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-15
+
 ### Changed
 - Episodes under 20 minutes without a transcript file are transcribed automatically while they play, once, and the transcript replaces the waves. Longer episodes still wait for a tap. Turn it off under **Transcripts** in the Appearance screen.
 - Voice notes and episode transcripts detect the spoken language among your iPhone's languages (Settings › General › Language & Region), so a Spanish note is no longer transcribed as English.
@@ -116,7 +118,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/Beovulfo/lectern/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Beovulfo/lectern/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/Beovulfo/lectern/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/Beovulfo/lectern/compare/v0.4.0...v0.4.1
