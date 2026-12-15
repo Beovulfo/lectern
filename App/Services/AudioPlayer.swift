@@ -18,8 +18,12 @@ final class AudioPlayer {
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
     private(set) var duration: TimeInterval = 0
-    var rate: Float = 1.0 {
-        didSet { if isPlaying { player.rate = rate } }
+    /// Playback speed, remembered between launches.
+    var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {
+        didSet {
+            if isPlaying { player.rate = rate }
+            UserDefaults.standard.set(rate, forKey: "playbackRate")
+        }
     }
 
     /// The sleep timer that is set, and the listening time left on it (minutes timers only).
@@ -47,6 +51,11 @@ final class AudioPlayer {
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
     @ObservationIgnored private var interruptionObserver: NSObjectProtocol?
+    @ObservationIgnored private var routeObserver: NSObjectProtocol?
+    /// When playback was last paused, to step back a little on resume.
+    @ObservationIgnored private var pausedAt: Date?
+    /// Whether audio was playing when a call or another app interrupted it.
+    @ObservationIgnored private var resumeAfterInterruption = false
     /// The open playlist folder; security-scoped access stays on while it is loaded.
     @ObservationIgnored private(set) var folderURL: URL?
 
@@ -62,9 +71,35 @@ final class AudioPlayer {
         ) { [weak self] note in
             let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
                 .flatMap(AVAudioSession.InterruptionType.init(rawValue:))
-            MainActor.assumeIsolated {
-                if type == .began { self?.pause() }
-            }
+            let options = AVAudioSession.InterruptionOptions(
+                rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            )
+            MainActor.assumeIsolated { self?.handleInterruption(type, options: options) }
+        }
+        // Unplugging headphones or a Bluetooth device switching off pauses, rather than
+        // carrying on out loud through the speaker.
+        routeObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
+                .flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
+            guard reason == .oldDeviceUnavailable else { return }
+            MainActor.assumeIsolated { self?.pause() }
+        }
+    }
+
+    /// Pauses for a call, Siri or another app, and resumes afterwards when iOS says it may.
+    private func handleInterruption(_ type: AVAudioSession.InterruptionType?,
+                                    options: AVAudioSession.InterruptionOptions) {
+        switch type {
+        case .began:
+            resumeAfterInterruption = isPlaying
+            pause()
+        case .ended:
+            if resumeAfterInterruption, options.contains(.shouldResume) { play() }
+            resumeAfterInterruption = false
+        default:
+            break
         }
     }
 
@@ -82,6 +117,7 @@ final class AudioPlayer {
     }
 
     private func loadCurrentChapter(at position: TimeInterval = 0) {
+        pausedAt = nil
         guard let current = currentChapter else {
             player.replaceCurrentItem(with: nil)
             return
@@ -120,12 +156,18 @@ final class AudioPlayer {
     func play() {
         guard currentChapter != nil else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
+        if let pausedAt {
+            let rewind = ResumeRewind.seconds(afterPause: Date.now.timeIntervalSince(pausedAt))
+            if rewind > 0 { seek(to: max(currentTime - rewind, 0)) }
+            self.pausedAt = nil
+        }
         player.playImmediately(atRate: rate)
         isPlaying = true
         lastTick = .now
     }
 
     func pause() {
+        if isPlaying { pausedAt = .now }
         player.pause()
         isPlaying = false
         lastTick = nil
@@ -173,6 +215,7 @@ final class AudioPlayer {
     }
 
     func seek(to seconds: TimeInterval) {
+        pausedAt = nil  // a moment picked by hand plays from exactly there
         currentTime = seconds
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
                     toleranceBefore: .zero, toleranceAfter: .zero)
