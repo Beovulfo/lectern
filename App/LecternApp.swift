@@ -35,7 +35,7 @@ struct LecternApp: App {
                         tracker = ListeningTracker(player: player, context: container.mainContext)
                     }
                     await extras.start()
-                    if Features.iCloudSync, extras.hasExtras, sync == nil {
+                    if Features.iCloudSync, extras.has(.sync), sync == nil {
                         sync = PositionSync(context: container.mainContext)
                     }
                 }

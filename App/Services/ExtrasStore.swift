@@ -1,9 +1,10 @@
+import PlayerCore
 import Foundation
 import Observation
 import StoreKit
 
 /// Whether the extras are available, and the one-time unlock that opens them when
-/// `Features.extrasNeedUnlock` is on. With the switch off this is always available.
+/// an extra is listed in `Features.needingUnlock`. With that list empty, everything is open.
 @MainActor
 @Observable
 final class ExtrasStore {
@@ -18,8 +19,10 @@ final class ExtrasStore {
 
     @ObservationIgnored private var updates: Task<Void, Never>?
 
-    /// Extras are open when the switch is off, or after the unlock.
-    var hasExtras: Bool { !Features.extrasNeedUnlock || isUnlocked }
+    /// Whether an extra is open: it isn't in `Features.needingUnlock`, or the unlock was bought.
+    func has(_ extra: Extra) -> Bool {
+        ExtrasAccess.isAvailable(extra, needingUnlock: Features.effectiveNeedingUnlock, unlocked: isUnlocked)
+    }
 
     /// Loads the product and the current entitlement, then follows purchases made elsewhere
     /// (another device, Ask to Buy, refunds).
@@ -31,7 +34,7 @@ final class ExtrasStore {
             }
         }
         await refreshEntitlement()
-        guard Features.extrasNeedUnlock else { return }
+        guard !Features.effectiveNeedingUnlock.isEmpty else { return }
         product = try? await Product.products(for: [Self.productID]).first
     }
 

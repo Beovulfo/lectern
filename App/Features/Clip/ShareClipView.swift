@@ -197,7 +197,7 @@ struct ClipSharing: ViewModifier {
             }
             .sheet(isPresented: $isPresented) {
                 if let chapter = player.currentChapter {
-                    ExtrasGate {
+                    ExtrasGate(extra: .clips) {
                         ShareClipView(chapter: chapter, position: player.currentTime, episodeLength: player.duration)
                     }
                     .presentationDetents([.large])
