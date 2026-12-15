@@ -11,6 +11,9 @@ struct LibraryView: View {
 
     @State private var isPickingFolder = false
     @State private var openPlaylist: PlaylistRecord?
+    @State private var showsStats = false
+    @State private var showsAppearance = false
+    @State private var didRestore = false
     @State private var errorMessage: String?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
@@ -61,12 +64,12 @@ struct LibraryView: View {
             .navigationTitle("Playlists")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink { ExtrasGate { AppearanceView() } } label: {
-                        Label("Appearance", systemImage: "paintpalette")
-                    }
+                    Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink { ExtrasGate { StatsView() } } label: { Label("Stats", systemImage: "chart.bar") }
+                    // Plain buttons and navigationDestination: a NavigationLink in the toolbar
+                    // sometimes ignores taps next to navigationDestination(item:).
+                    Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
                     Button("Add folder", systemImage: "plus") { isPickingFolder = true }
                 }
             }
@@ -79,11 +82,14 @@ struct LibraryView: View {
                 }
                 // Back where you were: if iOS closed the app while the player was open, reopen it
                 // on the last playlist, paused at the saved chapter and position.
-                if !UITestSupport.isActive, playerWasOpen, openPlaylist == nil,
+                // Only at launch: .task runs again each time the list reappears, and reopening
+                // during the pop back from the player left the navigation stuck.
+                if !UITestSupport.isActive, !didRestore, playerWasOpen, openPlaylist == nil,
                    let last = playlists.filter({ $0.lastPlayedAt != nil })
                        .max(by: { ($0.lastPlayedAt ?? .distantPast) < ($1.lastPlayedAt ?? .distantPast) }) {
                     open(last)
                 }
+                didRestore = true
             }
             .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
                 // The note shortcut: open the playlist last listened to; the player starts the note.
@@ -92,6 +98,8 @@ struct LibraryView: View {
                     ?? playlists.max { ($0.lastPlayedAt ?? $0.addedAt) < ($1.lastPlayedAt ?? $1.addedAt) }
                 if let recent { open(recent) } else { QuickActions.shared.recordNoteRequested = false }
             }
+            .navigationDestination(isPresented: $showsStats) { ExtrasGate { StatsView() } }
+            .navigationDestination(isPresented: $showsAppearance) { ExtrasGate { AppearanceView() } }
             .navigationDestination(item: $openPlaylist) { playlist in
                 PlayerView(playlist: playlist)
             }
