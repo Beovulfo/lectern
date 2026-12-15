@@ -54,6 +54,8 @@ struct StatsView: View {
                     }
                 }
                 .chartYAxisLabel("min")
+                // At least 0–10 min, so a first short listen doesn't give axis labels like 0,05.
+                .chartYScale(domain: 0...max(10, (week.map(\.seconds).max() ?? 0) / 60))
                 .frame(height: 160)
                 .padding(.vertical, 8)
                 .accessibilityLabel("Minutes listened on each of the last 7 days")
