@@ -15,6 +15,7 @@ struct PlayerView: View {
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
     @AppStorage("playerWasOpen") private var playerWasOpen = false
+    @State private var bookmarkCount = 0
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -81,13 +82,23 @@ struct PlayerView: View {
                 Button { showsChapters = true } label: {
                     Label("Chapters", systemImage: "list.bullet").frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Button("Record a note", systemImage: "mic.fill") { startNote() }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .foregroundStyle(Theme.canvas)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(Theme.accent))
-                    .disabled(player.currentChapter == nil)
+                HStack(spacing: 14) {
+                    Color.clear.frame(width: 40, height: 40)
+                    Button("Record a note", systemImage: "mic.fill") { startNote() }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .foregroundStyle(Theme.canvas)
+                        .frame(width: 48, height: 48)
+                        .background(Circle().fill(Theme.accent))
+                    Button("Bookmark this moment", systemImage: "bookmark") { _ = addBookmark() }
+                        .labelStyle(.iconOnly)
+                        .symbolEffect(.bounce, value: bookmarkCount)
+                        .sensoryFeedback(.success, trigger: bookmarkCount)
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().strokeBorder(Theme.hairline))
+                }
+                .disabled(player.currentChapter == nil)
                 Button { showsNotes = true } label: {
                     Label("Notes", systemImage: "text.bubble").frame(maxWidth: .infinity, alignment: .trailing)
                 }
@@ -153,6 +164,7 @@ struct PlayerView: View {
         }
         .onAppear {
             playerWasOpen = true
+            QuickActions.shared.addBookmark = { addBookmark() }
             player.onChapterFinished = { [playlist] id in
                 if !playlist.finishedChapterIDs.contains(id) { playlist.finishedChapterIDs.append(id) }
             }
@@ -170,6 +182,7 @@ struct PlayerView: View {
         .onDisappear {
             playerWasOpen = false
             savePosition()
+            QuickActions.shared.addBookmark = nil
         }
     }
 
@@ -221,6 +234,19 @@ struct PlayerView: View {
                 errorMessage = error.localizedDescription
                 if wasPlayingBeforeNote { player.play() }
             }
+        }
+    }
+
+    /// Adds a bookmark at the current moment; playback carries on.
+    private func addBookmark() -> Bool {
+        guard let chapter = player.currentChapter?.chapter else { return false }
+        do {
+            try notes.addBookmark(chapter: chapter, position: player.currentTime)
+            bookmarkCount += 1
+            return true
+        } catch {
+            errorMessage = "The bookmark could not be saved in the folder. \(error.localizedDescription)"
+            return false
         }
     }
 
