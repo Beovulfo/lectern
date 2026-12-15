@@ -113,6 +113,7 @@ struct PlayerView: View {
         .navigationTitle(playlist.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .clipSharing()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 AirPlayButton()

@@ -8,6 +8,7 @@ struct LecternApp: App {
     @State private var nowPlaying: NowPlayingController?
     @State private var tracker: ListeningTracker?
     @State private var extras = ExtrasStore()
+    @State private var sync: PositionSync?
 
     private let container: ModelContainer = {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: UITestSupport.isActive)
@@ -34,6 +35,9 @@ struct LecternApp: App {
                         tracker = ListeningTracker(player: player, context: container.mainContext)
                     }
                     await extras.start()
+                    if Features.iCloudSync, extras.hasExtras, sync == nil {
+                        sync = PositionSync(context: container.mainContext)
+                    }
                 }
         }
         .modelContainer(container)

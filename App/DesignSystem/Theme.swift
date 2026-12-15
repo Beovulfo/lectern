@@ -1,22 +1,26 @@
 import SwiftUI
 
-/// Lectern's "Midnight" style: navy-black canvas, hairline panels, one yellow accent.
+/// Lectern's style: dark canvas, hairline panels, one accent. "Midnight" is the default palette.
 /// The tokens are documented in `Design/DESIGN.md`; change them there and here together.
+@MainActor
 enum Theme {
+    /// The palette chosen in Appearance. Reading it inside a view's body subscribes that view to changes.
+    static var palette: Palette { PaletteStore.shared.palette }
+
     // Surfaces
-    static let canvas = Color(hex: 0x05070D)
-    static let glow = Color(hex: 0x0D1A3A)
-    static let panel = Color(hex: 0x0C111C)
-    static let hairline = Color(hex: 0x232B3D)
-    static let track = Color(hex: 0x1A2132)
+    static var canvas: Color { palette.canvas }
+    static var glow: Color { palette.glow }
+    static var panel: Color { palette.panel }
+    static var hairline: Color { palette.hairline }
+    static var track: Color { palette.track }
 
     // Text
     static let ink = Color(hex: 0xF3F5F9)
     static let inkMuted = Color(hex: 0xD0D6E0)
     static let inkSubtle = Color(hex: 0x8A93A6)
 
-    // The only accent: Senyera yellow. Progress, focus and the selected item.
-    static let accent = Color(hex: 0xFCDD09)
+    // The only accent: progress, focus and the selected item.
+    static var accent: Color { palette.accent }
 
     /// Canvas with a soft navy glow at the top, behind every screen.
     static var background: some View {
