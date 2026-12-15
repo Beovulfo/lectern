@@ -34,9 +34,9 @@ Lectern turns a folder on your iPhone or in iCloud Drive into a playlist, with e
 
 This is how I make my episodes. Any AI tool that can turn sources into audio, such as Gemini Notebook, works. Give it your material and a prompt like this one:
 
-> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
+> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`).
 
-Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 …`), and add the folder in Lectern. If the tool also gives you a transcript, save it next to each episode as a `.vtt` or `.srt` file with the same name.
+Then unzip it into a folder in Files or iCloud Drive and add the folder in Lectern. Lectern shows those transcripts in the player and uses them instead of transcribing the episodes itself. If your tool can't make a zip, save the episodes and transcripts into one folder with the same names.
 
 ## Features
 
