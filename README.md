@@ -10,9 +10,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/player.png" width="230" alt="The player, with sound waves, the current transcript line and skip controls">
-  <img src="docs/screenshots/clip.png" width="230" alt="Sharing a five-second clip with its transcript">
-  <img src="docs/screenshots/appearance.png" width="230" alt="Themes and app icons">
+  <img src="docs/screenshots/player.png" width="190" alt="The player, with sound waves that follow the voice and skip controls">
+  <img src="docs/screenshots/transcript.png" width="190" alt="The player showing the transcript line being spoken">
+  <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
+  <img src="docs/screenshots/playlist.png" width="190" alt="Editing a playlist, with Keep downloaded turned on">
 </p>
 
 ## Why Lectern
@@ -37,17 +38,19 @@ Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 
 - Folders become playlists, subfolders become sections, and files play in natural order (2 before 10).
 - Skip 15 s or 30 s, change speed from 0.75× to 2×, set a sleep timer, and use AirPlay.
 - Lectern picks up where you left off, also after a call or when headphones come out.
-- Lock screen, Control Center and headphone controls.
+- Lock screen, Control Center, headphone and CarPlay controls, with previous and next chapter in the car.
+- **Keep downloaded** keeps a whole playlist on the iPhone, so iCloud Drive episodes play without a connection.
+- Sound waves that follow the voice while it plays, and stop drawing when the screen is locked to save battery.
 - Chapters stored inside M4B/M4A files show up as jump points.
 
 **Studying**
 - Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode.
 - Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
-- Transcripts: add a `.vtt` or `.srt` file next to an episode, or tap **Transcribe this episode** to make one on the iPhone. The player then shows the lines being spoken.
+- Transcripts: add a `.vtt` or `.srt` file next to an episode, or tap **Transcribe this episode** to make one on the iPhone, privately and offline after a one-time download of Apple's speech model. The player then shows the lines being spoken in place of the waves.
 - Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
 
 **Your library**
-- Edit any playlist: add files, reorder, rename or hide chapters.
+- Edit any playlist: add files, reorder, rename or hide chapters, and keep it downloaded.
 - Search across playlists and episodes.
 - Listening stats, themes and alternate app icons.
 
