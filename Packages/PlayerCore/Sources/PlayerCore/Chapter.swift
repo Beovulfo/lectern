@@ -12,9 +12,9 @@ public struct Chapter: Identifiable, Hashable, Sendable {
 
     public init(relativePath: String) {
         self.id = relativePath
-        let ns = relativePath as NSString
-        self.title = (ns.lastPathComponent as NSString).deletingPathExtension
-        let folder = ns.deletingLastPathComponent
+        let path = relativePath as NSString
+        self.title = (path.lastPathComponent as NSString).deletingPathExtension
+        let folder = path.deletingLastPathComponent
         self.section = folder == "." ? "" : folder
     }
 

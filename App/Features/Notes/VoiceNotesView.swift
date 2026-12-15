@@ -28,7 +28,10 @@ struct VoiceNotesView: View {
                     ContentUnavailableView(
                         "No notes yet",
                         systemImage: "mic",
-                        description: Text("Tap the microphone while listening to record a thought. Notes are saved in the playlist folder, next to each episode.")
+                        description: Text(
+                            "Tap the microphone while listening to record a thought. "
+                                + "Notes are saved in the playlist folder, next to each episode."
+                        )
                     )
                     .foregroundStyle(Theme.inkSubtle)
                 }

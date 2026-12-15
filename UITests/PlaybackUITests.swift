@@ -1,0 +1,52 @@
+import XCTest
+
+/// Launches Lectern with a generated sample folder and drives the main listening flow.
+final class PlaybackUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uitest-sample"]
+        app.launch()
+    }
+
+    private func openSamplePlaylist() {
+        let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 10), "Sample playlist should be listed")
+        playlist.tap()
+        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 10))
+    }
+
+    func testPlayAndPause() {
+        openSamplePlaylist()
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "Play should turn into Pause")
+        app.buttons["Pause"].tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 5))
+    }
+
+    func testNextChapterMovesIntoSubfolderSection() {
+        openSamplePlaylist()
+        app.buttons["Next chapter"].tap()
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].waitForExistence(timeout: 5))
+        app.buttons["Previous chapter"].tap()
+        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5))
+    }
+
+    func testChapterListShowsSectionsAndJumps() {
+        openSamplePlaylist()
+        app.buttons["Chapters"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["Part 1"].waitForExistence(timeout: 5),
+                      "Subfolder header should show")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH '02 Review'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5))
+    }
+
+    func testSkipButtonsExist() {
+        openSamplePlaylist()
+        for label in ["Back 30 seconds", "Back 15 seconds", "Forward 15 seconds", "Forward 30 seconds"] {
+            XCTAssertTrue(app.buttons[label].exists, "\(label) button should exist")
+        }
+    }
+}

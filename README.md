@@ -66,7 +66,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the parts fit together.
 make test
 ```
 
-CI on GitHub Actions runs the core tests and builds the app for the simulator on every push and pull request.
+CI on GitHub Actions runs on every push and pull request: SwiftLint, the core logic tests, and the UI tests, which launch the app in an iPhone simulator with a generated sample folder and play through it.
+
+To run the UI tests locally, press Cmd-U in Xcode.
 
 ## License
 
