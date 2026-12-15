@@ -9,12 +9,18 @@ import StoreKit
 @Observable
 final class ExtrasStore {
     static let productID = "io.github.beovulfo.lectern.extras"
+    /// One-off tips, smallest first. Consumable: they can be given again and unlock nothing.
+    static let tipIDs = ["small", "medium", "large"].map { "io.github.beovulfo.lectern.tip.\($0)" }
 
     /// True once the unlock was bought on this Apple account.
     private(set) var isUnlocked = false
     /// The product from the App Store, once loaded.
     private(set) var product: Product?
     private(set) var isWorking = false
+    /// Tip products, cheapest first, once loaded.
+    private(set) var tips: [Product] = []
+    /// True right after a tip went through, to say thanks.
+    var justTipped = false
     var errorMessage: String?
 
     @ObservationIgnored private var updates: Task<Void, Never>?
@@ -50,6 +56,25 @@ final class ExtrasStore {
                 break
             @unknown default:
                 break
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func loadTips() async {
+        guard Features.tips, tips.isEmpty else { return }
+        let products = (try? await Product.products(for: Self.tipIDs)) ?? []
+        tips = products.sorted { $0.price < $1.price }
+    }
+
+    func tip(_ product: Product) async {
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            if case .success(let verification) = try await product.purchase() {
+                await handle(verification)
+                if case .verified = verification { justTipped = true }
             }
         } catch {
             errorMessage = error.localizedDescription
