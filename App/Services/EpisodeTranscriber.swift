@@ -68,7 +68,7 @@ final class EpisodeTranscriber {
 
         var errorDescription: String? {
             switch self {
-            case .language: "Your iPhone's language can't be transcribed on the device yet."
+            case .language: "None of your iPhone's languages can be transcribed on the device yet."
             case .model: "The speech model for your language couldn't be downloaded. Check the connection and try again."
             case .empty: "No speech was found in this episode."
             }
@@ -79,15 +79,14 @@ final class EpisodeTranscriber {
     private nonisolated static func words(
         in audio: URL, duration: TimeInterval, onProgress: @escaping @MainActor (Double) -> Void
     ) async throws -> [TimedWord] {
-        guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current) else {
+        // The language is judged on the first seconds, in each of the person's languages.
+        guard let locale = await SpeechLanguage.detect(in: audio) else {
             throw TranscribeError.language
         }
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
                                             attributeOptions: [.audioTimeRange])
         do {
-            if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-                try await request.downloadAndInstall()
-            }
+            try await SpeechLanguage.install(transcriber)
         } catch {
             throw TranscribeError.model
         }
