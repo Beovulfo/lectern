@@ -15,29 +15,32 @@ struct LibraryView: View {
     @State private var showsAppearance = false
     @State private var didRestore = false
     @State private var errorMessage: String?
+    @State private var pendingDelete: PlaylistRecord?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(playlists) { playlist in
-                    Button {
-                        open(playlist)
-                    } label: {
-                        PlaylistCard(playlist: playlist)
+                Section {
+                    ForEach(playlists) { playlist in
+                        Button {
+                            open(playlist)
+                        } label: {
+                            PlaylistCard(playlist: playlist)
+                        }
+                        .listRowBackground(Theme.panel)
                     }
-                    .listRowBackground(Theme.panel)
-                }
-                .onDelete(perform: delete)
-
-                if !playlists.isEmpty {
-                    Text(AppVersion.displayString)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(Theme.inkSubtle)
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                    .onDelete(perform: delete)
+                } footer: {
+                    if !playlists.isEmpty {
+                        Text(AppVersion.displayString)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(Theme.inkSubtle)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 12)
+                            .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -45,12 +48,19 @@ struct LibraryView: View {
             .overlay {
                 if playlists.isEmpty {
                     ContentUnavailableView {
-                        Label("No playlists yet", systemImage: "folder.badge.plus")
+                        Label("Welcome to Lectern", systemImage: "folder.badge.plus")
                     } description: {
-                        Text("Add a folder of audio files from your iPhone or iCloud Drive. Each file becomes a chapter.")
+                        Text("""
+                        Add a folder of lectures or an audiobook from your iPhone or iCloud Drive: \
+                        each file becomes a chapter. A single audio file works too, or open one \
+                        in Lectern from Files or Mail.
+
+                        While you listen, tap the mic to record a note or the bookmark to mark a moment.
+                        """)
                     } actions: {
-                        Button("Add folder") { isPickingFolder = true }
+                        Button("Add folder or file") { isPickingFolder = true }
                             .buttonStyle(.borderedProminent)
+                            .foregroundStyle(Theme.canvas)
                     }
                 }
             }
@@ -62,6 +72,17 @@ struct LibraryView: View {
                 }
             }
             .navigationTitle("Playlists")
+            .confirmationDialog("Remove \(pendingDelete?.name ?? "playlist")?", isPresented: Binding(
+                get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
+            ), titleVisibility: .visible) {
+                Button("Remove from Lectern", role: .destructive) {
+                    if let pendingDelete { modelContext.delete(pendingDelete) }
+                    try? modelContext.save()
+                    pendingDelete = nil
+                }
+            } message: {
+                Text("Your progress in it is lost. The audio files and notes stay where they are.")
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
@@ -164,9 +185,9 @@ struct LibraryView: View {
         return playlists.first { $0.name == player.playlistName }
     }
 
+    /// Swipe to delete asks first: the playlist's place and progress go, the files stay.
     private func delete(at offsets: IndexSet) {
-        for index in offsets { modelContext.delete(playlists[index]) }
-        try? modelContext.save()
+        pendingDelete = offsets.first.map { playlists[$0] }
     }
 }
 
@@ -190,6 +211,7 @@ private struct PlaylistCard: View {
                         .accessibilityLabel("\(playlist.finishedChapterIDs.count) of \(playlist.chapterCount) finished")
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
@@ -201,6 +223,7 @@ private struct PlaylistCard: View {
 
     /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
     private var caption: String {
+        if playlist.chapterCount == 1 { return "Single episode" }
         var text = "Chapter \(playlist.currentChapterIndex + 1)"
         if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
         if let section = playlist.currentSectionTitle { text += " · \(section)" }

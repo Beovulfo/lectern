@@ -18,6 +18,7 @@ struct ExtrasGate<Content: View>: View {
             } actions: {
                 Button("See Extras") { isShowingUnlock = true }
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(Theme.canvas)
             }
             .sheet(isPresented: $isShowingUnlock) { UnlockView() }
         }
@@ -61,6 +62,7 @@ struct UnlockView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(Theme.canvas)
                 .controlSize(.large)
                 .disabled(extras.product == nil || extras.isWorking)
                 Button("Restore purchase") {

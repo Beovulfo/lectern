@@ -12,6 +12,8 @@ struct WaveformView: View {
     @State private var cues: [TranscriptCue] = []
 
     private static let barCount = 41
+    /// The playhead sits a quarter of the way in: a little of what was said, more of what's coming.
+    private static let playheadIndex = 10
     private static let maxBarHeight: CGFloat = 150
 
     var body: some View {
@@ -20,7 +22,7 @@ struct WaveformView: View {
         VStack(spacing: 20) {
             HStack(alignment: .center, spacing: 3) {
                 ForEach(0..<Self.barCount, id: \.self) { index in
-                    let offset = index - Self.barCount / 2
+                    let offset = index - Self.playheadIndex
                     let barTime = time + Double(offset) / AudioLevels.perSecond
                     Capsule()
                         .fill(offset <= 0 ? Theme.accent : Theme.inkSubtle.opacity(0.45))
