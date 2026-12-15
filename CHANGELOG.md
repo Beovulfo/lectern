@@ -17,8 +17,15 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Where each playlist was left off can sync between devices through iCloud; it stays off until the iCloud capability is set up (#19).
 - Add a single audio file as a one-episode playlist, and open audio from Files, Mail or the share sheet in Lectern. Formats are detected by type: mp3, m4a, m4b, aac, wav, aiff, caf, flac, alac, amr, ac3 and the audio in mp4 and mov files (#28).
 - Lectern reopens on the player where you left off (#13).
+- Edit a playlist: add audio files, reorder, remove and rename chapters (#29).
+- Search playlists and episodes from the library (#41).
+- Chapters stored inside an M4B or M4A file show in the chapter list under "In this episode"; tap one to jump there (#43).
+- Each extra can be marked as needing the one-time unlock in one list; all are open for now (#42).
 
 ### Changed
+- Playback speed is remembered, playback pauses when headphones are unplugged, resumes after a call, and rewinds a few seconds after a long pause (#31).
+- Shared clips keep their note and transcript: the text is copied for pasting with the audio, or burnt into an optional video. First and last 5 seconds preview buttons replace "listen from the start" (#32).
+- Shared clips and notes end with a "Shared with Lectern" line, and clip files carry the name (#44).
 - Cleaner player toolbar without the playlist title, the playlist name under the chapter title, and dark labels on accent buttons for contrast.
 - The AirPlay button follows the theme colour.
 - Removing a playlist asks first, the empty library explains how to start, and the player controls stay readable at the largest text sizes.
