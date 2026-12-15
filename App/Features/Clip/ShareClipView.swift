@@ -1,3 +1,4 @@
+import AVFoundation
 import PlayerCore
 import SwiftUI
 import UIKit
@@ -48,8 +49,12 @@ struct ShareClipView: View {
                     .foregroundStyle(Theme.inkSubtle)
 
                     Button {
-                        player.seek(to: range.start)
-                        player.play()
+                        if player.currentChapter?.id == chapter.id {
+                            player.seek(to: range.start)
+                            player.play()
+                        } else {
+                            _ = player.jump(toChapterID: chapter.id, at: range.start)
+                        }
                     } label: {
                         Label("Listen from the start of the clip", systemImage: "play.circle")
                     }
@@ -203,6 +208,33 @@ struct ClipSharing: ViewModifier {
 
 extension View {
     func clipSharing() -> some View { modifier(ClipSharing()) }
+}
+
+/// Share a clip that ends at a note or bookmark, in any episode of the open playlist.
+struct ShareClipFromNoteView: View {
+    @Environment(AudioPlayer.self) private var player
+    let chapterID: String
+    let position: TimeInterval
+    @State private var episodeLength: TimeInterval?
+
+    private var chapter: AudioPlayer.LoadedChapter? {
+        player.chapters.first { $0.id == chapterID }
+    }
+
+    var body: some View {
+        if let chapter, let episodeLength {
+            ShareClipView(chapter: chapter, position: position, episodeLength: episodeLength)
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { Theme.background }
+                .task {
+                    guard let chapter else { return }
+                    let duration = try? await AVURLAsset(url: chapter.url).load(.duration)
+                    episodeLength = duration.map(\.seconds) ?? position
+                }
+        }
+    }
 }
 
 /// A track around the clip with two handles for its start and end.

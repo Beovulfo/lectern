@@ -10,6 +10,7 @@ struct VoiceNotesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var notePlayer: AVAudioPlayer?
     @State private var playingNoteID: String?
+    @State private var clipNote: NotesStore.Note?
 
     var body: some View {
         NavigationStack {
@@ -17,6 +18,9 @@ struct VoiceNotesView: View {
                 ForEach(store.notes) { note in
                     row(note)
                         .listRowBackground(Theme.panel)
+                        .contextMenu {
+                            Button("Share a clip from here", systemImage: "waveform.badge.plus") { clipNote = note }
+                        }
                 }
                 .onDelete { offsets in
                     let current = store.notes
@@ -56,6 +60,11 @@ struct VoiceNotesView: View {
                 }
             }
             .onDisappear { notePlayer?.stop() }
+            .sheet(item: $clipNote) { note in
+                ExtrasGate {
+                    ShareClipFromNoteView(chapterID: note.chapterID, position: note.entry.position)
+                }
+            }
         }
     }
 
