@@ -109,7 +109,13 @@ final class AudioPlayer {
         isPlaying = false
     }
 
-    func togglePlayPause() { isPlaying ? pause() : play() }
+    func togglePlayPause() {
+        if isPlaying {
+            pause()
+        } else {
+            play()
+        }
+    }
 
     func skip(_ interval: SkipInterval) {
         seek(to: interval.target(from: currentTime, duration: duration))
