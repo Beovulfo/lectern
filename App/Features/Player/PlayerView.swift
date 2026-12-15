@@ -16,6 +16,7 @@ struct PlayerView: View {
     @State private var errorMessage: String?
     @AppStorage("playerWasOpen") private var playerWasOpen = false
     @State private var bookmarkCount = 0
+    @State private var noteToShare: PendingNoteShare?
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -158,10 +159,12 @@ struct PlayerView: View {
             RecordingSheet(
                 recorder: recorder,
                 chapterTitle: player.currentChapter?.chapter.displayTitle ?? "",
-                onDone: saveNote,
+                onDone: { saveNote() },
+                onShare: { saveNote(share: true) },
                 onCancel: cancelNote
             )
         }
+        .noteSharing($noteToShare)
         .alert("Voice note", isPresented: .constant(errorMessage != nil)) {
             Button("OK") { errorMessage = nil }
         } message: {
@@ -273,12 +276,22 @@ extension PlayerView {
         }
     }
 
-    private func saveNote() {
-        defer { resumeAfterNote() }
-        guard let recording = recorder.stop(), let chapter = player.currentChapter?.chapter else { return }
+    /// With `share`, playback stays paused and the note opens in the share sheet once transcribed.
+    private func saveNote(share: Bool = false) {
+        guard let recording = recorder.stop(), let current = player.currentChapter else {
+            resumeAfterNote()
+            return
+        }
+        if !share { resumeAfterNote() }
         do {
-            try notes.add(recordingAt: recording.url, duration: recording.duration,
-                          chapter: chapter, position: player.currentTime)
+            let note = try notes.add(recordingAt: recording.url, duration: recording.duration,
+                                     chapter: current.chapter, position: player.currentTime)
+            if share, let note {
+                noteToShare = PendingNoteShare(
+                    noteID: note.id, episodeTitle: current.chapter.displayTitle, playlistName: player.playlistName,
+                    episodeURL: current.url, episodeLength: player.duration, position: note.entry.position
+                )
+            }
         } catch {
             errorMessage = "The note could not be saved in the folder. \(error.localizedDescription)"
         }
