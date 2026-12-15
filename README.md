@@ -52,6 +52,14 @@ Lectern is free. Some optional extras can be unlocked once, which is the best wa
 
 Supported audio: mp3, m4a, m4b, aac, wav, aiff, caf, flac, alac, amr, ac3, and the audio in mp4 and mov files.
 
+## Make your own study podcasts with AI
+
+Any AI tool that can turn sources into audio, such as Gemini Notebook, can make a series for Lectern. Give it your material and a prompt like this one:
+
+> Digest everything at <link or attached files> and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
+
+Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 …`), and add the folder in Lectern. If the tool also gives you a transcript, save it next to each episode as a `.vtt` or `.srt` file with the same name.
+
 ## Build it yourself
 
 You need a Mac with Xcode 26, an iPhone on iOS 26 and [Homebrew](https://brew.sh).
