@@ -16,6 +16,12 @@
   <img src="docs/screenshots/playlist.png" width="190" alt="Editing a playlist, with Keep downloaded turned on">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left">
+  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
+</p>
+<p align="center"><em>Track what you've heard, flag what to revisit, and send a voice note with its context to a friend or an AI assistant.</em></p>
+
 ## Why Lectern
 
 I study by listening. I turn articles, papers and course notes into short podcast episodes with my AI provider, and listen to them on my phone while I walk or drive.
@@ -48,7 +54,7 @@ Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 
 - Preview a playlist's chapters from the library to see what is done and what is missing.
 - Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode. **Save and share** sends the recording with the moment's context to Claude, ChatGPT or any app.
 - Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
-- Transcripts: add a `.vtt` or `.srt` file next to an episode, or tap **Transcribe this episode** to make one on the iPhone, privately and offline after a one-time download of Apple's speech model. The player then shows the lines being spoken in place of the waves.
+- Transcripts: add a `.vtt` or `.srt` file next to an episode, or let the iPhone make one, privately and offline after a one-time download of Apple's speech model: episodes under 20 minutes are transcribed on their own while they play, longer ones with **Transcribe this episode**. The spoken language is detected among your iPhone's languages. The player then shows the lines being spoken in place of the waves.
 - Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
 
 **Your library**
