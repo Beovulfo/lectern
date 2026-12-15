@@ -1,0 +1,45 @@
+# Lectern design: Midnight
+
+Lectern's UI style. Adapted from the Linear analysis in [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) and recoloured with the logo's Valencian blue, red and yellow. Chosen over a light "Daylight" style and a black "Senyera Stripe" style.
+
+![Player screen mockup](player-midnight.png)
+
+The mockup also shows an "Ask about this" button. That feature is planned, not built.
+
+## Principles
+
+- **Dark and quiet.** Long listening, often at night, in earbuds. The screen should never compete with the audio.
+- **One accent.** Senyera yellow is the only colour in the chrome. The artwork (the logo) carries the blue and red.
+- **Hairlines, not shadows.** Panels are one step above the canvas with a 1 pt border. The only shadow sits under the artwork.
+- **System type.** SF Pro, semibold titles with slight negative tracking, regular body, tabular digits for times.
+
+## Colour tokens
+
+Defined in `App/DesignSystem/Theme.swift`. Change both together.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `canvas` | `#05070D` | Screen background |
+| `glow` | `#0D1A3A` | Radial navy glow at the top of the screen |
+| `panel` | `#0C111C` | Buttons, list rows |
+| `hairline` | `#232B3D` | 1 pt borders, pressed panel |
+| `track` | `#1A2132` | Progress track, dividers |
+| `ink` | `#F3F5F9` | Titles, play button fill |
+| `inkMuted` | `#D0D6E0` | Control labels, list text |
+| `inkSubtle` | `#8A93A6` | Meta text, times, footer |
+| `accent` | `#FCDD09` | Progress fill, tint, finished marks |
+
+## Shapes and sizes
+
+| Element | Spec |
+| --- | --- |
+| Artwork | max 260 pt, 16 pt corners, hairline border, shadow 50% black, radius 20, y 16 |
+| Skip buttons | 46 x 46 pt panel, 10 pt corners, labels −30 / −15 / +15 / +30 |
+| Play / pause | 72 pt circle, `ink` fill, `canvas` glyph, scales to 94% when pressed |
+| Screen padding | 22 pt horizontal |
+
+## Don'ts
+
+- No warm cream or amber tones.
+- No second accent colour. Red stays in the logo.
+- No gradients on controls. The only gradient is the background glow.

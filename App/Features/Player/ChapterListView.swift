@@ -16,17 +16,20 @@ struct ChapterListView: View {
                 } label: {
                     HStack {
                         Text(item.chapter.title)
-                            .fontWeight(index == player.navigator.currentIndex ? .bold : .regular)
+                            .fontWeight(index == player.navigator.currentIndex ? .semibold : .regular)
+                            .foregroundStyle(index == player.navigator.currentIndex ? Theme.ink : Theme.inkMuted)
                         Spacer()
                         if playlist.finishedChapterIDs.contains(item.id) {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
+                                .foregroundStyle(Theme.accent)
                                 .accessibilityLabel("Finished")
                         }
                     }
                 }
-                .foregroundStyle(.primary)
+                .listRowBackground(Theme.panel)
             }
+            .scrollContentBackground(.hidden)
+            .background { Theme.background }
             .navigationTitle("Chapters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
