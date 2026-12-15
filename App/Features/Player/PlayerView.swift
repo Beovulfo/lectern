@@ -7,12 +7,14 @@ struct PlayerView: View {
 
     @Environment(AudioPlayer.self) private var player
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @Environment(NotesStore.self) private var notes
     @State private var showsChapters = false
     @State private var showsNotes = false
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
+    @AppStorage("playerWasOpen") private var playerWasOpen = false
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -132,6 +134,7 @@ struct PlayerView: View {
             Text(errorMessage ?? "")
         }
         .onAppear {
+            playerWasOpen = true
             player.onChapterFinished = { [playlist] id in
                 if !playlist.finishedChapterIDs.contains(id) { playlist.finishedChapterIDs.append(id) }
             }
@@ -143,8 +146,13 @@ struct PlayerView: View {
         }
         .onChange(of: player.navigator.currentIndex) { savePosition() }
         .onChange(of: player.isPlaying) { savePosition() }
+        // Also every 30 s of listening, in case iOS ends the app while it plays in the background.
+        .onChange(of: Int(player.currentTime) / 30) { savePosition() }
         .onChange(of: scenePhase) { savePosition() }
-        .onDisappear { savePosition() }
+        .onDisappear {
+            playerWasOpen = false
+            savePosition()
+        }
     }
 
     private func titleBlock(title: String) -> some View {
@@ -224,6 +232,8 @@ struct PlayerView: View {
         playlist.lastPlayedAt = .now
         playlist.chapterCount = player.chapters.count
         playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
+        // Write now: when iOS closes the app in the background there is no later chance to save.
+        try? modelContext.save()
     }
 }
 

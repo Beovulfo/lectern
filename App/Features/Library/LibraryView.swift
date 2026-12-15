@@ -12,6 +12,8 @@ struct LibraryView: View {
     @State private var isPickingFolder = false
     @State private var openPlaylist: PlaylistRecord?
     @State private var errorMessage: String?
+    /// True while the player is on screen; survives iOS closing the app in the background.
+    @AppStorage("playerWasOpen") private var playerWasOpen = false
 
     var body: some View {
         NavigationStack {
@@ -58,6 +60,13 @@ struct LibraryView: View {
                 if UITestSupport.isActive, playlists.isEmpty, let record = UITestSupport.makeSamplePlaylist() {
                     modelContext.insert(record)
                 }
+                // Back where you were: if iOS closed the app while the player was open, reopen it
+                // on the last playlist, paused at the saved chapter and position.
+                if !UITestSupport.isActive, playerWasOpen, openPlaylist == nil,
+                   let last = playlists.filter({ $0.lastPlayedAt != nil })
+                       .max(by: { ($0.lastPlayedAt ?? .distantPast) < ($1.lastPlayedAt ?? .distantPast) }) {
+                    open(last)
+                }
             }
             .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
                 // The note shortcut: open the playlist last listened to; the player starts the note.
@@ -83,6 +92,7 @@ struct LibraryView: View {
             let bookmark = try FolderAccess.makeBookmark(for: url)
             let record = PlaylistRecord(name: url.lastPathComponent, bookmarkData: bookmark)
             modelContext.insert(record)
+            try? modelContext.save()  // write now: iOS may close the app before SwiftData autosaves
             open(record)
         } catch {
             errorMessage = error.localizedDescription
@@ -114,6 +124,7 @@ struct LibraryView: View {
 
     private func delete(at offsets: IndexSet) {
         for index in offsets { modelContext.delete(playlists[index]) }
+        try? modelContext.save()
     }
 }
 
