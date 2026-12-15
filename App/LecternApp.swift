@@ -9,6 +9,8 @@ struct LecternApp: App {
     @State private var tracker: ListeningTracker?
     @State private var extras = ExtrasStore()
     @State private var sync: PositionSync?
+    @State private var transcriber = EpisodeTranscriber()
+    @Environment(\.scenePhase) private var scenePhase
 
     private let container: ModelContainer = {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: UITestSupport.isActive)
@@ -25,6 +27,7 @@ struct LecternApp: App {
                 .environment(player)
                 .environment(notes)
                 .environment(extras)
+                .environment(transcriber)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .task {
@@ -44,5 +47,9 @@ struct LecternApp: App {
                 }
         }
         .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            // Transcribing is heavy work; it only runs while Lectern is on screen.
+            if phase == .background { transcriber.stop() }
+        }
     }
 }

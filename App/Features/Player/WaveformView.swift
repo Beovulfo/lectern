@@ -2,11 +2,13 @@ import AVFoundation
 import PlayerCore
 import SwiftUI
 
-/// The player's centrepiece: the shape of the audio around the playhead, read from the file in
-/// 30-second pieces, plus the transcript line being spoken when the episode has a .srt or .vtt.
+/// The player's centrepiece. With a transcript (.vtt or .srt next to the episode) it shows the
+/// lines being spoken; without one, the shape of the audio around the playhead, read from the
+/// file in 30-second pieces, and an offer to transcribe the episode on the iPhone.
 /// It only redraws when the playhead moves (twice a second while playing), so it costs next to nothing.
 struct WaveformView: View {
     let player: AudioPlayer
+    @Environment(EpisodeTranscriber.self) private var transcriber
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chunks: [Int: [Float]] = [:]
     @State private var cues: [TranscriptCue] = []
@@ -19,6 +21,34 @@ struct WaveformView: View {
     var body: some View {
         let time = player.currentTime
         let url = player.currentChapter?.url
+        Group {
+            if cues.isEmpty {
+                waves(time: time, url: url)
+            } else {
+                TranscriptLinesView(cues: cues, time: time)
+            }
+        }
+        .task(id: TranscriptKey(url: url, saved: transcriber.savedCount)) {
+            chunks = [:]
+            cues = url.map(Self.loadTranscript) ?? []
+        }
+        .task(id: ChunkRequest(url: cues.isEmpty ? url : nil, chunk: AudioLevels.chunk(for: time))) {
+            // No waves to draw while the transcript shows, so nothing is read from the file.
+            guard let url, cues.isEmpty else { return }
+            let chunk = AudioLevels.chunk(for: time)
+            // The piece being played and the next one, so the bars never run out.
+            for index in [chunk, chunk + 1] where chunks[index] == nil {
+                chunks[index] = await AudioLevels.load(url: url, chunk: index)
+            }
+        }
+        .alert("Couldn't transcribe", isPresented: .constant(transcriber.errorMessage != nil)) {
+            Button("OK") { transcriber.errorMessage = nil }
+        } message: {
+            Text(transcriber.errorMessage ?? "")
+        }
+    }
+
+    private func waves(time: TimeInterval, url: URL?) -> some View {
         VStack(spacing: 20) {
             HStack(alignment: .center, spacing: 3) {
                 ForEach(0..<Self.barCount, id: \.self) { index in
@@ -33,27 +63,35 @@ struct WaveformView: View {
             }
             .frame(height: Self.maxBarHeight)
             .animation(reduceMotion ? nil : .linear(duration: 0.5), value: time)
+            .accessibilityHidden(true)
 
-            Text(cues.first { $0.start <= time && time < $0.end }?.text ?? " ")
-                .font(.callout)
-                .foregroundStyle(Theme.inkMuted)
-                .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
-                .frame(maxWidth: .infinity)
-                .animation(.easeInOut(duration: 0.2), value: time)
+            transcribeControl(url: url)
+                .frame(height: 44)
         }
-        .accessibilityHidden(true)
-        .task(id: url) {
-            chunks = [:]
-            cues = url.map(Self.loadTranscript) ?? []
-        }
-        .task(id: ChunkRequest(url: url, chunk: AudioLevels.chunk(for: time))) {
-            guard let url else { return }
-            let chunk = AudioLevels.chunk(for: time)
-            // The piece being played and the next one, so the bars never run out.
-            for index in [chunk, chunk + 1] where chunks[index] == nil {
-                chunks[index] = await AudioLevels.load(url: url, chunk: index)
+    }
+
+    /// Nothing runs until the person asks: a button, then progress with a way to stop.
+    @ViewBuilder
+    private func transcribeControl(url: URL?) -> some View {
+        if let url, transcriber.working == url {
+            HStack(spacing: 12) {
+                ProgressView(value: transcriber.progress)
+                    .tint(Theme.accent)
+                    .frame(width: 120)
+                Text("Transcribing \(Int(transcriber.progress * 100))%")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Theme.inkSubtle)
+                Button("Stop", systemImage: "stop.circle") { transcriber.stop() }
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(Theme.inkMuted)
             }
+        } else if let url {
+            Button("Transcribe this episode", systemImage: "captions.bubble") {
+                transcriber.transcribe(url, duration: player.duration)
+            }
+            .font(.footnote)
+            .foregroundStyle(Theme.inkSubtle)
+            .disabled(transcriber.working != nil)
         }
     }
 
@@ -71,6 +109,11 @@ struct WaveformView: View {
             if let text = try? String(contentsOf: url, encoding: .utf8) { return TranscriptParser.parse(text) }
         }
         return []
+    }
+
+    private struct TranscriptKey: Equatable {
+        let url: URL?
+        let saved: Int
     }
 
     private struct ChunkRequest: Equatable {
