@@ -23,6 +23,13 @@ public struct VoiceNoteEntry: Identifiable, Equatable, Sendable {
         self.text = text
         self.isTranscribing = isTranscribing
     }
+
+    /// A bookmark is a note without a recording: just a marked moment.
+    public var isBookmark: Bool { audioPath.isEmpty }
+
+    public static func bookmark(at position: TimeInterval, createdAt: Date = .now) -> VoiceNoteEntry {
+        VoiceNoteEntry(createdAt: createdAt, position: position, duration: 0, audioPath: "", isTranscribing: false)
+    }
 }
 
 /// Reads and writes an episode's notes file: `Episode.notes.md`, next to `Episode.mp3`.
@@ -43,6 +50,7 @@ public enum NotesDocument {
 
     static let transcribingMarker = "_Transcribing…_"
     static let noTranscriptMarker = "_Voice note, no transcript._"
+    static let bookmarkMarker = "_Bookmark._"
     static let commentPrefix = "<!-- lectern-note "
     static let commentSuffix = " -->"
 
@@ -85,6 +93,8 @@ public enum NotesDocument {
         let body: String
         if let text = entry.text, !text.isEmpty {
             body = text
+        } else if entry.isBookmark {
+            body = bookmarkMarker
         } else {
             body = entry.isTranscribing ? transcribingMarker : noTranscriptMarker
         }
@@ -135,7 +145,8 @@ public enum NotesDocument {
             .joined(separator: "\n")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let isTranscribing = body == transcribingMarker
-        let text = body.isEmpty || isTranscribing || body == noTranscriptMarker ? nil : body
+        let markers = [transcribingMarker, noTranscriptMarker, bookmarkMarker]
+        let text = body.isEmpty || markers.contains(body) ? nil : body
         return VoiceNoteEntry(id: meta.id, createdAt: meta.created, position: meta.position,
                               duration: meta.duration, audioPath: meta.audio,
                               text: text, isTranscribing: isTranscribing)
