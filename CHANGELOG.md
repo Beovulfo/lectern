@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-15
+
 ### Changed
 - The sound waves now follow the voice volume from the middle outwards, smoothed so they rise and fall calmly instead of shaking (#57).
 
@@ -84,7 +86,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Beovulfo/lectern/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Beovulfo/lectern/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Beovulfo/lectern/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Beovulfo/lectern/compare/v0.2.0...v0.3.0
