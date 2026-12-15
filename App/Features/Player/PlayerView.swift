@@ -33,18 +33,11 @@ struct PlayerView: View {
                 .accessibilityHidden(true)
                 .padding(.top, 24)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(chapterCaption)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.inkSubtle)
-                Text(player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder")
-                    .font(.title2.weight(.semibold))
-                    .tracking(-0.4)
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(2)
-                Text(playlist.name)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.inkSubtle)
+            // The hidden copy is always as tall as a two-line title, so the controls below
+            // stay put from chapter to chapter.
+            ZStack(alignment: .topLeading) {
+                titleBlock(title: "Two\nlines").hidden().accessibilityHidden(true)
+                titleBlock(title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 28)
@@ -152,6 +145,25 @@ struct PlayerView: View {
         .onChange(of: player.isPlaying) { savePosition() }
         .onChange(of: scenePhase) { savePosition() }
         .onDisappear { savePosition() }
+    }
+
+    private func titleBlock(title: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(chapterCaption)
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSubtle)
+                .lineLimit(1)
+            Text(title)
+                .font(.title2.weight(.semibold))
+                .tracking(-0.4)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+            Text(playlist.name)
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkSubtle)
+                .lineLimit(1)
+        }
     }
 
     private func skipButton(_ interval: SkipInterval) -> some View {
