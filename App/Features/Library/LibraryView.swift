@@ -20,16 +20,20 @@ struct LibraryView: View {
                         open(playlist)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(playlist.name).font(.headline)
+                            Text(playlist.name)
+                                .font(.headline)
+                                .foregroundStyle(Theme.ink)
                             Text("Chapter \(playlist.currentChapterIndex + 1)")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.inkSubtle)
                         }
                     }
-                    .foregroundStyle(.primary)
+                    .listRowBackground(Theme.panel)
                 }
                 .onDelete(perform: delete)
             }
+            .scrollContentBackground(.hidden)
+            .background { Theme.background }
             .overlay {
                 if playlists.isEmpty {
                     ContentUnavailableView {

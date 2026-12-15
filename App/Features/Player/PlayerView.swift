@@ -1,7 +1,7 @@
 import PlayerCore
 import SwiftUI
 
-/// Now playing: chapter title, progress, skip and chapter controls, chapter list.
+/// Now playing: artwork, chapter title, progress, skip and chapter controls, chapter list.
 struct PlayerView: View {
     let playlist: PlaylistRecord
 
@@ -14,57 +14,90 @@ struct PlayerView: View {
     var body: some View {
         @Bindable var player = player
 
-        VStack(spacing: 28) {
-            Spacer()
-            VStack(spacing: 6) {
-                Text(player.currentChapter?.chapter.title ?? "No audio files in this folder")
-                    .font(.title2.bold())
-                    .multilineTextAlignment(.center)
+        VStack(spacing: 0) {
+            Image("Artwork")
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 260)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.artwork))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.Radius.artwork)
+                        .strokeBorder(Theme.hairline, lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.5), radius: 20, y: 16)
+                .accessibilityHidden(true)
+                .padding(.top, 24)
+
+            VStack(alignment: .leading, spacing: 4) {
                 Text("Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)")
-                    .foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSubtle)
+                Text(player.currentChapter?.chapter.title ?? "No audio files in this folder")
+                    .font(.title2.weight(.semibold))
+                    .tracking(-0.4)
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(2)
+                Text(playlist.name)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSubtle)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 28)
 
             ProgressSlider(player: player)
-
-            HStack(spacing: 24) {
-                skipButton(.back30)
-                skipButton(.back15)
-                Button(player.isPlaying ? "Pause" : "Play",
-                       systemImage: player.isPlaying ? "pause.circle.fill" : "play.circle.fill") {
-                    player.togglePlayPause()
-                }
-                .font(.system(size: 64))
-                skipButton(.forward15)
-                skipButton(.forward30)
-            }
-            .labelStyle(.iconOnly)
+                .padding(.top, 20)
 
             HStack {
                 Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
                     .disabled(player.chapters.isEmpty)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(Theme.inkMuted)
+                Spacer(minLength: 4)
+                skipButton(.back30)
+                skipButton(.back15)
+                Spacer(minLength: 4)
+                Button(player.isPlaying ? "Pause" : "Play",
+                       systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
+                    player.togglePlayPause()
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(PlayButtonStyle())
+                Spacer(minLength: 4)
+                skipButton(.forward15)
+                skipButton(.forward30)
+                Spacer(minLength: 4)
+                Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
+                    .disabled(!player.navigator.hasNext)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(Theme.inkMuted)
+            }
+            .padding(.top, 20)
+
+            Spacer()
+
+            Divider().overlay(Theme.track)
+            HStack {
+                Button("Chapters") { showsChapters = true }
                 Spacer()
                 Menu {
                     Picker("Speed", selection: $player.rate) {
                         ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
                     }
                 } label: {
-                    Text("\(player.rate, specifier: "%g")x").font(.headline.monospacedDigit())
+                    Text("\(player.rate, specifier: "%g")x").monospacedDigit()
                 }
-                Spacer()
-                Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
-                    .disabled(!player.navigator.hasNext)
+                .accessibilityLabel("Playback speed")
             }
-            .font(.title2)
-            .labelStyle(.iconOnly)
-            .padding(.horizontal, 40)
-            Spacer()
+            .font(.subheadline)
+            .foregroundStyle(Theme.inkSubtle)
+            .padding(.top, 14)
         }
-        .padding()
+        .padding(.horizontal, 22)
+        .padding(.bottom, 12)
+        .background { Theme.background }
         .navigationTitle(playlist.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            Button("Chapters", systemImage: "list.bullet") { showsChapters = true }
-        }
+        .toolbarBackground(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist)
         }
@@ -80,8 +113,13 @@ struct PlayerView: View {
     }
 
     private func skipButton(_ interval: SkipInterval) -> some View {
-        Button(interval.label, systemImage: interval.systemImage) { player.skip(interval) }
-            .font(.title)
+        Button {
+            player.skip(interval)
+        } label: {
+            Text(interval.seconds < 0 ? "−\(Int(-interval.seconds))" : "+\(Int(interval.seconds))")
+        }
+        .buttonStyle(PanelButtonStyle())
+        .accessibilityLabel(interval.label)
     }
 
     private func savePosition() {
@@ -96,7 +134,7 @@ private struct ProgressSlider: View {
     @State private var scrubPosition: Double?
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 6) {
             Slider(
                 value: Binding(
                     get: { scrubPosition ?? player.currentTime },
@@ -109,13 +147,20 @@ private struct ProgressSlider: View {
                     scrubPosition = nil
                 }
             }
+            .tint(Theme.accent)
             HStack {
                 Text(Duration.seconds(scrubPosition ?? player.currentTime), format: .time(pattern: .minuteSecond))
                 Spacer()
-                Text(Duration.seconds(player.duration), format: .time(pattern: .minuteSecond))
+                HStack(spacing: 0) {
+                    Text(verbatim: "-")
+                    Text(
+                        Duration.seconds(max(player.duration - (scrubPosition ?? player.currentTime), 0)),
+                        format: .time(pattern: .minuteSecond)
+                    )
+                }
             }
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.inkSubtle)
         }
     }
 }

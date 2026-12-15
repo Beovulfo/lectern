@@ -10,6 +10,8 @@ struct LecternApp: App {
         WindowGroup {
             LibraryView()
                 .environment(player)
+                .preferredColorScheme(.dark)
+                .tint(Theme.accent)
                 .task {
                     if nowPlaying == nil {
                         nowPlaying = NowPlayingController(player: player)
