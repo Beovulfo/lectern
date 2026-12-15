@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Lectern</title>
+  <rect width="1024" height="1024" fill="#14203A"/>
+  <!-- sound waves rising from the reading desk -->
+  <g fill="none" stroke="#F2A93B" stroke-width="44" stroke-linecap="round">
+    <path d="M436 372 A108 108 0 0 1 588 372"/>
+    <path d="M376 296 A196 196 0 0 1 648 296"/>
+  </g>
+  <!-- lectern: slanted desk, column, base -->
+  <g fill="#F4EDE1">
+    <path d="M300 470 Q296 446 320 440 L704 440 Q728 446 724 470 L700 560 Q694 580 672 580 L352 580 Q330 580 324 560 Z"/>
+    <rect x="462" y="560" width="100" height="220"/>
+    <rect x="352" y="760" width="320" height="64" rx="32"/>
+  </g>
+</svg>

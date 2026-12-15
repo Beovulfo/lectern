@@ -1,0 +1,71 @@
+<p align="center"><img src="Design/logo.svg" width="128" alt="Lectern logo"></p>
+
+<h1 align="center">Lectern</h1>
+
+<p align="center"><strong>An ad-free player for your study podcasts, including the ones you generate with AI.</strong></p>
+
+Pick a folder on your iPhone or in iCloud Drive, and every audio file in it becomes a chapter of one playlist. Lectern remembers where you stopped, moves to the next chapter on its own, and makes it easy to jump back and hear a part again.
+
+Lectern is also an experiment in building a real app with AI: the spec, code, tests and CI in this repository were written together with Claude.
+
+## Features
+
+**v1 (in progress)**
+
+- Add a folder from your iPhone or iCloud Drive as a playlist; files play as chapters in natural order (2 before 10)
+- Next and previous chapter, auto-advance to the next chapter
+- Skip back 15 s and 30 s, forward 15 s and 30 s
+- Resume where you left off, per playlist
+- Background playback, lock screen, Control Center and headphone controls
+- Playback speed 0.75x to 2x
+
+**Planned:** transcript anchors to jump between topics, bookmarks, Google Drive and other cloud providers. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+No ads, no accounts, no tracking. Files are read in place and never leave your phone.
+
+## Requirements
+
+- Mac with Xcode 26 or later
+- iPhone on iOS 26 or later
+- [Homebrew](https://brew.sh) for XcodeGen
+
+## Getting started
+
+```sh
+git clone https://github.com/Beovulfo/lectern.git
+cd lectern
+make setup   # installs XcodeGen and SwiftLint
+make open    # generates the Xcode project and opens it
+```
+
+In Xcode, select the **Lectern** target, open **Signing & Capabilities**, choose your team, connect your iPhone and press Run. With a free Apple account the app must be reinstalled every 7 days.
+
+The `.xcodeproj` is generated from [`project.yml`](project.yml) and not committed, so the project file never causes merge conflicts. Run `make project` after adding or removing files.
+
+## Project layout
+
+```
+App/                      iOS app target (SwiftUI)
+  Features/Library/       playlist list, folder picker
+  Features/Player/        player screen, chapter list
+  Models/                 SwiftData models
+  Services/               playback, lock screen, folder access
+Packages/PlayerCore/      platform-independent logic + unit tests
+docs/                     architecture and roadmap
+Design/                   logo source and colours
+project.yml               XcodeGen project definition
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the parts fit together.
+
+## Tests
+
+```sh
+make test
+```
+
+CI on GitHub Actions runs the core tests and builds the app for the simulator on every push and pull request.
+
+## License
+
+Not chosen yet. Until a license is added, all rights are reserved.

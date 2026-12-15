@@ -1,0 +1,11 @@
+included:
+  - App
+  - Packages/PlayerCore/Sources
+  - Packages/PlayerCore/Tests
+line_length:
+  warning: 130
+  error: 160
+identifier_name:
+  excluded: [id, ok, to]
+disabled_rules:
+  - trailing_comma

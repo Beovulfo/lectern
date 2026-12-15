@@ -1,0 +1,42 @@
+# Generates Lectern.xcodeproj. Run `xcodegen generate` after changing this file.
+name: Lectern
+options:
+  bundleIdPrefix: io.github.beovulfo
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  PlayerCore:
+    path: Packages/PlayerCore
+targets:
+  Lectern:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: PlayerCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Lectern
+        UIBackgroundModes: [audio]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.beovulfo.lectern
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Set your Apple team ID locally (Xcode > Signing & Capabilities); keep it out of git.
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  Lectern:
+    build:
+      targets:
+        Lectern: all
