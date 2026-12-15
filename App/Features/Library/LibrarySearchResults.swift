@@ -7,6 +7,8 @@ struct LibrarySearchResults: View {
     let playlists: [PlaylistRecord]
     let openPlaylist: (PlaylistRecord) -> Void
     let playEpisode: (PlaylistRecord, String) -> Void
+    /// Opens "Add a podcast" with the query, to find shows online.
+    let findPodcast: (String) -> Void
 
     @State private var index: [LibrarySearch.Episode] = []
 
@@ -53,12 +55,29 @@ struct LibrarySearchResults: View {
                 }
                 .listRowBackground(Theme.panel)
             }
+            if !matchingPlaylists.isEmpty || !matchingEpisodes.isEmpty {
+                Section {
+                    Button { findPodcast(query) } label: {
+                        Label("Search podcasts for “\(query)”", systemImage: "antenna.radiowaves.left.and.right")
+                            .foregroundStyle(Theme.ink)
+                    }
+                }
+                .listRowBackground(Theme.panel)
+            }
         }
         .scrollContentBackground(.hidden)
         .background { Theme.background }
         .overlay {
             if matchingPlaylists.isEmpty && matchingEpisodes.isEmpty {
-                ContentUnavailableView.search(text: query)
+                ContentUnavailableView {
+                    Label("No results for “\(query)”", systemImage: "magnifyingglass")
+                } description: {
+                    Text("Nothing in your playlists matches. Look for a podcast with that name to download its episodes.")
+                } actions: {
+                    Button("Search podcasts") { findPodcast(query) }
+                        .buttonStyle(.borderedProminent)
+                        .foregroundStyle(Theme.canvas)
+                }
             }
         }
         .task(id: playlists.map(\.name)) { index = buildIndex() }

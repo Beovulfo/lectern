@@ -32,6 +32,10 @@ targets:
         NSMicrophoneUsageDescription: Lectern records voice notes while you listen.
         NSSpeechRecognitionUsageDescription: Lectern turns your voice notes into text on your iPhone.
         UILaunchScreen: {}
+        # Podcast feeds and episodes live on the shows' own servers, and some still only serve plain
+        # http. Lectern asks for https first and falls back to http only when that fails.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # "Open in Lectern" for audio files in Files, Mail and the share sheet. Lectern gets a copy.
         LSSupportsOpeningDocumentsInPlace: false
