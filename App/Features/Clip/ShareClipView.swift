@@ -13,6 +13,10 @@ struct ShareClipView: View {
     @State private var isExporting = false
     @State private var shareItems: [Any]?
     @State private var errorMessage: String?
+    @State private var includeTranscript = true
+    /// Timed lines from the episode's .vtt or .srt file, when it has one.
+    @State private var cues: [TranscriptCue]?
+    @State private var isTranscribing = false
     @FocusState private var noteFocused: Bool
 
     init(chapter: AudioPlayer.LoadedChapter, position: TimeInterval, episodeLength: TimeInterval) {
@@ -51,6 +55,8 @@ struct ShareClipView: View {
                     }
                     .foregroundStyle(Theme.inkMuted)
 
+                    transcriptSection
+
                     TextField("Add a note (optional)", text: $note, axis: .vertical)
                         .lineLimit(2...5)
                         .focused($noteFocused)
@@ -62,10 +68,13 @@ struct ShareClipView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onAppear { player.pause() }
+            .task { cues = loadSidecarCues() }
             .safeAreaInset(edge: .bottom) {
                 Button(action: share) {
                     Group {
-                        if isExporting {
+                        if isTranscribing {
+                            Label("Transcribing…", systemImage: "text.bubble")
+                        } else if isExporting {
                             ProgressView()
                         } else {
                             Label("Share clip", systemImage: "square.and.arrow.up")
@@ -110,12 +119,57 @@ struct ShareClipView: View {
                 let url = try await ClipExporter.export(
                     from: chapter.url, range: range, episodeTitle: chapter.chapter.displayTitle
                 )
-                let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
-                shareItems = text.isEmpty ? [url] : [text, url]
+                var transcript: String?
+                if includeTranscript {
+                    if let cues {
+                        transcript = ClipTranscript.text(of: cues, in: range)
+                    } else {
+                        isTranscribing = true
+                        transcript = await NoteTranscriber.transcribe(fileAt: url)
+                        isTranscribing = false
+                    }
+                }
+                let message = ClipTranscript.message(
+                    note: note, transcript: transcript,
+                    episodeTitle: chapter.chapter.displayTitle, range: range
+                )
+                shareItems = [message, url]
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    @ViewBuilder private var transcriptSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Include the transcript", isOn: $includeTranscript)
+                .tint(Theme.accent)
+                .foregroundStyle(Theme.ink)
+            if includeTranscript {
+                if let cues {
+                    let text = ClipTranscript.text(of: cues, in: range)
+                    Text(text.isEmpty ? "No words in this part of the transcript." : "“\(text)”")
+                        .font(.callout)
+                        .foregroundStyle(Theme.inkMuted)
+                        .lineLimit(6)
+                        .animation(.default, value: text)
+                } else {
+                    Text("Transcribed on your iPhone when you share.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.inkSubtle)
+                }
+            }
+        }
+    }
+
+    /// Cues from "Episode.vtt" or "Episode.srt" next to the audio file, if there is one.
+    private func loadSidecarCues() -> [TranscriptCue]? {
+        for url in ClipTranscript.sidecarURLs(forEpisodeAt: chapter.url) {
+            guard let contents = try? String(contentsOf: url, encoding: .utf8) else { continue }
+            let cues = TranscriptParser.parse(contents)
+            if !cues.isEmpty { return cues }
+        }
+        return nil
     }
 
     private func format(_ seconds: TimeInterval) -> String {
