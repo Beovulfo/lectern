@@ -4,6 +4,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+- Voice notes and episode transcripts detect the spoken language among your iPhone's languages (Settings › General › Language & Region), so a Spanish note is no longer transcribed as English.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added
