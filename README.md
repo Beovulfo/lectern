@@ -15,7 +15,21 @@
   <img src="docs/screenshots/appearance.png" width="230" alt="Themes and app icons">
 </p>
 
-Pick a folder on your iPhone or in iCloud Drive and Lectern turns it into a playlist: each audio file is a chapter. It remembers where you stopped and plays straight on to the next chapter. You can jump back to hear a part again, or pause to record a thought. There are no ads, no accounts and no tracking. Your files stay where they are.
+## Why Lectern
+
+I study by listening. I turn articles, papers and course notes into short podcast episodes with my AI provider, and listen to them on my phone while I walk or drive.
+
+What I couldn't find was a simple player for that. I wanted folders that play as a series, a quick way to jump back, notes and bookmarks while listening, and the option to share a clip with a friend. Every app I tried was paid, wanted a subscription, or showed ads. So I built my own and made it free.
+
+Lectern turns a folder on your iPhone or in iCloud Drive into a playlist, with each audio file as a chapter. It remembers where you stopped and keeps going. It has no ads, no accounts and no tracking, and your files stay where they are. The free app covers the whole use case I built it for. A few optional extras can be unlocked once if you'd like to support the project. I hope it helps you study too.
+
+## Make your own study podcasts with AI
+
+This is how I make my episodes. Any AI tool that can turn sources into audio, such as Gemini Notebook, works. Give it your material and a prompt like this one:
+
+> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
+
+Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 …`), and add the folder in Lectern. If the tool also gives you a transcript, save it next to each episode as a `.vtt` or `.srt` file with the same name.
 
 ## Features
 
@@ -37,7 +51,7 @@ Pick a folder on your iPhone or in iCloud Drive and Lectern turns it into a play
 - Search across playlists and episodes.
 - Listening stats, themes and alternate app icons.
 
-Lectern is free. Some optional extras can be unlocked once, which is the best way to support its development. Playback, notes and bookmarks always stay open to everyone.
+Playback, notes and bookmarks are free for everyone, always.
 
 ## Adding your audio
 
@@ -51,14 +65,6 @@ Lectern is free. Some optional extras can be unlocked once, which is the best wa
 | `cover.jpg` or `cover.png` | Artwork for the lock screen, one per folder |
 
 Supported audio: mp3, m4a, m4b, aac, wav, aiff, caf, flac, alac, amr, ac3, and the audio in mp4 and mov files.
-
-## Make your own study podcasts with AI
-
-Any AI tool that can turn sources into audio, such as Gemini Notebook, can make a series for Lectern. Give it your material and a prompt like this one:
-
-> Digest everything at <link or attached files> and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
-
-Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 …`), and add the folder in Lectern. If the tool also gives you a transcript, save it next to each episode as a `.vtt` or `.srt` file with the same name.
 
 ## Build it yourself
 
