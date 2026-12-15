@@ -5,6 +5,8 @@ struct RecordingSheet: View {
     let recorder: VoiceNoteRecorder
     let chapterTitle: String
     let onDone: () -> Void
+    /// Saves, then opens the share sheet, for example to ask an AI app about this moment.
+    let onShare: () -> Void
     let onCancel: () -> Void
 
     @State private var pulse = false
@@ -42,11 +44,15 @@ struct RecordingSheet: View {
                         .background(Capsule().fill(Theme.accent))
                 }
             }
+
+            Button("Save and share", systemImage: "square.and.arrow.up", action: onShare)
+                .font(.subheadline)
+                .foregroundStyle(Theme.inkMuted)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { Theme.background }
-        .presentationDetents([.height(320)])
+        .presentationDetents([.height(370)])
         .interactiveDismissDisabled()
     }
 }

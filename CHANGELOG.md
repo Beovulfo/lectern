@@ -4,6 +4,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- **Save and share** when recording a voice note: once it's transcribed, the share sheet opens with the recording and a ready-made message (episode, moment, what was said just before, and your note), so you can ask Claude, ChatGPT or any app about it.
+
 ## [0.4.2] - 2026-12-15
 
 ### Fixed

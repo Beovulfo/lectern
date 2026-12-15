@@ -36,8 +36,9 @@ final class NotesStore {
     }
 
     /// Saves a new recording next to its episode, then transcribes it on the device.
-    func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval) throws {
-        guard let folder else { return }
+    @discardableResult
+    func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval) throws -> Note? {
+        guard let folder else { return nil }
         let id = UUID().uuidString
         let audioPath = "\(NotesDocument.audioFolder)/\(id).m4a"
         let audioURL = folder.appending(path: audioPath)
@@ -49,12 +50,14 @@ final class NotesStore {
         try updateFile(forChapterPath: chapter.relativePath) {
             NotesDocument.appending(entry, to: $0, chapterTitle: chapter.title)
         }
-        notes.insert(Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: entry), at: 0)
+        let note = Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: entry)
+        notes.insert(note, at: 0)
 
         Task { [weak self] in
             let transcript = await NoteTranscriber.transcribe(fileAt: audioURL)
             self?.setTranscript(transcript, noteID: id, chapterPath: chapter.relativePath)
         }
+        return note
     }
 
     /// Marks the moment in the episode's notes file, without pausing or recording.
