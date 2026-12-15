@@ -1,3 +1,4 @@
+import Foundation
 import PlayerCore
 
 /// Build-time feature switches.
