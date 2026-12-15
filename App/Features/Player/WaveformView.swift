@@ -63,10 +63,9 @@ struct WaveformView: View {
         return levels[index]
     }
 
-    /// "03 Memory.srt" or "03 Memory.vtt" next to "03 Memory.mp3".
+    /// "03 Memory.vtt" or "03 Memory.srt" next to "03 Memory.mp3".
     private static func loadTranscript(for audio: URL) -> [TranscriptCue] {
-        for ext in ["srt", "vtt"] {
-            let url = audio.deletingPathExtension().appendingPathExtension(ext)
+        for url in ClipTranscript.sidecarURLs(forEpisodeAt: audio) {
             if let text = try? String(contentsOf: url, encoding: .utf8) { return TranscriptParser.parse(text) }
         }
         return []
