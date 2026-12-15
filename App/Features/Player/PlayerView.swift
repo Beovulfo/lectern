@@ -104,6 +104,11 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                AirPlayButton()
+                    .frame(width: 30, height: 30)
+                    .accessibilityLabel("AirPlay")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Speed", selection: $player.rate) {
                         ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
