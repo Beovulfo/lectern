@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-15
+
 ### Fixed
 - Less battery while listening with the screen locked: the waves, scrub bar and lock screen details no longer update twice a second when nobody can see them (#51).
 
@@ -69,7 +71,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Beovulfo/lectern/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Beovulfo/lectern/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Beovulfo/lectern/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Beovulfo/lectern/releases/tag/v0.1.0
