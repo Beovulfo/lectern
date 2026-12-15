@@ -33,10 +33,11 @@ final class AudioPlayer {
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var endObserver: NSObjectProtocol?
     @ObservationIgnored private var interruptionObserver: NSObjectProtocol?
-    @ObservationIgnored private var folderURL: URL?
+    /// The open playlist folder; security-scoped access stays on while it is loaded.
+    @ObservationIgnored private(set) var folderURL: URL?
 
     init() {
-        configureAudioSession()
+        Self.configurePlaybackSession()
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main
         ) { [weak self] time in
@@ -132,6 +133,15 @@ final class AudioPlayer {
         }
     }
 
+    /// Jumps to a moment in a chapter, by chapter ID, and plays from there.
+    @discardableResult
+    func jump(toChapterID id: String, at position: TimeInterval) -> Bool {
+        guard let index = chapters.firstIndex(where: { $0.id == id }), navigator.jump(to: index) else { return false }
+        loadCurrentChapter(at: position)
+        play()
+        return true
+    }
+
     func playChapter(at index: Int) {
         guard navigator.jump(to: index) else { return }
         changeChapter(forcePlay: true)
@@ -163,7 +173,8 @@ final class AudioPlayer {
         }
     }
 
-    private func configureAudioSession() {
+    /// Puts the audio session back into long-form spoken playback (also after recording a voice note).
+    static func configurePlaybackSession() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
     }

@@ -25,5 +25,6 @@ SwiftUI views  ──>  AudioPlayer (@Observable, @MainActor)  ──>  AVPlayer
 - **Folders are read in place** through security-scoped bookmarks rather than copied, so edits in iCloud Drive show up and storage is not doubled. The next chapter is pre-downloaded from iCloud while the current one plays.
 - **`AVPlayer` with one item at a time** rather than `AVQueuePlayer`: simpler to keep in sync with the chapter navigator. Gapless playback between chapters is not needed for spoken audio.
 - **Audio session `.playback` / `.spokenAudio` / `.longFormAudio`**, so playback continues in the background and the system treats the app like a podcast player.
+- **Voice notes live in the playlist folder**, not in the app: each episode gets an `Episode.notes.md` (readable Markdown, one section per note, details in an HTML comment) and recordings go to `Lectern Notes/`. Notes are only appended, so earlier sessions are never overwritten, and they sync with the folder through iCloud Drive. Transcription uses Apple's on-device `SpeechAnalyzer`.
 - **XcodeGen** generates the Xcode project from `project.yml`, keeping the repository free of project-file churn.
 - **Swift 6 language mode** with strict concurrency; UI-facing types are `@MainActor`.

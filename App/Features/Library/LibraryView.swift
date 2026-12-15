@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct LibraryView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AudioPlayer.self) private var player
+    @Environment(NotesStore.self) private var notes
     @Query(sort: \PlaylistRecord.addedAt, order: .reverse) private var playlists: [PlaylistRecord]
 
     @State private var isPickingFolder = false
@@ -84,6 +85,7 @@ struct LibraryView: View {
                 player.load(name: playlist.name, folder: folder, chapters: chapters,
                             startIndex: playlist.currentChapterIndex,
                             position: playlist.positionSeconds)
+                notes.load(folder: folder, chapters: chapters.map(\.chapter))
             }
             openPlaylist = playlist
         } catch {

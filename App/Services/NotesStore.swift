@@ -1,0 +1,108 @@
+import Foundation
+import Observation
+import PlayerCore
+
+/// The open playlist's voice notes. They live in the playlist folder itself, so they travel
+/// with it through iCloud Drive: one `Episode.notes.md` per episode, recordings in "Lectern Notes".
+@MainActor
+@Observable
+final class NotesStore {
+    struct Note: Identifiable {
+        let chapterID: String
+        let chapterTitle: String
+        var entry: VoiceNoteEntry
+        var id: String { entry.id }
+    }
+
+    /// Newest first, across every episode in the playlist.
+    private(set) var notes: [Note] = []
+
+    @ObservationIgnored private var folder: URL?
+
+    /// Reads every episode's notes file in the folder.
+    func load(folder: URL, chapters: [Chapter]) {
+        self.folder = folder
+        var loaded: [Note] = []
+        for chapter in chapters {
+            let url = folder.appending(path: NotesDocument.path(forChapterPath: chapter.relativePath))
+            guard let text = read(url) else { continue }
+            loaded += NotesDocument.parse(text).map {
+                Note(chapterID: chapter.id, chapterTitle: chapter.title, entry: $0)
+            }
+        }
+        notes = loaded.sorted { $0.entry.createdAt > $1.entry.createdAt }
+    }
+
+    /// Saves a new recording next to its episode, then transcribes it on the device.
+    func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval) throws {
+        guard let folder else { return }
+        let id = UUID().uuidString
+        let audioPath = "\(NotesDocument.audioFolder)/\(id).m4a"
+        let audioURL = folder.appending(path: audioPath)
+        try FileManager.default.createDirectory(at: audioURL.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        try FileManager.default.moveItem(at: tempURL, to: audioURL)
+
+        let entry = VoiceNoteEntry(id: id, position: position, duration: duration, audioPath: audioPath)
+        try updateFile(forChapterPath: chapter.relativePath) {
+            NotesDocument.appending(entry, to: $0, chapterTitle: chapter.title)
+        }
+        notes.insert(Note(chapterID: chapter.id, chapterTitle: chapter.title, entry: entry), at: 0)
+
+        Task { [weak self] in
+            let transcript = await NoteTranscriber.transcribe(fileAt: audioURL)
+            self?.setTranscript(transcript, noteID: id, chapterPath: chapter.relativePath)
+        }
+    }
+
+    /// Removes a note from its episode's file and deletes its recording. Other notes stay.
+    func delete(_ note: Note) {
+        try? updateFile(forChapterPath: note.chapterID) {
+            NotesDocument.removing(noteID: note.id, from: $0 ?? "")
+        }
+        if let url = audioURL(for: note) { try? FileManager.default.removeItem(at: url) }
+        notes.removeAll { $0.id == note.id }
+    }
+
+    func audioURL(for note: Note) -> URL? {
+        folder?.appending(path: note.entry.audioPath)
+    }
+
+    private func setTranscript(_ transcript: String?, noteID: String, chapterPath: String) {
+        try? updateFile(forChapterPath: chapterPath) {
+            NotesDocument.settingText(transcript, forNoteID: noteID, in: $0 ?? "")
+        }
+        if let index = notes.firstIndex(where: { $0.id == noteID }) {
+            notes[index].entry.text = transcript
+            notes[index].entry.isTranscribing = false
+        }
+    }
+
+    // MARK: Files
+
+    private func read(_ url: URL) -> String? {
+        var result: String?
+        var error: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &error) { readURL in
+            result = try? String(contentsOf: readURL, encoding: .utf8)
+        }
+        return result
+    }
+
+    /// Reads, transforms and writes an episode's notes file in one coordinated step, so iCloud sees one change.
+    private func updateFile(forChapterPath chapterPath: String, _ transform: (String?) -> String) throws {
+        guard let folder else { return }
+        let url = folder.appending(path: NotesDocument.path(forChapterPath: chapterPath))
+        var coordinationError: NSError?
+        var writeError: Error?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { writeURL in
+            do {
+                let existing = try? String(contentsOf: writeURL, encoding: .utf8)
+                try transform(existing).write(to: writeURL, atomically: true, encoding: .utf8)
+            } catch {
+                writeError = error
+            }
+        }
+        if let error = coordinationError ?? writeError { throw error }
+    }
+}
