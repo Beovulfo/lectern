@@ -22,6 +22,20 @@ final class AudioPlayer {
         didSet { if isPlaying { player.rate = rate } }
     }
 
+    /// The sleep timer that is set, and the listening time left on it (minutes timers only).
+    private(set) var sleepTimer: SleepTimer?
+    private(set) var sleepRemaining: TimeInterval = 0
+    @ObservationIgnored private var lastTick: Date?
+
+    /// Time until the sleep timer pauses playback, for display; nil when no timer is set.
+    var sleepTimeLeft: TimeInterval? {
+        switch sleepTimer {
+        case .none: nil
+        case .minutes: sleepRemaining
+        case .endOfChapter: max(duration - currentTime, 0)
+        }
+    }
+
     /// Called when a chapter plays to its end, with that chapter's ID.
     var onChapterFinished: ((String) -> Void)?
 
@@ -108,11 +122,42 @@ final class AudioPlayer {
         try? AVAudioSession.sharedInstance().setActive(true)
         player.playImmediately(atRate: rate)
         isPlaying = true
+        lastTick = .now
     }
 
     func pause() {
         player.pause()
         isPlaying = false
+        lastTick = nil
+    }
+
+    // MARK: Sleep timer
+
+    func setSleepTimer(_ timer: SleepTimer?) {
+        sleepTimer = timer
+        if case .minutes(let minutes) = timer { sleepRemaining = TimeInterval(minutes * 60) }
+        lastTick = isPlaying ? .now : nil
+        player.volume = 1
+    }
+
+    /// Runs on every time tick, also with the phone locked: counts down, fades out, then pauses.
+    private func advanceSleepTimer() {
+        guard let sleepTimer, isPlaying else { return }
+        let now = Date.now
+        if case .minutes = sleepTimer {
+            sleepRemaining -= now.timeIntervalSince(lastTick ?? now)
+        }
+        lastTick = now
+        let left = sleepTimeLeft ?? 0
+        player.volume = SleepTimer.volume(remaining: left)
+        // End of chapter stops in chapterDidFinish; stopping here too would let the end notification play on.
+        if left <= 0, sleepTimer != .endOfChapter { sleepTimerFinished() }
+    }
+
+    private func sleepTimerFinished() {
+        pause()
+        sleepTimer = nil
+        player.volume = 1
     }
 
     func togglePlayPause() {
@@ -170,6 +215,12 @@ final class AudioPlayer {
             onChapterFinished?(finished.id)
             NotificationCenter.default.post(name: .chapterFinished, object: self)
         }
+        if sleepTimer == .endOfChapter {
+            // Stop here, with the next chapter ready to resume from its start.
+            sleepTimerFinished()
+            if navigator.chapterDidFinish() != nil { loadCurrentChapter() } else { seek(to: 0) }
+            return
+        }
         if navigator.chapterDidFinish() != nil {
             loadCurrentChapter()
             play()
@@ -186,6 +237,7 @@ final class AudioPlayer {
         if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric {
             duration = itemDuration.seconds
         }
+        advanceSleepTimer()
     }
 
     /// Puts the audio session back into long-form spoken playback (also after recording a voice note).
