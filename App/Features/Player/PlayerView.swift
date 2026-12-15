@@ -23,17 +23,8 @@ struct PlayerView: View {
         @Bindable var player = player
 
         VStack(spacing: 0) {
-            Image("Artwork")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 260)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.artwork))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Theme.Radius.artwork)
-                        .strokeBorder(Theme.hairline, lineWidth: 1)
-                )
-                .shadow(color: .black.opacity(0.5), radius: 20, y: 16)
-                .accessibilityHidden(true)
+            WaveformView(player: player)
+                .frame(height: 260)
                 .padding(.top, 24)
 
             // The hidden copy is always as tall as a two-line title, so the controls below
