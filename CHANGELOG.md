@@ -12,6 +12,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Flag chapters for review (swipe left) and see them under **Flagged**.
 - **Play what's left** plays only the chapters not yet listened, or only the flagged ones, in order.
 - **Mark all listened** and **Mark all unlistened** (a fresh pass from the first chapter) in the chapter list's menu.
+- **Save and share** when recording a voice note: once it's transcribed, the share sheet opens with the recording and a ready-made message (episode, moment, what was said just before, and your note), so you can ask Claude, ChatGPT or any app about it.
 
 ### Fixed
 - Tapping the chapter that is playing in **Chapters** carries on instead of restarting it.
