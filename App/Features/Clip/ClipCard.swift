@@ -51,7 +51,7 @@ struct ClipCard: View {
             HStack {
                 Image(systemName: "waveform")
                     .foregroundStyle(Theme.accent)
-                Text("Shared from Lectern")
+                Text("Shared with Lectern")
                     .foregroundStyle(Theme.inkSubtle)
             }
             .font(.system(size: 26, weight: .medium))
