@@ -45,7 +45,7 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 28)
 
-            ProgressSlider(player: player)
+            ProgressSlider(player: player, marks: chapterMarks)
                 .padding(.top, 20)
 
             HStack {
@@ -73,6 +73,8 @@ struct PlayerView: View {
                     .foregroundStyle(Theme.inkMuted)
             }
             .padding(.top, 20)
+
+            if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 18) }
 
             Spacer()
 
@@ -223,8 +225,20 @@ struct PlayerView: View {
         return "\(section) · \(position)"
     }
 
-    // MARK: Voice notes
+    private func savePosition() {
+        playlist.currentChapterIndex = player.navigator.currentIndex
+        playlist.positionSeconds = player.currentTime
+        playlist.lastPlayedAt = .now
+        playlist.chapterCount = player.chapters.count
+        playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
+        // Write now: when iOS closes the app in the background there is no later chance to save.
+        try? modelContext.save()
+    }
+}
 
+// MARK: Voice notes and bookmarks
+
+extension PlayerView {
     private func startNote() {
         wasPlayingBeforeNote = player.isPlaying
         player.pause()
@@ -271,102 +285,54 @@ struct PlayerView: View {
         if wasPlayingBeforeNote { player.play() }
     }
 
-    private func savePosition() {
-        playlist.currentChapterIndex = player.navigator.currentIndex
-        playlist.positionSeconds = player.currentTime
-        playlist.lastPlayedAt = .now
-        playlist.chapterCount = player.chapters.count
-        playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
-        // Write now: when iOS closes the app in the background there is no later chance to save.
-        try? modelContext.save()
-    }
-}
-
-private struct ProgressSlider: View {
-    let player: AudioPlayer
-    @State private var scrubPosition: Double?
-
-    var body: some View {
-        VStack(spacing: 6) {
-            ScrubBar(
-                value: scrubPosition ?? player.currentTime,
-                total: max(player.duration, 1),
-                onScrub: { scrubPosition = $0 },
-                onEnd: {
-                    if let target = scrubPosition { player.seek(to: target) }
-                    scrubPosition = nil
-                }
-            )
-            // VoiceOver gets a standard adjustable slider.
-            .accessibilityRepresentation {
-                Slider(value: Binding(get: { player.currentTime }, set: { player.seek(to: $0) }),
-                       in: 0...max(player.duration, 1)) { Text("Position") }
-            }
-            HStack {
-                Text(Duration.seconds(scrubPosition ?? player.currentTime), format: .time(pattern: .minuteSecond))
-                Spacer()
-                if let left = player.sleepTimeLeft {
-                    // Sleep timer countdown, centred between the elapsed and remaining times.
-                    Label {
-                        Text(player.sleepTimer == .endOfChapter
-                             ? "End of chapter"
-                             : Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
-                    } icon: {
-                        Image(systemName: "moon.zzz.fill")
-                    }
-                    .foregroundStyle(Theme.accent)
-                    .accessibilityLabel("Sleep timer")
-                    Spacer()
-                }
-                HStack(spacing: 0) {
-                    Text(verbatim: "-")
-                    Text(
-                        Duration.seconds(max(player.duration - (scrubPosition ?? player.currentTime), 0)),
-                        format: .time(pattern: .minuteSecond)
-                    )
-                }
-            }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(Theme.inkSubtle)
+    /// This playlist's bookmarks, as chapter and position.
+    private var bookmarkSpots: [BookmarkSpot] {
+        notes.notes.filter(\.entry.isBookmark).compactMap { note in
+            player.chapters.firstIndex { $0.id == note.chapterID }
+                .map { BookmarkSpot(chapterIndex: $0, position: note.entry.position) }
         }
     }
-}
 
-/// A thin progress track with a small thumb; the system slider's thumb is too large for this screen.
-private struct ScrubBar: View {
-    let value: Double
-    let total: Double
-    let onScrub: (Double) -> Void
-    let onEnd: () -> Void
-    @State private var isDragging = false
+    /// Notes and bookmarks in the current chapter, for the ticks on the progress bar.
+    private var chapterMarks: [ProgressSlider.Mark] {
+        let id = player.currentChapter?.id
+        return notes.notes.filter { $0.chapterID == id }
+            .map { ProgressSlider.Mark(position: $0.entry.position, isBookmark: $0.entry.isBookmark) }
+    }
 
-    var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            let fraction = min(max(value / total, 0), 1)
-            ZStack(alignment: .leading) {
-                Capsule().fill(Theme.track).frame(height: 4)
-                Capsule().fill(Theme.accent).frame(width: width * fraction, height: 4)
-                Circle()
-                    .fill(Theme.ink)
-                    .frame(width: isDragging ? 20 : 14, height: isDragging ? 20 : 14)
-                    .offset(x: width * fraction - (isDragging ? 10 : 7))
-            }
-            .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { drag in
-                        isDragging = true
-                        onScrub(min(max(drag.location.x / width, 0), 1) * total)
-                    }
-                    .onEnded { _ in
-                        isDragging = false
-                        onEnd()
-                    }
-            )
-            .animation(.easeOut(duration: 0.15), value: isDragging)
+    /// Previous and next bookmark, shown once the playlist has bookmarks.
+    private var bookmarkJumps: some View {
+        HStack(spacing: 18) {
+            Button("Previous bookmark", systemImage: "chevron.backward") { jumpToBookmark(next: false) }
+                .disabled(BookmarkNavigation.previous(before: currentSpot, in: bookmarkSpots) == nil)
+            Image(systemName: "bookmark.fill")
+                .font(.caption)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            Button("Next bookmark", systemImage: "chevron.forward") { jumpToBookmark(next: true) }
+                .disabled(BookmarkNavigation.next(after: currentSpot, in: bookmarkSpots) == nil)
         }
-        .frame(height: 28)
+        .labelStyle(.iconOnly)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Theme.inkMuted)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Capsule().strokeBorder(Theme.hairline))
+    }
+
+    private var currentSpot: BookmarkSpot {
+        BookmarkSpot(chapterIndex: player.navigator.currentIndex, position: player.currentTime)
+    }
+
+    private func jumpToBookmark(next: Bool) {
+        let target = next
+            ? BookmarkNavigation.next(after: currentSpot, in: bookmarkSpots)
+            : BookmarkNavigation.previous(before: currentSpot, in: bookmarkSpots)
+        guard let target else { return }
+        if target.chapterIndex == player.navigator.currentIndex {
+            player.seek(to: target.position)
+        } else {
+            _ = player.jump(toChapterID: player.chapters[target.chapterIndex].id, at: target.position)
+        }
     }
 }
