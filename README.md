@@ -1,37 +1,60 @@
-<p align="center"><img src="Design/logo.svg" width="128" alt="Lectern logo"></p>
+<p align="center"><img src="Design/logo.svg" width="112" alt="Lectern logo"></p>
 
 <h1 align="center">Lectern</h1>
 
 <p align="center"><strong>An ad-free player for your study podcasts, including the ones you generate with AI.</strong></p>
 
-Pick a folder on your iPhone or in iCloud Drive, and every audio file in it becomes a chapter of one playlist. Lectern remembers where you stopped, moves to the next chapter on its own, and makes it easy to jump back and hear a part again.
+<p align="center">
+  <!-- App Store link: replace with the real badge and URL once Lectern is published. -->
+  <em>Coming soon to the App Store</em>
+</p>
 
-Lectern is also an experiment in building a real app with AI: the spec, code, tests and CI in this repository were written together with Claude.
+<p align="center">
+  <img src="docs/screenshots/player.png" width="230" alt="The player, with sound waves, the current transcript line and skip controls">
+  <img src="docs/screenshots/clip.png" width="230" alt="Sharing a five-second clip with its transcript">
+  <img src="docs/screenshots/appearance.png" width="230" alt="Themes and app icons">
+</p>
+
+Pick a folder on your iPhone or in iCloud Drive and Lectern turns it into a playlist: each audio file is a chapter. It remembers where you stopped and plays straight on to the next chapter. You can jump back to hear a part again, or pause to record a thought. There are no ads, no accounts and no tracking. Your files stay where they are.
 
 ## Features
 
-**v1 (in progress)**
+**Listening**
+- Folders become playlists, subfolders become sections, and files play in natural order (2 before 10).
+- Skip 15 s or 30 s, change speed from 0.75× to 2×, set a sleep timer, and use AirPlay.
+- Lectern picks up where you left off, also after a call or when headphones come out.
+- Lock screen, Control Center and headphone controls.
+- Chapters stored inside M4B/M4A files show up as jump points.
 
-- Add a folder from your iPhone or iCloud Drive as a playlist; files play as chapters in natural order (2 before 10)
-- Subfolders become sections of the same playlist, and playback runs straight through them
-- Next and previous chapter, auto-advance to the next chapter
-- Skip back 15 s and 30 s, forward 15 s and 30 s
-- Resume where you left off, per playlist
-- Background playback, lock screen, Control Center and headphone controls
-- Playback speed 0.75x to 2x
-- Voice notes: tap the microphone, playback pauses, speak; the note is transcribed on the iPhone and saved in the folder next to its episode
+**Studying**
+- Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode.
+- Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
+- Transcripts: add a `.vtt` or `.srt` file next to an episode to see the line being spoken.
+- Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
 
-**Planned:** transcript anchors to jump between topics, bookmarks, Google Drive and other cloud providers.
+**Your library**
+- Edit any playlist: add files, reorder, rename or hide chapters.
+- Search across playlists and episodes.
+- Listening stats, themes and alternate app icons.
 
-No ads, no accounts, no tracking. Files are read in place and never leave your phone or your iCloud Drive.
+Lectern is free. Some optional extras can be unlocked once, which is the best way to support its development. Playback, notes and bookmarks always stay open to everyone.
 
-## Requirements
+## Adding your audio
 
-- Mac with Xcode 26 or later
-- iPhone on iOS 26 or later
-- [Homebrew](https://brew.sh) for XcodeGen
+1. Tap **+** and choose a folder in Files (On My iPhone or iCloud Drive), or a single audio file.
+2. Optionally, add these files to the folder:
 
-## Getting started
+| File | What it does |
+| --- | --- |
+| `Episode.vtt` or `Episode.srt` | Timed transcript, shown in the player and added to shared clips |
+| `Episode.notes.md` | Your voice notes and bookmarks, written by Lectern |
+| `cover.jpg` or `cover.png` | Artwork for the lock screen, one per folder |
+
+Supported audio: mp3, m4a, m4b, aac, wav, aiff, caf, flac, alac, amr, ac3, and the audio in mp4 and mov files.
+
+## Build it yourself
+
+You need a Mac with Xcode 26, an iPhone on iOS 26 and [Homebrew](https://brew.sh).
 
 ```sh
 git clone https://github.com/Beovulfo/lectern.git
@@ -40,47 +63,31 @@ make setup   # installs XcodeGen and SwiftLint
 make open    # generates the Xcode project and opens it
 ```
 
-In Xcode, select the **Lectern** target, open **Signing & Capabilities**, choose your team, connect your iPhone and press Run. With a free Apple account the app must be reinstalled every 7 days.
-
-The `.xcodeproj` is generated from [`project.yml`](project.yml) and not committed, so the project file never causes merge conflicts. Run `make project` after adding or removing files.
-
-## Project layout
-
-```
-App/                      iOS app target (SwiftUI)
-  Features/Library/       playlist list, folder picker
-  Features/Player/        player screen, chapter list
-  Models/                 SwiftData models
-  Services/               playback, lock screen, folder access
-Packages/PlayerCore/      platform-independent logic + unit tests
-docs/                     architecture and roadmap
-Design/                   logo source and colours
-project.yml               XcodeGen project definition
-```
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the parts fit together.
-
-## Tests
+In Xcode, choose your team under **Signing & Capabilities** and press Run. The Xcode project is generated from [`project.yml`](project.yml) and isn't committed, so run `make project` after adding or removing files.
 
 ```sh
-make test
+make test    # core logic tests
+make lint    # SwiftLint
 ```
 
-CI on GitHub Actions runs on every push and pull request: SwiftLint, the core logic tests, and the UI tests, which launch the app in an iPhone simulator with a generated sample folder and play through it.
+CI runs lint, the core tests and an app build on every pull request. The UI tests, which play a generated sample folder in the simulator, run after each merge to `main`.
 
-To run the UI tests locally, press Cmd-U in Xcode.
+## How it's built
 
-## Versioning
+SwiftUI, AVFoundation and SwiftData, with no third-party dependencies. The playback logic lives in a separate Swift package, `PlayerCore`, so it can be tested on its own.
 
-Lectern uses [semantic versioning](https://semver.org/); every change is listed in [CHANGELOG.md](CHANGELOG.md).
+```
+App/                  iOS app (SwiftUI): Features/, Services/, Models/
+Packages/PlayerCore/  platform-independent logic and its tests
+UITests/              end-to-end tests in the simulator
+Design/               logo and design notes
+project.yml           XcodeGen project definition
+```
 
-To release:
-1. Move the entries under **Unreleased** in the changelog into a new version section.
-2. In `project.yml`, set `MARKETING_VERSION` to that version and increase `CURRENT_PROJECT_VERSION` (the build number) by one.
-3. Merge, then tag the merge commit `vX.Y.Z` and publish a GitHub release with the changelog section.
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md), with [semantic versioning](https://semver.org/).
 
-The library screen shows the running version, for example "Lectern 0.2.0 (2)".
+Lectern is also an experiment in building a real app with AI. The spec, code, tests and CI here were written together with Claude.
 
 ## License
 
-Not chosen yet. Until a license is added, all rights are reserved.
+No license yet. All rights reserved.
