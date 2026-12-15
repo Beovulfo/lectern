@@ -27,7 +27,8 @@ struct TranscriptLinesView: View {
             .foregroundStyle(color)
             .lineLimit(limit)
             .frame(maxWidth: .infinity)
-            .transition(.opacity)
+            // The old line goes at once and the new one rises in, so two lines never overlap.
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .identity))
             .id(index)
     }
 }

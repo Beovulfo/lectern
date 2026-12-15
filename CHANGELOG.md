@@ -4,6 +4,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+- In the transcript view, the old and new lines no longer overlap while they change: the new line fades in on its own (#60).
+
 ## [0.4.1] - 2026-12-15
 
 ### Changed
