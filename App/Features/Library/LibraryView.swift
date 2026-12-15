@@ -54,6 +54,11 @@ struct LibraryView: View {
             .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
                 addFolder(result)
             }
+            .task {
+                if UITestSupport.isActive, playlists.isEmpty, let record = UITestSupport.makeSamplePlaylist() {
+                    modelContext.insert(record)
+                }
+            }
             .navigationDestination(item: $openPlaylist) { playlist in
                 PlayerView(playlist: playlist)
             }

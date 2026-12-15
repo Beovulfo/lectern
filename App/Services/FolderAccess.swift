@@ -13,8 +13,9 @@ enum FolderAccess {
 
     /// Creates a bookmark for a folder picked in the Files picker.
     static func makeBookmark(for url: URL) throws -> Data {
-        guard url.startAccessingSecurityScopedResource() else { throw AccessError.permissionDenied }
-        defer { url.stopAccessingSecurityScopedResource() }
+        // Folders inside the app's own container need no security scope, so a false result is fine.
+        let didStart = url.startAccessingSecurityScopedResource()
+        defer { if didStart { url.stopAccessingSecurityScopedResource() } }
         return try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
     }
 
@@ -22,7 +23,8 @@ enum FolderAccess {
     static func openFolder(bookmark: Data) throws -> URL {
         var isStale = false
         let url = try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale)
-        guard url.startAccessingSecurityScopedResource() else { throw AccessError.permissionDenied }
+        _ = url.startAccessingSecurityScopedResource()
+        guard (try? url.checkResourceIsReachable()) == true else { throw AccessError.permissionDenied }
         return url
     }
 

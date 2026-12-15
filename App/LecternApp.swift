@@ -20,6 +20,6 @@ struct LecternApp: App {
                     }
                 }
         }
-        .modelContainer(for: PlaylistRecord.self)
+        .modelContainer(for: PlaylistRecord.self, inMemory: UITestSupport.isActive)
     }
 }

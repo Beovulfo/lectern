@@ -34,7 +34,8 @@ public struct VoiceNoteEntry: Identifiable, Equatable, Sendable {
 ///     # Notes: 03 Memory
 ///
 ///     ## 15 Dec 2026, 09:31 · at 12:34
-///     <!-- lectern-note {"id":"…","created":"2026-12-15T09:31:02Z","position":754.2,"duration":8.1,"audio":"Lectern Notes/….m4a"} -->
+///     <!-- lectern-note {"audio":"Lectern Notes/….m4a","created":"2026-12-15T09:31:02Z",
+///          "duration":8.1,"id":"…","position":754.2} -->   (on one line in the file)
 ///     Ask about the forgetting curve.
 public enum NotesDocument {
     /// Recordings live in this subfolder of the playlist folder. It is never scanned for chapters.

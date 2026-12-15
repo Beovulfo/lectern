@@ -2,6 +2,7 @@ included:
   - App
   - Packages/PlayerCore/Sources
   - Packages/PlayerCore/Tests
+  - UITests
 line_length:
   warning: 130
   error: 160
