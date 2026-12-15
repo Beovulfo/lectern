@@ -76,4 +76,13 @@ struct NotesDocumentTests {
         let chapters = ChapterList.make(fromRelativePaths: ["01.mp3", "Lectern Notes/x.m4a", "01.notes.md"])
         #expect(chapters.map(\.id) == ["01.mp3"])
     }
+
+    @Test func bookmarksRoundTripWithoutARecording() {
+        let mark = VoiceNoteEntry.bookmark(at: 90, createdAt: date)
+        let file = NotesDocument.appending(mark, to: nil, chapterTitle: "01 Intro")
+        #expect(file.contains("_Bookmark._"))
+        let parsed = NotesDocument.parse(file)
+        #expect(parsed == [mark])
+        #expect(parsed.first?.isBookmark == true)
+    }
 }

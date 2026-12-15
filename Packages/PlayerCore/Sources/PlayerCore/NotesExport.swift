@@ -33,6 +33,7 @@ public enum NotesExport {
 
     private static func body(of note: VoiceNoteEntry) -> String {
         if let text = note.text, !text.isEmpty { return text }
+        if note.isBookmark { return "_(bookmark: I marked this moment)_" }
         return note.isTranscribing ? "_(still being transcribed)_" : "_(voice note without a transcript)_"
     }
 
