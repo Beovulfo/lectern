@@ -1,3 +1,4 @@
+import SwiftData
 import PlayerCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -14,6 +15,7 @@ struct PlaylistEditView: View {
 
     @Environment(AudioPlayer.self) private var player
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     let playlist: PlaylistRecord
     let onSave: (Result) -> Void
@@ -201,6 +203,8 @@ struct PlaylistEditView: View {
         if keepDownloaded, let folder {
             for chapter in episodes { FolderAccess.prefetch(folder.appending(path: chapter.relativePath)) }
         }
+        // Saved now rather than at the next autosave, so edits survive the app being closed right away.
+        try? modelContext.save()
         onSave(Result(previousName: previousName, keptCurrentEpisode: kept != nil))
         dismiss()
     }
