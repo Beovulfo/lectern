@@ -172,6 +172,19 @@ struct LibraryView: View {
     private func add(_ picked: URL) {
         do {
             let isFolder = picked.hasDirectoryPath
+            if isFolder {
+                // The same folder picked again: open its playlist instead of listing it twice.
+                if let existing = playlists.first(where: { Self.path(of: $0.bookmarkData) == picked.standardizedFileURL.path }) {
+                    open(existing)
+                    return
+                }
+                let didStart = picked.startAccessingSecurityScopedResource()
+                defer { if didStart { picked.stopAccessingSecurityScopedResource() } }
+                if try FolderAccess.chapters(in: picked).isEmpty {
+                    errorMessage = "“\(picked.lastPathComponent)” has no audio files. Pick a folder with MP3, M4A or other audio."
+                    return
+                }
+            }
             let url = isFolder ? picked : try AudioFileImport.importFile(at: picked)
             let bookmark = try FolderAccess.makeBookmark(for: url)
             let name = isFolder ? url.lastPathComponent : picked.deletingPathExtension().lastPathComponent
@@ -182,6 +195,12 @@ struct LibraryView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Where a saved folder bookmark points, without starting access to it.
+    private static func path(of bookmark: Data) -> String? {
+        var isStale = false
+        return (try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale))?.standardizedFileURL.path
     }
 
     private func open(_ playlist: PlaylistRecord) {
