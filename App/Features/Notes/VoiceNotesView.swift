@@ -11,11 +11,24 @@ struct VoiceNotesView: View {
     @State private var notePlayer: AVAudioPlayer?
     @State private var playingNoteID: String?
     @State private var clipNote: NotesStore.Note?
+    @State private var onlyBookmarks = false
+
+    private var shownNotes: [NotesStore.Note] {
+        onlyBookmarks ? store.notes.filter(\.entry.isBookmark) : store.notes
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(store.notes) { note in
+                Picker("Show", selection: $onlyBookmarks) {
+                    Text("All").tag(false)
+                    Text("Bookmarks").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                ForEach(shownNotes) { note in
                     row(note)
                         .listRowBackground(Theme.panel)
                         .contextMenu {
@@ -23,17 +36,17 @@ struct VoiceNotesView: View {
                         }
                 }
                 .onDelete { offsets in
-                    let current = store.notes
+                    let current = shownNotes
                     for index in offsets { delete(current[index]) }
                 }
             }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
             .overlay {
-                if store.notes.isEmpty {
+                if shownNotes.isEmpty {
                     ContentUnavailableView(
-                        "No notes yet",
-                        systemImage: "mic",
+                        onlyBookmarks ? "No bookmarks yet" : "No notes yet",
+                        systemImage: onlyBookmarks ? "bookmark" : "mic",
                         description: Text(
                             "Tap the microphone while listening to record a thought, or the bookmark to mark a moment. "
                                 + "Notes are saved in the playlist folder, next to each episode."
@@ -61,7 +74,7 @@ struct VoiceNotesView: View {
             }
             .onDisappear { notePlayer?.stop() }
             .sheet(item: $clipNote) { note in
-                ExtrasGate {
+                ExtrasGate(extra: .clips) {
                     ShareClipFromNoteView(chapterID: note.chapterID, position: note.entry.position)
                 }
             }
@@ -104,10 +117,15 @@ struct VoiceNotesView: View {
             .accessibilityHint("Jumps to this moment in the episode")
 
             if note.entry.isBookmark {
-                Image(systemName: "bookmark.fill")
-                    .font(.title3)
-                    .foregroundStyle(Theme.accent)
-                    .accessibilityHidden(true)
+                Button {
+                    delete(note)
+                } label: {
+                    Image(systemName: "bookmark.slash")
+                        .font(.title3)
+                        .foregroundStyle(Theme.inkSubtle)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Remove bookmark")
             } else {
                 playButton(note)
             }

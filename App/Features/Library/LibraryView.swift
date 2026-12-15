@@ -1,3 +1,4 @@
+import PlayerCore
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -11,30 +12,45 @@ struct LibraryView: View {
 
     @State private var isPickingFolder = false
     @State private var openPlaylist: PlaylistRecord?
+    @State private var editingPlaylist: PlaylistRecord?
+    @State private var searchText = ""
+    @State private var showsStats = false
+    @State private var showsAppearance = false
+    @State private var didRestore = false
     @State private var errorMessage: String?
+    @State private var pendingDelete: PlaylistRecord?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(playlists) { playlist in
-                    Button {
-                        open(playlist)
-                    } label: {
-                        PlaylistCard(playlist: playlist)
+                Section {
+                    ForEach(playlists) { playlist in
+                        Button {
+                            open(playlist)
+                        } label: {
+                            PlaylistCard(playlist: playlist)
+                        }
+                        .listRowBackground(Theme.panel)
+                        .contextMenu {
+                            Button("Edit playlist", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
+                        }
+                        .swipeActions(edge: .leading) {
+                            Button("Edit", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
+                                .tint(Theme.hairline)
+                        }
                     }
-                    .listRowBackground(Theme.panel)
-                }
-                .onDelete(perform: delete)
-
-                if !playlists.isEmpty {
-                    Text(AppVersion.displayString)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(Theme.inkSubtle)
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                    .onDelete(perform: delete)
+                } footer: {
+                    if !playlists.isEmpty {
+                        Text(AppVersion.displayString)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(Theme.inkSubtle)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 12)
+                            .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -42,15 +58,31 @@ struct LibraryView: View {
             .overlay {
                 if playlists.isEmpty {
                     ContentUnavailableView {
-                        Label("No playlists yet", systemImage: "folder.badge.plus")
+                        Label("Welcome to Lectern", systemImage: "folder.badge.plus")
                     } description: {
-                        Text("Add a folder of audio files from your iPhone or iCloud Drive. Each file becomes a chapter.")
+                        Text("""
+                        Add a folder of lectures or an audiobook from your iPhone or iCloud Drive: \
+                        each file becomes a chapter. A single audio file works too, or open one \
+                        in Lectern from Files or Mail.
+
+                        While you listen, tap the mic to record a note or the bookmark to mark a moment.
+                        """)
                     } actions: {
-                        Button("Add folder") { isPickingFolder = true }
+                        Button("Add folder or file") { isPickingFolder = true }
                             .buttonStyle(.borderedProminent)
+                            .foregroundStyle(Theme.canvas)
                     }
                 }
             }
+            .overlay {
+                if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
+                    LibrarySearchResults(query: searchText, playlists: playlists, openPlaylist: open) { playlist, id in
+                        open(playlist)
+                        _ = player.jump(toChapterID: id, at: 0)
+                    }
+                }
+            }
+            .searchable(text: $searchText, prompt: "Playlists and episodes")
             .safeAreaInset(edge: .bottom) {
                 if let playing = nowPlayingRecord {
                     MiniPlayer { open(playing) }
@@ -59,18 +91,29 @@ struct LibraryView: View {
                 }
             }
             .navigationTitle("Playlists")
+            .confirmationDialog("Remove \(pendingDelete?.name ?? "playlist")?", isPresented: Binding(
+                get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
+            ), titleVisibility: .visible) {
+                Button("Remove from Lectern", role: .destructive) {
+                    if let pendingDelete { modelContext.delete(pendingDelete) }
+                    try? modelContext.save()
+                    pendingDelete = nil
+                }
+            } message: {
+                Text("Your progress in it is lost. The audio files and notes stay where they are.")
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink { ExtrasGate { AppearanceView() } } label: {
-                        Label("Appearance", systemImage: "paintpalette")
-                    }
+                    Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink { ExtrasGate { StatsView() } } label: { Label("Stats", systemImage: "chart.bar") }
+                    // Plain buttons and navigationDestination: a NavigationLink in the toolbar
+                    // sometimes ignores taps next to navigationDestination(item:).
+                    Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
                     Button("Add folder", systemImage: "plus") { isPickingFolder = true }
                 }
             }
-            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
+            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent]) { result in
                 addFolder(result)
             }
             .task {
@@ -79,11 +122,14 @@ struct LibraryView: View {
                 }
                 // Back where you were: if iOS closed the app while the player was open, reopen it
                 // on the last playlist, paused at the saved chapter and position.
-                if !UITestSupport.isActive, playerWasOpen, openPlaylist == nil,
+                // Only at launch: .task runs again each time the list reappears, and reopening
+                // during the pop back from the player left the navigation stuck.
+                if !UITestSupport.isActive, !didRestore, playerWasOpen, openPlaylist == nil,
                    let last = playlists.filter({ $0.lastPlayedAt != nil })
                        .max(by: { ($0.lastPlayedAt ?? .distantPast) < ($1.lastPlayedAt ?? .distantPast) }) {
                     open(last)
                 }
+                didRestore = true
             }
             .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
                 // The note shortcut: open the playlist last listened to; the player starts the note.
@@ -91,6 +137,17 @@ struct LibraryView: View {
                 let recent = nowPlayingRecord
                     ?? playlists.max { ($0.lastPlayedAt ?? $0.addedAt) < ($1.lastPlayedAt ?? $1.addedAt) }
                 if let recent { open(recent) } else { QuickActions.shared.recordNoteRequested = false }
+            }
+            // "Open in Lectern" from Files, Mail or the share sheet.
+            .onOpenURL { url in
+                guard url.isFileURL else { return }
+                add(url)
+                if url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
+            }
+            .navigationDestination(isPresented: $showsStats) { ExtrasGate(extra: .stats) { StatsView() } }
+            .navigationDestination(isPresented: $showsAppearance) { ExtrasGate(extra: .themes) { AppearanceView() } }
+            .sheet(item: $editingPlaylist) { playlist in
+                PlaylistEditView(playlist: playlist) { reloadIfLoaded(playlist, edit: $0) }
             }
             .navigationDestination(item: $openPlaylist) { playlist in
                 PlayerView(playlist: playlist)
@@ -105,9 +162,20 @@ struct LibraryView: View {
 
     private func addFolder(_ result: Result<URL, Error>) {
         do {
-            let url = try result.get()
+            add(try result.get())
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Adds a folder in place, or copies a single audio file in as a one-episode playlist.
+    private func add(_ picked: URL) {
+        do {
+            let isFolder = picked.hasDirectoryPath
+            let url = isFolder ? picked : try AudioFileImport.importFile(at: picked)
             let bookmark = try FolderAccess.makeBookmark(for: url)
-            let record = PlaylistRecord(name: url.lastPathComponent, bookmarkData: bookmark)
+            let name = isFolder ? url.lastPathComponent : picked.deletingPathExtension().lastPathComponent
+            let record = PlaylistRecord(name: name, bookmarkData: bookmark)
             modelContext.insert(record)
             try? modelContext.save()  // write now: iOS may close the app before SwiftData autosaves
             open(record)
@@ -119,15 +187,38 @@ struct LibraryView: View {
     private func open(_ playlist: PlaylistRecord) {
         do {
             if player.playlistName != playlist.name || player.chapters.isEmpty {
-                let folder = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
-                let chapters = try FolderAccess.chapters(in: folder)
-                player.load(name: playlist.name, folder: folder, chapters: chapters,
-                            startIndex: playlist.currentChapterIndex,
-                            position: playlist.positionSeconds)
-                notes.load(folder: folder, chapters: chapters.map(\.chapter))
+                try load(playlist, at: playlist.currentChapterIndex, position: playlist.positionSeconds)
             }
             playlist.chapterCount = player.chapters.count
             openPlaylist = playlist
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Reads the playlist's folder, applies its own order and removals, and loads it paused.
+    private func load(_ playlist: PlaylistRecord, at index: Int, position: TimeInterval) throws {
+        let folder = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
+        let all = try FolderAccess.chapters(in: folder)
+        let urls = Dictionary(all.map { ($0.chapter.id, $0.url) }, uniquingKeysWith: { first, _ in first })
+        let chapters = PlaylistArrangement.arranged(all.map(\.chapter), order: playlist.chapterOrder,
+                                                    hidden: playlist.hiddenChapters)
+            .compactMap { chapter in urls[chapter.id].map { (chapter: chapter, url: $0) } }
+        player.load(name: playlist.name, folder: folder, chapters: chapters,
+                    startIndex: min(index, max(chapters.count - 1, 0)), position: position)
+        notes.load(folder: folder, chapters: chapters.map(\.chapter))
+    }
+
+    /// After an edit, picks up the new episodes, order and name in the player. The editor has
+    /// already pointed `currentChapterIndex` at the same episode when it is still there.
+    private func reloadIfLoaded(_ playlist: PlaylistRecord, edit: PlaylistEditView.Result) {
+        guard !player.chapters.isEmpty, player.playlistName == edit.previousName else { return }
+        let wasPlaying = player.isPlaying
+        do {
+            try load(playlist, at: playlist.currentChapterIndex,
+                     position: edit.keptCurrentEpisode ? player.currentTime : 0)
+            if wasPlaying { player.play() }
+            playlist.chapterCount = player.chapters.count
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -139,9 +230,9 @@ struct LibraryView: View {
         return playlists.first { $0.name == player.playlistName }
     }
 
+    /// Swipe to delete asks first: the playlist's place and progress go, the files stay.
     private func delete(at offsets: IndexSet) {
-        for index in offsets { modelContext.delete(playlists[index]) }
-        try? modelContext.save()
+        pendingDelete = offsets.first.map { playlists[$0] }
     }
 }
 
@@ -165,6 +256,7 @@ private struct PlaylistCard: View {
                         .accessibilityLabel("\(playlist.finishedChapterIDs.count) of \(playlist.chapterCount) finished")
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
@@ -176,6 +268,7 @@ private struct PlaylistCard: View {
 
     /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
     private var caption: String {
+        if playlist.chapterCount == 1 { return "Single episode" }
         var text = "Chapter \(playlist.currentChapterIndex + 1)"
         if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
         if let section = playlist.currentSectionTitle { text += " · \(section)" }

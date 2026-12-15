@@ -28,7 +28,7 @@ public enum NotesExport {
                 text += body(of: note) + "\n"
             }
         }
-        return text
+        return text + "\n---\n_\(ShareCredit.line)_\n"
     }
 
     private static func body(of note: VoiceNoteEntry) -> String {

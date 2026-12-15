@@ -1,14 +1,16 @@
+import PlayerCore
 import SwiftUI
 
 /// Shows `content` when extras are available, otherwise a short card that opens the unlock.
-/// While `Features.extrasNeedUnlock` is off this always shows `content`.
+/// While `extra` isn't in `Features.needingUnlock` this always shows `content`.
 struct ExtrasGate<Content: View>: View {
     @Environment(ExtrasStore.self) private var extras
+    let extra: Extra
     @ViewBuilder var content: () -> Content
     @State private var isShowingUnlock = false
 
     var body: some View {
-        if extras.hasExtras {
+        if extras.has(extra) {
             content()
         } else {
             ContentUnavailableView {
@@ -18,6 +20,7 @@ struct ExtrasGate<Content: View>: View {
             } actions: {
                 Button("See Extras") { isShowingUnlock = true }
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(Theme.canvas)
             }
             .sheet(isPresented: $isShowingUnlock) { UnlockView() }
         }
@@ -61,6 +64,7 @@ struct UnlockView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(Theme.canvas)
                 .controlSize(.large)
                 .disabled(extras.product == nil || extras.isWorking)
                 Button("Restore purchase") {

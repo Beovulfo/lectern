@@ -4,6 +4,36 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Added
+- Sleep timer: stop after a set time or at the end of the chapter, with the countdown under the scrub bar (#17).
+- AirPlay button in the player, for HomePod, Apple TV, AirPlay speakers and Bluetooth (#21).
+- Bookmarks: one tap, or from Siri, Shortcuts and the Action button, marks the moment without recording. Bookmarks and notes show as ticks on the scrub bar, the player jumps to the previous or next bookmark, and the notes list can show bookmarks only and remove them (#20, #26).
+- Live sound waves and the transcript line replace the static logo in the player (#27).
+- Share a clip: trim a moment, add its transcript and a note, and send it as audio. Clips can also start from a note (#16, #23, #24).
+- Listening stats: minutes over the last 7 days, day streak, chapters done and time per playlist (#14).
+- Themes (Midnight, Black, Mediterranean, Forest) and alternate app icons (#18).
+- Where each playlist was left off can sync between devices through iCloud; it stays off until the iCloud capability is set up (#19).
+- Add a single audio file as a one-episode playlist, and open audio from Files, Mail or the share sheet in Lectern. Formats are detected by type: mp3, m4a, m4b, aac, wav, aiff, caf, flac, alac, amr, ac3 and the audio in mp4 and mov files (#28).
+- Lectern reopens on the player where you left off (#13).
+- Edit a playlist: add audio files, reorder, remove and rename chapters (#29).
+- Search playlists and episodes from the library (#41).
+- Chapters stored inside an M4B or M4A file show in the chapter list under "In this episode"; tap one to jump there (#43).
+- Each extra can be marked as needing the one-time unlock in one list; all are open for now (#42).
+
+### Changed
+- Playback speed is remembered, playback pauses when headphones are unplugged, resumes after a call, and rewinds a few seconds after a long pause (#31).
+- Shared clips keep their note and transcript: the text is copied for pasting with the audio, or burnt into an optional video. First and last 5 seconds preview buttons replace "listen from the start" (#32).
+- Shared clips and notes end with a "Shared with Lectern" line, and clip files carry the name (#44).
+- Cleaner player toolbar without the playlist title, the playlist name under the chapter title, and dark labels on accent buttons for contrast.
+- The AirPlay button follows the theme colour.
+- Removing a playlist asks first, the empty library explains how to start, and the player controls stay readable at the largest text sizes.
+
+### Fixed
+- End of chapter now stops at the end of the chapter instead of playing on (#17).
+- Playlists could not be opened after Lectern reopened on the player (#25).
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
@@ -30,6 +60,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Beovulfo/lectern/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Beovulfo/lectern/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Beovulfo/lectern/releases/tag/v0.1.0

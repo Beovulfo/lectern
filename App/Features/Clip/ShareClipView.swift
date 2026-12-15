@@ -15,6 +15,10 @@ struct ShareClipView: View {
     @State private var shareItems: [Any]?
     @State private var errorMessage: String?
     @State private var includeTranscript = true
+    /// Optional: a video keeps the note and transcript visible in apps that drop text sent with audio.
+    @AppStorage("clipAsVideo") private var asVideo = false
+    @State private var copiedText = false
+    @State private var preview = ClipPreview()
     /// Timed lines from the episode's .vtt or .srt file, when it has one.
     @State private var cues: [TranscriptCue]?
     @State private var isTranscribing = false
@@ -48,19 +52,25 @@ struct ShareClipView: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(Theme.inkSubtle)
 
-                    Button {
-                        if player.currentChapter?.id == chapter.id {
-                            player.seek(to: range.start)
-                            player.play()
-                        } else {
-                            _ = player.jump(toChapterID: chapter.id, at: range.start)
-                        }
-                    } label: {
-                        Label("Listen from the start of the clip", systemImage: "play.circle")
+                    HStack(spacing: 12) {
+                        previewButton(.start)
+                        previewButton(.end)
                     }
-                    .foregroundStyle(Theme.inkMuted)
 
                     transcriptSection
+
+                    Picker("Share as", selection: $asVideo) {
+                        Text("Audio").tag(false)
+                        Text("Video with text").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text(asVideo
+                         ? "The note and transcript appear on screen in the video, and are copied too."
+                         : "WhatsApp sends audio without text, so your note and the transcript are copied: "
+                            + "paste them in the chat after the clip.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.inkSubtle)
 
                     TextField("Add a note (optional)", text: $note, axis: .vertical)
                         .lineLimit(2...5)
@@ -73,6 +83,7 @@ struct ShareClipView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onAppear { player.pause() }
+            .onDisappear { preview.stop() }
             .task { cues = loadSidecarCues() }
             .safeAreaInset(edge: .bottom) {
                 Button(action: share) {
@@ -89,9 +100,20 @@ struct ShareClipView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                // Dark text on the accent, like the record button: white is hard to read on yellow or green.
+                .foregroundStyle(Theme.canvas)
                 .disabled(isExporting)
                 .padding(.horizontal, 22)
                 .padding(.bottom, 8)
+                .overlay(alignment: .top) {
+                    if copiedText {
+                        Label("Text copied: paste it in the chat", systemImage: "doc.on.clipboard.fill")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.inkSubtle)
+                            .offset(y: -26)
+                            .transition(.opacity)
+                    }
+                }
             }
             .background { Theme.background }
             .navigationTitle("Share a clip")
@@ -138,11 +160,46 @@ struct ShareClipView: View {
                     note: note, transcript: transcript,
                     episodeTitle: chapter.chapter.displayTitle, range: range
                 )
-                shareItems = [message, url]
+                // Some chat apps keep only the file, so the text also goes on the clipboard.
+                UIPasteboard.general.string = message
+                copiedText = true
+                if asVideo {
+                    let card = ClipCard(
+                        note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+                        transcript: transcript,
+                        episodeTitle: chapter.chapter.displayTitle,
+                        playlistName: player.playlistName,
+                        timeLabel: format(range.start)
+                    )
+                    guard let image = card.image() else { throw ClipVideoMaker.MakeError.cannotWrite }
+                    let video = try await ClipVideoMaker.makeVideo(audio: url, card: image)
+                    shareItems = [video]
+                } else {
+                    shareItems = [url]
+                }
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// "First 5 s" or "Last 5 s": plays that edge of the clip once, then stops. Tap again to stop early.
+    private func previewButton(_ edge: ClipPreview.Edge) -> some View {
+        let playing = preview.playing == edge
+        return Button {
+            if playing {
+                preview.stop()
+            } else {
+                preview.play(edge, of: chapter.url, range: range)
+            }
+        } label: {
+            Label(playing ? "Stop" : (edge == .start ? "First 5 s" : "Last 5 s"),
+                  systemImage: playing ? "stop.fill" : (edge == .start ? "play.fill" : "forward.end.fill"))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(playing ? Theme.accent : Theme.inkMuted)
+        .accessibilityHint(edge == .start ? "Plays the first 5 seconds of the clip" : "Plays the last 5 seconds of the clip")
     }
 
     @ViewBuilder private var transcriptSection: some View {
@@ -197,7 +254,7 @@ struct ClipSharing: ViewModifier {
             }
             .sheet(isPresented: $isPresented) {
                 if let chapter = player.currentChapter {
-                    ExtrasGate {
+                    ExtrasGate(extra: .clips) {
                         ShareClipView(chapter: chapter, position: player.currentTime, episodeLength: player.duration)
                     }
                     .presentationDetents([.large])
