@@ -26,6 +26,8 @@ targets:
       properties:
         CFBundleDisplayName: Lectern
         UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: Lectern records voice notes while you listen.
+        NSSpeechRecognitionUsageDescription: Lectern turns your voice notes into text on your iPhone.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:

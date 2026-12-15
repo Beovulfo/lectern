@@ -1,0 +1,111 @@
+import AVFoundation
+import SwiftUI
+
+/// The playlist's voice notes, newest first. Tap a note to jump to that moment; play it back; swipe to delete.
+struct VoiceNotesView: View {
+    @Environment(AudioPlayer.self) private var player
+    @Environment(NotesStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var notePlayer: AVAudioPlayer?
+    @State private var playingNoteID: String?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(store.notes) { note in
+                    row(note)
+                        .listRowBackground(Theme.panel)
+                }
+                .onDelete { offsets in
+                    let current = store.notes
+                    for index in offsets { delete(current[index]) }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background { Theme.background }
+            .overlay {
+                if store.notes.isEmpty {
+                    ContentUnavailableView(
+                        "No notes yet",
+                        systemImage: "mic",
+                        description: Text("Tap the microphone while listening to record a thought. Notes are saved in the playlist folder, next to each episode.")
+                    )
+                    .foregroundStyle(Theme.inkSubtle)
+                }
+            }
+            .navigationTitle("Notes")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                Button("Done") { dismiss() }
+            }
+            .onDisappear { notePlayer?.stop() }
+        }
+    }
+
+    private func row(_ note: NotesStore.Note) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Button {
+                if player.jump(toChapterID: note.chapterID, at: note.entry.position) { dismiss() }
+            } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text(Duration.seconds(note.entry.position), format: .time(pattern: .minuteSecond))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.accent)
+                        Text(note.chapterTitle)
+                            .foregroundStyle(Theme.inkSubtle)
+                            .lineLimit(1)
+                    }
+                    .font(.footnote.weight(.semibold))
+
+                    if let text = note.entry.text {
+                        Text(text)
+                            .foregroundStyle(Theme.ink)
+                    } else {
+                        Text(note.entry.isTranscribing ? "Transcribing…" : "Voice note")
+                            .italic()
+                            .foregroundStyle(Theme.inkMuted)
+                    }
+
+                    Text(note.entry.createdAt, format: .dateTime.day().month().hour().minute())
+                        .font(.caption)
+                        .foregroundStyle(Theme.inkSubtle)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Jumps to this moment in the episode")
+
+            Button {
+                togglePlayback(note)
+            } label: {
+                Image(systemName: playingNoteID == note.id ? "stop.circle.fill" : "play.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(Theme.accent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(playingNoteID == note.id ? "Stop note" : "Play note")
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func togglePlayback(_ note: NotesStore.Note) {
+        notePlayer?.stop()
+        if playingNoteID == note.id {
+            playingNoteID = nil
+            return
+        }
+        player.pause()
+        notePlayer = store.audioURL(for: note).flatMap { try? AVAudioPlayer(contentsOf: $0) }
+        notePlayer?.play()
+        playingNoteID = notePlayer == nil ? nil : note.id
+    }
+
+    private func delete(_ note: NotesStore.Note) {
+        if playingNoteID == note.id {
+            notePlayer?.stop()
+            playingNoteID = nil
+        }
+        store.delete(note)
+    }
+}

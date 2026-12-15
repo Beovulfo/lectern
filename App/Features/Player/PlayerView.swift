@@ -7,7 +7,12 @@ struct PlayerView: View {
 
     @Environment(AudioPlayer.self) private var player
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(NotesStore.self) private var notes
     @State private var showsChapters = false
+    @State private var showsNotes = false
+    @State private var recorder = VoiceNoteRecorder()
+    @State private var wasPlayingBeforeNote = false
+    @State private var errorMessage: String?
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -79,6 +84,16 @@ struct PlayerView: View {
             HStack {
                 Button("Chapters") { showsChapters = true }
                 Spacer()
+                Button("Record a note", systemImage: "mic.fill") { startNote() }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .foregroundStyle(Theme.canvas)
+                    .frame(width: 48, height: 48)
+                    .background(Circle().fill(Theme.accent))
+                    .disabled(player.currentChapter == nil)
+                Spacer()
+                Button("Notes") { showsNotes = true }
+                    .padding(.trailing, 12)
                 Menu {
                     Picker("Speed", selection: $player.rate) {
                         ForEach(Self.speeds, id: \.self) { Text("\($0, specifier: "%g")x").tag($0) }
@@ -100,6 +115,22 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist)
+        }
+        .sheet(isPresented: $showsNotes) {
+            VoiceNotesView()
+        }
+        .sheet(isPresented: .constant(recorder.isRecording)) {
+            RecordingSheet(
+                recorder: recorder,
+                chapterTitle: player.currentChapter?.chapter.title ?? "",
+                onDone: saveNote,
+                onCancel: cancelNote
+            )
+        }
+        .alert("Voice note", isPresented: .constant(errorMessage != nil)) {
+            Button("OK") { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "")
         }
         .onAppear {
             player.onChapterFinished = { [playlist] id in
@@ -127,6 +158,41 @@ struct PlayerView: View {
         let position = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         guard let section = player.currentChapter?.chapter.sectionTitle else { return position }
         return "\(section) · \(position)"
+    }
+
+    // MARK: Voice notes
+
+    private func startNote() {
+        wasPlayingBeforeNote = player.isPlaying
+        player.pause()
+        Task {
+            do {
+                try await recorder.start()
+            } catch {
+                errorMessage = error.localizedDescription
+                if wasPlayingBeforeNote { player.play() }
+            }
+        }
+    }
+
+    private func saveNote() {
+        defer { resumeAfterNote() }
+        guard let recording = recorder.stop(), let chapter = player.currentChapter?.chapter else { return }
+        do {
+            try notes.add(recordingAt: recording.url, duration: recording.duration,
+                          chapter: chapter, position: player.currentTime)
+        } catch {
+            errorMessage = "The note could not be saved in the folder. \(error.localizedDescription)"
+        }
+    }
+
+    private func cancelNote() {
+        recorder.cancel()
+        resumeAfterNote()
+    }
+
+    private func resumeAfterNote() {
+        if wasPlayingBeforeNote { player.play() }
     }
 
     private func savePosition() {
