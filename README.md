@@ -43,7 +43,7 @@ Then save the episodes into one folder, numbered in order (`01 Basics.m4a`, `02 
 **Studying**
 - Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode.
 - Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
-- Transcripts: add a `.vtt` or `.srt` file next to an episode to see the line being spoken.
+- Transcripts: add a `.vtt` or `.srt` file next to an episode, or tap **Transcribe this episode** to make one on the iPhone. The player then shows the lines being spoken.
 - Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
 
 **Your library**
