@@ -16,6 +16,9 @@ final class EpisodeTranscriber {
     private(set) var progress: Double = 0
     /// Goes up each time a transcript is saved, so views that show one load it again.
     private(set) var savedCount = 0
+    /// Episodes already tried automatically (finished, failed or stopped by the person),
+    /// so automatic transcription never repeats work.
+    private(set) var triedAutomatically: Set<URL> = []
     var errorMessage: String?
 
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -31,10 +34,11 @@ final class EpisodeTranscriber {
         }
     }
 
-    func transcribe(_ audio: URL, duration: TimeInterval) {
+    /// `automatic` runs stay quiet: no alerts, and each episode is tried once.
+    func transcribe(_ audio: URL, duration: TimeInterval, automatic: Bool = false) {
         guard task == nil else { return }
         guard !ProcessInfo.processInfo.isLowPowerModeEnabled else {
-            errorMessage = "Transcribing takes a lot of power, so it waits until Low Power Mode is off."
+            if !automatic { errorMessage = "Transcribing takes a lot of power, so it waits until Low Power Mode is off." }
             return
         }
         working = audio
@@ -47,17 +51,24 @@ final class EpisodeTranscriber {
                 try Task.checkCancellation()
                 try Self.save(TranscriptBuilder.webVTT(TranscriptBuilder.cues(from: words)), nextTo: audio)
                 self?.savedCount += 1
+                if automatic { self?.triedAutomatically.insert(audio) }
             } catch is CancellationError {
-                // Stopped by the person, the background or Low Power Mode: nothing to report.
+                // Stopped by the background or Low Power Mode: tried again when it plays later.
             } catch {
-                self?.errorMessage = (error as? LocalizedError)?.errorDescription ?? "Couldn't transcribe this episode."
+                if automatic {
+                    self?.triedAutomatically.insert(audio)
+                } else {
+                    self?.errorMessage = (error as? LocalizedError)?.errorDescription ?? "Couldn't transcribe this episode."
+                }
             }
             self?.working = nil
             self?.task = nil
         }
     }
 
-    func stop() {
+    /// `byPerson`: the Stop button. That episode then isn't started again automatically.
+    func stop(byPerson: Bool = false) {
+        if byPerson, let working { triedAutomatically.insert(working) }
         task?.cancel()
     }
 

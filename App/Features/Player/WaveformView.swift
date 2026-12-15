@@ -12,6 +12,8 @@ struct WaveformView: View {
     @State private var chunks: [Int: [Float]] = [:]
     @State private var cues: [TranscriptCue] = []
     @State private var timeReported = Date.now
+    @State private var loadedURL: URL?
+    @AppStorage(AutoTranscribeSetting.key) private var autoTranscribe = true
 
     private static let maxBarHeight: CGFloat = 150
 
@@ -25,9 +27,14 @@ struct WaveformView: View {
                 TranscriptLinesView(cues: cues, time: time)
             }
         }
-        .task(id: TranscriptKey(url: url, saved: transcriber.savedCount)) {
-            chunks = [:]
+        .task(id: TranscriptKey(url: url, saved: transcriber.savedCount,
+                                playing: player.isPlaying, lengthKnown: player.duration > 0)) {
+            if url != loadedURL {
+                chunks = [:]
+                loadedURL = url
+            }
             cues = url.map(Self.loadTranscript) ?? []
+            startAutomaticTranscription(of: url)
         }
         .task(id: ChunkRequest(url: cues.isEmpty ? url : nil, chunk: AudioLevels.chunk(for: time))) {
             // No waves to draw while the transcript shows, so nothing is read from the file.
@@ -74,7 +81,7 @@ struct WaveformView: View {
                 Text("Transcribing \(Int(transcriber.progress * 100))%")
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(Theme.inkSubtle)
-                Button("Stop", systemImage: "stop.circle") { transcriber.stop() }
+                Button("Stop", systemImage: "stop.circle") { transcriber.stop(byPerson: true) }
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.inkMuted)
             }
@@ -107,6 +114,23 @@ struct WaveformView: View {
     private struct TranscriptKey: Equatable {
         let url: URL?
         let saved: Int
+        let playing: Bool
+        let lengthKnown: Bool
+    }
+
+    /// Short episodes without a transcript file are transcribed while they play, once.
+    private func startAutomaticTranscription(of url: URL?) {
+        guard let url else { return }
+        let plainText = url.deletingPathExtension().appendingPathExtension("txt")
+        let situation = AutoTranscribe.Situation(
+            enabled: autoTranscribe, isPlaying: player.isPlaying, duration: player.duration,
+            hasTranscript: !cues.isEmpty || FileManager.default.fileExists(atPath: plainText.path),
+            lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled,
+            alreadyTried: transcriber.triedAutomatically.contains(url), busy: transcriber.working != nil
+        )
+        if AutoTranscribe.shouldStart(situation) {
+            transcriber.transcribe(url, duration: player.duration, automatic: true)
+        }
     }
 
     private struct ChunkRequest: Equatable {
