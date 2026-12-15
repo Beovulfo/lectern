@@ -32,7 +32,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ### Fixed
 - End of chapter now stops at the end of the chapter instead of playing on (#17).
 - Playlists could not be opened after Lectern reopened on the player (#25).
-- Sharing a clip as a video always failed; it now writes the picture and the sound in one pass (#32).
+- In the clip trimmer, moving one handle no longer shifts the other: each moves on its own, and dragging the waves moves along the episode (#47).
+- After sending a clip to WhatsApp, one tap opens WhatsApp with the note and transcript ready to send (#47).
 - The stats chart no longer shows labels like 0,05 min after a first short listen (#46).
 
 ## [0.2.0] - 2026-12-15
