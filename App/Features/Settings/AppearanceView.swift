@@ -4,6 +4,7 @@ import UIKit
 /// Pick the app's colour palette and its home screen icon.
 struct AppearanceView: View {
     private let store = PaletteStore.shared
+    @AppStorage(AutoTranscribeSetting.key) private var autoTranscribe = true
     @State private var iconName = UIApplication.shared.alternateIconName
     @State private var errorMessage: String?
 
@@ -38,6 +39,18 @@ struct AppearanceView: View {
                     }
                 }
                 .padding(.vertical, 8)
+            }
+            .listRowBackground(Theme.panel)
+
+            Section {
+                Toggle("Transcribe short episodes", isOn: $autoTranscribe)
+                    .foregroundStyle(Theme.ink)
+                    .tint(Theme.accent)
+            } header: {
+                Text("Transcripts")
+            } footer: {
+                Text("Episodes under 20 minutes without a transcript file are transcribed on this iPhone while "
+                    + "they play, once. Longer ones wait for you to tap Transcribe.")
             }
             .listRowBackground(Theme.panel)
 
