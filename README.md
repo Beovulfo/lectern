@@ -70,6 +70,17 @@ CI on GitHub Actions runs on every push and pull request: SwiftLint, the core lo
 
 To run the UI tests locally, press Cmd-U in Xcode.
 
+## Versioning
+
+Lectern uses [semantic versioning](https://semver.org/); every change is listed in [CHANGELOG.md](CHANGELOG.md).
+
+To release:
+1. Move the entries under **Unreleased** in the changelog into a new version section.
+2. In `project.yml`, set `MARKETING_VERSION` to that version and increase `CURRENT_PROJECT_VERSION` (the build number) by one.
+3. Merge, then tag the merge commit `vX.Y.Z` and publish a GitHub release with the changelog section.
+
+The library screen shows the running version, for example "Lectern 0.2.0 (2)".
+
 ## License
 
 Not chosen yet. Until a license is added, all rights are reserved.

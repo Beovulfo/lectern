@@ -3,7 +3,7 @@ import CoreTransferable
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The playlist's voice notes, newest first. Tap a note to jump to that moment; play it back; swipe to delete.
+/// The playlist's voice notes and bookmarks, newest first. Tap one to jump to that moment; play it back; swipe to delete.
 struct VoiceNotesView: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(NotesStore.self) private var store
@@ -31,7 +31,7 @@ struct VoiceNotesView: View {
                         "No notes yet",
                         systemImage: "mic",
                         description: Text(
-                            "Tap the microphone while listening to record a thought. "
+                            "Tap the microphone while listening to record a thought, or the bookmark to mark a moment. "
                                 + "Notes are saved in the playlist folder, next to each episode."
                         )
                     )
@@ -79,7 +79,7 @@ struct VoiceNotesView: View {
                         Text(text)
                             .foregroundStyle(Theme.ink)
                     } else {
-                        Text(note.entry.isTranscribing ? "Transcribing…" : "Voice note")
+                        Text(note.entry.isBookmark ? "Bookmark" : note.entry.isTranscribing ? "Transcribing…" : "Voice note")
                             .italic()
                             .foregroundStyle(Theme.inkMuted)
                     }
@@ -89,21 +89,33 @@ struct VoiceNotesView: View {
                         .foregroundStyle(Theme.inkSubtle)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint("Jumps to this moment in the episode")
 
-            Button {
-                togglePlayback(note)
-            } label: {
-                Image(systemName: playingNoteID == note.id ? "stop.circle.fill" : "play.circle.fill")
-                    .font(.title2)
+            if note.entry.isBookmark {
+                Image(systemName: "bookmark.fill")
+                    .font(.title3)
                     .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+            } else {
+                playButton(note)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(playingNoteID == note.id ? "Stop note" : "Play note")
         }
         .padding(.vertical, 4)
+    }
+
+    private func playButton(_ note: NotesStore.Note) -> some View {
+        Button {
+            togglePlayback(note)
+        } label: {
+            Image(systemName: playingNoteID == note.id ? "stop.circle.fill" : "play.circle.fill")
+                .font(.title2)
+                .foregroundStyle(Theme.accent)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(playingNoteID == note.id ? "Stop note" : "Play note")
     }
 
     private func togglePlayback(_ note: NotesStore.Note) {
