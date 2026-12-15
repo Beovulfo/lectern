@@ -57,6 +57,15 @@ final class NotesStore {
         }
     }
 
+    /// Marks the moment in the episode's notes file, without pausing or recording.
+    func addBookmark(chapter: Chapter, position: TimeInterval) throws {
+        let entry = VoiceNoteEntry.bookmark(at: position)
+        try updateFile(forChapterPath: chapter.relativePath) {
+            NotesDocument.appending(entry, to: $0, chapterTitle: chapter.title)
+        }
+        notes.insert(Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: entry), at: 0)
+    }
+
     /// Removes a note from its episode's file and deletes its recording. Other notes stay.
     func delete(_ note: Note) {
         try? updateFile(forChapterPath: note.chapterID) {
@@ -73,7 +82,7 @@ final class NotesStore {
     }
 
     func audioURL(for note: Note) -> URL? {
-        folder?.appending(path: note.entry.audioPath)
+        note.entry.isBookmark ? nil : folder?.appending(path: note.entry.audioPath)
     }
 
     private func setTranscript(_ transcript: String?, noteID: String, chapterPath: String) {

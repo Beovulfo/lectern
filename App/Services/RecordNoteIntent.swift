@@ -18,6 +18,21 @@ struct RecordNoteIntent: AppIntent {
     }
 }
 
+/// "Bookmark this moment": marks the current spot in the episode without pausing, also from the lock screen.
+struct BookmarkIntent: AppIntent {
+    static let title: LocalizedStringResource = "Bookmark this moment"
+    static let description = IntentDescription("Marks the current moment of the episode in your notes.")
+    static let supportedModes: IntentModes = .background
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let addBookmark = QuickActions.shared.addBookmark, addBookmark() else {
+            return .result(dialog: "Open a playlist in Lectern first.")
+        }
+        return .result(dialog: "Bookmarked.")
+    }
+}
+
 struct LecternShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
@@ -25,6 +40,12 @@ struct LecternShortcuts: AppShortcutsProvider {
             phrases: ["Record a note in \(.applicationName)", "New \(.applicationName) note"],
             shortTitle: "Voice note",
             systemImageName: "mic.fill"
+        )
+        AppShortcut(
+            intent: BookmarkIntent(),
+            phrases: ["Bookmark this in \(.applicationName)", "\(.applicationName) bookmark"],
+            shortTitle: "Bookmark",
+            systemImageName: "bookmark.fill"
         )
     }
 }
@@ -35,4 +56,6 @@ struct LecternShortcuts: AppShortcutsProvider {
 final class QuickActions {
     static let shared = QuickActions()
     var recordNoteRequested = false
+    /// Set by the open player: bookmarks the current moment, false when nothing is playing.
+    @ObservationIgnored var addBookmark: (() -> Bool)?
 }

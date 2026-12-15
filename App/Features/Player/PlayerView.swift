@@ -7,13 +7,15 @@ struct PlayerView: View {
 
     @Environment(AudioPlayer.self) private var player
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @Environment(NotesStore.self) private var notes
     @State private var showsChapters = false
     @State private var showsNotes = false
-    @State private var showsClip = false
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
+    @AppStorage("playerWasOpen") private var playerWasOpen = false
+    @State private var bookmarkCount = 0
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -80,13 +82,23 @@ struct PlayerView: View {
                 Button { showsChapters = true } label: {
                     Label("Chapters", systemImage: "list.bullet").frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Button("Record a note", systemImage: "mic.fill") { startNote() }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .foregroundStyle(Theme.canvas)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(Theme.accent))
-                    .disabled(player.currentChapter == nil)
+                HStack(spacing: 14) {
+                    Color.clear.frame(width: 40, height: 40)
+                    Button("Record a note", systemImage: "mic.fill") { startNote() }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .foregroundStyle(Theme.canvas)
+                        .frame(width: 48, height: 48)
+                        .background(Circle().fill(Theme.accent))
+                    Button("Bookmark this moment", systemImage: "bookmark") { _ = addBookmark() }
+                        .labelStyle(.iconOnly)
+                        .symbolEffect(.bounce, value: bookmarkCount)
+                        .sensoryFeedback(.success, trigger: bookmarkCount)
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().strokeBorder(Theme.hairline))
+                }
+                .disabled(player.currentChapter == nil)
                 Button { showsNotes = true } label: {
                     Label("Notes", systemImage: "text.bubble").frame(maxWidth: .infinity, alignment: .trailing)
                 }
@@ -101,10 +113,25 @@ struct PlayerView: View {
         .navigationTitle(playlist.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .clipSharing()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Share a clip", systemImage: "waveform.badge.plus") { showsClip = true }
-                    .disabled(player.currentChapter == nil)
+                AirPlayButton()
+                    .frame(width: 30, height: 30)
+                    .accessibilityLabel("AirPlay")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Sleep timer", selection: Binding(get: { player.sleepTimer },
+                                                             set: { player.setSleepTimer($0) })) {
+                        Text("Off").tag(SleepTimer?.none)
+                        ForEach(SleepTimer.presets, id: \.self) { Text($0.label).tag(SleepTimer?.some($0)) }
+                    }
+                } label: {
+                    Image(systemName: player.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
+                }
+                .accessibilityLabel("Sleep timer")
+                .accessibilityValue(player.sleepTimer?.label ?? "Off")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -119,14 +146,6 @@ struct PlayerView: View {
         }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist)
-        }
-        .sheet(isPresented: $showsClip) {
-            if let chapter = player.currentChapter {
-                ExtrasGate {
-                    ShareClipView(chapter: chapter, position: player.currentTime, episodeLength: player.duration)
-                }
-                .presentationDetents([.large])
-            }
         }
         .sheet(isPresented: $showsNotes) {
             VoiceNotesView()
@@ -145,6 +164,8 @@ struct PlayerView: View {
             Text(errorMessage ?? "")
         }
         .onAppear {
+            playerWasOpen = true
+            QuickActions.shared.addBookmark = { addBookmark() }
             player.onChapterFinished = { [playlist] id in
                 if !playlist.finishedChapterIDs.contains(id) { playlist.finishedChapterIDs.append(id) }
             }
@@ -156,8 +177,14 @@ struct PlayerView: View {
         }
         .onChange(of: player.navigator.currentIndex) { savePosition() }
         .onChange(of: player.isPlaying) { savePosition() }
+        // Also every 30 s of listening, in case iOS ends the app while it plays in the background.
+        .onChange(of: Int(player.currentTime) / 30) { savePosition() }
         .onChange(of: scenePhase) { savePosition() }
-        .onDisappear { savePosition() }
+        .onDisappear {
+            playerWasOpen = false
+            savePosition()
+            QuickActions.shared.addBookmark = nil
+        }
     }
 
     private func titleBlock(title: String) -> some View {
@@ -211,6 +238,19 @@ struct PlayerView: View {
         }
     }
 
+    /// Adds a bookmark at the current moment; playback carries on.
+    private func addBookmark() -> Bool {
+        guard let chapter = player.currentChapter?.chapter else { return false }
+        do {
+            try notes.addBookmark(chapter: chapter, position: player.currentTime)
+            bookmarkCount += 1
+            return true
+        } catch {
+            errorMessage = "The bookmark could not be saved in the folder. \(error.localizedDescription)"
+            return false
+        }
+    }
+
     private func saveNote() {
         defer { resumeAfterNote() }
         guard let recording = recorder.stop(), let chapter = player.currentChapter?.chapter else { return }
@@ -237,6 +277,8 @@ struct PlayerView: View {
         playlist.lastPlayedAt = .now
         playlist.chapterCount = player.chapters.count
         playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
+        // Write now: when iOS closes the app in the background there is no later chance to save.
+        try? modelContext.save()
     }
 }
 
@@ -263,6 +305,19 @@ private struct ProgressSlider: View {
             HStack {
                 Text(Duration.seconds(scrubPosition ?? player.currentTime), format: .time(pattern: .minuteSecond))
                 Spacer()
+                if let left = player.sleepTimeLeft {
+                    // Sleep timer countdown, centred between the elapsed and remaining times.
+                    Label {
+                        Text(player.sleepTimer == .endOfChapter
+                             ? "End of chapter"
+                             : Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
+                    } icon: {
+                        Image(systemName: "moon.zzz.fill")
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityLabel("Sleep timer")
+                    Spacer()
+                }
                 HStack(spacing: 0) {
                     Text(verbatim: "-")
                     Text(

@@ -8,8 +8,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    # Release version (semantic versioning) and build number. See "Versioning" in README.md.
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
 packages:
   PlayerCore:
     path: Packages/PlayerCore
@@ -25,6 +26,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Lectern
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: Lectern records voice notes while you listen.
         NSSpeechRecognitionUsageDescription: Lectern turns your voice notes into text on your iPhone.
