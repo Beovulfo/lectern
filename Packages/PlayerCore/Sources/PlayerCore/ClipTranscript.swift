@@ -16,7 +16,7 @@ public enum ClipTranscript {
             .joined(separator: " ")
     }
 
-    /// The message that goes with the audio: the note, the quoted transcript, and where it comes from.
+    /// The message that goes with the audio: the note, the quoted transcript, where it comes from, and the credit.
     public static func message(note: String, transcript: String?, episodeTitle: String, range: ClipRange) -> String {
         var parts: [String] = []
         let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -25,6 +25,7 @@ public enum ClipTranscript {
             parts.append("“\(transcript)”")
         }
         parts.append("— \(episodeTitle), \(ClipRange.stamp(range.start).replacingOccurrences(of: ".", with: ":"))")
+        parts.append(ShareCredit.line)
         return parts.joined(separator: "\n\n")
     }
 }

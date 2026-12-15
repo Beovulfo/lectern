@@ -23,6 +23,7 @@ struct NotesExportTests {
 
         #expect(markdown.hasPrefix("# Listening notes: Biology\n"))
         #expect(markdown.contains("Exported 2026-12-11 14:40. 3 notes across 2 episodes."))
+        #expect(markdown.hasSuffix("\n---\n_Shared with Lectern_\n"))
         #expect(!markdown.contains("Review"))  // episodes without notes are left out
         let welcome = try #require(markdown.range(of: "## Welcome\nFile: 01 Welcome.mp3"))
         let recall = try #require(markdown.range(of: "## Part 1 / Recall\nFile: Part 1/01 Recall.mp3"))

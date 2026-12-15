@@ -25,8 +25,8 @@ struct ClipTranscriptTests {
     @Test func messageJoinsNoteQuoteAndSource() {
         let range = ClipRange(endingAt: 780, episodeLength: 5000)
         let message = ClipTranscript.message(note: " Look! ", transcript: "Cells.", episodeTitle: "Week 3", range: range)
-        #expect(message == "Look!\n\n“Cells.”\n\n— Week 3, 12:30")
+        #expect(message == "Look!\n\n“Cells.”\n\n— Week 3, 12:30\n\nShared with Lectern")
         let bare = ClipTranscript.message(note: "", transcript: nil, episodeTitle: "Week 3", range: range)
-        #expect(bare == "— Week 3, 12:30")
+        #expect(bare == "— Week 3, 12:30\n\nShared with Lectern")
     }
 }

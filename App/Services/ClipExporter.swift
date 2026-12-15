@@ -23,7 +23,24 @@ enum ClipExporter {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let output = folder.appending(path: range.fileName(episodeTitle: episodeTitle))
         try? FileManager.default.removeItem(at: output)
+        session.metadata = metadata(episodeTitle: episodeTitle)
         try await session.export(to: output, as: .m4a)
         return output
+    }
+
+    /// Title and comment that players and chats show for the file, with the credit.
+    private static func metadata(episodeTitle: String) -> [AVMetadataItem] {
+        let values: [(AVMetadataIdentifier, String)] = [
+            (.commonIdentifierTitle, "\(episodeTitle) · Lectern"),
+            (.iTunesMetadataUserComment, ShareCredit.line),
+            (.commonIdentifierSoftware, "Lectern")
+        ]
+        return values.map { identifier, value in
+            let item = AVMutableMetadataItem()
+            item.identifier = identifier
+            item.value = value as NSString
+            item.extendedLanguageTag = "und"
+            return item
+        }
     }
 }

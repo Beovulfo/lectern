@@ -35,7 +35,7 @@ struct ClipRangeTests {
 
     @Test func fileNameIsSafeAndTimed() {
         let range = ClipRange(endingAt: 780, episodeLength: 5000)
-        #expect(range.fileName(episodeTitle: "Week 3: Cells/Organelles") == "Week 3  Cells Organelles, 12.30–13.00.m4a")
+        #expect(range.fileName(episodeTitle: "Week 3: Cells/Organelles") == "Week 3  Cells Organelles, 12.30–13.00 – Lectern.m4a")
         #expect(ClipRange.stamp(3909) == "1.05.09")
     }
 }
