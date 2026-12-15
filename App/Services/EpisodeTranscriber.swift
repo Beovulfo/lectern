@@ -64,11 +64,12 @@ final class EpisodeTranscriber {
     // MARK: Work
 
     enum TranscribeError: LocalizedError {
-        case language, empty
+        case language, model, empty
 
         var errorDescription: String? {
             switch self {
             case .language: "Your iPhone's language can't be transcribed on the device yet."
+            case .model: "The speech model for your language couldn't be downloaded. Check the connection and try again."
             case .empty: "No speech was found in this episode."
             }
         }
@@ -83,8 +84,12 @@ final class EpisodeTranscriber {
         }
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
                                             attributeOptions: [.audioTimeRange])
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-            try await request.downloadAndInstall()
+        do {
+            if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+                try await request.downloadAndInstall()
+            }
+        } catch {
+            throw TranscribeError.model
         }
         let file = try AVAudioFile(forReading: audio)
         let analyzer = SpeechAnalyzer(modules: [transcriber])
