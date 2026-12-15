@@ -1,3 +1,4 @@
+import PlayerCore
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -11,6 +12,7 @@ struct LibraryView: View {
 
     @State private var isPickingFolder = false
     @State private var openPlaylist: PlaylistRecord?
+    @State private var editingPlaylist: PlaylistRecord?
     @State private var showsStats = false
     @State private var showsAppearance = false
     @State private var didRestore = false
@@ -28,6 +30,13 @@ struct LibraryView: View {
                         PlaylistCard(playlist: playlist)
                     }
                     .listRowBackground(Theme.panel)
+                    .contextMenu {
+                        Button("Edit playlist", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button("Edit", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
+                            .tint(Theme.hairline)
+                    }
                 }
                 .onDelete(perform: delete)
 
@@ -106,6 +115,9 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showsStats) { ExtrasGate { StatsView() } }
             .navigationDestination(isPresented: $showsAppearance) { ExtrasGate { AppearanceView() } }
+            .sheet(item: $editingPlaylist) { playlist in
+                PlaylistEditView(playlist: playlist) { reloadIfLoaded(playlist, edit: $0) }
+            }
             .navigationDestination(item: $openPlaylist) { playlist in
                 PlayerView(playlist: playlist)
             }
@@ -144,15 +156,38 @@ struct LibraryView: View {
     private func open(_ playlist: PlaylistRecord) {
         do {
             if player.playlistName != playlist.name || player.chapters.isEmpty {
-                let folder = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
-                let chapters = try FolderAccess.chapters(in: folder)
-                player.load(name: playlist.name, folder: folder, chapters: chapters,
-                            startIndex: playlist.currentChapterIndex,
-                            position: playlist.positionSeconds)
-                notes.load(folder: folder, chapters: chapters.map(\.chapter))
+                try load(playlist, at: playlist.currentChapterIndex, position: playlist.positionSeconds)
             }
             playlist.chapterCount = player.chapters.count
             openPlaylist = playlist
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Reads the playlist's folder, applies its own order and removals, and loads it paused.
+    private func load(_ playlist: PlaylistRecord, at index: Int, position: TimeInterval) throws {
+        let folder = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
+        let all = try FolderAccess.chapters(in: folder)
+        let urls = Dictionary(all.map { ($0.chapter.id, $0.url) }, uniquingKeysWith: { first, _ in first })
+        let chapters = PlaylistArrangement.arranged(all.map(\.chapter), order: playlist.chapterOrder,
+                                                    hidden: playlist.hiddenChapters)
+            .compactMap { chapter in urls[chapter.id].map { (chapter: chapter, url: $0) } }
+        player.load(name: playlist.name, folder: folder, chapters: chapters,
+                    startIndex: min(index, max(chapters.count - 1, 0)), position: position)
+        notes.load(folder: folder, chapters: chapters.map(\.chapter))
+    }
+
+    /// After an edit, picks up the new episodes, order and name in the player. The editor has
+    /// already pointed `currentChapterIndex` at the same episode when it is still there.
+    private func reloadIfLoaded(_ playlist: PlaylistRecord, edit: PlaylistEditView.Result) {
+        guard !player.chapters.isEmpty, player.playlistName == edit.previousName else { return }
+        let wasPlaying = player.isPlaying
+        do {
+            try load(playlist, at: playlist.currentChapterIndex,
+                     position: edit.keptCurrentEpisode ? player.currentTime : 0)
+            if wasPlaying { player.play() }
+            playlist.chapterCount = player.chapters.count
         } catch {
             errorMessage = error.localizedDescription
         }
