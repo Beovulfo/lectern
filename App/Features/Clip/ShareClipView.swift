@@ -15,9 +15,11 @@ struct ShareClipView: View {
     @State private var shareItems: [Any]?
     @State private var errorMessage: String?
     @State private var includeTranscript = true
-    /// Optional: a video keeps the note and transcript visible in apps that drop text sent with audio.
-    @AppStorage("clipAsVideo") private var asVideo = false
     @State private var copiedText = false
+    /// The note and transcript, once the clip went to WhatsApp: WhatsApp drops text sent with
+    /// audio and iOS comes back here, so a second tap sends the text into WhatsApp.
+    @State private var textForWhatsApp: String?
+    @State private var message = ""
     @State private var preview = ClipPreview()
     /// Timed lines from the episode's .vtt or .srt file, when it has one.
     @State private var cues: [TranscriptCue]?
@@ -38,7 +40,7 @@ struct ShareClipView: View {
                         .foregroundStyle(Theme.ink)
                         .lineLimit(2)
 
-                    ClipTrimmer(range: $range)
+                    ClipTrimmer(range: $range, audio: chapter.url)
 
                     HStack {
                         Text(format(range.start))
@@ -59,16 +61,8 @@ struct ShareClipView: View {
 
                     transcriptSection
 
-                    Picker("Share as", selection: $asVideo) {
-                        Text("Audio").tag(false)
-                        Text("Video with text").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-
-                    Text(asVideo
-                         ? "The note and transcript appear on screen in the video, and are copied too."
-                         : "WhatsApp sends audio without text, so your note and the transcript are copied: "
-                            + "paste them in the chat after the clip.")
+                    Text("WhatsApp sends audio without text, so your note and the transcript are copied: "
+                         + "paste them in the chat after the clip.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkSubtle)
 
@@ -86,48 +80,21 @@ struct ShareClipView: View {
             .onDisappear { preview.stop() }
             .task { cues = loadSidecarCues() }
             .safeAreaInset(edge: .bottom) {
-                Button(action: share) {
-                    Group {
-                        if isTranscribing {
-                            Label("Transcribing…", systemImage: "text.bubble")
-                        } else if isExporting {
-                            ProgressView()
-                        } else {
-                            Label("Share clip", systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                // Dark text on the accent, like the record button: white is hard to read on yellow or green.
-                .foregroundStyle(Theme.canvas)
-                .disabled(isExporting)
-                .padding(.horizontal, 22)
-                .padding(.bottom, 8)
-                .overlay(alignment: .top) {
-                    if copiedText {
-                        Label("Text copied: paste it in the chat", systemImage: "doc.on.clipboard.fill")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.inkSubtle)
-                            .offset(y: -26)
-                            .transition(.opacity)
-                    }
+                if let text = textForWhatsApp {
+                    sendTextButton(text)
+                } else {
+                    shareButton
                 }
             }
-            .background { Theme.background }
-            .navigationTitle("Share a clip")
+            .background { Theme.background }            .navigationTitle("Share a clip")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
-                ActivitySheet(items: shareItems ?? []) { completed in
-                    if completed { dismiss() }
-                }
-                .presentationDetents([.medium, .large])
+            .onChange(of: shareItems != nil) { _, ready in
+                if ready, let items = shareItems { presentShareSheet(items) }
             }
             .alert("Couldn't make the clip", isPresented: .constant(errorMessage != nil)) {
                 Button("OK") { errorMessage = nil }
@@ -135,6 +102,81 @@ struct ShareClipView: View {
                 Text(errorMessage ?? "")
             }
         }
+    }
+
+    private var shareButton: some View {
+        Button(action: share) {
+            Group {
+                if isTranscribing {
+                    Label("Transcribing…", systemImage: "text.bubble")
+                } else if isExporting {
+                    ProgressView()
+                } else {
+                    Label("Share clip", systemImage: "square.and.arrow.up")
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        // Dark text on the accent, like the record button: white is hard to read on yellow or green.
+        .foregroundStyle(Theme.canvas)
+        .disabled(isExporting)
+        .padding(.horizontal, 22)
+        .padding(.bottom, 8)
+        .overlay(alignment: .top) {
+            if copiedText {
+                Label("Text copied: paste it in the chat", systemImage: "doc.on.clipboard.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSubtle)
+                    .offset(y: -26)
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    /// Opens WhatsApp with the text ready to send; the chat is picked there.
+    private func sendTextButton(_ text: String) -> some View {
+        VStack(spacing: 10) {
+            Text("Clip sent. Now send the note and transcript.")
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSubtle)
+            Button {
+                var components = URLComponents(string: "whatsapp://send")
+                components?.queryItems = [URLQueryItem(name: "text", value: text)]
+                if let url = components?.url { UIApplication.shared.open(url) }
+                dismiss()
+            } label: {
+                Label("Send the text in WhatsApp", systemImage: "text.bubble")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .foregroundStyle(Theme.canvas)
+        }
+        .padding(.horizontal, 22)
+        .padding(.bottom, 8)
+    }
+
+    /// The system share sheet, full height from UIKit: share extensions such as WhatsApp's
+    /// misbehaved inside a half-height SwiftUI sheet.
+    private func presentShareSheet(_ items: [Any]) {
+        let scene = UIApplication.shared.connectedScenes
+            .first { $0.activationState == .foregroundActive } as? UIWindowScene
+        guard var top = scene?.keyWindow?.rootViewController else { shareItems = nil; return }
+        while let next = top.presentedViewController { top = next }
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { activity, completed, _, _ in
+            shareItems = nil
+            guard completed else { return }
+            if activity?.rawValue.localizedCaseInsensitiveContains("whatsapp") == true,
+               !message.isEmpty {
+                textForWhatsApp = message
+            } else {
+                dismiss()
+            }
+        }
+        top.present(controller, animated: true)
     }
 
     private func share() {
@@ -156,27 +198,14 @@ struct ShareClipView: View {
                         isTranscribing = false
                     }
                 }
-                let message = ClipTranscript.message(
+                message = ClipTranscript.message(
                     note: note, transcript: transcript,
                     episodeTitle: chapter.chapter.displayTitle, range: range
                 )
                 // Some chat apps keep only the file, so the text also goes on the clipboard.
                 UIPasteboard.general.string = message
                 copiedText = true
-                if asVideo {
-                    let card = ClipCard(
-                        note: note.trimmingCharacters(in: .whitespacesAndNewlines),
-                        transcript: transcript,
-                        episodeTitle: chapter.chapter.displayTitle,
-                        playlistName: player.playlistName,
-                        timeLabel: format(range.start)
-                    )
-                    guard let image = card.image() else { throw ClipVideoMaker.MakeError.cannotWrite }
-                    let video = try await ClipVideoMaker.makeVideo(audio: url, card: image)
-                    shareItems = [video]
-                } else {
-                    shareItems = [url]
-                }
+                shareItems = [url]
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -292,91 +321,4 @@ struct ShareClipFromNoteView: View {
                 }
         }
     }
-}
-
-/// A track around the clip with two handles for its start and end.
-private struct ClipTrimmer: View {
-    @Binding var range: ClipRange
-
-    /// The stretch of the episode shown on the track: the clip with room to grow on both sides.
-    private var window: ClosedRange<TimeInterval> {
-        let center = (range.start + range.end) / 2
-        let half = ClipRange.maximumLength * 0.75
-        let lower = max(0, min(center - half, range.episodeLength - half * 2))
-        return lower...min(range.episodeLength, lower + half * 2)
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            let span = max(window.upperBound - window.lowerBound, 1)
-            let place = { (seconds: TimeInterval) in CGFloat((seconds - window.lowerBound) / span) * width }
-            let time = { (point: CGFloat) in window.lowerBound + TimeInterval(point / width) * span }
-
-            ZStack(alignment: .leading) {
-                bars(width: width)
-                    .foregroundStyle(Theme.track)
-                bars(width: width)
-                    .foregroundStyle(Theme.accent)
-                    .mask(alignment: .leading) {
-                        Rectangle()
-                            .frame(width: max(place(range.end) - place(range.start), 0))
-                            .offset(x: place(range.start))
-                    }
-                handle
-                    .position(x: place(range.start), y: geo.size.height / 2)
-                    .gesture(DragGesture().onChanged { range.setStart(time($0.location.x)) })
-                    .accessibilityElement()
-                    .accessibilityLabel("Clip start")
-                    .accessibilityAdjustableAction { direction in
-                        range.setStart(range.start + (direction == .increment ? 1 : -1))
-                    }
-                handle
-                    .position(x: place(range.end), y: geo.size.height / 2)
-                    .gesture(DragGesture().onChanged { range.setEnd(time($0.location.x)) })
-                    .accessibilityElement()
-                    .accessibilityLabel("Clip end")
-                    .accessibilityAdjustableAction { direction in
-                        range.setEnd(range.end + (direction == .increment ? 1 : -1))
-                    }
-            }
-        }
-        .frame(height: 64)
-        .sensoryFeedback(.selection, trigger: Int(range.length))
-    }
-
-    /// Decorative sound bars along the track.
-    private func bars(width: CGFloat) -> some View {
-        let count = max(Int(width / 5), 1)
-        return HStack(alignment: .center, spacing: 2) {
-            ForEach(0..<count, id: \.self) { index in
-                Capsule()
-                    .frame(width: 3, height: 10 + 34 * abs(sin(Double(index) * 0.7) * cos(Double(index) * 0.23)))
-            }
-        }
-        .frame(width: width, height: 64, alignment: .leading)
-    }
-
-    private var handle: some View {
-        Capsule()
-            .fill(Theme.ink)
-            .frame(width: 6, height: 60)
-            .shadow(color: .black.opacity(0.4), radius: 3)
-            .frame(width: 32, height: 64)
-            .contentShape(Rectangle())
-    }
-}
-
-/// The system share sheet, for WhatsApp, Messages, Mail and the rest.
-private struct ActivitySheet: UIViewControllerRepresentable {
-    let items: [Any]
-    let onFinish: (Bool) -> Void
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        controller.completionWithItemsHandler = { _, completed, _, _ in onFinish(completed) }
-        return controller
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
