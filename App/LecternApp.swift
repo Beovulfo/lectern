@@ -33,6 +33,9 @@ struct LecternApp: App {
                     if tracker == nil {
                         tracker = ListeningTracker(player: player, context: container.mainContext)
                     }
+                    #if CARPLAY
+                    CarPlaySceneDelegate.player = player
+                    #endif
                     await extras.start()
                 }
         }
