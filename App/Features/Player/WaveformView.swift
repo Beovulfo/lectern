@@ -5,7 +5,6 @@ import SwiftUI
 /// The player's centrepiece. With a transcript (.vtt or .srt next to the episode) it shows the
 /// lines being spoken; without one, the shape of the audio around the playhead, read from the
 /// file in 30-second pieces, and an offer to transcribe the episode on the iPhone.
-/// It only redraws when the playhead moves (twice a second while playing), so it costs next to nothing.
 struct WaveformView: View {
     let player: AudioPlayer
     @Environment(EpisodeTranscriber.self) private var transcriber
@@ -123,33 +122,47 @@ private struct WaveBars: View {
     let level: (TimeInterval) -> Float
 
     private static let barCount = 41
-    /// The playhead sits a quarter of the way in: a little of what was said, more of what's coming.
-    private static let playheadIndex = 10
     private static let barWidth: CGFloat = 4
     private static let spacing: CGFloat = 3
+    /// Each step out from the middle shows the voice this much earlier, so loudness ripples outwards.
+    private static let delayPerBar: TimeInterval = 0.05
 
     var body: some View {
         Canvas { context, size in
             let step = Self.barWidth + Self.spacing
             let left = (size.width - step * CGFloat(Self.barCount) + Self.spacing) / 2
-            let played = Theme.accent
-            let coming = Theme.inkSubtle.opacity(0.45)
+            let middle = Self.barCount / 2
             for index in 0..<Self.barCount {
-                let offset = index - Self.playheadIndex
-                let barTime = time + Double(offset) / AudioLevels.perSecond
-                // Nothing before the start or after the end of the chapter.
+                let distance = abs(index - middle)
+                let barTime = time - Double(distance) * Self.delayPerBar
                 guard barTime >= 0, barTime <= duration else { continue }
-                // Blend the two nearest loudness values, so heights morph smoothly between frames.
-                let position = barTime * AudioLevels.perSecond
-                let fraction = Float(position - position.rounded(.down))
-                let before = level(position.rounded(.down) / AudioLevels.perSecond)
-                let after = level((position.rounded(.down) + 1) / AudioLevels.perSecond)
-                let height = max(4, CGFloat(before + (after - before) * fraction) * size.height)
+                // Taller in the middle, lower towards the edges, all following the voice volume.
+                let shape = 1 - CGFloat(distance) / CGFloat(middle + 1) * 0.6
+                let height = max(4, CGFloat(smoothedLevel(at: barTime)) * shape * size.height)
                 let rect = CGRect(x: left + CGFloat(index) * step, y: (size.height - height) / 2,
                                   width: Self.barWidth, height: height)
-                context.fill(Capsule().path(in: rect), with: .color(offset <= 0 ? played : coming))
+                let fade = 1 - Double(distance) / Double(middle + 1) * 0.7
+                context.fill(Capsule().path(in: rect), with: .color(Theme.accent.opacity(fade)))
             }
         }
+    }
+
+    /// The voice volume averaged over the last 0.4 s, so bars rise and fall calmly instead of shaking.
+    private func smoothedLevel(at time: TimeInterval) -> Float {
+        let samples = 8
+        var sum: Float = 0
+        for sample in 0..<samples {
+            sum += interpolatedLevel(at: time - Double(sample) * 0.05)
+        }
+        return sum / Float(samples)
+    }
+
+    private func interpolatedLevel(at time: TimeInterval) -> Float {
+        let position = max(time, 0) * AudioLevels.perSecond
+        let fraction = Float(position - position.rounded(.down))
+        let before = level(position.rounded(.down) / AudioLevels.perSecond)
+        let after = level((position.rounded(.down) + 1) / AudioLevels.perSecond)
+        return before + (after - before) * fraction
     }
 }
 

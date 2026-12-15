@@ -4,6 +4,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+- The sound waves now follow the voice volume from the middle outwards, smoothed so they rise and fall calmly instead of shaking (#57).
+
 ## [0.4.0] - 2026-12-15
 
 ### Added
