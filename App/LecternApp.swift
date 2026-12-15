@@ -6,6 +6,16 @@ struct LecternApp: App {
     @State private var player = AudioPlayer()
     @State private var notes = NotesStore()
     @State private var nowPlaying: NowPlayingController?
+    @State private var tracker: ListeningTracker?
+
+    private let container: ModelContainer = {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: UITestSupport.isActive)
+        do {
+            return try ModelContainer(for: PlaylistRecord.self, ListeningDay.self, configurations: configuration)
+        } catch {
+            fatalError("Could not open the library: \(error)")
+        }
+    }()
 
     var body: some Scene {
         WindowGroup {
@@ -18,8 +28,11 @@ struct LecternApp: App {
                     if nowPlaying == nil {
                         nowPlaying = NowPlayingController(player: player)
                     }
+                    if tracker == nil {
+                        tracker = ListeningTracker(player: player, context: container.mainContext)
+                    }
                 }
         }
-        .modelContainer(for: PlaylistRecord.self, inMemory: UITestSupport.isActive)
+        .modelContainer(container)
     }
 }

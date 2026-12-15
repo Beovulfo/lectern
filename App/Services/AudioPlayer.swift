@@ -166,7 +166,10 @@ final class AudioPlayer {
     }
 
     private func chapterDidFinish() {
-        if let finished = currentChapter { onChapterFinished?(finished.id) }
+        if let finished = currentChapter {
+            onChapterFinished?(finished.id)
+            NotificationCenter.default.post(name: .chapterFinished, object: self)
+        }
         if navigator.chapterDidFinish() != nil {
             loadCurrentChapter()
             play()
@@ -190,4 +193,9 @@ final class AudioPlayer {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
     }
+}
+
+extension Notification.Name {
+    /// Posted by `AudioPlayer` when a chapter plays to its end.
+    static let chapterFinished = Notification.Name("LecternChapterFinished")
 }
