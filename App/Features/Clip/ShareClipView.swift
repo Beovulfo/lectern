@@ -18,6 +18,7 @@ struct ShareClipView: View {
     /// Video keeps the note and transcript visible in apps that drop text sent with audio.
     @AppStorage("clipAsVideo") private var asVideo = true
     @State private var copiedText = false
+    @State private var preview = ClipPreview()
     /// Timed lines from the episode's .vtt or .srt file, when it has one.
     @State private var cues: [TranscriptCue]?
     @State private var isTranscribing = false
@@ -51,17 +52,10 @@ struct ShareClipView: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(Theme.inkSubtle)
 
-                    Button {
-                        if player.currentChapter?.id == chapter.id {
-                            player.seek(to: range.start)
-                            player.play()
-                        } else {
-                            _ = player.jump(toChapterID: chapter.id, at: range.start)
-                        }
-                    } label: {
-                        Label("Listen from the start of the clip", systemImage: "play.circle")
+                    HStack(spacing: 12) {
+                        previewButton(.start)
+                        previewButton(.end)
                     }
-                    .foregroundStyle(Theme.inkMuted)
 
                     transcriptSection
 
@@ -82,6 +76,7 @@ struct ShareClipView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onAppear { player.pause() }
+            .onDisappear { preview.stop() }
             .task { cues = loadSidecarCues() }
             .safeAreaInset(edge: .bottom) {
                 Button(action: share) {
@@ -177,6 +172,25 @@ struct ShareClipView: View {
                 errorMessage = error.localizedDescription
             }
         }
+    }
+
+    /// "First 5 s" or "Last 5 s": plays that edge of the clip once, then stops. Tap again to stop early.
+    private func previewButton(_ edge: ClipPreview.Edge) -> some View {
+        let playing = preview.playing == edge
+        return Button {
+            if playing {
+                preview.stop()
+            } else {
+                preview.play(edge, of: chapter.url, range: range)
+            }
+        } label: {
+            Label(playing ? "Stop" : (edge == .start ? "First 5 s" : "Last 5 s"),
+                  systemImage: playing ? "stop.fill" : (edge == .start ? "play.fill" : "forward.end.fill"))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(playing ? Theme.accent : Theme.inkMuted)
+        .accessibilityHint(edge == .start ? "Plays the first 5 seconds of the clip" : "Plays the last 5 seconds of the clip")
     }
 
     @ViewBuilder private var transcriptSection: some View {
