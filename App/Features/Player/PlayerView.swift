@@ -23,7 +23,11 @@ struct PlayerView: View {
         @Bindable var player = player
 
         VStack(spacing: 0) {
-            WaveformView(player: player)
+            // Waves and the scrub bar follow the time twice a second; with the screen locked or
+            // the app in the background nobody sees them, so they stop to save battery.
+            Group {
+                if scenePhase != .background { WaveformView(player: player) } else { Color.clear }
+            }
                 .frame(height: 260)
                 .padding(.top, 24)
 
@@ -36,7 +40,9 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 28)
 
-            ProgressSlider(player: player, marks: chapterMarks)
+            Group {
+                if scenePhase != .background { ProgressSlider(player: player, marks: chapterMarks) } else { Color.clear }
+            }
                 .padding(.top, 20)
 
             HStack {
@@ -175,8 +181,14 @@ struct PlayerView: View {
         }
         .onChange(of: player.navigator.currentIndex) { savePosition() }
         .onChange(of: player.isPlaying) { savePosition() }
-        // Also every 30 s of listening, in case iOS ends the app while it plays in the background.
-        .onChange(of: Int(player.currentTime) / 30) { savePosition() }
+        // Also every 30 s, in case iOS ends the app while it plays in the background. A timer, not
+        // a check on the time: reading the time here redrew the whole player twice a second.
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                if player.isPlaying { savePosition() }
+            }
+        }
         .onChange(of: scenePhase) { savePosition() }
         .onDisappear {
             playerWasOpen = false

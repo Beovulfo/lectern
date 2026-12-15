@@ -17,6 +17,8 @@ final class AudioPlayer {
     private(set) var navigator = PlaylistNavigator(count: 0)
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
+    /// Goes up on every seek, so the lock screen can follow jumps without watching the time.
+    private(set) var seekCount = 0
     private(set) var duration: TimeInterval = 0
     /// Chapters embedded in the current file (common in .m4b audiobooks); empty when it has none.
     private(set) var markers: [EpisodeMarker] = []
@@ -226,21 +228,10 @@ final class AudioPlayer {
         player.volume = 1
     }
 
-    func togglePlayPause() {
-        if isPlaying {
-            pause()
-        } else {
-            play()
-        }
-    }
-
-    func skip(_ interval: SkipInterval) {
-        seek(to: interval.target(from: currentTime, duration: duration))
-    }
-
     func seek(to seconds: TimeInterval) {
         pausedAt = nil  // a moment picked by hand plays from exactly there
         currentTime = seconds
+        seekCount += 1
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
                     toleranceBefore: .zero, toleranceAfter: .zero)
     }
@@ -301,7 +292,8 @@ final class AudioPlayer {
 
     private func updateTime(_ time: CMTime) {
         if time.isNumeric { currentTime = time.seconds }
-        if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric {
+        // Set only on a real change: every assignment wakes whatever watches the duration.
+        if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric, duration != itemDuration.seconds {
             duration = itemDuration.seconds
         }
         advanceSleepTimer()
@@ -317,4 +309,21 @@ final class AudioPlayer {
 extension Notification.Name {
     /// Posted by `AudioPlayer` when a chapter plays to its end.
     static let chapterFinished = Notification.Name("LecternChapterFinished")
+}
+
+extension AudioPlayer {
+    /// The position, read without observing it: for code that must not re-run twice a second.
+    var untrackedTime: TimeInterval { player.currentTime().seconds.isFinite ? player.currentTime().seconds : 0 }
+
+    func togglePlayPause() {
+        if isPlaying {
+            pause()
+        } else {
+            play()
+        }
+    }
+
+    func skip(_ interval: SkipInterval) {
+        seek(to: interval.target(from: currentTime, duration: duration))
+    }
 }

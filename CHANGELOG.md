@@ -4,6 +4,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+- Less battery while listening with the screen locked: the waves, scrub bar and lock screen details no longer update twice a second when nobody can see them (#51).
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

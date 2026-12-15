@@ -74,6 +74,11 @@ final class NowPlayingController {
         }
     }
 
+    private func elapsedOnSeek() -> TimeInterval {
+        _ = player.seekCount
+        return player.untrackedTime
+    }
+
     private func updateNowPlayingInfo() {
         guard let chapter = player.currentChapter else {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
@@ -85,7 +90,9 @@ final class NowPlayingController {
             MPMediaItemPropertyArtist: subtitle,
             MPMediaItemPropertyAlbumTitle: player.playlistName,
             MPMediaItemPropertyPlaybackDuration: player.duration,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: player.currentTime,
+            // iOS moves the lock screen clock on by itself from the rate, so this is sent again
+            // only on play, pause, seek or a new chapter, not twice a second.
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsedOnSeek(),
             MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? Double(player.rate) : 0,
             MPNowPlayingInfoPropertyPlaybackQueueIndex: player.navigator.currentIndex,
             MPNowPlayingInfoPropertyPlaybackQueueCount: player.chapters.count
