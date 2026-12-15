@@ -89,6 +89,8 @@ struct ShareClipView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                // Dark text on the accent, like the record button: white is hard to read on yellow or green.
+                .foregroundStyle(Theme.canvas)
                 .disabled(isExporting)
                 .padding(.horizontal, 22)
                 .padding(.bottom, 8)

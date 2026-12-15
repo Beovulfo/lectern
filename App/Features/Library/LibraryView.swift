@@ -21,23 +21,25 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(playlists) { playlist in
-                    Button {
-                        open(playlist)
-                    } label: {
-                        PlaylistCard(playlist: playlist)
+                Section {
+                    ForEach(playlists) { playlist in
+                        Button {
+                            open(playlist)
+                        } label: {
+                            PlaylistCard(playlist: playlist)
+                        }
+                        .listRowBackground(Theme.panel)
                     }
-                    .listRowBackground(Theme.panel)
-                }
-                .onDelete(perform: delete)
-
-                if !playlists.isEmpty {
-                    Text(AppVersion.displayString)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(Theme.inkSubtle)
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                    .onDelete(perform: delete)
+                } footer: {
+                    if !playlists.isEmpty {
+                        Text(AppVersion.displayString)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(Theme.inkSubtle)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 12)
+                            .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -51,6 +53,7 @@ struct LibraryView: View {
                     } actions: {
                         Button("Add folder") { isPickingFolder = true }
                             .buttonStyle(.borderedProminent)
+                            .foregroundStyle(Theme.canvas)
                     }
                 }
             }
@@ -190,6 +193,7 @@ private struct PlaylistCard: View {
                         .accessibilityLabel("\(playlist.finishedChapterIDs.count) of \(playlist.chapterCount) finished")
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
@@ -201,6 +205,7 @@ private struct PlaylistCard: View {
 
     /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
     private var caption: String {
+        if playlist.chapterCount == 1 { return "Single episode" }
         var text = "Chapter \(playlist.currentChapterIndex + 1)"
         if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
         if let section = playlist.currentSectionTitle { text += " · \(section)" }

@@ -103,7 +103,8 @@ struct PlayerView: View {
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
         .background { Theme.background }
-        .navigationTitle(playlist.name)
+        // No title: the playlist name sits under the chapter title, and the toolbar needs the room.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .clipSharing()
