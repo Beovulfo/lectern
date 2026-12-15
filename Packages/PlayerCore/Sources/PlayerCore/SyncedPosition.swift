@@ -30,10 +30,10 @@ public struct SyncedPosition: Codable, Equatable, Sendable {
         return updatedAt.timeIntervalSince(localUpdatedAt) > 1
     }
 
-    /// Finished chapters from both sides, so finishing on one device never un-finishes on another.
+    /// The listened chapters to keep when this newer position arrives: the newer device's list
+    /// wins, so a chapter marked unlistened on one device is unlistened on the other too.
     public func mergedFinished(with local: [String]) -> [String] {
-        var seen = Set(local)
-        return local + finishedChapterIDs.filter { seen.insert($0).inserted }
+        finishedChapterIDs
     }
 
     public func encoded() throws -> Data { try JSONEncoder().encode(self) }

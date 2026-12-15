@@ -43,6 +43,22 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5))
     }
 
+    func testMarkListenedInPreviewShowsOnLibraryCard() {
+        let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 10))
+        playlist.swipeRight()
+        app.buttons["Preview"].tap()
+        XCTAssertTrue(app.staticTexts["0 of 3 listened"].waitForExistence(timeout: 5))
+        app.buttons["Mark Recall listened"].tap()
+        XCTAssertTrue(app.staticTexts["1 of 3 listened"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Mark Recall unlistened"].exists, "the check should turn into an unmark")
+        app.buttons["Flagged"].tap()
+        XCTAssertTrue(app.staticTexts["Nothing flagged"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 of 3 listened'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "the library card should count the listened chapter")
+    }
+
     func testSkipButtonsExist() {
         openSamplePlaylist()
         for label in ["Back 30 seconds", "Back 15 seconds", "Forward 15 seconds", "Forward 30 seconds"] {

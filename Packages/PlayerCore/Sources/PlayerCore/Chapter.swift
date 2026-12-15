@@ -45,6 +45,11 @@ public struct ChapterSection: Equatable, Sendable {
     public let title: String?
     /// Indices into the playlist's chapter list.
     public let indices: Range<Int>
+
+    public init(title: String?, indices: Range<Int>) {
+        self.title = title
+        self.indices = indices
+    }
 }
 
 public enum ChapterList {

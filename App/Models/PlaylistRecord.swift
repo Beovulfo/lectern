@@ -9,7 +9,7 @@ final class PlaylistRecord {
     var bookmarkData: Data
     var currentChapterIndex: Int
     var positionSeconds: Double
-    /// File names of chapters played to the end.
+    /// Chapters listened: played to 95% or marked by hand. Paths in the folder, like the other chapter lists.
     var finishedChapterIDs: [String]
     var addedAt: Date
     var lastPlayedAt: Date?
@@ -22,6 +22,15 @@ final class PlaylistRecord {
     var hiddenChapters: [String] = []
     /// Keeps every episode downloaded from iCloud, so the playlist plays offline (in the car, on a plane).
     var keepDownloaded = false
+    /// The chapters as last loaded, in play order without the hidden ones: for the library card's
+    /// "5 of 12 listened" without opening the folder.
+    var chapterIDs: [String] = []
+    /// Where each started chapter was left, in seconds, to resume it. Listened chapters have none.
+    var chapterPositions: [String: Double] = [:]
+    /// The share of each started chapter played when it was left (0 to 1), for its progress ring.
+    var chapterFractions: [String: Double] = [:]
+    /// Chapters flagged to hear again before an exam or interview.
+    var flaggedChapterIDs: [String] = []
 
     init(name: String, bookmarkData: Data) {
         self.name = name

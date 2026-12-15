@@ -6,12 +6,6 @@ import PlayerCore
 @MainActor
 @Observable
 final class AudioPlayer {
-    struct LoadedChapter: Identifiable {
-        let chapter: Chapter
-        let url: URL
-        var id: String { chapter.id }
-    }
-
     private(set) var playlistName = ""
     private(set) var chapters: [LoadedChapter] = []
     private(set) var navigator = PlaylistNavigator(count: 0)
@@ -35,21 +29,14 @@ final class AudioPlayer {
     private(set) var sleepRemaining: TimeInterval = 0
     @ObservationIgnored private var lastTick: Date?
 
-    /// Time until the sleep timer pauses playback, for display; nil when no timer is set.
-    var sleepTimeLeft: TimeInterval? {
-        switch sleepTimer {
-        case .none: nil
-        case .minutes: sleepRemaining
-        case .endOfChapter: max(duration - currentTime, 0)
-        }
-    }
-
-    /// Called when a chapter plays to its end, with that chapter's ID.
-    var onChapterFinished: ((String) -> Void)?
-
-    var currentChapter: LoadedChapter? {
-        chapters.indices.contains(navigator.currentIndex) ? chapters[navigator.currentIndex] : nil
-    }
+    /// Called as playback leaves a chapter: another chapter, or another playlist.
+    @ObservationIgnored var onChapterLeft: ((ChapterStop) -> Void)?
+    /// Where to start a chapter that is moved to without a position: its resume point, or 0.
+    @ObservationIgnored var resumePosition: ((_ playlist: String, _ chapterID: String) -> TimeInterval)?
+    /// The playlist and chapter in the player item, to report on leaving it.
+    @ObservationIgnored private var loadedKey: (playlist: String, chapterID: String)?
+    /// Whether the 95% mark has been reported for the current pass through the chapter.
+    @ObservationIgnored private var reportedListened = false
 
     @ObservationIgnored private let player = AVPlayer()
     @ObservationIgnored private var timeObserver: Any?
@@ -59,7 +46,7 @@ final class AudioPlayer {
     /// When playback was last paused, to step back a little on resume.
     @ObservationIgnored private var pausedAt: Date?
     /// Whether audio was playing when a call or another app interrupted it.
-    @ObservationIgnored private var resumeAfterInterruption = false
+    @ObservationIgnored var resumeAfterInterruption = false
     /// The open playlist folder; security-scoped access stays on while it is loaded.
     @ObservationIgnored private(set) var folderURL: URL?
 
@@ -92,21 +79,6 @@ final class AudioPlayer {
         }
     }
 
-    /// Pauses for a call, Siri or another app, and resumes afterwards when iOS says it may.
-    private func handleInterruption(_ type: AVAudioSession.InterruptionType?,
-                                    options: AVAudioSession.InterruptionOptions) {
-        switch type {
-        case .began:
-            resumeAfterInterruption = isPlaying
-            pause()
-        case .ended:
-            if resumeAfterInterruption, options.contains(.shouldResume) { play() }
-            resumeAfterInterruption = false
-        default:
-            break
-        }
-    }
-
     // MARK: Loading
 
     /// Loads a folder as the current playlist and seeks to the saved position, paused.
@@ -120,12 +92,21 @@ final class AudioPlayer {
         loadCurrentChapter(at: position)
     }
 
-    private func loadCurrentChapter(at position: TimeInterval = 0) {
+    /// Puts the current chapter in the player at `position`, or at its resume point when nil.
+    private func loadCurrentChapter(at requested: TimeInterval? = nil) {
         pausedAt = nil
+        if let loadedKey {
+            onChapterLeft?(ChapterStop(playlist: loadedKey.playlist, chapterID: loadedKey.chapterID,
+                                       position: currentTime, duration: duration))
+        }
+        reportedListened = false
         guard let current = currentChapter else {
+            loadedKey = nil
             player.replaceCurrentItem(with: nil)
             return
         }
+        loadedKey = (playlistName, current.id)
+        let position = requested ?? resumePosition?(playlistName, current.id) ?? 0
         let item = AVPlayerItem(url: current.url)
         player.replaceCurrentItem(with: item)
         currentTime = position
@@ -145,22 +126,6 @@ final class AudioPlayer {
             guard let self, player.currentItem === item else { return }
             markers = found
         }
-    }
-
-    /// Reads the chapter markers stored inside an audio file, if any.
-    private static func embeddedMarkers(in asset: AVAsset) async -> [EpisodeMarker] {
-        let languages = Locale.preferredLanguages
-        guard let groups = try? await asset.loadChapterMetadataGroups(bestMatchingPreferredLanguages: languages)
-        else { return [] }
-        var raw: [EpisodeMarker] = []
-        for group in groups {
-            let titleItem = AVMetadataItem.metadataItems(
-                from: group.items, filteredByIdentifier: .commonIdentifierTitle
-            ).first
-            let title = try? await titleItem?.load(.stringValue)
-            raw.append(EpisodeMarker(title: (title ?? nil) ?? "", start: group.timeRange.start.seconds))
-        }
-        return EpisodeMarkers.cleaned(raw)
     }
 
     private func observeEnd(of item: AVPlayerItem) {
@@ -257,9 +222,43 @@ final class AudioPlayer {
         return true
     }
 
+    /// Plays a chapter picked from a list: from its resume point, or carrying on if it is the current one.
     func playChapter(at index: Int) {
+        if index == navigator.currentIndex, currentChapter != nil {
+            navigator.jump(to: index)  // ends a focused run when the chapter is outside it
+            // Picked again after hearing it to the end: from the top.
+            if ChapterProgress.isListened(position: currentTime, duration: duration) { seek(to: 0) }
+            play()
+            return
+        }
         guard navigator.jump(to: index) else { return }
         changeChapter(forcePlay: true)
+    }
+
+    /// "Play what's left": plays only these chapters, in order, from the first one's resume point.
+    func playFocused(_ indices: [Int]) {
+        let before = navigator.currentIndex
+        guard let first = navigator.startFocus(indices) else { return }
+        if first == before, currentChapter != nil {
+            play()
+        } else {
+            changeChapter(forcePlay: true)
+        }
+    }
+
+    /// Goes back to playing every chapter; playback carries on where it is.
+    func endFocus() { navigator.endFocus() }
+
+    /// "Mark all unlistened": back to the first chapter, from its start, without recording where
+    /// the current one was. Keeps playing if it was.
+    func startFreshPass() {
+        guard !chapters.isEmpty else { return }
+        let wasPlaying = isPlaying
+        loadedKey = nil
+        navigator.endFocus()
+        navigator.jump(to: 0)
+        loadCurrentChapter(at: 0)
+        if wasPlaying { play() }
     }
 
     private func changeChapter(forcePlay: Bool = false) {
@@ -269,10 +268,8 @@ final class AudioPlayer {
     }
 
     private func chapterDidFinish() {
-        if let finished = currentChapter {
-            onChapterFinished?(finished.id)
-            NotificationCenter.default.post(name: .chapterFinished, object: self)
-        }
+        // Normally reported at 95% already; this covers files whose length was never known.
+        reportListened()
         if sleepTimer == .endOfChapter {
             // Stop here, with the next chapter ready to resume from its start.
             sleepTimerFinished()
@@ -296,7 +293,21 @@ final class AudioPlayer {
         if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric, duration != itemDuration.seconds {
             duration = itemDuration.seconds
         }
+        if ChapterProgress.isListened(position: currentTime, duration: duration) {
+            if isPlaying { reportListened() }
+        } else {
+            reportedListened = false  // moved back before 95%: playing on to it counts again
+        }
         advanceSleepTimer()
+    }
+
+    /// Tells the app the current chapter has been listened to, once per pass.
+    private func reportListened() {
+        guard !reportedListened, let current = currentChapter else { return }
+        reportedListened = true
+        NotificationCenter.default.post(name: .chapterListened, object: self, userInfo: [
+            ChapterListenedKey.playlist: playlistName, ChapterListenedKey.chapterID: current.id
+        ])
     }
 
     /// Puts the audio session back into long-form spoken playback (also after recording a voice note).
@@ -304,11 +315,6 @@ final class AudioPlayer {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
     }
-}
-
-extension Notification.Name {
-    /// Posted by `AudioPlayer` when a chapter plays to its end.
-    static let chapterFinished = Notification.Name("LecternChapterFinished")
 }
 
 extension AudioPlayer {

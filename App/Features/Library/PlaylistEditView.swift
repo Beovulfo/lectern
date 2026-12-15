@@ -199,6 +199,7 @@ struct PlaylistEditView: View {
             playlist.positionSeconds = 0
         }
         playlist.chapterCount = ids.count
+        playlist.chapterIDs = ids
         playlist.keepDownloaded = keepDownloaded
         if keepDownloaded, let folder {
             for chapter in episodes { FolderAccess.prefetch(folder.appending(path: chapter.relativePath)) }

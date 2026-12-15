@@ -19,13 +19,13 @@ final class ListeningTracker {
             MainActor.assumeIsolated { self?.tick() }
         }
         chapterObserver = NotificationCenter.default.addObserver(
-            forName: .chapterFinished, object: player, queue: .main
+            forName: .chapterListened, object: player, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.chapterFinished() }
         }
     }
 
-    /// Called when a chapter plays to its end.
+    /// Called when a chapter has been listened to (played to 95%).
     func chapterFinished() {
         today().chaptersFinished += 1
         try? context.save()
