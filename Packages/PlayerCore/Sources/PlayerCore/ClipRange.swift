@@ -42,7 +42,7 @@ public struct ClipRange: Equatable, Sendable {
         let unsafe = CharacterSet(charactersIn: "/\\:?%*|\"<>")
         let title = episodeTitle.components(separatedBy: unsafe).joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
-        return "\(title.isEmpty ? "Clip" : title), \(Self.stamp(start))–\(Self.stamp(end)).m4a"
+        return "\(title.isEmpty ? "Clip" : title), \(Self.stamp(start))–\(Self.stamp(end)) – Lectern.m4a"
     }
 
     /// "1.05.09" or "12.30": minutes and seconds, with hours when needed.
