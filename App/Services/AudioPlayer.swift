@@ -79,6 +79,12 @@ final class AudioPlayer {
         if position > 0 { seek(to: position) }
         observeEnd(of: item)
         prefetchNextChapter()
+        // Show the length before Play is pressed; the time observer only runs while playing.
+        Task { [weak self] in
+            guard let length = try? await item.asset.load(.duration), length.isNumeric,
+                  let self, player.currentItem === item, duration == 0 else { return }
+            duration = length.seconds
+        }
     }
 
     private func observeEnd(of item: AVPlayerItem) {

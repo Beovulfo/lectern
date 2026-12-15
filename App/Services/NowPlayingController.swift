@@ -62,7 +62,7 @@ final class NowPlayingController {
             return
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
-            MPMediaItemPropertyTitle: chapter.chapter.title,
+            MPMediaItemPropertyTitle: chapter.chapter.displayTitle,
             MPMediaItemPropertyAlbumTitle: [player.playlistName, chapter.chapter.sectionTitle]
                 .compactMap { $0 }
                 .joined(separator: " · "),

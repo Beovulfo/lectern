@@ -14,6 +14,12 @@ struct ChapterListTests {
         #expect(Chapter(fileName: "Lesson 3.mp3").title == "Lesson 3")
     }
 
+    @Test func displayTitleDropsLeadingSortNumber() {
+        let titles = ["01 Welcome", "2 - Memory", "03_Recall", "4. Review", "10", "Lesson 3", "2024Notes"]
+        #expect(titles.map { Chapter(fileName: "\($0).mp3").displayTitle }
+            == ["Welcome", "Memory", "Recall", "Review", "10", "Lesson 3", "2024Notes"])
+    }
+
     @Test func walksSubfoldersFilesFirstThenFoldersInNaturalOrder() {
         let chapters = ChapterList.make(fromRelativePaths: [
             "Part 10/01.mp3",

@@ -1,3 +1,4 @@
+import AVFoundation
 import PlayerCore
 import SwiftUI
 
@@ -7,6 +8,7 @@ struct ChapterListView: View {
 
     @Environment(AudioPlayer.self) private var player
     @Environment(\.dismiss) private var dismiss
+    @State private var lengths: [String: TimeInterval] = [:]
 
     var body: some View {
         NavigationStack {
@@ -31,6 +33,7 @@ struct ChapterListView: View {
                 .background { Theme.background }
                 .onAppear { proxy.scrollTo(player.navigator.currentIndex, anchor: .center) }
             }
+            .task { await loadLengths() }
             .navigationTitle("Chapters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -50,11 +53,22 @@ struct ChapterListView: View {
             player.playChapter(at: index)
             dismiss()
         } label: {
-            HStack {
-                Text(item.chapter.title)
+            HStack(spacing: 10) {
+                Image(systemName: player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 20)
+                    .opacity(isCurrent ? 1 : 0)
+                    .accessibilityHidden(true)
+                Text(item.chapter.displayTitle)
                     .fontWeight(isCurrent ? .semibold : .regular)
-                    .foregroundStyle(isCurrent ? Theme.ink : Theme.inkMuted)
+                    .foregroundStyle(isCurrent ? Theme.accent : Theme.inkMuted)
                 Spacer()
+                if let length = lengths[item.id] {
+                    Text(Duration.seconds(length), format: .time(pattern: .minuteSecond))
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Theme.inkSubtle)
+                }
                 if playlist.finishedChapterIDs.contains(item.id) {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(Theme.accent)
@@ -63,6 +77,17 @@ struct ChapterListView: View {
             }
         }
         .listRowBackground(Theme.panel)
+        .accessibilityValue(isCurrent ? "Current chapter" : "")
         .id(index)
+    }
+
+    // ponytail: iCloud files not downloaded yet may not report a length; those rows show none.
+    /// Reads each chapter's length from its file header, one at a time.
+    private func loadLengths() async {
+        for item in player.chapters where lengths[item.id] == nil {
+            if let length = try? await AVURLAsset(url: item.url).load(.duration), length.isNumeric {
+                lengths[item.id] = length.seconds
+            }
+        }
     }
 }
