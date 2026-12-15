@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#0D1A3A"/>
+      <stop offset="1" stop-color="#05070D"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B4FB8"/>
+      <stop offset="1" stop-color="#002560"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F0222B"/>
+      <stop offset="1" stop-color="#C20E16"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <g transform="translate(120 190) scale(0.25)">
+    <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M260 280 V744 H386 V600 M512 744 V440 M638 744 V524 M764 744 V632" stroke="#FCDD09" stroke-width="92"/>
+      <path d="M260 280 V744 H386 V600 M512 744 V440 M638 744 V524 M764 744 V632" stroke="url(#red)" stroke-width="62"/>
+    </g>
+  </g>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="430" y="290" font-size="104" font-weight="700" fill="#F3F5F9">Lectern</text>
+    <text x="432" y="360" font-size="38" fill="#D0D6E0">An ad-free iPhone player for study podcasts,</text>
+    <text x="432" y="410" font-size="38" fill="#D0D6E0">designed for the episodes you make with AI.</text>
+    <text x="432" y="480" font-size="28" fill="#FCDD09">No ads · No accounts · No tracking</text>
+  </g>
+</svg>

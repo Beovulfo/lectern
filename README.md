@@ -5,9 +5,17 @@
 <p align="center"><strong>A lightweight, ad-free player for your study podcasts. Simple and powerful, and designed for the episodes you generate with AI: ask questions with your own voice and send them straight back to your AI.</strong></p>
 
 <p align="center">
+  <img alt="iOS 26+" src="https://img.shields.io/badge/iOS-26%2B-0B4FB8?logo=apple&logoColor=white">
+  <a href="https://github.com/Beovulfo/lectern/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Beovulfo/lectern?label=release&color=FCDD09&labelColor=05070D"></a>
+  <img alt="No ads, no tracking" src="https://img.shields.io/badge/privacy-no%20ads%20%C2%B7%20no%20tracking-2EA44F">
+</p>
+
+<p align="center">
   <!-- App Store link: replace with the real badge and URL once Lectern is published. -->
   <em>Coming soon to the App Store</em>
 </p>
+
+<p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript line being spoken"></p>
 
 <p align="center">
   <img src="docs/screenshots/player.png" width="190" alt="The player, with sound waves that follow the voice and skip controls">
@@ -34,7 +42,7 @@ Lectern turns a folder on your iPhone or in iCloud Drive into a playlist, with e
 
 ## Make your own study podcasts with AI
 
-This is how I make my episodes. Any AI tool that can turn sources into audio, such as Gemini Notebook, works. Give it your material and a prompt like this one:
+This is how I make my episodes. Any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. ChatGPT or Claude can help you shape the material and the prompt, and answer the voice questions you send back from Lectern. Give it your material and a prompt like this one:
 
 > Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`).
 
@@ -65,6 +73,30 @@ Then unzip it into a folder in Files or iCloud Drive and add the folder in Lecte
 - Listening stats, themes and alternate app icons.
 
 Playback, notes and bookmarks are free for everyone, always.
+
+## Privacy
+
+- No account and no sign-in.
+- No ads, no analytics and no tracking.
+- Your audio, notes and transcripts stay in your own folders, on the iPhone or in your iCloud Drive. Transcription runs on the iPhone.
+- Nothing leaves the phone unless you share it yourself.
+
+## FAQ
+
+**Is there a free podcast player for AI-generated study podcasts?**
+Yes, Lectern. Playback, notes, bookmarks and transcripts are free, with no ads and no subscription.
+
+**How do I play NotebookLM Audio Overviews on my iPhone?**
+Download the audio files, save them into one folder in Files or iCloud Drive, numbered in order, and add that folder in Lectern. It plays them as a series and remembers where you stopped.
+
+**Does it work offline?**
+Yes. Files on the iPhone always play offline, and **Keep downloaded** keeps an iCloud Drive playlist on the phone too.
+
+**Can I see a transcript while I listen?**
+Yes. Put a `.vtt` or `.srt` file next to an episode, or let Lectern transcribe it on the iPhone. Short episodes are transcribed on their own while they play.
+
+**Can I ask an AI about what I just heard?**
+Yes. Record a voice note and tap **Save and share**: the recording goes to ChatGPT, Claude or any app, with the episode, the moment and what was being said.
 
 ## Adding your audio
 
