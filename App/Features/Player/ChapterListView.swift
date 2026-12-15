@@ -14,6 +14,7 @@ struct ChapterListView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
+                    if !player.markers.isEmpty { markerSection }
                     ForEach(sections, id: \.indices.lowerBound) { section in
                         Section {
                             ForEach(section.indices, id: \.self) { index in
@@ -44,6 +45,36 @@ struct ChapterListView: View {
 
     private var sections: [ChapterSection] {
         ChapterList.sections(of: player.chapters.map(\.chapter))
+    }
+
+    /// The chapters inside the current file, when it carries its own (for example an .m4b audiobook).
+    private var markerSection: some View {
+        let current = EpisodeMarkers.current(in: player.markers, at: player.currentTime)
+        return Section {
+            ForEach(Array(player.markers.enumerated()), id: \.element.id) { index, marker in
+                Button {
+                    player.seek(to: marker.start)
+                    dismiss()
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(marker.title)
+                            .fontWeight(index == current ? .semibold : .regular)
+                            .foregroundStyle(index == current ? Theme.accent : Theme.inkMuted)
+                        Spacer()
+                        Text(Duration.seconds(marker.start), format: .time(pattern: .hourMinuteSecond))
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(Theme.inkSubtle)
+                    }
+                }
+                .listRowBackground(Theme.panel)
+                .accessibilityValue(index == current ? "Playing now" : "")
+            }
+        } header: {
+            Label("In this episode", systemImage: "list.bullet.indent")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.inkSubtle)
+                .textCase(nil)
+        }
     }
 
     private func row(at index: Int) -> some View {
