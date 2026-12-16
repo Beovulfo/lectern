@@ -64,9 +64,19 @@ public enum TranscriptBuilder {
     }
 
     /// A WebVTT document, readable by `TranscriptParser` and by most players.
-    public static func webVTT(_ cues: [TranscriptCue]) -> String {
-        "WEBVTT\n\n" + cues.map { "\(timestamp($0.start)) --> \(timestamp($0.end))\n\($0.text)\n" }
+    /// `language`, when given, is noted at the top ("NOTE Transcribed by Lectern on iPhone, en-US"),
+    /// which players skip.
+    public static func webVTT(_ cues: [TranscriptCue], language: String? = nil) -> String {
+        let note = language.map { "NOTE \(lecternNote), \($0)\n\n" } ?? ""
+        return "WEBVTT\n\n" + note + cues.map { "\(timestamp($0.start)) --> \(timestamp($0.end))\n\($0.text)\n" }
             .joined(separator: "\n")
+    }
+
+    static let lecternNote = "Transcribed by Lectern on iPhone"
+
+    /// Whether Lectern made this transcript (only those made from 0.5.2 on say so).
+    public static func isMadeByLectern(_ vtt: String) -> Bool {
+        vtt.prefix(200).contains(lecternNote)
     }
 
     /// "01:02:03.450"

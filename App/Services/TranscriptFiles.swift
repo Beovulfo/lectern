@@ -23,10 +23,10 @@ enum TranscriptFiles {
     }
 
     /// Saves next to the audio when the folder allows it, otherwise in Lectern's own storage.
-    /// Never replaces a transcript that is already there.
-    static func save(_ vtt: String, for audio: URL) throws {
+    /// Never replaces a transcript that is already there, unless `replacing` (Transcribe again).
+    static func save(_ vtt: String, for audio: URL, replacing: Bool = false) throws {
         guard let target = ClipTranscript.sidecarURLs(forEpisodeAt: audio).first,
-              !FileManager.default.fileExists(atPath: target.path) else { return }
+              replacing || !FileManager.default.fileExists(atPath: target.path) else { return }
         do {
             try coordinatedWrite(vtt, to: target)
         } catch {

@@ -35,4 +35,13 @@ struct TranscriptBuilderTests {
         #expect(vtt == "WEBVTT\n\n00:00:01.250 --> 01:02:03.500\nHello there\n")
         #expect(TranscriptParser.parse(vtt) == cues)
     }
+
+    @Test func notesThatLecternMadeIt() {
+        let cues = [TranscriptCue(start: 0, end: 2, text: "Hola")]
+        let vtt = TranscriptBuilder.webVTT(cues, language: "es-ES")
+        #expect(vtt.hasPrefix("WEBVTT\n\nNOTE Transcribed by Lectern on iPhone, es-ES\n\n"))
+        #expect(TranscriptParser.parse(vtt) == cues)
+        #expect(TranscriptBuilder.isMadeByLectern(vtt))
+        #expect(!TranscriptBuilder.isMadeByLectern(TranscriptBuilder.webVTT(cues)))
+    }
 }
