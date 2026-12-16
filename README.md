@@ -15,11 +15,11 @@
   <em>Coming soon to the App Store</em>
 </p>
 
-<p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript line being spoken"></p>
+<p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
 
 <p align="center">
-  <img src="docs/screenshots/player.png" width="190" alt="The player, with sound waves that follow the voice and skip controls">
-  <img src="docs/screenshots/transcript.png" width="190" alt="The player showing the transcript line being spoken">
+  <img src="docs/screenshots/player.png" width="190" alt="The player: chapter and playlist at the top, sound waves that follow the voice, skip controls and the study dock">
+  <img src="docs/screenshots/transcript.png" width="190" alt="The player with the transcript card, the line being spoken marked in yellow">
   <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
   <img src="docs/screenshots/playlist.png" width="190" alt="Editing a playlist, with Keep downloaded turned on">
 </p>
@@ -84,7 +84,8 @@ Lecture series, language courses and free LibriVox audiobooks work well this way
 - Lectern picks up where you left off, also after a call or when headphones come out.
 - Lock screen, Control Center, headphone and CarPlay controls, with previous and next chapter in the car.
 - **Keep downloaded** keeps a whole playlist on the iPhone, so iCloud Drive episodes play without a connection.
-- Sound waves that follow the voice while it plays, and stop drawing when the screen is locked to save battery.
+- A clear player: what's playing at the top, with a strip showing where the chapter sits in the playlist, then the transcript (or sound waves that follow the voice) in its own card, then the controls. Its colours follow the theme you pick. The waves stop drawing when the screen is locked to save battery.
+- The study actions sit in one dock at the bottom: Chapters, Bookmark, a large record button for voice notes, Clip and Notes.
 - Chapters stored inside M4B/M4A files show up as jump points.
 
 **Studying**
@@ -92,7 +93,7 @@ Lecture series, language courses and free LibriVox audiobooks work well this way
 - Preview a playlist's chapters from the library to see what is done and what is missing.
 - Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode. **Save and share** sends the recording with the moment's context to Claude, ChatGPT or any app.
 - Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
-- Transcripts: add a `.vtt` or `.srt` file next to an episode, or let the iPhone make one, privately and offline after a one-time download of Apple's speech model: episodes under 20 minutes are transcribed on their own while they play, longer ones with **Transcribe this episode**. The spoken language is detected among your iPhone's languages. The player then shows the lines being spoken in place of the waves.
+- Transcripts: add a `.vtt` or `.srt` file next to an episode, or let the iPhone make one, privately and offline after a one-time download of Apple's speech model: episodes under 20 minutes are transcribed on their own while they play, longer ones with **Transcribe this episode**. Episodes are transcribed in English unless you pick another language under **Transcripts** in Appearance, and **Transcribe Again** (touch and hold the transcript) redoes one. The player then shows the whole transcript following the voice, like a page: scroll back to reread, tap **Now** to return, or tap any line to play from it.
 - Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
 
 **Your library**
@@ -127,7 +128,7 @@ Yes. Tap **+** and **Podcast or link**, then type the show's name, or paste its 
 Yes. Files on the iPhone always play offline, and **Keep downloaded** keeps an iCloud Drive playlist on the phone too.
 
 **Can I see a transcript while I listen?**
-Yes. Put a `.vtt` or `.srt` file next to an episode, or let Lectern transcribe it on the iPhone. Short episodes are transcribed on their own while they play.
+Yes. Put a `.vtt` or `.srt` file next to an episode, or let Lectern transcribe it on the iPhone. Short episodes are transcribed on their own while they play. The transcript follows the voice in the player, and tapping a line plays from it.
 
 **Can I ask an AI about what I just heard?**
 Yes. Record a voice note and tap **Save and share**: the recording goes to ChatGPT, Claude or any app, with the episode, the moment and what was being said.
