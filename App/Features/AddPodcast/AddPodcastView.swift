@@ -6,6 +6,8 @@ import SwiftUI
 struct AddPodcastView: View {
     /// What was typed or pasted in the library's search, looked up as soon as this opens.
     var initialQuery = ""
+    /// The playlist to add episodes to, when opened from its Edit screen; nil makes a new playlist.
+    var target: PodcastTarget?
     /// Called with the folder the episodes were saved in, once the download is done.
     let onAdded: (URL) -> Void
 
@@ -115,7 +117,7 @@ struct AddPodcastView: View {
                 }
             }
             .navigationDestination(item: $openFeed) { loaded in
-                EpisodePickerView(feed: loaded.feed, onAdded: onAdded)
+                EpisodePickerView(feed: loaded.feed, target: target, onAdded: onAdded)
             }
             .task {
                 guard query.isEmpty else { return }

@@ -37,6 +37,7 @@ final class PodcastDownloader {
             isRunning = false
         }
         await saveCover(of: feed, in: folder)
+        defer { if doneCount > 0 { Self.remember(feed, in: folder) } }
         for episode in ordered {
             guard !Task.isCancelled else {
                 status[episode.id] = nil
@@ -88,6 +89,19 @@ final class PodcastDownloader {
     }
 
     // MARK: - Files
+
+    /// The show info in a folder of downloaded episodes, if Lectern downloaded any there.
+    nonisolated static func showInfo(in folder: URL) -> PodcastShowInfo? {
+        (try? Data(contentsOf: folder.appending(path: PodcastShowInfo.fileName))).flatMap(PodcastShowInfo.decode)
+    }
+
+    /// Saves the feed and newest episode next to the downloads, for "Check for new episodes".
+    private static func remember(_ feed: PodcastFeed, in folder: URL) {
+        guard let feedURL = feed.feedURL else { return }
+        let info = (showInfo(in: folder) ?? PodcastShowInfo(title: feed.title, feedURL: feedURL, newestSeen: nil))
+            .updated(with: feed)
+        if let data = try? info.encoded() { try? write(data, to: folder.appending(path: PodcastShowInfo.fileName)) }
+    }
 
     /// Downloads to a temporary file, reporting progress from 0 to 1. Stops when the task is cancelled.
     private nonisolated static func downloadFile(

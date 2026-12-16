@@ -15,7 +15,7 @@ struct ChapterListView: View {
     @State private var filter: ChapterFilter = .all
     /// Chapters read from the folder, when the playlist is not the one in the player.
     @State private var folderChapters: [AudioPlayer.LoadedChapter]?
-    @State private var folder: URL?
+    @State private var folders: PlaylistFolders?
     @State private var loadError: String?
     @State private var lengths: [String: TimeInterval] = [:]
     @State private var confirmsFreshPass = false
@@ -53,7 +53,7 @@ struct ChapterListView: View {
                 }
             }
             .task { await loadChapters() }
-            .onDisappear { folder?.stopAccessingSecurityScopedResource() }
+            .onDisappear { folders?.stopAccessing() }
             .navigationTitle("Chapters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -279,8 +279,8 @@ extension ChapterListView {
     private func loadChapters() async {
         if !isInPlayer, folderChapters == nil {
             do {
-                let opened = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
-                folder = opened
+                let opened = try playlist.openFolders()
+                folders = opened
                 folderChapters = try playlist.arrangedChapters(in: opened)
                     .map { AudioPlayer.LoadedChapter(chapter: $0.chapter, url: $0.url) }
             } catch {
