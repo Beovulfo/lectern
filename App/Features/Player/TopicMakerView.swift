@@ -83,6 +83,9 @@ struct TopicMakerView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .task { cues = TranscriptFiles.cues(for: audio) }
+            .sensoryFeedback(trigger: result) { _, new in
+                if case .saved = new { .success } else if new != nil { .warning } else { nil }
+            }
         }
     }
 

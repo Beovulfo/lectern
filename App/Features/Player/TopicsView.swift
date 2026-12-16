@@ -13,6 +13,7 @@ struct TopicsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var showsMaker = false
+    @State private var feedback = 0
 
     var body: some View {
         NavigationStack {
@@ -38,6 +39,7 @@ struct TopicsView: View {
                                 Button(covered.contains(index) ? "Not covered" : "Covered",
                                        systemImage: covered.contains(index) ? "circle" : "checkmark.circle") {
                                     toggle(\.coveredTopics, index)
+                                    feedback += 1
                                 }
                                 .tint(Theme.accent)
                             }
@@ -45,6 +47,7 @@ struct TopicsView: View {
                                 Button(flagged.contains(index) ? "Unflag" : "Flag",
                                        systemImage: flagged.contains(index) ? "flag.slash" : "flag.fill") {
                                     toggle(\.flaggedTopics, index)
+                                    feedback += 1
                                 }
                                 .tint(Theme.signal)
                             }
@@ -68,6 +71,7 @@ struct TopicsView: View {
             }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
+            .sensoryFeedback(.success, trigger: feedback)
             .navigationTitle(player.currentChapter?.chapter.displayTitle ?? "Topics")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

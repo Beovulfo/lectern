@@ -62,6 +62,8 @@ struct TopicNowRow: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .animation(.easeOut(duration: 0.2), value: position?.index)
+        // A light tap each time a new topic starts, so it can be felt with the phone in a pocket.
+        .sensoryFeedback(.selection, trigger: position?.index)
     }
 
     private func topicButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
