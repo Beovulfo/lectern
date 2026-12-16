@@ -46,6 +46,16 @@ enum AudioFileImport {
         return folder
     }
 
+    /// True for folders in Lectern's own storage (imported files and downloaded podcasts). Only
+    /// these are ever cleaned up by Lectern; folders picked in Files belong to the user.
+    static func isLecternOwned(_ folder: URL) -> Bool {
+        guard let documents = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
+                                                           appropriateFor: nil, create: false)
+        else { return false }
+        let root = documents.appending(path: "Imported").resolvingSymlinksInPath().standardizedFileURL.path + "/"
+        return folder.resolvingSymlinksInPath().standardizedFileURL.path.hasPrefix(root)
+    }
+
     /// Copies a picked file into a playlist folder, renaming it on a clash, and returns its new name.
     static func addFile(at url: URL, to folder: URL) throws -> String {
         let didStart = url.startAccessingSecurityScopedResource()

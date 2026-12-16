@@ -87,9 +87,9 @@ struct LibrarySearchResults: View {
     private func buildIndex() -> [LibrarySearch.Episode] {
         var episodes: [LibrarySearch.Episode] = []
         for playlist in playlists {
-            guard let folder = try? FolderAccess.openFolder(bookmark: playlist.bookmarkData) else { continue }
-            defer { folder.stopAccessingSecurityScopedResource() }
-            guard let all = try? FolderAccess.chapters(in: folder).map(\.chapter) else { continue }
+            guard let folders = try? playlist.openFolders() else { continue }
+            defer { folders.stopAccessing() }
+            guard let all = try? folders.chapters().map(\.chapter) else { continue }
             let chapters = PlaylistArrangement.arranged(all, order: playlist.chapterOrder,
                                                         hidden: playlist.hiddenChapters)
             episodes += chapters.map {

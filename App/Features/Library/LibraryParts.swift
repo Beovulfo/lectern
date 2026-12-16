@@ -1,20 +1,48 @@
+import SwiftData
 import SwiftUI
+import UIKit
 
-/// One playlist in the library, with its preview and edit actions.
+/// One playlist in the library, with its preview and edit actions. Drag it onto another to combine them.
 struct PlaylistRow: View {
     let playlist: PlaylistRecord
     let open: () -> Void
     let edit: () -> Void
     let preview: () -> Void
+    /// Another playlist was dropped on this one.
+    let combineWith: (PersistentIdentifier) -> Void
+
+    @State private var isTargeted = false
 
     var body: some View {
         Button(action: open) {
             PlaylistCard(playlist: playlist)
         }
-        .listRowBackground(Theme.panel)
+        // A plain panel, so the rows join into one card; the section rounds its own corners.
+        .listRowBackground(
+            Theme.panel.overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: isTargeted ? 2 : 0))
+        )
+        .scaleEffect(isTargeted ? 1.02 : 1)
+        .animation(.snappy(duration: 0.2), value: isTargeted)
+        .draggable(PlaylistDrag(id: playlist.persistentModelID)) {
+            Label(playlist.name, systemImage: "music.note.list")
+                .font(.headline)
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Theme.panel))
+                .foregroundStyle(Theme.ink)
+        }
+        .dropDestination(for: PlaylistDrag.self) { items, _ in
+            guard let dragged = items.first, dragged.id != playlist.persistentModelID else { return false }
+            combineWith(dragged.id)
+            return true
+        } isTargeted: { targeted in
+            if targeted && !isTargeted { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+            isTargeted = targeted
+        }
+        .accessibilityAction(named: "Combine with another playlist") { combineWith(playlist.persistentModelID) }
         .contextMenu {
             Button("Preview chapters", systemImage: "checklist", action: preview)
             Button("Edit playlist", systemImage: "list.bullet.indent", action: edit)
+            Button("Combine with…", systemImage: "rectangle.stack.badge.plus") { combineWith(playlist.persistentModelID) }
         }
         .swipeActions(edge: .leading) {
             Button("Edit", systemImage: "list.bullet.indent", action: edit)

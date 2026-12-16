@@ -5,6 +5,14 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
+- **Combine playlists**: drag one playlist onto another in the library, or choose **Combine playlists** in the **+** menu and select two or more. Name the result, and each playlist plays as a section of it, with everything you've listened to, flagged and noted. No files are moved or copied, also for folders in iCloud Drive. **Split** in the Edit screen undoes it.
+- **Add from a podcast or link** in a playlist's Edit screen: another show's episodes download into Lectern and join the playlist as one more section; the same show's go into the playlist itself.
+- **Check for new episodes** in the Edit screen of a downloaded show: it reads the feed only when you tap, and ticks the episodes out since your last download.
+- **Remove listened episodes** in the Edit screen frees space by deleting the audio of listened episodes that Lectern downloaded. Your notes stay, and files you added from Files or iCloud Drive are never deleted.
+- Episode lists open on the newest 10, with **Show more** and **Show all**, and the filter searches the whole feed, so shows with thousands of episodes stay quick.
+- The download bar shows how much you are about to download, and warns when it won't fit on the iPhone.
+
+### Added
 - **Add a podcast** (tap **+**, then **Podcast or link**): search by name in Apple's podcast directory, or paste a link from Apple Podcasts, a show's website, its RSS feed or an MP3. Tick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with progress for each one. The show's transcript (`.vtt` or `.srt`) and artwork are saved too when the feed has them. Downloading more episodes of the same show later adds them to the same playlist. Spotify, YouTube and Audible links get a short note that those apps don't allow downloads.
 - A podcast link pasted in the library's search opens it in **Add a podcast**, and a search with no matches offers to look for the podcast online.
 

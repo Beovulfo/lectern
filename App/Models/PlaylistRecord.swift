@@ -31,6 +31,11 @@ final class PlaylistRecord {
     var chapterFractions: [String: Double] = [:]
     /// Chapters flagged to hear again before an exam or interview.
     var flaggedChapterIDs: [String] = []
+    /// A combined playlist's section names, one per folder, the first for `bookmarkData`.
+    /// Empty for an ordinary one-folder playlist, whose chapter ids have no section in front.
+    var sourceKeys: [String] = []
+    /// A combined playlist's other folders, after `bookmarkData`, in the order of `sourceKeys`.
+    var extraBookmarks: [Data] = []
 
     init(name: String, bookmarkData: Data) {
         self.name = name

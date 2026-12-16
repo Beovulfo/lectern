@@ -98,14 +98,15 @@ final class NowPlayingController {
             MPNowPlayingInfoPropertyPlaybackQueueCount: player.chapters.count
         ]
         if let folder = player.folderURL {
-            info[MPMediaItemPropertyArtwork] = artwork(for: folder, section: chapter.chapter.section)
+            info[MPMediaItemPropertyArtwork] = artwork(for: folder, episodeFolder: chapter.url.deletingLastPathComponent())
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    /// The chapter's subfolder cover, else the playlist folder's cover, else the Lectern artwork.
-    private func artwork(for folder: URL, section: String) -> MPMediaItemArtwork? {
-        let folders = section.isEmpty ? [folder] : [folder.appending(path: section), folder]
+    /// The cover in the episode's own folder (a subfolder, or a combined playlist's show), else the
+    /// playlist folder's cover, else the Lectern artwork.
+    private func artwork(for folder: URL, episodeFolder: URL) -> MPMediaItemArtwork? {
+        let folders = episodeFolder.standardizedFileURL == folder.standardizedFileURL ? [folder] : [episodeFolder, folder]
         if let cached = artworkCache[folders[0]] { return cached }
         let image = folders.lazy.compactMap(Self.coverImage(in:)).first ?? UIImage(named: "Artwork")
         let artwork = image.map(Self.makeArtwork)

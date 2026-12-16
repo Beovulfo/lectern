@@ -50,11 +50,21 @@ Then unzip it into a folder in Files or iCloud Drive and add the folder in Lecte
 
 ## Learn from existing podcasts
 
-Lectern also works with the podcasts already out there. Tap **+**, choose **Podcast or link**, and type the show's name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. Tick the episodes you want to study and they download into a playlist, with the show's transcripts when it publishes them, ready for notes, bookmarks and **Play what's left**. Lecture series, language courses and free LibriVox audiobooks work well this way.
+Lectern also works with the podcasts already out there, so you can import your favourite shows and study them like your own episodes.
+
+1. **Find the show.** Tap **+**, choose **Podcast or link**, and type its name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. A link pasted in the library's search opens it too.
+2. **Pick episodes.** The newest 10 come first, with **Show more** and a search across every episode, so even shows with thousands of episodes stay quick. The download bar shows the size before you start.
+3. **Listen and study.** The episodes download into a playlist, with the show's transcripts and cover when it publishes them, ready for notes, bookmarks and **Play what's left**.
+
+To keep a few shows together, add one to an existing playlist with **Add from a podcast or link** in its Edit screen, or combine playlists: drag one onto another in the library, or choose **Combine playlists** in the **+** menu and tick them. Each show plays as its own section, and your progress comes along. No files are moved, and **Split** undoes it. Later, **Check for new episodes** fetches what came out since your last download, only when you tap it. **Remove listened episodes** frees the space again, and only touches files Lectern downloaded.
+
+Lecture series, language courses and free LibriVox audiobooks work well this way.
 
 <p align="center">
   <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
   <img src="docs/screenshots/podcast-episodes.png" width="190" alt="Picking episodes to download into a playlist">
+  <img src="docs/screenshots/podcast-show-more.png" width="190" alt="The newest episodes first, with Show more and Show all">
+  <img src="docs/screenshots/combine.png" width="190" alt="Combining two playlists, each kept as a section">
 </p>
 
 ## Features
@@ -78,6 +88,7 @@ Lectern also works with the podcasts already out there. Tap **+**, choose **Podc
 
 **Your library**
 - **Add a podcast**: search by name, or paste a link from Apple Podcasts, the show's website, its RSS feed or an MP3. Pick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with the show's transcripts when it publishes them. Pasting a podcast link in the library's search opens it straight away. Lectern doesn't check for new episodes in the background, so it stays light: come back and pick more whenever you like.
+- **Combine playlists**: drag one onto another, or select a few, and they play as one playlist with a section each. Your files stay where they are, and **Split** undoes it.
 - Edit any playlist: add files, reorder, rename or hide chapters, and keep it downloaded.
 - Search across playlists and episodes.
 - Listening stats, themes and alternate app icons.

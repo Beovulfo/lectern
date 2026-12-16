@@ -1,0 +1,83 @@
+import Foundation
+import PlayerCore
+
+/// The folders of an open playlist, with access to each started. Most playlists have one folder;
+/// a combined playlist has one per source, and plays each as a section. Files are never moved:
+/// a source stays where it is, on the iPhone or in iCloud Drive.
+struct PlaylistFolders {
+    struct Source {
+        /// The section name in front of this source's chapter ids; empty for a one-folder playlist.
+        let key: String
+        let folder: URL
+    }
+
+    let sources: [Source]
+
+    /// The first source's folder: new files added in Edit go here.
+    var primary: URL { sources[0].folder }
+    var keys: [String] { sources.map(\.key) }
+    var isCombined: Bool { sources.count > 1 }
+
+    /// Every chapter of every source, source by source, with ids that name the source when combined.
+    func chapters() throws -> [(chapter: Chapter, url: URL)] {
+        guard isCombined else { return try FolderAccess.chapters(in: primary) }
+        return sources.flatMap { source in
+            ((try? FolderAccess.chapters(in: source.folder)) ?? []).map { item in
+                (Chapter(relativePath: PlaylistSources.chapterID(key: source.key, path: item.chapter.relativePath)),
+                 item.url)
+            }
+        }
+    }
+
+    /// The source folder a chapter is in, and its path there: where its notes and recordings live.
+    func location(ofChapterID id: String) -> (folder: URL, path: String)? {
+        guard let found = PlaylistSources.locate(id, keys: keys), sources.indices.contains(found.source) else { return nil }
+        return (sources[found.source].folder, found.path)
+    }
+
+    func url(ofChapterID id: String) -> URL? {
+        location(ofChapterID: id).map { $0.folder.appending(path: $0.path) }
+    }
+
+    func stopAccessing() {
+        sources.forEach { $0.folder.stopAccessingSecurityScopedResource() }
+    }
+}
+
+extension PlaylistRecord {
+    /// More than one folder, combined in the library.
+    var isCombined: Bool { sourceKeys.count > 1 }
+
+    /// Opens every folder of the playlist. A combined playlist's other folders that can't be read
+    /// (removed from iCloud Drive, say) are left out, so the rest still plays.
+    func openFolders() throws -> PlaylistFolders {
+        let primary = try FolderAccess.openFolder(bookmark: bookmarkData)
+        guard isCombined else { return PlaylistFolders(sources: [.init(key: "", folder: primary)]) }
+        var sources = [PlaylistFolders.Source(key: sourceKeys[0], folder: primary)]
+        for (index, bookmark) in extraBookmarks.enumerated() where index + 1 < sourceKeys.count {
+            if let folder = try? FolderAccess.openFolder(bookmark: bookmark) {
+                sources.append(.init(key: sourceKeys[index + 1], folder: folder))
+            }
+        }
+        return PlaylistFolders(sources: sources)
+    }
+
+    /// Every folder's bookmark, the first one first.
+    var allBookmarks: [Data] { [bookmarkData] + (isCombined ? extraBookmarks : []) }
+
+    /// Listening state as plain data, for combining and splitting.
+    var progress: PlaylistProgress {
+        get {
+            PlaylistProgress(finished: finishedChapterIDs, positions: chapterPositions, fractions: chapterFractions,
+                             flagged: flaggedChapterIDs, order: chapterOrder, hidden: hiddenChapters)
+        }
+        set {
+            finishedChapterIDs = newValue.finished
+            chapterPositions = newValue.positions
+            chapterFractions = newValue.fractions
+            flaggedChapterIDs = newValue.flagged
+            chapterOrder = newValue.order
+            hiddenChapters = newValue.hidden
+        }
+    }
+}
