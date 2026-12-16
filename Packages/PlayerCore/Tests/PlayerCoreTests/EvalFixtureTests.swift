@@ -13,10 +13,22 @@ private struct EvalTopic: Decodable {
     let kind: String
 }
 
+/// A voice note recorded outside a pause: "own_notes": [{"at": 70, "text": "…"}].
+private struct EvalNote: Decodable {
+    let at: TimeInterval // swiftlint:disable:this identifier_name
+    let text: String
+}
+
 private struct EvalEpisode: Decodable {
     let title: String
     let duration: TimeInterval
     let topics: [EvalTopic]
+    let ownNotes: [EvalNote]?
+
+    enum CodingKeys: String, CodingKey {
+        case title, duration, topics
+        case ownNotes = "own_notes"
+    }
 }
 
 private struct EvalCase: Decodable {
@@ -52,7 +64,8 @@ struct EvalFixtureTests {
                 if topic.kind == "note" { notes.insert(index) }
             }
             return Quiz.Episode(title: episode.title, topics: topics, cues: cues, duration: episode.duration,
-                                answers: answers, notes: notes)
+                                answers: answers, notes: notes,
+                                ownNotes: (episode.ownNotes ?? []).map { LearnerNote(moment: $0.at, text: $0.text) })
         }
         let date = ISO8601DateFormatter().date(from: evalCase.date + "T12:00:00Z")
         return Quiz.report(episodes, playlist: evalCase.playlist, date: date)
