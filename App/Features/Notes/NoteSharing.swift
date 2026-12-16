@@ -65,12 +65,9 @@ private struct NoteSharing: ViewModifier {
 
     /// The last 30 seconds before the note, from the episode's transcript file, if it has one.
     private func passage(before share: PendingNoteShare) -> String? {
-        for url in ClipTranscript.sidecarURLs(forEpisodeAt: share.episodeURL) {
-            guard let contents = try? String(contentsOf: url, encoding: .utf8) else { continue }
-            let range = ClipRange(endingAt: share.position, episodeLength: share.episodeLength)
-            return ClipTranscript.text(of: TranscriptParser.parse(contents), in: range)
-        }
-        return nil
+        let cues = TranscriptFiles.cues(for: share.episodeURL)
+        guard !cues.isEmpty else { return nil }
+        return ClipTranscript.text(of: cues, in: ClipRange(endingAt: share.position, episodeLength: share.episodeLength))
     }
 
     /// The system share sheet, presented from UIKit at full height so share extensions behave.

@@ -105,10 +105,7 @@ struct WaveformView: View {
 
     /// "03 Memory.vtt" or "03 Memory.srt" next to "03 Memory.mp3".
     private static func loadTranscript(for audio: URL) -> [TranscriptCue] {
-        for url in ClipTranscript.sidecarURLs(forEpisodeAt: audio) {
-            if let text = try? String(contentsOf: url, encoding: .utf8) { return TranscriptParser.parse(text) }
-        }
-        return []
+        TranscriptFiles.cues(for: audio)
     }
 
     private struct TranscriptKey: Equatable {
@@ -121,10 +118,9 @@ struct WaveformView: View {
     /// Short episodes without a transcript file are transcribed while they play, once.
     private func startAutomaticTranscription(of url: URL?) {
         guard let url else { return }
-        let plainText = url.deletingPathExtension().appendingPathExtension("txt")
         let situation = AutoTranscribe.Situation(
             enabled: autoTranscribe, isPlaying: player.isPlaying, duration: player.duration,
-            hasTranscript: !cues.isEmpty || FileManager.default.fileExists(atPath: plainText.path),
+            hasTranscript: !cues.isEmpty || TranscriptFiles.hasPlainText(for: url),
             lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled,
             alreadyTried: transcriber.triedAutomatically.contains(url), busy: transcriber.working != nil
         )
