@@ -33,7 +33,9 @@ struct PlayerView: View {
             )
             .padding(.top, 4)
 
-            if player.chapters.count > 1 {
+            // With topics the scrub bar is the episode's map, so the chapter strip steps aside:
+            // one bar on screen, and "Chapter 3 of 5" above still says where you are.
+            if player.chapters.count > 1, player.markers.count < 2 {
                 ChapterStrip(count: player.chapters.count, current: player.navigator.currentIndex)
                     .padding(.top, 14)
             }

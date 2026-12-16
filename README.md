@@ -144,7 +144,7 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 Topics split an episode into the ideas it covers, so you can find your way around it like a chapter of a book. When an episode has them:
 
-- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go to start that topic, or slide away to cancel. Nothing else is added to the player.
+- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go to start that topic, or slide away to cancel. The chapter strip under the title steps aside while an episode has topics, so there's only one bar.
 - The **lock screen and CarPlay** show the topic you're in.
 - **Chapters** lists the episode's topics on top. Tap **Outline** for the **study outline**: every topic with a tick once you've heard it to the end, and your notes and bookmarks under the topic they belong to. Swipe to **flag** a hard topic, then **Replay flagged** plays only those. **Share outline** sends it all as text: a revision sheet for Notes, or for your AI.
 
