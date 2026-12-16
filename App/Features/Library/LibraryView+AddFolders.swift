@@ -10,6 +10,57 @@ extension LibraryView {
         Set(playlists.flatMap(\.allBookmarks).compactMap(PlaylistRow.path(of:)))
     }
 
+    /// One pick is added straight away, as before; several open the sheet that says what will happen.
+    func addPicked(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            if urls.count == 1, let url = urls.first {
+                add(url)
+            } else if urls.count > 1 {
+                batchRequest = BatchAddRequest(urls: urls, existingPaths: libraryFolderPaths,
+                                               existingNames: playlists.map(\.name))
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func addConfirmedBatch() {
+        guard let batch = confirmedBatch else { return }
+        confirmedBatch = nil
+        addBatch(batch.picks, mergedName: batch.mergedName)
+    }
+
+    /// Adds a folder in place, or copies a single audio file in as a one-episode playlist.
+    func add(_ picked: URL) {
+        do {
+            let isFolder = picked.hasDirectoryPath
+            if isFolder {
+                // The same folder picked again: open its playlist instead of listing it twice.
+                let pickedPath = picked.resolvingSymlinksInPath().standardizedFileURL.path
+                if let existing = playlists.first(where: { PlaylistRow.path(of: $0.bookmarkData) == pickedPath }) {
+                    open(existing)
+                    return
+                }
+                let didStart = picked.startAccessingSecurityScopedResource()
+                defer { if didStart { picked.stopAccessingSecurityScopedResource() } }
+                if try FolderAccess.chapters(in: picked).isEmpty {
+                    errorMessage = "“\(picked.lastPathComponent)” has no audio files. Pick a folder with MP3, M4A or other audio."
+                    return
+                }
+            }
+            let url = isFolder ? picked : try AudioFileImport.importFile(at: picked)
+            let bookmark = try FolderAccess.makeBookmark(for: url)
+            let name = isFolder ? url.lastPathComponent : picked.deletingPathExtension().lastPathComponent
+            let record = PlaylistRecord(name: name, bookmarkData: bookmark)
+            modelContext.insert(record)
+            try? modelContext.save()  // write now: iOS may close the app before SwiftData autosaves
+            open(record)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     /// Adds the confirmed picks, in the order picked, the first one at the top of the library.
     /// With `mergedName`, they become sections of one playlist (the same as Combine playlists),
     /// which then opens; otherwise the library shows the new playlists.
