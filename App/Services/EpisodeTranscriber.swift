@@ -36,7 +36,9 @@ final class EpisodeTranscriber {
     }
 
     /// `automatic` runs stay quiet: no alerts, and each episode is tried once.
-    func transcribe(_ audio: URL, duration: TimeInterval, automatic: Bool = false) {
+    /// `replacing`: transcribe again even though a transcript exists, and replace it.
+    func transcribe(_ audio: URL, duration: TimeInterval, language: TranscriptLanguage,
+                    automatic: Bool = false, replacing: Bool = false) {
         guard task == nil else { return }
         guard !ProcessInfo.processInfo.isLowPowerModeEnabled else {
             if !automatic { errorMessage = "Transcribing takes a lot of power, so it waits until Low Power Mode is off." }
@@ -46,11 +48,12 @@ final class EpisodeTranscriber {
         progress = 0
         task = Task(priority: .utility) { [weak self] in
             do {
-                let words = try await Self.words(in: audio, duration: duration) { value in
+                let (words, locale) = try await Self.words(in: audio, language: language, duration: duration) { value in
                     self?.progress = value
                 }
                 try Task.checkCancellation()
-                try TranscriptFiles.save(TranscriptBuilder.webVTT(TranscriptBuilder.cues(from: words)), for: audio)
+                let vtt = TranscriptBuilder.webVTT(TranscriptBuilder.cues(from: words), language: locale.identifier)
+                try TranscriptFiles.save(vtt, for: audio, replacing: replacing)
                 self?.savedCount += 1
                 if automatic { self?.triedAutomatically.insert(audio) }
             } catch is CancellationError {
@@ -80,19 +83,20 @@ final class EpisodeTranscriber {
 
         var errorDescription: String? {
             switch self {
-            case .language: "None of your iPhone's languages can be transcribed on the device yet."
+            case .language: "This language can't be transcribed on the iPhone yet."
             case .model: "The speech model for your language couldn't be downloaded. Check the connection and try again."
             case .empty: "No speech was found in this episode."
             }
         }
     }
 
-    /// Every recognised word with its time. Speech assets download once, the first time.
+    /// Every recognised word with its time, and the language heard. Speech assets download once,
+    /// the first time.
     private nonisolated static func words(
-        in audio: URL, duration: TimeInterval, onProgress: @escaping @MainActor (Double) -> Void
-    ) async throws -> [TimedWord] {
-        // The language is judged on the first seconds, in each of the person's languages.
-        guard let locale = await SpeechLanguage.detect(in: audio) else {
+        in audio: URL, language: TranscriptLanguage, duration: TimeInterval,
+        onProgress: @escaping @MainActor (Double) -> Void
+    ) async throws -> ([TimedWord], Locale) {
+        guard let locale = await SpeechLanguage.locale(for: language, of: audio) else {
             throw TranscribeError.language
         }
         let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
@@ -117,7 +121,7 @@ final class EpisodeTranscriber {
             Task { await analyzer.cancelAndFinishNow() }
         }
         guard !words.isEmpty else { throw TranscribeError.empty }
-        return words
+        return (words, locale)
     }
 
     /// Reads finished results as they come. Some come with a time for each word, others with one

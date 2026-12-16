@@ -14,6 +14,7 @@ struct WaveformView: View {
     @State private var timeReported = Date.now
     @State private var loadedURL: URL?
     @AppStorage(AutoTranscribeSetting.key) private var autoTranscribe = true
+    @State private var confirmsTranscribeAgain = false
 
     private static let maxBarHeight: CGFloat = 150
 
@@ -24,7 +25,7 @@ struct WaveformView: View {
             if cues.isEmpty {
                 waves(time: time, url: url)
             } else {
-                TranscriptLinesView(cues: cues, time: time)
+                transcript(time: time, url: url)
             }
         }
         .task(id: TranscriptKey(url: url, saved: transcriber.savedCount,
@@ -70,24 +71,56 @@ struct WaveformView: View {
         }
     }
 
+    /// The lines being spoken. Touch and hold to transcribe the episode again, for example
+    /// after picking another language; it keeps showing the old lines until the new ones are ready.
+    private func transcript(time: TimeInterval, url: URL?) -> some View {
+        VStack(spacing: 8) {
+            TranscriptLinesView(cues: cues, time: time)
+                .contextMenu {
+                    if url != nil {
+                        Button("Transcribe Again", systemImage: "arrow.clockwise") { confirmsTranscribeAgain = true }
+                            .disabled(transcriber.working != nil)
+                    }
+                }
+            if let url, transcriber.working == url {
+                progressRow.frame(height: 44)
+            }
+        }
+        .confirmationDialog("Transcribe this episode again?", isPresented: $confirmsTranscribeAgain,
+                            titleVisibility: .visible) {
+            Button("Transcribe in \(TranscriptLanguageSetting.label(for: language))") {
+                guard let url else { return }
+                transcriber.transcribe(url, duration: player.duration, language: language, replacing: true)
+            }
+        } message: {
+            Text("The new transcript replaces the one you see now. Change the language in Appearance › Transcripts.")
+        }
+    }
+
+    private var language: TranscriptLanguage { TranscriptLanguageSetting.current }
+
+    private var progressRow: some View {
+        HStack(spacing: 12) {
+            ProgressView(value: transcriber.progress)
+                .tint(Theme.accent)
+                .frame(width: 120)
+            Text("Transcribing \(Int(transcriber.progress * 100))%")
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(Theme.inkSubtle)
+            Button("Stop", systemImage: "stop.circle") { transcriber.stop(byPerson: true) }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(Theme.inkMuted)
+        }
+    }
+
     /// Nothing runs until the person asks: a button, then progress with a way to stop.
     @ViewBuilder
     private func transcribeControl(url: URL?) -> some View {
         if let url, transcriber.working == url {
-            HStack(spacing: 12) {
-                ProgressView(value: transcriber.progress)
-                    .tint(Theme.accent)
-                    .frame(width: 120)
-                Text("Transcribing \(Int(transcriber.progress * 100))%")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(Theme.inkSubtle)
-                Button("Stop", systemImage: "stop.circle") { transcriber.stop(byPerson: true) }
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
-            }
+            progressRow
         } else if let url {
             Button("Transcribe this episode", systemImage: "captions.bubble") {
-                transcriber.transcribe(url, duration: player.duration)
+                transcriber.transcribe(url, duration: player.duration, language: language)
             }
             .font(.footnote)
             .foregroundStyle(Theme.inkSubtle)
@@ -125,7 +158,7 @@ struct WaveformView: View {
             alreadyTried: transcriber.triedAutomatically.contains(url), busy: transcriber.working != nil
         )
         if AutoTranscribe.shouldStart(situation) {
-            transcriber.transcribe(url, duration: player.duration, automatic: true)
+            transcriber.transcribe(url, duration: player.duration, language: language, automatic: true)
         }
     }
 

@@ -1,3 +1,4 @@
+import PlayerCore
 import SwiftUI
 import UIKit
 
@@ -5,6 +6,7 @@ import UIKit
 struct AppearanceView: View {
     private let store = PaletteStore.shared
     @AppStorage(AutoTranscribeSetting.key) private var autoTranscribe = true
+    @AppStorage(TranscriptLanguageSetting.key) private var transcriptLanguage = ""
     @State private var iconName = UIApplication.shared.alternateIconName
     @State private var errorMessage: String?
 
@@ -46,11 +48,13 @@ struct AppearanceView: View {
                 Toggle("Transcribe short episodes", isOn: $autoTranscribe)
                     .foregroundStyle(Theme.ink)
                     .tint(Theme.accent)
+                languageRow
             } header: {
                 Text("Transcripts")
             } footer: {
                 Text("Episodes under 20 minutes without a transcript file are transcribed on this iPhone while "
-                    + "they play, once. Longer ones wait for you to tap Transcribe.")
+                    + "they play, once. Longer ones wait for you to tap Transcribe. To redo a transcript, "
+                    + "touch and hold it in the player. Voice notes always find their language on their own.")
             }
             .listRowBackground(Theme.panel)
 
@@ -68,6 +72,17 @@ struct AppearanceView: View {
             Button("OK") { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
+        }
+    }
+
+    /// The language episodes are transcribed in.
+    private var languageRow: some View {
+        NavigationLink {
+            TranscriptLanguagePicker(selection: $transcriptLanguage)
+        } label: {
+            LabeledContent("Language",
+                           value: TranscriptLanguageSetting.label(for: TranscriptLanguage(stored: transcriptLanguage)))
+                .foregroundStyle(Theme.ink)
         }
     }
 
