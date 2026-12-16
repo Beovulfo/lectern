@@ -12,7 +12,8 @@ struct ProgressSlider: View {
     var marks: [Mark] = []
     /// The episode's topics: the bar is split into one piece per topic. Touch the bar and slide
     /// along it to browse: the topic under the finger is named above it, with a tick at each topic.
-    /// Letting go starts that topic; sliding the finger well away from the bar cancels.
+    /// Letting go in another topic starts it; letting go in the topic playing, or well away from the
+    /// bar, changes nothing. A touch must move a little before browsing starts.
     var topics: [EpisodeMarker] = []
     @State private var scrubPosition: Double?
 
@@ -42,10 +43,15 @@ struct ProgressSlider: View {
                 },
                 onScrub: { scrubPosition = $0 },
                 onEnd: { cancelled in
-                    if !cancelled, var target = scrubPosition {
-                        // With topics, letting go starts the topic under the finger.
-                        if topicStarts.count > 1 { target = topicStarts.last { $0 <= target + 0.25 } ?? 0 }
-                        player.seek(to: target)
+                    if !cancelled, let position = scrubPosition {
+                        if topicStarts.count > 1 {
+                            if let start = TopicStudy.releaseTarget(playingAt: player.currentTime, releasedAt: position,
+                                                                    pieceStarts: topicStarts) {
+                                player.seek(to: start)
+                            }
+                        } else {
+                            player.seek(to: position)
+                        }
                     }
                     scrubPosition = nil
                 }
@@ -141,7 +147,8 @@ private struct ScrubBar: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(
-                DragGesture(minimumDistance: 0)
+                // With topics a stray touch does nothing: browsing starts after a small move.
+                DragGesture(minimumDistance: topicStarts.count > 1 ? 8 : 0)
                     .onChanged { drag in
                         isDragging = true
                         onScrub(min(max(drag.location.x / width, 0), 1) * total)

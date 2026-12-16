@@ -39,6 +39,18 @@ struct TopicStudyTests {
         #expect(TopicStudy.step(in: [], at: 10) == .carryOn)
     }
 
+    @Test func lettingGoInThePlayingTopicChangesNothing() {
+        let pieces: [TimeInterval] = [0, 100, 250]
+        #expect(TopicStudy.releaseTarget(playingAt: 140, releasedAt: 230, pieceStarts: pieces) == nil)
+        #expect(TopicStudy.releaseTarget(playingAt: 140, releasedAt: 100, pieceStarts: pieces) == nil)
+    }
+
+    @Test func lettingGoInAnotherTopicStartsIt() {
+        let pieces: [TimeInterval] = [0, 100, 250]
+        #expect(TopicStudy.releaseTarget(playingAt: 140, releasedAt: 300, pieceStarts: pieces) == 250)
+        #expect(TopicStudy.releaseTarget(playingAt: 140, releasedAt: 20, pieceStarts: pieces) == 0)
+    }
+
     @Test func groupsNotesUnderTheirTopic() {
         let groups = TopicStudy.group(positions: [151, 10, 260, 120], in: topics)
         #expect(groups == [1: [0, 3], 0: [1], 2: [2]])
