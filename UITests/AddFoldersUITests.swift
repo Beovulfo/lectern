@@ -29,7 +29,8 @@ final class AddFoldersUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["3 playlists will be created"].waitForExistence(timeout: 10))
         app.staticTexts["Physics"].tap()
         XCTAssertTrue(app.staticTexts["2 playlists will be created"].waitForExistence(timeout: 5))
-        app.switches.firstMatch.tap()
+        // iOS 26: a tap at the row's centre lands on the label, which doesn't flip the switch.
+        app.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["1 playlist with 2 sections will be created"].waitForExistence(timeout: 5))
         app.buttons["Add Playlist"].tap()
         let chapter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Chapter 1 of 5'")).firstMatch
