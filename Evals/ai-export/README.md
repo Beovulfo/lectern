@@ -16,7 +16,8 @@ cases/<name>.json  ──(app: Quiz.report)──▶  fixtures/<name>.md  ──
 2. **Fixtures** (`fixtures/*.md`): the exact text the app exports for each case. The app renders them itself: `EvalFixtureTests` runs every case through `Quiz.report` and fails if a fixture is stale. After a prompt change: `cd Packages/PlayerCore && LECTERN_WRITE_FIXTURES=1 swift test --filter EvalFixtureTests`.
 3. **Runs**: each fixture is pasted as the first message of a fresh chat, **3 times per model** because replies aren't deterministic. Nothing else is said; the reply is saved as is.
 4. **Grading**: an LLM judge checks each reply against the common rubric (`RUBRIC.md`) and the case's rubric (`fixtures/<name>.rubric.md`): pass only if every item passes. A provider passes a case when all 3 runs pass.
-5. **Metrics** (`tools/metrics.py runs/<round>`): pass rate, consistency across the 3 runs, export size, reply length, time to full reply, and an estimated API cost.
+5. **Action checks first, no LLM** (`tools/check_actions.py runs/<round> [case]`): plain code checks that the AI took the right action for every request: each note's time is in the request list; Recall answers get Completeness, Accuracy and Understanding as whole numbers 0 to 5; a reminder names the day and is never claimed as set; added examples are marked "not from the episode"; the reply ends with exactly one question; no quiz starts when none was asked. Free and instant, so it reruns on every prompt change. A run marked `?` is one the code can't decide: only those go to the LLM judge. Writes `runs/<round>/actions.md`. Checked against the judge on `v2-style`: it catches every unrequested quiz the judge found.
+6. **Metrics** (`tools/metrics.py runs/<round>`): pass rate, consistency across the 3 runs, export size, reply length, time to full reply, and an estimated API cost.
 
 ## Cases
 
@@ -73,6 +74,9 @@ From [Evaluation best practices](https://developers.openai.com/api/docs/guides/e
 | `v1-original` | First export prompt | Baseline only | Added a Style section (concise, plain words, no filler) |
 | `v2-style` | + Style | Claude Opus 36/36, GPT-6.2 23/36 | GPT started quizzes nobody asked for and left added examples unmarked. Fixes: skip practice when no quiz was asked; mark anything not from the episode; whole-number scores; hard questions stay short; only say a reminder is set if it really is; a quiz asked for a later day goes on the review list |
 | `v3-fixes` | + those fixes | GPT-6.2 run 1 only (timed), superseded the same evening | Toni: Recall answers judged as free recall (key points, Completeness / Accuracy / Understanding); notes export the whole episode; requests stay within one episode; timed transcript with when each thing was said |
-| `v4` | + all of that (frozen at 3d346ec) | See `runs/v4/results.md` | |
+| `v4-timeline` | + all of that (3d346ec) | Superseded by v5 the same evening | Toni: speaker labels "Episode / Lectern / Learner's answer / Learner's note"; request list first, final check |
+| `v5` | + labels, request list (2d4f26b) | **Actions: Opus 39/39, GPT-6.2 39/39** (`runs/v5/actions.md`). Judge (quality, optional): Opus 34/39, GPT-6.2 20/26 graded | Quality wobbles left: GPT's hard questions run long; inline analogies sometimes unmarked; Opus sometimes skips writing the final check |
+
+**Merge gate** (Toni, 16 Dec 2026): the hard mixed case, `mixed-quiz-notes` (Recall answers and Lectern-mode notes in one export: rehearse, examples, hard quiz, Friday reminder, a thought), must pass the action checks on 3 of 3 runs for each model. The other cases stay here and are rerun later (issue 93), together with Apple's on-device model.
 
 Results for each round are in `runs/<round>/results.md`.
