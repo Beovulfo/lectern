@@ -267,19 +267,13 @@ struct ShareClipView: View {
     }
 }
 
-/// Adds the Share a clip button to the player's toolbar and the sheet it opens.
+/// The Share a clip sheet for the playing chapter; the player's action dock opens it.
 struct ClipSharing: ViewModifier {
     @Environment(AudioPlayer.self) private var player
-    @State private var isPresented = false
+    @Binding var isPresented: Bool
 
     func body(content: Content) -> some View {
         content
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Share a clip", systemImage: "waveform.badge.plus") { isPresented = true }
-                        .disabled(player.currentChapter == nil)
-                }
-            }
             .sheet(isPresented: $isPresented) {
                 if let chapter = player.currentChapter {
                     ExtrasGate(extra: .clips) {
@@ -292,7 +286,7 @@ struct ClipSharing: ViewModifier {
 }
 
 extension View {
-    func clipSharing() -> some View { modifier(ClipSharing()) }
+    func clipSharing(isPresented: Binding<Bool>) -> some View { modifier(ClipSharing(isPresented: isPresented)) }
 }
 
 /// Share a clip that ends at a note or bookmark, in any episode of the open playlist.

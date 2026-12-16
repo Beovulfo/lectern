@@ -1,34 +1,101 @@
 import PlayerCore
 import SwiftUI
 
-/// The transcript around the playhead: the line before, the line being spoken, and the next one.
+/// The whole transcript as a page that follows the voice: the line being spoken is bright and marked
+/// with the accent, the rest dimmed. Scroll to read ahead or back; **Now** returns to the voice.
+/// Tap any line to play from its start.
 struct TranscriptLinesView: View {
     let cues: [TranscriptCue]
     let time: TimeInterval
+    @Environment(AudioPlayer.self) private var player
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Off while the person scrolls the transcript themselves, so it doesn't pull away from what they read.
+    @State private var following = true
+
+    /// Where the current line sits in the card: a little above the middle, so more of what comes next shows.
+    private static let anchor = UnitPoint(x: 0.5, y: 0.38)
 
     var body: some View {
         let index = TranscriptBuilder.index(in: cues, at: time)
-        VStack(spacing: 16) {
-            line(index.map { $0 - 1 }, font: .callout, color: Theme.inkSubtle, limit: 2)
-            line(index ?? (cues.isEmpty ? nil : 0), font: .title3.weight(.semibold), color: Theme.ink, limit: 4)
-                .accessibilityLabel(index.flatMap { cues.indices.contains($0) ? cues[$0].text : nil } ?? "")
-            line(index.map { $0 + 1 } ?? 1, font: .callout, color: Theme.inkSubtle, limit: 2)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label("Transcript", systemImage: "captions.bubble.fill")
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if !following {
+                    Button("Now", systemImage: "arrow.uturn.down") { following = true }
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Theme.hairline))
+                        .accessibilityLabel("Back to what's playing")
+                        .transition(.opacity)
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .frame(height: 26)
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 14) {
+                        ForEach(cues.indices, id: \.self) { line in
+                            row(line, isCurrent: line == index).id(line)
+                        }
+                    }
+                    .padding(.vertical, 60)
+                }
+                .scrollIndicators(.hidden)
+                // The lines fade out at the card's edges instead of being cut.
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
+                                             .init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .onScrollPhaseChange { _, phase in
+                    if phase == .interacting { following = false }
+                }
+                .onChange(of: index, initial: true) { _, line in
+                    guard following, let line else { return }
+                    scroll(proxy, to: line)
+                }
+                .onChange(of: following) {
+                    guard following, let index else { return }
+                    scroll(proxy, to: index)
+                }
+            }
         }
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(.easeInOut(duration: 0.25), value: index)
+        .animation(.easeOut(duration: 0.2), value: following)
     }
 
-    private func line(_ index: Int?, font: Font, color: Color, limit: Int) -> some View {
-        let text = index.flatMap { cues.indices.contains($0) ? cues[$0].text : nil } ?? " "
-        return Text(text)
-            .font(font)
-            .foregroundStyle(color)
-            .lineLimit(limit)
-            .frame(maxWidth: .infinity)
-            // The old line goes at once and the new one rises in, so two lines never overlap.
-            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .identity))
-            .id(index)
+    private func row(_ line: Int, isCurrent: Bool) -> some View {
+        let cue = cues[line]
+        return HStack(alignment: .top, spacing: 10) {
+            // Every line keeps the marker's room, so lines don't shift when the voice moves on.
+            Capsule()
+                .fill(isCurrent ? Theme.accent : .clear)
+                .frame(width: 3)
+            Text(cue.text)
+                .font(.title3.weight(isCurrent ? .semibold : .regular))
+                .fontDesign(.serif)
+                .foregroundStyle(isCurrent ? Theme.ink : Theme.inkSubtle.opacity(0.75))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            following = true
+            player.seek(to: cue.start)
+        }
+        .animation(.easeInOut(duration: 0.25), value: isCurrent)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
+        .accessibilityHint("Plays from this line")
+    }
+
+    private func scroll(_ proxy: ScrollViewProxy, to line: Int) {
+        if reduceMotion {
+            proxy.scrollTo(line, anchor: Self.anchor)
+        } else {
+            withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo(line, anchor: Self.anchor) }
+        }
     }
 }

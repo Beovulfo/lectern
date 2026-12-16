@@ -14,12 +14,16 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ### Added
 - **Add a podcast** (tap **+**, then **Podcast or link**): search by name in Apple's podcast directory, or paste a link from Apple Podcasts, a show's website, its RSS feed or an MP3. Tick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with progress for each one. The show's transcript (`.vtt` or `.srt`) and artwork are saved too when the feed has them. Downloading more episodes of the same show later adds them to the same playlist. Spotify, YouTube and Audible links get a short note that those apps don't allow downloads.
+- The player's transcript is now the whole text, following the voice like a page: scroll to read back or ahead, tap **Now** to return, and tap any line to play from its start.
+- The study actions sit in one dock at the bottom of the player: Chapters, Bookmark, a larger record button for voice notes, **Clip** (share a clip, moved here from the top bar) and Notes.
+- A strip under the title shows where the chapter sits in the playlist.
 - A podcast link pasted in the library's search opens it in **Add a podcast**, and a search with no matches offers to look for the podcast online.
 
 - **Transcript language** under **Transcripts** in the Appearance screen: English, Automatic (the previous guess among your iPhone's languages), or any language the iPhone can transcribe.
 - **Transcribe Again**: touch and hold a transcript in the player to redo it in the current language. The old one stays on screen until the new one is ready.
 
 ### Changed
+- **New player look.** What's playing (chapter, title and playlist, next to a small Lectern tile) now sits at the top, and the transcript has its own card with a **Transcript** label, left-aligned text and a marker on the line being spoken, so the two never blur together. The tile and the card take their colours from the palette chosen in Appearance.
 - Episodes are transcribed in English again by default. Guessing the language from the first 20 seconds sometimes picked the wrong one, which made the whole transcript poor. Voice notes still find their language on their own.
 - Transcripts made by Lectern say so at the top of the `.vtt` file, with the language used.
 - Lectern now goes online, but only while you search for or download a podcast. The Privacy section in the README says what is sent where.
