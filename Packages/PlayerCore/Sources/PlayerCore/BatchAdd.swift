@@ -43,9 +43,32 @@ public enum BatchAdd {
         }
     }
 
-    /// The confirm button's title.
-    public static func actionTitle(adding count: Int, merged: Bool) -> String {
-        count <= 1 || merged ? "Add Playlist" : "Add \(count) Playlists"
+    /// A picked folder's episodes by top-level subfolder, in play order. The Files picker can't tick
+    /// several folders, so picking a parent like "Courses" whose audio is all in subfolders offers
+    /// one playlist per subfolder instead. `loose` counts the episodes directly in the folder.
+    public static func subfolders(ofChapterPaths paths: [String]) -> (loose: Int, folders: [(name: String, episodes: Int)]) {
+        var loose = 0
+        var folders: [(name: String, episodes: Int)] = []
+        for path in paths {
+            guard let slash = path.firstIndex(of: "/") else {
+                loose += 1
+                continue
+            }
+            let name = String(path[..<slash])
+            if let index = folders.firstIndex(where: { $0.name == name }) {
+                folders[index].episodes += 1
+            } else {
+                folders.append((name, 1))
+            }
+        }
+        return (loose, folders)
+    }
+
+    /// True when a picked folder should open the sheet rather than become one playlist:
+    /// none of its own episodes, and at least two subfolders with audio.
+    public static func offersSubfolders(ofChapterPaths paths: [String]) -> Bool {
+        let split = subfolders(ofChapterPaths: paths)
+        return split.loose == 0 && split.folders.count >= 2
     }
 
     /// A name for the merged playlist: the folder the picked items share, else the first one's name.

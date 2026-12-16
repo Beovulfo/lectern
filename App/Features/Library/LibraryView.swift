@@ -34,7 +34,9 @@ struct LibraryView: View {
     /// Several folders picked at once, waiting for "6 playlists will be created" to be confirmed.
     @State var batchRequest: BatchAddRequest?
     /// What that sheet confirmed, added once it has closed (opening the player while it slides away can stick).
-    @State var confirmedBatch: (picks: [BatchPick], mergedName: String?)?
+    @State var confirmedBatch: BatchChoice?
+    /// A parent folder whose subfolders are listed in that sheet, kept readable until it closes.
+    @State var heldParent: URL?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
 
@@ -113,8 +115,8 @@ struct LibraryView: View {
                 addPicked(result)
             }
             .sheet(item: $batchRequest, onDismiss: addConfirmedBatch) { request in
-                AddFoldersSheet(request: request) { picks, mergedName in
-                    confirmedBatch = (picks, mergedName)
+                AddFoldersSheet(request: request) { choice in
+                    confirmedBatch = choice
                     batchRequest = nil
                 }
             }
@@ -126,6 +128,11 @@ struct LibraryView: View {
                     try? await Task.sleep(for: .milliseconds(400))  // let the library list the sample first
                     batchRequest = BatchAddRequest(urls: UITestSupport.makeSampleFolders(),
                                                    existingPaths: libraryFolderPaths, existingNames: playlists.map(\.name))
+                }
+                if UITestSupport.isParentActive, batchRequest == nil, !didRestore,
+                   let course = UITestSupport.makeSampleFolders().first {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    add(course.deletingLastPathComponent())
                 }
                 // Back where you were: if iOS closed the app while the player was open, reopen it
                 // on the last playlist, paused at the saved chapter and position.

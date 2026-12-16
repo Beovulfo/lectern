@@ -28,10 +28,18 @@ struct BatchAddTests {
         #expect(BatchAdd.summary(adding: 6, merged: true) == "1 playlist with 6 sections will be created")
     }
 
-    @Test func actionTitleCountsPlaylists() {
-        #expect(BatchAdd.actionTitle(adding: 6, merged: false) == "Add 6 Playlists")
-        #expect(BatchAdd.actionTitle(adding: 6, merged: true) == "Add Playlist")
-        #expect(BatchAdd.actionTitle(adding: 1, merged: false) == "Add Playlist")
+    @Test func groupsEpisodesByTopLevelSubfolderInOrder() {
+        let split = BatchAdd.subfolders(ofChapterPaths: ["Biology/01.mp3", "Biology/Week 2/02.mp3", "Physics/01.mp3"])
+        #expect(split.loose == 0)
+        #expect(split.folders.map(\.name) == ["Biology", "Physics"])
+        #expect(split.folders.map(\.episodes) == [2, 1])
+    }
+
+    @Test func offersSubfoldersOnlyForAParentOfSeveralCourses() {
+        #expect(BatchAdd.offersSubfolders(ofChapterPaths: ["Biology/01.mp3", "Physics/01.mp3"]))
+        #expect(!BatchAdd.offersSubfolders(ofChapterPaths: ["Intro.mp3", "Part 1/01.mp3", "Part 2/01.mp3"]),
+                "a course with its own episodes keeps its parts as sections")
+        #expect(!BatchAdd.offersSubfolders(ofChapterPaths: ["Part 1/01.mp3", "Part 1/02.mp3"]))
     }
 
     @Test func mergeNameIsTheSharedParent() {

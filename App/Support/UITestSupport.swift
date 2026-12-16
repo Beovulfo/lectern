@@ -37,6 +37,11 @@ enum UITestSupport {
 
     static var isBatchActive: Bool { isActive && ProcessInfo.processInfo.arguments.contains(batchArgument) }
 
+    /// With this argument instead, the library adds the sample "Courses" folder, as if picked alone in Files.
+    static let parentArgument = "-uitest-add-parent"
+
+    static var isParentActive: Bool { isActive && ProcessInfo.processInfo.arguments.contains(parentArgument) }
+
     /// Sample course folders for "Add Folders": two ready, one with a name already in the library,
     /// one already added and one without audio.
     static func makeSampleFolders() -> [URL] {

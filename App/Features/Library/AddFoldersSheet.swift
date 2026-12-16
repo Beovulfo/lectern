@@ -10,6 +10,19 @@ struct BatchAddRequest: Identifiable {
     let existingPaths: Set<String>
     /// The library's playlist names, to keep new names unique.
     let existingNames: [String]
+    /// The folder picked in Files when the rows are its subfolders ("Courses" holding a folder per course).
+    /// Its access is held while the sheet is open, since the subfolders are only reachable through it.
+    var parent: URL?
+}
+
+/// What the sheet confirmed.
+struct BatchChoice {
+    var picks: [BatchPick]
+    /// The merged playlist's name, when the picks are merged into one.
+    var mergedName: String?
+    /// Merged, with every subfolder of `parent` that has audio: add the parent itself as one playlist
+    /// with its subfolders as sections, under a single bookmark.
+    var wholeParent: URL?
 }
 
 /// One picked folder or file the user confirmed, ready to become a playlist.
@@ -26,7 +39,7 @@ struct BatchPick {
 struct AddFoldersSheet: View {
     let request: BatchAddRequest
     /// The picks to add, and the merged playlist's name when they are merged into one.
-    let add: ([BatchPick], String?) -> Void
+    let add: (BatchChoice) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var items: [Item] = []
@@ -72,7 +85,7 @@ struct AddFoldersSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(BatchAdd.actionTitle(adding: chosen.count, merged: isMerged), action: done)
+                    Button("Add", action: done)
                         .fontWeight(.semibold)
                         .disabled(!canAdd)
                 }
@@ -140,6 +153,7 @@ struct AddFoldersSheet: View {
         if isScanning { return "Counting episodes" }
         let episodes = chosen.reduce(0) { $0 + $1.episodes }
         var parts = [episodes == 1 ? "1 episode" : "\(episodes) episodes"]
+        if let parent = request.parent { parts.insert("From \(parent.lastPathComponent)", at: 0) }
         let skipped = items.count - addable.count
         if skipped > 0 { parts.append("\(skipped) skipped") }
         return parts.joined(separator: " · ")
@@ -181,7 +195,11 @@ struct AddFoldersSheet: View {
         let picks = chosen.map { item in
             BatchPick(url: item.url, isFolder: item.isFolder, name: names[item.id] ?? item.name, episodes: item.episodes)
         }
-        add(picks, isMerged && picks.count > 1 ? trimmedMergeName : nil)
+        let merged = isMerged && picks.count > 1
+        // Nothing left out but folders without audio: the parent as it is, like picking it before.
+        let isWhole = merged && chosen.count == items.filter({ $0.status != .noAudio }).count
+        add(BatchChoice(picks: picks, mergedName: merged ? trimmedMergeName : nil,
+                        wholeParent: isWhole ? request.parent : nil))
     }
 
     /// Lists the picks at once, then counts each folder's episodes off the main thread.
