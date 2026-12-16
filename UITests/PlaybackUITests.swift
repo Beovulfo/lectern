@@ -59,6 +59,18 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 5), "the library card should count the listened chapter")
     }
 
+    func testTopicRowMovesBetweenTopics() {
+        openSamplePlaylist()
+        let firstTopic = app.buttons["Topic 1 of 3, Hello"]
+        XCTAssertTrue(firstTopic.waitForExistence(timeout: 5), "the topic playing should show under the transcript")
+        app.buttons["Next topic"].tap()
+        XCTAssertTrue(app.buttons["Topic 2 of 3, How it works"].waitForExistence(timeout: 5))
+        app.buttons["Replay topic"].tap()  // in its first seconds: back to the topic before
+        XCTAssertTrue(firstTopic.waitForExistence(timeout: 5))
+        firstTopic.tap()
+        XCTAssertTrue(app.staticTexts["Topics in this episode"].waitForExistence(timeout: 5), "tap shows every topic")
+    }
+
     func testSkipButtonsExist() {
         openSamplePlaylist()
         for label in ["Back 30 seconds", "Back 15 seconds", "Forward 15 seconds", "Forward 30 seconds"] {

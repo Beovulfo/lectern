@@ -47,6 +47,7 @@ You hear something that matters. Keep it, one tap away.
 
 - **Voice notes.** Tap the big microphone and say what you think. It's **transcribed on your iPhone** and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
+- **Topics.** See the episode as a map of its topics: which one you're in, how long it has left, and one tap to replay it or skip to the next. Your AI makes them from the transcript in a minute.
 - **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to **your AI as a seed**: explore the idea further, get quizzed on the topic, or rehearse an interview.
 - **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. **Listen, wonder, ask, keep walking.**
 
@@ -89,6 +90,8 @@ I study by listening, with episodes I make with AI. Every player I tried wanted 
 This is how I make my episodes. Any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. ChatGPT or Claude can help you shape the material and the prompt, and answer the voice questions you send back from Lectern. Give it your material and a prompt like this one:
 
 > Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`).
+
+To get [topics](#topics) as well, add: *"For each chapter, also give a list of its topics as a WebVTT file named like the audio with `.chapters.vtt` (`01 Basics.chapters.vtt`): one cue per topic, with a short title."*
 
 Then unzip it into a folder in Files or iCloud Drive and add the folder in Lectern. Lectern shows those transcripts in the player and uses them instead of transcribing the episodes itself. If your tool can't make a zip, save the episodes and transcripts into one folder with the same names.
 
@@ -137,6 +140,37 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 </details>
 
+## Topics
+
+Topics split an episode into the ideas it covers, so you can find your way around it like a chapter of a book. When an episode has them:
+
+- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen.
+- Under the transcript, the **topic playing now** shows how long it has left, with **Replay topic** and **Next topic**. Tap it to see every topic and jump to one.
+- The transcript shows each topic's **title where it starts**.
+- The **lock screen and CarPlay** show the topic you're in.
+
+**Where topics come from**, in this order:
+
+1. **A file next to the episode**, `Episode.chapters.vtt`: one WebVTT cue per topic, with its start time and title.
+2. **The podcast**: when a show publishes chapters, Lectern saves them as that file while downloading.
+3. **Chapters inside the audio file**, as in many `.m4b` audiobooks.
+
+**Make them with your AI.** Touch and hold the transcript (or tap **Add topics** on it) and choose **Make topics with your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
+
+> Split this podcast transcript into its main topics, so a student can jump straight to each one. Give 4 to 12 topics. Each starts where the speaker moves on to something new. Give each a short title (2 to 6 words) in the language of the transcript. Answer with a WebVTT file only.
+
+Copy the answer, tap **Paste** in Lectern, and the topics are saved next to the episode. A plain list such as `01:39 Blocked vs interleaved` works too.
+
+```
+WEBVTT
+
+00:00:00.000 --> 00:01:39.000
+Why cramming feels good
+
+00:01:39.000 --> 00:04:10.000
+Blocked vs interleaved
+```
+
 ## FAQ
 
 **What is Lectern?**
@@ -177,6 +211,7 @@ Yes. Record a voice note and tap **Save and share**: the recording goes to ChatG
 | File | What it does |
 | --- | --- |
 | `Episode.vtt` or `Episode.srt` | Timed transcript, shown in the player and added to shared clips |
+| `Episode.chapters.vtt` | The episode's topics (see [Topics](#topics)) |
 | `Episode.notes.md` | Your voice notes and bookmarks, written by Lectern |
 | `cover.jpg` or `cover.png` | The playlist's artwork, in the library, the player and the lock screen, one per folder. Or pick a design or your own photo in Edit |
 

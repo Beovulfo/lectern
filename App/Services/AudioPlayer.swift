@@ -11,12 +11,16 @@ final class AudioPlayer {
     private(set) var chapters: [LoadedChapter] = []
     private(set) var navigator = PlaylistNavigator(count: 0)
     private(set) var isPlaying = false
-    private(set) var currentTime: TimeInterval = 0
+    private(set) var currentTime: TimeInterval = 0 { didSet { updateCurrentTopic() } }
     /// Goes up on every seek, so the lock screen can follow jumps without watching the time.
     private(set) var seekCount = 0
     private(set) var duration: TimeInterval = 0
-    /// Chapters embedded in the current file (common in .m4b audiobooks); empty when it has none.
-    private(set) var markers: [EpisodeMarker] = []
+    /// The current episode's topics: from "Episode.chapters.vtt" (see `TopicFiles`), or else the
+    /// chapters embedded in the file (common in .m4b audiobooks); empty when it has none.
+    private(set) var markers: [EpisodeMarker] = [] { didSet { updateCurrentTopic() } }
+    /// The index in `markers` of the topic playing now. Changes only when the topic does, so the
+    /// lock screen can show it without following the time.
+    private(set) var currentTopic: Int?
     /// Playback speed, remembered between launches.
     var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {
         didSet {
@@ -128,11 +132,7 @@ final class AudioPlayer {
                   let self, player.currentItem === item, duration == 0 else { return }
             duration = length.seconds
         }
-        Task { [weak self] in
-            let found = await Self.embeddedMarkers(in: item.asset)
-            guard let self, player.currentItem === item else { return }
-            markers = found
-        }
+        loadTopics(of: item, audio: current.url)
     }
 
     private func observeEnd(of item: AVPlayerItem) {
@@ -373,5 +373,28 @@ final class ArtworkCache {
         self.artwork = artwork
         chosenImage = ArtworkImages.image(for: artwork, folders: [])
         covers = [:]
+    }
+}
+
+extension AudioPlayer {
+    /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
+    fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
+        Task { [weak self] in
+            let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
+            let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile
+            guard let self, player.currentItem === item else { return }
+            markers = found
+        }
+    }
+
+    fileprivate func updateCurrentTopic() {
+        let index = EpisodeMarkers.current(in: markers, at: currentTime)
+        if index != currentTopic { currentTopic = index }
+    }
+
+    /// Shows topics just saved for the current episode (for example pasted from an AI app).
+    func showTopics(_ topics: [EpisodeMarker], for audio: URL) {
+        guard currentChapter?.url == audio else { return }
+        markers = topics
     }
 }

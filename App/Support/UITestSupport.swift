@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import PlayerCore
 
 /// Lets UI tests run without the Files picker: launched with `-uitest-sample`, the app starts with an
 /// empty in-memory library plus one sample playlist of short silent tracks, one of them in a subfolder.
@@ -25,6 +26,11 @@ enum UITestSupport {
             for track in tracks {
                 try writeSilence(seconds: 20, to: folder.appending(path: track))
             }
+            // Topics for the first chapter, as a topic file next to it.
+            let topics = [EpisodeMarker(title: "Hello", start: 0), EpisodeMarker(title: "How it works", start: 7),
+                          EpisodeMarker(title: "Next steps", start: 14)]
+            try TopicFile.webVTT(topics, duration: 20)
+                .write(to: folder.appending(path: "01 Welcome.chapters.vtt"), atomically: true, encoding: .utf8)
             let bookmark = try FolderAccess.makeBookmark(for: folder)
             return PlaylistRecord(name: sampleFolderName, bookmarkData: bookmark)
         } catch {

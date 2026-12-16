@@ -4,7 +4,8 @@ import PlayerCore
 import UIKit
 
 /// Downloads picked episodes into a playlist folder, one at a time, with each one's progress.
-/// A transcript the feed offers is saved next to the audio as "Episode.vtt" (or .srt), and the
+/// A transcript the feed offers is saved next to the audio as "Episode.vtt" (or .srt), its chapters
+/// as "Episode.chapters.vtt" (topic anchors), and the
 /// show's artwork as the folder's cover. Nothing runs in the background after Lectern is closed.
 @MainActor
 @Observable
@@ -72,6 +73,17 @@ final class PodcastDownloader {
             if !FileManager.default.fileExists(atPath: sidecar.path),
                let text = try? await PodcastClient.data(from: link.url), !text.isEmpty {
                 try? Self.write(text, to: sidecar)
+            }
+        }
+        // So are the topics, saved as "Episode.chapters.vtt" so they work like any other topic file.
+        if let link = episode.chaptersURL, let name = episode.chaptersFileName {
+            let sidecar = folder.appending(path: name)
+            if !FileManager.default.fileExists(atPath: sidecar.path),
+               let json = try? await PodcastClient.data(from: link) {
+                let topics = TopicFile.parseJSONChapters(json)
+                if !topics.isEmpty {
+                    try? Self.write(Data(TopicFile.webVTT(topics, duration: episode.duration).utf8), to: sidecar)
+                }
             }
         }
     }

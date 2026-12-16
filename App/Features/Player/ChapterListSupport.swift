@@ -64,7 +64,7 @@ struct EpisodeMarkersSection: View {
                 .accessibilityValue(index == current ? "Playing now" : "")
             }
         } header: {
-            Label("In this episode", systemImage: "list.bullet.indent")
+            Label("Topics in this episode", systemImage: "list.bullet.indent")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
                 .textCase(nil)

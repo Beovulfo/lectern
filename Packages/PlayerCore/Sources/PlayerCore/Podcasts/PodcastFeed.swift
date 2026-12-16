@@ -39,11 +39,14 @@ public struct PodcastEpisode: Identifiable, Equatable, Sendable {
     public var audioURL: URL
     public var audioType: String?
     public var transcript: TranscriptLink?
+    /// `<podcast:chapters>`: the episode's topics as JSON, saved next to the audio as topic anchors.
+    public var chaptersURL: URL?
     /// The audio file's size as the feed states it, when it does (0 and junk values are left out).
     public var byteCount: Int64?
 
     public init(id: String, title: String, published: Date? = nil, duration: TimeInterval? = nil,
-                audioURL: URL, audioType: String? = nil, transcript: TranscriptLink? = nil) {
+                audioURL: URL, audioType: String? = nil, transcript: TranscriptLink? = nil,
+                chaptersURL: URL? = nil) {
         self.id = id
         self.title = title
         self.published = published
@@ -51,6 +54,7 @@ public struct PodcastEpisode: Identifiable, Equatable, Sendable {
         self.audioURL = audioURL
         self.audioType = audioType
         self.transcript = transcript
+        self.chaptersURL = chaptersURL
     }
 
     /// Size of the audio as the feed states it; feeds that leave it out or put 0 there give nil.
@@ -76,6 +80,11 @@ public struct PodcastEpisode: Identifiable, Equatable, Sendable {
     /// The transcript's sidecar name next to the audio, e.g. "2025-03-14 How memory works.vtt".
     public var transcriptFileName: String? {
         transcript.map { EpisodeFileName.base(title: title, published: published) + "." + $0.fileExtension }
+    }
+
+    /// The topics' sidecar name next to the audio, e.g. "2025-03-14 How memory works.chapters.vtt".
+    public var chaptersFileName: String? {
+        chaptersURL.map { _ in EpisodeFileName.base(title: title, published: published) + ".chapters.vtt" }
     }
 }
 
@@ -152,6 +161,7 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
         var audioType: String?
         var audioLength: String?
         var transcripts: [TranscriptLink] = []
+        var chapters: URL?
     }
 
     init(baseURL: URL?) {
@@ -173,15 +183,24 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
                 item?.audioType = attributes["type"]
                 item?.audioLength = attributes["length"]
             }
-        case "podcast:transcript" where item != nil:
-            if let link = attributes["url"].flatMap(resolve),
-               let transcript = TranscriptLink.make(url: link, type: attributes["type"]) {
-                item?.transcripts.append(transcript)
-            }
+        case "podcast:transcript", "podcast:chapters":
+            if item != nil { addLink(name, attributes: attributes) }
         case "itunes:image" where item == nil:
             if let link = attributes["href"].flatMap(resolve) { artwork = link }
         default:
             break
+        }
+    }
+
+    /// An episode's `<podcast:transcript>` or `<podcast:chapters>`.
+    private func addLink(_ name: String, attributes: [String: String]) {
+        guard let link = attributes["url"].flatMap(resolve) else { return }
+        let type = (attributes["type"] ?? "").lowercased()
+        if name == "podcast:chapters" {
+            // Only the JSON chapters format exists for this tag; accept a missing type too.
+            if type.isEmpty || type.contains("json") { item?.chapters = link }
+        } else if let transcript = TranscriptLink.make(url: link, type: attributes["type"]) {
+            item?.transcripts.append(transcript)
         }
     }
 
@@ -234,7 +253,8 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
             duration: draft.duration,
             audioURL: audio,
             audioType: draft.audioType,
-            transcript: transcript
+            transcript: transcript,
+            chaptersURL: draft.chapters
         ).withByteCount(draft.audioLength))
     }
 

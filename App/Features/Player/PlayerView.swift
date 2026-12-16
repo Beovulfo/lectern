@@ -12,6 +12,7 @@ struct PlayerView: View {
     @State private var showsChapters = false
     @State private var showsNotes = false
     @State private var showsClip = false
+    @State private var showsTopics = false
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
@@ -50,10 +51,20 @@ struct PlayerView: View {
             .background { StageCardBackground() }
             .padding(.top, 16)
 
-            Group {
-                if scenePhase != .background { ProgressSlider(player: player, marks: chapterMarks) } else { Color.clear }
+            // The topic playing now, with Replay topic and Next topic, when the episode has topics.
+            if player.markers.count > 1, scenePhase != .background {
+                TopicNowRow { showsTopics = true }
+                    .padding(.top, 12)
             }
-                .padding(.top, 18)
+
+            Group {
+                if scenePhase != .background {
+                    ProgressSlider(player: player, marks: chapterMarks, topicStarts: player.topicStarts)
+                } else {
+                    Color.clear
+                }
+            }
+                .padding(.top, player.markers.count > 1 ? 10 : 18)
 
             HStack {
                 Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
@@ -128,6 +139,10 @@ struct PlayerView: View {
         }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist) { player.play($0, in: playlist) }
+        }
+        .sheet(isPresented: $showsTopics) {
+            TopicsView()
+                .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showsNotes) {
             VoiceNotesView()
@@ -371,17 +386,5 @@ extension PlayerView {
         } else {
             _ = player.jump(toChapterID: player.chapters[target.chapterIndex].id, at: target.position)
         }
-    }
-}
-
-/// The transcript card: a panel washed with the palette's brand colour from the top, with a hairline edge.
-private struct StageCardBackground: View {
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        shape
-            .fill(LinearGradient(colors: [Theme.deep.opacity(0.30), Theme.panel.opacity(0.85)],
-                                 startPoint: .top, endPoint: .bottom))
-            .overlay(shape.strokeBorder(LinearGradient(colors: [Theme.deep.opacity(0.7), Theme.hairline],
-                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1))
     }
 }

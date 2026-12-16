@@ -84,7 +84,11 @@ final class NowPlayingController {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
-        let subtitle = [player.playlistName, chapter.chapter.sectionTitle].compactMap { $0 }.joined(separator: " · ")
+        // With topics, the one playing leads ("Blocked vs interleaved · Study Skills"): the lock
+        // screen and CarPlay then show where in the episode you are.
+        let topic = player.currentTopic.flatMap { player.markers.indices.contains($0) ? player.markers[$0].title : nil }
+        let subtitle = [topic, player.playlistName, chapter.chapter.sectionTitle].compactMap { $0 }
+            .joined(separator: " · ")
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: chapter.chapter.displayTitle,
             MPMediaItemPropertyArtist: subtitle,
