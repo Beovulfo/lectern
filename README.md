@@ -41,6 +41,21 @@ It remembers where you stopped. It keeps going when a chapter ends. It picks up 
 
 You don't manage it. You just listen.
 
+## Learning is not just listening.
+
+You hear something that matters. You want to keep it. So Lectern gives you a dock with everything you need, one tap away.
+
+- **Voice notes.** Tap the big microphone and say what you're thinking. It's transcribed on your iPhone and saved right next to the episode.
+- **Bookmarks.** One tap. Or ask Siri. Or press the Action button.
+- **Clips.** Share 30 seconds of a moment, with its transcript and your note, to a friend or a study group.
+- **Ask your AI.** **Save and share** sends your question, with the episode and what was being said, straight to ChatGPT, Claude or any app. Listen, wonder, ask, and keep walking.
+
+<p align="center">
+  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
+  <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
+  <img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left">
+</p>
+
 ## Missed that? Go back.
 
 Skip back **15 seconds**. Skip ahead **30**. From the lock screen, your headphones or the car.
@@ -61,21 +76,6 @@ Every episode can have a transcript. And it moves with the voice, line by line, 
 Scroll back to reread a sentence. Tap **Now** to catch up. Tap any line, and Lectern plays from there.
 
 No transcript? Your iPhone writes one. Privately. Offline. Short episodes are transcribed on their own while they play.
-
-## Learning is not just listening.
-
-You hear something that matters. You want to keep it. So Lectern gives you a dock with everything you need, one tap away.
-
-- **Voice notes.** Tap the big microphone and say what you're thinking. It's transcribed on your iPhone and saved right next to the episode.
-- **Bookmarks.** One tap. Or ask Siri. Or press the Action button.
-- **Clips.** Share 30 seconds of a moment, with its transcript and your note, to a friend or a study group.
-- **Ask your AI.** **Save and share** sends your question, with the episode and what was being said, straight to ChatGPT, Claude or any app. Listen, wonder, ask, and keep walking.
-
-<p align="center">
-  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
-  <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
-  <img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left">
-</p>
 
 ## Know what you know.
 
