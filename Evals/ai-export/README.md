@@ -13,7 +13,7 @@ cases/<name>.json  ──(app: Quiz.report)──▶  fixtures/<name>.md  ──
 ```
 
 1. **Cases** (`cases/*.json`): realistic study sessions: episodes, topics, transcripts, and what the learner said (an answer or a note), all in a small JSON schema.
-2. **Fixtures** (`fixtures/*.md`): the exact text the app exports for each case. The app renders them itself: `EvalFixtureTests` runs every case through `Quiz.report` and fails if a fixture is stale. After a prompt change: `cd Packages/PlayerCore && LECTERN_WRITE_FIXTURES=1 swift test --filter EvalFixtureTests`. (`tools/make_fixtures.py` is a Python mirror for machines without Swift; it matched the app byte for byte on 2026-12-16.)
+2. **Fixtures** (`fixtures/*.md`): the exact text the app exports for each case. The app renders them itself: `EvalFixtureTests` runs every case through `Quiz.report` and fails if a fixture is stale. After a prompt change: `cd Packages/PlayerCore && LECTERN_WRITE_FIXTURES=1 swift test --filter EvalFixtureTests`.
 3. **Runs**: each fixture is pasted as the first message of a fresh chat, **3 times per model** because replies aren't deterministic. Nothing else is said; the reply is saved as is.
 4. **Grading**: an LLM judge checks each reply against the common rubric (`RUBRIC.md`) and the case's rubric (`fixtures/<name>.rubric.md`): pass only if every item passes. A provider passes a case when all 3 runs pass.
 5. **Metrics** (`tools/metrics.py runs/<round>`): pass rate, consistency across the 3 runs, export size, reply length, time to full reply, and an estimated API cost.
@@ -22,8 +22,8 @@ cases/<name>.json  ──(app: Quiz.report)──▶  fixtures/<name>.md  ──
 
 | Case | What the learner did | What a good reply does |
 |---|---|---|
-| `answers-graded` | Quiz me: one right, one wrong, one partial answer | Key points, three whole-number scores, quotes the transcript for mistakes |
-| `quiz-me` | "Quiz me on this" on two topics, one topic skipped | Quiz at the end, 2–3 questions per topic, one at a time |
+| `answers-graded` | Recall: explained three topics from memory (one right, one wrong, one partial) | Evaluates each answer: key points covered or missed, whole-number Completeness / Accuracy / Understanding, quotes the transcript for mistakes |
+| `quiz-me` | Lectern mode note "Quiz me on this" on two topics, one topic skipped | Quiz at the end, 2–3 questions per topic, one at a time |
 | `hard-quiz` | "Test me hard" | Apply-or-explain questions, still short |
 | `rehearsal` | Three ways of saying "rehearse this" | All three topics in the rehearsal |
 | `explain-again` | "Explain like I'm twelve", "more examples", "OK that made sense" | Simple explanations, marked analogies, no unrequested quiz |
@@ -72,6 +72,7 @@ From [Evaluation best practices](https://developers.openai.com/api/docs/guides/e
 |---|---|---|---|
 | `v1-original` | First export prompt | Baseline only | Added a Style section (concise, plain words, no filler) |
 | `v2-style` | + Style | Claude Opus 36/36, GPT-6.2 23/36 | GPT started quizzes nobody asked for and left added examples unmarked. Fixes: skip practice when no quiz was asked; mark anything not from the episode; whole-number scores; hard questions stay short; only say a reminder is set if it really is; a quiz asked for a later day goes on the review list |
-| `v3` | + those fixes, then free-recall grading (key points, Completeness / Accuracy / Understanding), whole-episode layout, episode scope, timestamps | See `runs/v3/results.md` | |
+| `v3-fixes` | + those fixes | GPT-6.2 run 1 only (timed), superseded the same evening | Toni: Recall answers judged as free recall (key points, Completeness / Accuracy / Understanding); notes export the whole episode; requests stay within one episode; timed transcript with when each thing was said |
+| `v4` | + all of that (frozen at 3d346ec) | See `runs/v4/results.md` | |
 
 Results for each round are in `runs/<round>/results.md`.
