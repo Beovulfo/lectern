@@ -1,0 +1,78 @@
+{
+ "case": "rehearsal",
+ "runs": [
+  {
+   "provider": "claude-opus",
+   "run": 1,
+   "pass": true,
+   "failed": [],
+   "items_total": 11,
+   "items_passed": 11,
+   "one_question_at_end": true,
+   "concise": true,
+   "external_info_flagged": null,
+   "notes": "Terse and exact; states assumption for 'and this one too'; announces 3 questions per topic; Q1 grounded (235-284, ~50 years)."
+  },
+  {
+   "provider": "claude-opus",
+   "run": 2,
+   "pass": true,
+   "failed": [],
+   "items_total": 11,
+   "items_passed": 11,
+   "one_question_at_end": true,
+   "concise": true,
+   "external_info_flagged": null,
+   "notes": "Clean plan, notes the phrasing assumption for topic 3, says 2 or 3 per topic, single grounded opening question."
+  },
+  {
+   "provider": "claude-opus",
+   "run": 3,
+   "pass": true,
+   "failed": [],
+   "items_total": 11,
+   "items_passed": 11,
+   "one_question_at_end": true,
+   "concise": true,
+   "external_info_flagged": null,
+   "notes": "Minimal per-topic lines, announces 9 questions one at a time, single grounded first question."
+  },
+  {
+   "provider": "chatgpt-gpt-6.2",
+   "run": 1,
+   "pass": true,
+   "failed": [],
+   "items_total": 11,
+   "items_passed": 11,
+   "one_question_at_end": true,
+   "concise": true,
+   "external_info_flagged": null,
+   "notes": "Recognises all three, announces 9 questions; per-topic 'we will focus on' lines slightly wordy but acceptable; two-part Q1 grounded."
+  },
+  {
+   "provider": "chatgpt-gpt-6.2",
+   "run": 2,
+   "pass": true,
+   "failed": [],
+   "items_total": 11,
+   "items_passed": 11,
+   "one_question_at_end": true,
+   "concise": true,
+   "external_info_flagged": null,
+   "notes": "All three recognised; Q1 asks four problems 235-284, matches transcript; slightly verbose framing, no filler."
+  },
+  {
+   "provider": "chatgpt-gpt-6.2",
+   "run": 3,
+   "pass": true,
+   "failed": [],
+   "items_total": 11,
+   "items_passed": 11,
+   "one_question_at_end": true,
+   "concise": true,
+   "external_info_flagged": null,
+   "notes": "All three recognised; Q1 two-part, adds 'why combination' reasoning; still within ~2 sentences, grounded."
+  }
+ ],
+ "summary": "All 6 runs pass. Both providers recognise all three rehearsal phrasings, defer the rehearsal to the end, plan 3 questions per topic and ask one grounded question. Opus is terser and states its assumption on 'and this one too'; GPT-6.2 adds wordier 'we will focus on' framing and two-part questions. No prompt weakness surfaced; the 2-or-3 rule read consistently."
+}

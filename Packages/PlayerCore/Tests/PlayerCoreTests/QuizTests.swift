@@ -89,6 +89,9 @@ struct QuizTests {
         #expect(report.contains("Cramming feels fluent.\n\nMy note: Quiz me on this tomorrow."))
         #expect(!report.contains("Question: What did you just learn?"))
         #expect(!report.contains("## Grading my answers"))
+        #expect(report.contains("If I asked for no quiz or rehearsal, skip the practice"),
+                "notes that ask for no quiz don't start one (eval: explain-again, thoughts-questions)")
+        #expect(report.contains("Only say a reminder is set if you really set it"))
         #expect(Quiz.contents([]).actionTitle == "Check My Answers with AI")
     }
 

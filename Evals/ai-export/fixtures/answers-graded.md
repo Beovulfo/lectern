@@ -2,13 +2,13 @@
 I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and asked me "What did you just learn?" and I answered out loud. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
 
 ## Grading my answers
-Grade each "My answer" only against the transcript of its own topic: a score from 0 to 5, what I got right, and what I missed or got wrong, quoting the transcript.
+Grade each "My answer" only against the transcript of its own topic: a whole-number score from 0 to 5, what I got right, and what I missed or got wrong, quoting the transcript.
 
 ## How to answer
 1. Start with a short plan: one line per topic saying what you'll do with it.
-2. Go topic by topic, with the topic's title as a heading. Grade each answer. Use that topic's transcript as the main source; if you add something that isn't in it, say so. If something I said is unclear, make your best guess and say what you assumed.
+2. Go topic by topic, with the topic's title as a heading. Grade each answer. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
 3. Sum up my answers: my average score, and the topics I should listen to again.
-4. Then practise with me, all topics together: one follow-up question per answer, to check I really understood. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+4. Then practise with me, all topics together: one follow-up question per answer, to check I really understood. Base every question on the transcript. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.

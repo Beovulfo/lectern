@@ -80,7 +80,7 @@ extension Quiz {
 
     static let gradingRules = """
     ## Grading my answers
-    Grade each "My answer" only against the transcript of its own topic: a score from 0 to 5, what I got \
+    Grade each "My answer" only against the transcript of its own topic: a whole-number score from 0 to 5, what I got \
     right, and what I missed or got wrong, quoting the transcript.
     """
 
@@ -90,9 +90,12 @@ extension Quiz {
     - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply \
     or explain the idea, not just recall it.
     - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
-    - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples.
-    - "Remind me to review this tomorrow", "next week": put it on the review list with a date.
+    - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples \
+    (in words; a picture or widget doesn't replace them).
+    - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
     - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
+    - "OK, that made sense": nothing to do; say so in one line.
+    Do only what each note asks.
     """
 
     static func answerRules(hasAnswers: Bool, hasNotes: Bool) -> String {
@@ -101,21 +104,29 @@ extension Quiz {
             "Go topic by topic, with the topic's title as a heading."
                 + (hasAnswers ? " Grade each answer." : "")
                 + (hasNotes ? " Do what each note asks; for a quiz or rehearsal, just say it's coming at the end." : "")
-                + " Use that topic's transcript as the main source; if you add something that isn't in it, say so."
+                + " Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example,"
+                + " an analogy) gets a short \"not from the episode\"."
                 + " If something I said is unclear, make your best guess and say what you assumed.",
         ]
         if hasAnswers {
             steps.append("Sum up my answers: my average score, and the topics I should listen to again.")
         }
         if hasNotes {
-            steps.append("If I asked for reminders or reviews, add a \"To review\" list: topic, date (counting from "
-                         + "today) and what to review. Set the reminders if you can; otherwise make the list easy to copy.")
+            steps.append("If I asked for reminders or reviews, add a \"To review\" list (in my language): topic, date "
+                         + "(counting from today) and what to review. A quiz I asked for on a later day goes on this list, "
+                         + "not in today's practice. Only say a reminder is set if you really set it; otherwise say in "
+                         + "one line that you can't, and make the list easy to copy.")
         }
         let practice = hasNotes
             ? "every quiz and rehearsal I asked for" + (hasAnswers ? ", plus one follow-up question per graded answer" : "")
             : "one follow-up question per answer, to check I really understood"
         steps.append("Then practise with me, all topics together: \(practice). "
+                     + (hasNotes && !hasAnswers
+                        ? "If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. "
+                        : "")
                      + (hasNotes ? "Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). " : "")
+                     + "Base every question on the transcript"
+                     + (hasNotes ? "; a hard question may use a new scenario but is still short and asks one thing. " : ". ")
                      + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                      + "Start with the first question now. When it's done, tell me in one line what to review again.")
         let numbered = steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
