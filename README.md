@@ -93,9 +93,9 @@ New to studying this way? **[How to study with Lectern](docs/study-guide.md)** w
 
 This is how I make my episodes. Any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. ChatGPT or Claude can help you shape the material and the prompt, and answer the voice questions you send back from Lectern. Give it your material and a prompt like this one:
 
-> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`).
+> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`). For each chapter, also give a list of its topics with their start times as a WebVTT file named like the audio with `.chapters.vtt` (`01 Basics.chapters.vtt`): one cue per topic, with a short title.
 
-To get [topics](#topics) as well, add: *"For each chapter, also give a list of its topics as a WebVTT file named like the audio with `.chapters.vtt` (`01 Basics.chapters.vtt`): one cue per topic, with a short title."*
+The last sentence gives you [topics](#topics): the map on the scrub bar, and the pauses for Recall and Lectern mode.
 
 Then unzip it into a folder in Files or iCloud Drive and add the folder in Lectern. Lectern shows those transcripts in the player and uses them instead of transcribing the episodes itself. If your tool can't make a zip, save the episodes and transcripts into one folder with the same names.
 
