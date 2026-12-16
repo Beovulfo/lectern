@@ -67,7 +67,9 @@ You hear something that matters. Keep it, one tap away.
 
 ## Why Lectern exists.
 
-I study by listening, with episodes I make with AI. Every player I tried wanted a subscription or showed me ads. So I built my own. I hope it changes the way you learn, the way it changed mine. [Meet the creator →](https://lessdatamorestories.com/about)
+I study by listening, with episodes I make with AI. Every player I tried wanted a subscription or showed me ads. So I built my own. I hope it changes the way you learn, the way it changed mine.
+
+**[Meet the creator →](https://lessdatamorestories.com/about)**
 
 ---
 
