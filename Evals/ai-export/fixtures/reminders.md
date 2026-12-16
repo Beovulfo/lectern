@@ -40,16 +40,19 @@ Playlist: Spanish grammar
 [Topic 1: Ser for identity]
 [0:00] Episode: In Spanish there are two verbs for to be. Ser is used for what something is: identity, origin, profession, and time. Soy ingeniera, I am an engineer. Somos de Valencia, we are from Valencia. Son las tres, it's three o'clock.
 
+[2:40] Lectern: Anything to note, ask or review later?
 [2:40] Learner's note: remind me to review this tomorrow
 
 [Topic 2: Estar for states and places]
 [2:40] Episode: Estar is used for states and location. Estoy cansado, I'm tired. El libro está en la mesa, the book is on the table. Even permanent locations use estar: Madrid está en España.
 
+[5:20] Lectern: Anything to note, ask or review later?
 [5:20] Learner's note: remind me next week
 
 [Topic 3: Adjectives that change meaning]
 [5:20] Episode: Some adjectives change meaning with the verb. Ser listo means to be clever; estar listo means to be ready. Ser aburrido means to be boring; estar aburrido means to be bored.
 
+[7:50] Lectern: Anything to note, ask or review later?
 [7:50] Learner's note: review this on monday and quiz me then
 
 ---

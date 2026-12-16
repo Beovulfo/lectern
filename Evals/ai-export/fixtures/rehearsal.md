@@ -40,16 +40,19 @@ Playlist: History of Rome
 [Topic 1: The crisis of the third century]
 [0:00] Episode: Between 235 and 284 AD the Roman Empire went through about fifty years of chaos. More than twenty emperors claimed the throne, most of them murdered. Plague, inflation from debased silver coins, and invasions on the Rhine and the Danube hit at the same time.
 
+[3:10] Lectern: Anything to note, ask or review later?
 [3:10] Learner's note: rehearse this
 
 [Topic 2: Diocletian's reforms]
 [3:10] Episode: Diocletian, emperor from 284, split the empire into an eastern and a western half and created the Tetrarchy, a rule by four emperors: two senior Augusti and two junior Caesars. He also tried to fix prices by law in his Edict on Maximum Prices in 301, which largely failed.
 
+[6:20] Lectern: Anything to note, ask or review later?
 [6:20] Learner's note: add this to my rehearsal
 
 [Topic 3: The fall of the West]
 [6:20] Episode: In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.
 
+[9:20] Lectern: Anything to note, ask or review later?
 [9:20] Learner's note: and this one too for the rehearsal
 
 ---

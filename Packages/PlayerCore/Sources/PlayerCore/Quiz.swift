@@ -111,13 +111,15 @@ public struct QuizSession: Equatable, Sendable {
 public enum Quiz {
     /// The question asked after each topic.
     public static let question = "What did you just learn?"
+    /// What Lectern mode asks after each topic.
+    public static let notesQuestion = "Anything to note, ask or review later?"
 
     /// The topic whose end playback just reached, playing on from `before` to `after`; the last topic
     /// ends a second before the episode does, so the pause comes before the next episode starts.
     /// A jump (a seek, or more than 3 s at once) reaches no end.
     public static func topicEnded(from before: TimeInterval, to after: TimeInterval,
                                   in topics: [EpisodeMarker], duration: TimeInterval) -> Int? {
-        guard topics.count > 1, after > before, after - before <= 3 else { return nil }
+        guard !topics.isEmpty, after > before, after - before <= 3 else { return nil }
         return topics.indices.last { index in
             let end = index + 1 < topics.count ? topics[index + 1].start : duration - 1
             return end > topics[index].start && before < end && after >= end

@@ -40,16 +40,19 @@ Playlist: Economics explained
 [Topic 1: What the Fed does]
 [0:00] Episode: The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
 
+[2:30] Lectern: Anything to note, ask or review later?
 [2:30] Learner's note: kiss me on this
 
 [Topic 2: Interest rates as a lever]
 [2:30] Episode: 
 
+[5:20] Lectern: Anything to note, ask or review later?
 [5:20] Learner's note: I don't get the leaver thing give me more examples
 
 [Topic 3: Why it takes time]
 [5:20] Episode: Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.
 
+[7:50] Lectern: Anything to note, ask or review later?
 [7:50] Learner's note: remind me to review this on fry day
 
 ---

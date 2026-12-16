@@ -121,7 +121,7 @@ struct PlayerView: View {
                 .accessibilityLabel("Sleep timer")
                 .accessibilityValue(player.sleepTimer?.label ?? "Off")
             }
-            if player.markers.count > 1 || player.quizMode != .off {
+            if player.currentChapter != nil {
                 ToolbarItem(placement: .topBarTrailing) { QuizMenu() }
             }
             ToolbarItem(placement: .topBarTrailing) {

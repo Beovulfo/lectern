@@ -40,16 +40,19 @@ Playlist: Climate science
 [Topic 1: The greenhouse effect]
 [0:00] Episode: Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
 
+[2:50] Lectern: Anything to note, ask or review later?
 [2:50] Learner's note: so basically the greenhouse gases block the sunlight from coming in, that's what warms us
 
 [Topic 2: Carbon dioxide levels]
 [2:50] Episode: Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
 
+[5:20] Lectern: Anything to note, ask or review later?
 [5:20] Learner's note: why did it take so long for people to notice this
 
 [Topic 3: Feedback loops]
 [5:20] Episode: Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
 
+[8:00] Lectern: Anything to note, ask or review later?
 [8:00] Learner's note: so it's like a snowball, warming makes more warming
 
 ---

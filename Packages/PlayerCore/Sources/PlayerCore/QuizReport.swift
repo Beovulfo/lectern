@@ -219,7 +219,7 @@ extension Quiz {
         let start = episode.topics[index].start, end = episode.end(of: index)
         return """
         #### Topic \(index + 1): \(episode.topics[index].title) \
-        [\(TopicPrompt.clock(start))–\(TopicPrompt.clock(end))]
+        [\(span(start, end))]
 
         Transcript:
         \(timed(episode.cues, from: start, to: end))
@@ -232,8 +232,7 @@ extension Quiz {
     /// a note about the whole episode has everything it needs. Without topics, the transcript comes whole.
     private static func wholeEpisode(_ episode: Episode, spoken: [Int]) -> String {
         let map = episode.topics.indices.map { index in
-            "\(index + 1). \(episode.topics[index].title) [\(TopicPrompt.clock(episode.topics[index].start))–"
-                + "\(TopicPrompt.clock(episode.end(of: index)))]"
+            "\(index + 1). \(episode.topics[index].title) [\(span(episode.topics[index].start, episode.end(of: index)))]"
         }
         let transcript: [String] = episode.topics.isEmpty
             ? [timed(episode.cues, from: 0, to: .infinity)]
@@ -257,8 +256,13 @@ extension Quiz {
         let said = answerText(episode, index) ?? ""
         let moment = TopicPrompt.clock(episode.saidAt[index] ?? episode.end(of: index))
         return episode.notes.contains(index)
-            ? "[\(moment)] Learner's note: \(said)"
+            ? "[\(moment)] Lectern: \(notesQuestion)\n[\(moment)] Learner's note: \(said)"
             : "[\(moment)] Lectern: \(question)\n[\(moment)] Learner's answer: \(said)"
+    }
+
+    /// "0:14–0:20", or "0:14–end" when the episode's length isn't known.
+    private static func span(_ start: TimeInterval, _ end: TimeInterval) -> String {
+        "\(TopicPrompt.clock(start))–" + (end > start ? TopicPrompt.clock(end) : "end")
     }
 
     /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] Episode: …".

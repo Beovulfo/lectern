@@ -15,18 +15,25 @@ extension AudioPlayer {
         }
     }
 
+    /// Where Recall and Lectern mode pause: after each topic, or once at the end of an episode without
+    /// topics, which then counts as one topic named after the episode.
+    var pauseMarkers: [EpisodeMarker] {
+        QuizExport.pauseTopics(markers, episode: currentChapter?.chapter.displayTitle ?? "")
+    }
+
     /// On each tick while playing: at the end of a topic, pause and ask. Recall shows the results after
     /// each episode; Notes keeps going through the playlist, for listening hands-free, and gathers the
     /// notes until the end (they can be sent from the menu at any time).
     func askAfterTopic(from before: TimeInterval) {
         guard quizMode != .off, quiz.prompt == nil, let current = currentChapter,
-              let index = Quiz.topicEnded(from: before, to: currentTime, in: markers, duration: duration)
+              case let points = pauseMarkers,
+              let index = Quiz.topicEnded(from: before, to: currentTime, in: points, duration: duration)
         else { return }
-        let end = index + 1 < markers.count ? markers[index + 1].start : currentTime
+        let end = index + 1 < points.count ? points[index + 1].start : currentTime
         pause()
         seek(to: end)  // resumes exactly at the next topic, with no rewind into this one
-        quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: markers[index].title,
-                            isLast: index == markers.count - 1 && (quizMode.kind == .quiz || current.id == chapters.last?.id))
+        quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: points[index].title,
+                            isLast: index == points.count - 1 && (quizMode.kind == .quiz || current.id == chapters.last?.id))
         quiz.showsResults = false
         QuizChime.shared.play()
         UINotificationFeedbackGenerator().notificationOccurred(.warning)

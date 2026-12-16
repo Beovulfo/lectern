@@ -40,16 +40,19 @@ Playlist: Quantum for beginners
 [Topic 1: Superposition]
 [0:00] Episode: A classical bit is either 0 or 1. A qubit can be in a superposition of both, described by two amplitudes. When you measure it, you get 0 or 1 with probabilities given by the squares of those amplitudes, and the superposition is gone.
 
+[2:30] Lectern: Anything to note, ask or review later?
 [2:30] Learner's note: I don't get this at all, explain it like I'm twelve
 
 [Topic 2: Entanglement]
 [2:30] Episode: Two qubits can be entangled, which means their joint state cannot be described as two separate states. Measure one and you instantly know the result of measuring the other, however far apart they are. This does not let you send a message faster than light, because each result on its own looks random.
 
+[5:00] Lectern: Anything to note, ask or review later?
 [5:00] Learner's note: wait so how is it not faster than light, give me more examples
 
 [Topic 3: Decoherence]
 [5:00] Episode: Qubits are fragile. Any interaction with the environment, heat, stray fields, vibration, leaks information about the state and destroys the superposition. This is decoherence, and it is the main reason quantum computers need to be cooled close to absolute zero and need error correction.
 
+[7:30] Lectern: Anything to note, ask or review later?
 [7:30] Learner's note: ok that one made sense
 
 ---
