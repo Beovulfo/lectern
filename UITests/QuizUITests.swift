@@ -22,9 +22,8 @@ final class QuizUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "stops after the first topic")
         app.buttons["Record a note"].tap()
-        allowMicrophone()
         let save = app.buttons["Save answer"]
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "records the answer")
+        XCTAssertTrue(waitAllowingMicrophone(for: save), "records the answer")
         save.tap()
 
         XCTAssertTrue(app.staticTexts["How it works"].waitForExistence(timeout: 15), "asks after the second topic")
@@ -37,8 +36,15 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Play"].exists, "and playback waits")
     }
 
-    private func allowMicrophone() {
+    /// Waits for an element, allowing the microphone whenever the system asks. On a slow runner the
+    /// permission alert can come several seconds after the tap, so it's checked until the element shows.
+    private func waitAllowingMicrophone(for element: XCUIElement, timeout: TimeInterval = 20) -> Bool {
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-        if alert.waitForExistence(timeout: 3) { alert.buttons.element(boundBy: 1).tap() }
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while Date.now < deadline {
+            if element.waitForExistence(timeout: 1) { return true }
+            if alert.exists { alert.buttons.element(boundBy: 1).tap() }
+        }
+        return element.exists
     }
 }

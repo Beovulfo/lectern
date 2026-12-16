@@ -55,6 +55,10 @@ jobs:
             | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
           echo "Using simulator $UDID"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Allow the microphone (no permission alert racing the tests)
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl privacy "${{ steps.sim.outputs.udid }}" grant microphone io.github.beovulfo.lectern || true
       - name: Build and test
         run: >
           xcodebuild test
