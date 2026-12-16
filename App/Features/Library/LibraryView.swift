@@ -24,7 +24,7 @@ struct LibraryView: View {
     @State private var searchText = ""
     @State var showsStats = false
     @State var showsAppearance = false
-    @State private var didRestore = false
+    @State var didRestore = false
     @State var errorMessage: String?
     @State private var pendingDelete: PlaylistRecord?
     /// Select mode, for combining playlists.
@@ -121,19 +121,7 @@ struct LibraryView: View {
                 }
             }
             .task {
-                if UITestSupport.isActive, playlists.isEmpty, let record = UITestSupport.makeSamplePlaylist() {
-                    modelContext.insert(record)
-                }
-                if UITestSupport.isBatchActive, batchRequest == nil, !didRestore {
-                    try? await Task.sleep(for: .milliseconds(400))  // let the library list the sample first
-                    batchRequest = BatchAddRequest(urls: UITestSupport.makeSampleFolders(),
-                                                   existingPaths: libraryFolderPaths, existingNames: playlists.map(\.name))
-                }
-                if UITestSupport.isParentActive, batchRequest == nil, !didRestore,
-                   let course = UITestSupport.makeSampleFolders().first {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    add(course.deletingLastPathComponent())
-                }
+                await setUpForUITests()
                 // Back where you were: if iOS closed the app while the player was open, reopen it
                 // on the last playlist, paused at the saved chapter and position.
                 // Only at launch: .task runs again each time the list reappears, and reopening

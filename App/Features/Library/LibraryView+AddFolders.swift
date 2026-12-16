@@ -141,4 +141,34 @@ extension LibraryView {
         let list = names.map { "“\($0)”" }.formatted(.list(type: .and))
         return "Lectern couldn't add \(list). Try adding \(names.count == 1 ? "it" : "them") again from Files."
     }
+
+    /// UI tests: puts the sample playlist in the library, and for the "Add Folders" tests starts from it
+    /// alone and opens the sheet on sample folders.
+    func setUpForUITests() async {
+        if UITestSupport.isBatchActive || UITestSupport.isParentActive, !didRestore {
+            // Each "Add Folders" test starts from the sample alone, not what the last one added.
+            for record in (try? modelContext.fetch(FetchDescriptor<PlaylistRecord>())) ?? [] {
+                modelContext.delete(record)
+            }
+            try? modelContext.save()
+        }
+        if UITestSupport.isActive, ((try? modelContext.fetchCount(FetchDescriptor<PlaylistRecord>())) ?? 0) == 0,
+           let record = UITestSupport.makeSamplePlaylist() {
+            modelContext.insert(record)
+        }
+        if UITestSupport.isBatchActive, batchRequest == nil, !didRestore {
+            // Read the library from the context, which includes the sample just inserted:
+            // the @Query list can lag behind it on a slow machine (CI).
+            let library = (try? modelContext.fetch(FetchDescriptor<PlaylistRecord>())) ?? playlists
+            batchRequest = BatchAddRequest(
+                urls: UITestSupport.makeSampleFolders(),
+                existingPaths: Set(library.flatMap(\.allBookmarks).compactMap(PlaylistRow.path(of:))),
+                existingNames: library.map(\.name))
+        }
+        if UITestSupport.isParentActive, batchRequest == nil, !didRestore,
+           let course = UITestSupport.makeSampleFolders().first {
+            try? await Task.sleep(for: .milliseconds(400))
+            add(course.deletingLastPathComponent())
+        }
+    }
 }
