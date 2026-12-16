@@ -192,21 +192,15 @@ struct QuizMenu: View {
             }
             Text("Pauses after each topic for you to speak")
         } label: {
-            Image(systemName: Self.symbol(mode))
+            // The AI sparkles, like the send buttons: muted when off, accent when a mode is on.
+            Image(systemName: "sparkles")
                 .foregroundStyle(mode == .off ? Theme.inkMuted : Theme.accent)
+                .contentTransition(.symbolEffect(.replace))
         }
         .menuActionDismissBehavior(.automatic)
         .sensoryFeedback(.selection, trigger: mode)
         .accessibilityLabel("Pause after topics")
         .accessibilityValue(mode.label)
-    }
-
-    private static func symbol(_ mode: QuizMode) -> String {
-        switch mode.kind {
-        case .off: "questionmark.bubble"
-        case .quiz: "questionmark.bubble.fill"
-        case .notes: "text.bubble.fill"
-        }
     }
 }
 
