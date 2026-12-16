@@ -146,7 +146,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 
 - The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go in another topic to start it. Letting go in the topic that's playing, or away from the bar, changes nothing, so a stray touch never moves you. The chapter strip under the title steps aside while an episode has topics, so there's only one bar.
 - The **lock screen and CarPlay** show the topic you're in.
-- **Chapters** lists the episode's topics on top. Tap **Outline** for the **study outline**: every topic with a tick once you've heard it to the end, and your notes and bookmarks under the topic they belong to. Swipe to **flag** a hard topic, then **Replay flagged** plays only those. **Share outline** sends it all as text: a revision sheet for Notes, or for your AI.
+- **Chapters** lists the episode's topics on top. Tap one to play it, or swipe left to **flag** a hard topic for review, just like a chapter.
 
 **Where topics come from**, in this order:
 
@@ -154,7 +154,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 2. **The podcast**: when a show publishes chapters, Lectern saves them as that file while downloading.
 3. **Chapters inside the audio file**, as in many `.m4b` audiobooks.
 
-**Make them with your AI.** Tap **Add topics** on the transcript (or touch and hold it, or use Chapters › Outline) and choose **Make topics with your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
+**Make them with your AI.** Tap **Add topics** on the transcript (or touch and hold it) and choose **Make topics with your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
 
 > Split this podcast transcript into its main topics, so a student can jump straight to each one. Give 4 to 12 topics. Each starts where the speaker moves on to something new. Give each a short title (2 to 6 words) in the language of the transcript. Answer with a WebVTT file only.
 

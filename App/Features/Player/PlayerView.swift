@@ -252,7 +252,6 @@ struct PlayerView: View {
         var caption = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
         if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
-        if !player.topicRun.isEmpty { caption += " · Flagged topics" }
         return caption
     }
 

@@ -36,20 +36,23 @@ enum ChapterLengths {
     }
 }
 
-/// The chapters inside the current file, when it carries its own (for example an .m4b audiobook).
+/// The topics of the episode playing: from a topic file, or the chapters inside the audio file (as in
+/// an .m4b audiobook). Tap one to play it; swipe left to flag it for review, like a chapter.
 /// Its own view: it follows the time, and the rest of the list should not redraw with it.
 struct EpisodeMarkersSection: View {
+    let playlist: PlaylistRecord
     let onPick: () -> Void
-    /// Opens the study outline; nil leaves the link out.
-    var onOutline: (() -> Void)?
     @Environment(AudioPlayer.self) private var player
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         let current = EpisodeMarkers.current(in: player.markers, at: player.currentTime)
         Section {
             ForEach(Array(player.markers.enumerated()), id: \.element.id) { index, marker in
+                let isFlagged = playlist.flaggedTopics.contains(key(marker))
                 Button {
                     player.seek(to: marker.start)
+                    player.play()
                     onPick()
                 } label: {
                     HStack(spacing: 10) {
@@ -57,29 +60,51 @@ struct EpisodeMarkersSection: View {
                             .fontWeight(index == current ? .semibold : .regular)
                             .foregroundStyle(index == current ? Theme.accent : Theme.inkMuted)
                         Spacer()
-                        Text(Duration.seconds(marker.start), format: .time(pattern: .hourMinuteSecond))
+                        if isFlagged {
+                            Image(systemName: "flag.fill")
+                                .font(.caption)
+                                .foregroundStyle(Theme.accent)
+                                .accessibilityLabel("Flagged")
+                        }
+                        Text(Duration.seconds(marker.start), format: .time(pattern: .minuteSecond))
                             .font(.footnote.monospacedDigit())
                             .foregroundStyle(Theme.inkSubtle)
                     }
                 }
                 .listRowBackground(Theme.panel)
                 .accessibilityValue(index == current ? "Playing now" : "")
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(isFlagged ? "Unflag" : "Flag", systemImage: isFlagged ? "flag.slash" : "flag") {
+                        toggleFlag(marker)
+                    }
+                    .tint(Theme.hairline)
+                }
+                .contextMenu {
+                    Button(isFlagged ? "Remove flag" : "Flag for review",
+                           systemImage: isFlagged ? "flag.slash" : "flag") { toggleFlag(marker) }
+                }
+                .sensoryFeedback(.success, trigger: isFlagged)
             }
         } header: {
-            HStack {
-                Label("Topics in this episode", systemImage: "list.bullet.indent")
-                    .foregroundStyle(Theme.inkSubtle)
-                Spacer()
-                if let onOutline {
-                    Button("Outline", systemImage: "chevron.forward", action: onOutline)
-                        .labelStyle(TrailingIconLabelStyle())
-                        .foregroundStyle(Theme.accent)
-                        .accessibilityHint("Your notes, flags and covered topics")
-                }
-            }
-            .font(.footnote.weight(.semibold))
-            .textCase(nil)
+            Label("Topics in this episode", systemImage: "list.bullet.indent")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.inkSubtle)
+                .textCase(nil)
         }
+    }
+
+    private func key(_ marker: EpisodeMarker) -> String {
+        TopicStudy.key(chapterID: player.currentChapter?.id ?? "", topic: marker)
+    }
+
+    private func toggleFlag(_ marker: EpisodeMarker) {
+        let key = key(marker)
+        if let index = playlist.flaggedTopics.firstIndex(of: key) {
+            playlist.flaggedTopics.remove(at: index)
+        } else {
+            playlist.flaggedTopics.append(key)
+        }
+        try? modelContext.save()
     }
 }
 
@@ -93,16 +118,6 @@ extension AudioPlayer {
         case .focus(let focus):
             playFocused(ChapterProgress.queue(chapterIDs: ids, listened: Set(record.finishedChapterIDs),
                                               flagged: Set(record.flaggedChapterIDs), focus: focus))
-        }
-    }
-}
-
-/// Title first, then the icon: "Outline ›".
-struct TrailingIconLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 3) {
-            configuration.title
-            configuration.icon.imageScale(.small)
         }
     }
 }
