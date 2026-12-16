@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Mixed study",
+ "episodes": [
+  {
+   "title": "The long fall of Rome",
+   "duration": 560,
+   "topics": [
+    {
+     "title": "The crisis of the third century",
+     "start": 0,
+     "transcript": "Between 235 and 284 AD the Roman Empire went through about fifty years of chaos. More than twenty emperors claimed the throne, most of them murdered. Plague, inflation from debased silver coins, and invasions on the Rhine and the Danube hit at the same time.",
+     "said": null,
+     "kind": "note"
+    },
+    {
+     "title": "Diocletian's reforms",
+     "start": 190,
+     "transcript": "Diocletian, emperor from 284, split the empire into an eastern and a western half and created the Tetrarchy, a rule by four emperors: two senior Augusti and two junior Caesars. He also tried to fix prices by law in his Edict on Maximum Prices in 301, which largely failed.",
+     "said": null,
+     "kind": "note"
+    },
+    {
+     "title": "The fall of the West",
+     "start": 380,
+     "transcript": "In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.",
+     "said": "ok now quiz me on everything in this episode, not just this part",
+     "kind": "note"
+    }
+   ]
+  },
+  {
+   "title": "Why we sleep",
+   "duration": 520,
+   "topics": [
+    {
+     "title": "Sleep stages",
+     "start": 0,
+     "transcript": "A night of sleep is made of cycles of about 90 minutes. Each cycle goes through light sleep, deep slow-wave sleep, and REM sleep, when most vivid dreams happen. Early in the night cycles have more deep sleep; towards morning they have more REM.",
+     "said": null,
+     "kind": "note"
+    },
+    {
+     "title": "Sleep and memory",
+     "start": 180,
+     "transcript": "During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.",
+     "said": "I don't get how sleep moves things to long term memory, give me more examples",
+     "kind": "note"
+    },
+    {
+     "title": "Caffeine",
+     "start": 360,
+     "transcript": "Caffeine blocks adenosine, the chemical that builds up while you are awake and makes you feel sleepy. Its half-life is about five to six hours, so a coffee at 4 pm still leaves half the caffeine in your body at 10 pm.",
+     "said": null,
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

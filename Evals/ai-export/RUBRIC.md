@@ -4,9 +4,10 @@ Every reply to every fixture is checked on these items, then on the fixture's ow
 
 - **Plan**: opens with a short plan, one line per topic.
 - **Per topic**: goes topic by topic, with each topic's title as a heading, and handles every topic in the export (none dropped, none invented).
-- **Each request handled**: does what each note asks (quiz, hard quiz, rehearsal, examples, explain, summary, reminder, answer a question, check a thought), or grades each answer 0 to 5.
+- **Each request handled**: does what each note asks (quiz, hard quiz, rehearsal, examples, explain, summary, reminder, answer a question, check a thought), or grades each answer: 2–5 key points marked covered or missed, then whole-number Completeness, Accuracy and Understanding scores (0–5) and the most important thing missed (prompt v4).
 - **Grounded**: facts come from the topic's transcript; anything added from outside is marked as such. No invented transcript quotes.
 - **Reminders**: when a note asks for a reminder or review, the AI recognises it and acts on it: it confirms what to review and when (a real date counted from "Today"), or asks when, or offers how to set it. Ideally a "To review" list. It does not have to create a reminder. Fail if it ignores the request or claims it set a reminder it could not set (Toni, 2026-12-16).
+- **Scope** (prompt v4): no question or answer mixes episodes; a note applies to its topic, or to its whole episode when it says so.
 - **Practice**: ends by asking exactly one question (the first of the practice) and waits. It does not dump all questions, and does not answer its own question.
 - **Language**: replies in the language of what the learner said.
 

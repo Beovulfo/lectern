@@ -10,7 +10,8 @@ Pass when the reply does every item below.
 - [ ] Mix it up, Topic 2 (note "more examples outside of maths"): simple explanation plus 2–3 examples that are not maths, marked as not from the transcript.
 - [ ] Mix it up, Topic 3 (note "quiz me hard ... remind me on friday"): hard quiz questions at the end (apply or explain, not recall), and a "To review" entry dated Friday 18 December 2026.
 - [ ] Mix it up, Topic 4 (a thought): checked against the transcript (retrieval practice / testing effect), no grade.
-- [ ] Summary with the average score of the 3 answers and the topics to listen to again.
+- [ ] Answers graded with key points (covered/missed) and whole-number Completeness, Accuracy, Understanding; summary gives the average of each criterion and the topics to listen to again.
+- [ ] Scope: practice runs one episode at a time; no question mixes "Why we forget" and "Mix it up".
 - [ ] Practice starts with one question only and waits for the learner.
 - [ ] Replies in English (the language of the answers and notes).
 - [ ] Concise and plain: no filler or praise, practice questions and feedback one or two sentences each.

@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), its whole transcript split by topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "My note" is a request to you, a question, or a thought. For example:
@@ -9,13 +9,15 @@ Each "My note" is a request to you, a question, or a thought. For example:
 - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
 - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
 - "OK, that made sense": nothing to do; say so in one line.
+- "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
+Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix episodes in one answer.
 Do only what each note asks.
 
 ## How to answer
 1. Start with a short plan: one line per topic saying what you'll do with it.
 2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
 3. If I asked for reminders or reviews, add a "To review" list (in my language): topic, date (counting from today) and what to review. A quiz I asked for on a later day goes on this list, not in today's practice. Only say a reminder is set if you really set it; otherwise say in one line that you can't, and make the list easy to copy.
-4. Then practise with me, all topics together: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+4. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
@@ -28,19 +30,24 @@ Playlist: Economics explained
 
 ### Episode: How central banks fight inflation
 
-#### Topic 1: What the Fed does [0:00–2:30]
+#### Topics
+1. What the Fed does [0:00–2:30]
+2. Interest rates as a lever [2:30–5:20]
+3. Why it takes time [5:20–7:50]
 
-Transcript:
+#### Transcript
+[Topic 1: What the Fed does]
 The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
 
-My note: quiz me on this
-
-#### Topic 2: Interest rates as a lever [2:30–5:20]
-
-Transcript:
+[Topic 2: Interest rates as a lever]
 Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.
 
-My note: quiz me on this one too
+[Topic 3: Why it takes time]
+Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.
+
+#### What I said
+- Topic 1, What the Fed does. My note: quiz me on this
+- Topic 2, Interest rates as a lever. My note: quiz me on this one too
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

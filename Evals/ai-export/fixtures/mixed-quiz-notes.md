@@ -1,8 +1,15 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused. In some parts it asked me "What did you just learn?" and I answered out loud ("My answer"); in others I spoke a short note about the topic, hands-free ("My note"). For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused. In some parts it asked me "What did you just learn?" and I answered out loud ("My answer"); in others I spoke a short note about the topic, hands-free ("My note"). For each episode I spoke about, you get its list of topics (the map), its whole transcript split by topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## Grading my answers
-Grade each "My answer" only against the transcript of its own topic: a whole-number score from 0 to 5, what I got right, and what I missed or got wrong, quoting the transcript.
+Each "My answer" is free recall: right after hearing the topic, I explained it from memory in my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short answers and spoken style are fine.
+For each answer:
+1. Key points: list the 2 to 5 key points of that part of the transcript, each marked covered or missed.
+2. Scores, each a whole number from 0 to 5:
+   - Completeness: how many of the key points I covered.
+   - Accuracy: whether what I said is right. Quote the transcript for anything wrong or distorted; 5 if nothing was wrong, even if I said little.
+   - Understanding: whether I explained why or how, not just named terms.
+3. One line: the most important thing I missed.
 
 ## What my notes mean
 Each "My note" is a request to you, a question, or a thought. For example:
@@ -12,14 +19,16 @@ Each "My note" is a request to you, a question, or a thought. For example:
 - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
 - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
 - "OK, that made sense": nothing to do; say so in one line.
+- "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
+Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix episodes in one answer.
 Do only what each note asks.
 
 ## How to answer
 1. Start with a short plan: one line per topic saying what you'll do with it.
 2. Go topic by topic, with the topic's title as a heading. Grade each answer. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
-3. Sum up my answers: my average score, and the topics I should listen to again.
+3. Sum up my answers: my average for each of Completeness, Accuracy and Understanding, and the topics I should listen to again.
 4. If I asked for reminders or reviews, add a "To review" list (in my language): topic, date (counting from today) and what to review. A quiz I asked for on a later day goes on this list, not in today's practice. Only say a reminder is set if you really set it; otherwise say in one line that you can't, and make the list easy to copy.
-5. Then practise with me, all topics together: every quiz and rehearsal I asked for, plus one follow-up question per graded answer. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+5. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for, plus one follow-up question per graded answer. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
@@ -58,33 +67,30 @@ My answer: review after a day then three days then a week then a month
 
 ### Episode: Mix it up
 
-#### Topic 1: Blocked practice [0:00–2:00]
+#### Topics
+1. Blocked practice [0:00–2:00]
+2. What interleaving is [2:00–4:20]
+3. The maths study [4:20–6:40]
+4. Retrieval practice [6:40–9:00]
 
-Transcript:
+#### Transcript
+[Topic 1: Blocked practice]
 Blocked practice means doing many problems of the same type in a row, like twenty area-of-a-circle questions. Performance during practice looks great, because you already know which method to use.
 
-My note: ok add this one to my rehearsal
-
-#### Topic 2: What interleaving is [2:00–4:20]
-
-Transcript:
+[Topic 2: What interleaving is]
 Interleaving mixes different problem types in one session, so each new problem makes you first decide which method applies. It feels slower and more frustrating, and learners usually rate it as worse, but they remember and transfer more.
 
-My note: I don't really get why it helps if it feels worse, can you give me more examples like outside of maths
-
-#### Topic 3: The maths study [4:20–6:40]
-
-Transcript:
+[Topic 3: The maths study]
 In a well known study, Rohrer and Taylor had students practise calculating volumes of different solids. The blocked group did better during practice, but a week later the interleaved group scored about 63 percent on the test against 20 percent for the blocked group.
 
-My note: quiz me hard on this one, and remind me to review it on friday
-
-#### Topic 4: Retrieval practice [6:40–9:00]
-
-Transcript:
+[Topic 4: Retrieval practice]
 Retrieval practice means testing yourself instead of rereading. Closing the book and writing down what you remember, or answering practice questions, produces much better long-term retention than another pass through the text. This is called the testing effect.
 
-My note: this is basically what I'm doing with the quiz me mode right
+#### What I said
+- Topic 1, Blocked practice. My note: ok add this one to my rehearsal
+- Topic 2, What interleaving is. My note: I don't really get why it helps if it feels worse, can you give me more examples like outside of maths
+- Topic 3, The maths study. My note: quiz me hard on this one, and remind me to review it on friday
+- Topic 4, Retrieval practice. My note: this is basically what I'm doing with the quiz me mode right
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.
