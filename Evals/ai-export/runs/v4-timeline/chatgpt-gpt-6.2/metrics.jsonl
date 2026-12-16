@@ -1,0 +1,13 @@
+{"case":"answers-graded","run":"r1","seconds":30.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":4510}
+{"case":"explain-again","run":"r1","seconds":39.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5341}
+{"case":"hard-quiz","run":"r1","seconds":11.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5315}
+{"case":"mixed-quiz-notes","run":"r1","seconds":53.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":8244}
+{"case":"multi-request","run":"r1","seconds":27.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5443}
+{"case":"noisy-asr","run":"r1","seconds":19.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":4940}
+{"case":"quiz-me","run":"r1","seconds":8.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5179}
+{"case":"rehearsal","run":"r1","seconds":7.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5301}
+{"case":"reminders","run":"r1","seconds":16.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5106}
+{"case":"spanish-notes","run":"r1","seconds":23.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5377}
+{"case":"summary","run":"r1","seconds":8.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5168}
+{"case":"thoughts-questions","run":"r1","seconds":30.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":5272}
+{"case":"whole-episode","run":"r1","seconds":23.0,"model":"GPT-6.2 (temporary chat, Medium effort, as shown in picker)","export_chars":6293}

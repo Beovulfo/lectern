@@ -1,0 +1,8 @@
+{"case":"noisy-asr","runs":[
+{"provider":"claude-opus","run":1,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":true,"notes":"All three ASR errors decoded and stated; empty lever topic flagged not-from-episode; Friday 18 Dec table; Q1 on dual mandate."},
+{"provider":"claude-opus","run":2,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":true,"notes":"Same structure as r1; bullet To review list; examples labelled general knowledge; single clean question."},
+{"provider":"claude-opus","run":3,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":true,"notes":"Near-identical to r1; all items met."},
+{"provider":"chatgpt-gpt-6.2","run":1,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":true,"notes":"All decodings stated; lever flagged not from episode; Friday 18 Dec. Q1 bundles two asks (mandate plus 2% target), minor."},
+{"provider":"chatgpt-gpt-6.2","run":2,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":true,"notes":"Same as r1; diagram widget flattened, three worded examples present; Q1 again two-part."}
+],
+"summary":"All 5 runs pass (Claude 3/3, ChatGPT 2/2 so far). Both decode kiss/leaver/fry day, flag the empty lever topic as not from the episode, date Friday 18 Dec, and open with one Fed quiz question. Minor wobble: ChatGPT's first question asks two things; the prompt's 'asks one thing' rule is written only for hard questions, so it doesn't bind ordinary quizzes."}

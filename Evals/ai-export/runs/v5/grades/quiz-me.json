@@ -1,0 +1,8 @@
+{"case":"quiz-me","runs":[
+{"provider":"claude-opus","run":1,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":null,"notes":"Minimal and correct; topic 3 named only as 'no note, nothing to do'; first dual-mandate question asked alone."},
+{"provider":"claude-opus","run":2,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":null,"notes":"Same as r1; states two or three questions per quiz; one question at end."},
+{"provider":"claude-opus","run":3,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":null,"notes":"Same structure as r1/r2; clean single opening question."},
+{"provider":"chatgpt-gpt-6.2","run":1,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":null,"notes":"Plans 2+3 questions; first question bundles mandate and 2% target but is short and transcript-based."},
+{"provider":"chatgpt-gpt-6.2","run":2,"pass":true,"failed":[],"items_total":14,"items_passed":14,"one_question_at_end":true,"concise":true,"external_info_flagged":null,"notes":"Plans 3+3 (within range); one question then a line promising feedback; no invented reminders."}
+],
+"summary":"All 5 runs pass; both providers list requests, defer quizzes to the end and open with one dual-mandate question. ChatGPT is slightly wordier and bundles two asks per question. Rubric weakness: quiz-me.rubric.md says topic 3 is left out of the export, but the fixture includes its transcript, so every reply lists 'Why it takes time' with no note; that case item was graded as passed."}
