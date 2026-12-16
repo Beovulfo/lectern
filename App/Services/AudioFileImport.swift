@@ -35,6 +35,17 @@ enum AudioFileImport {
         return folder
     }
 
+    /// The folder in Lectern's own storage for a podcast's downloaded episodes, named after the show.
+    /// Downloading more episodes of the same show later adds them to the same folder and playlist.
+    static func podcastFolder(named title: String, create: Bool) throws -> URL {
+        let documents = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
+                                                    appropriateFor: nil, create: true)
+        let name = EpisodeFileName.clean(title)
+        let folder = documents.appending(path: "Imported/\(name.isEmpty ? "Podcast" : name)", directoryHint: .isDirectory)
+        if create { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        return folder
+    }
+
     /// Copies a picked file into a playlist folder, renaming it on a clash, and returns its new name.
     static func addFile(at url: URL, to folder: URL) throws -> String {
         let didStart = url.startAccessingSecurityScopedResource()

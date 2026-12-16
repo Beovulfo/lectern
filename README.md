@@ -48,6 +48,15 @@ This is how I make my episodes. Any AI tool that can turn sources into audio wor
 
 Then unzip it into a folder in Files or iCloud Drive and add the folder in Lectern. Lectern shows those transcripts in the player and uses them instead of transcribing the episodes itself. If your tool can't make a zip, save the episodes and transcripts into one folder with the same names.
 
+## Learn from existing podcasts
+
+Lectern also works with the podcasts already out there. Tap **+**, choose **Podcast or link**, and type the show's name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. Tick the episodes you want to study and they download into a playlist, with the show's transcripts when it publishes them, ready for notes, bookmarks and **Play what's left**. Lecture series, language courses and free LibriVox audiobooks work well this way.
+
+<p align="center">
+  <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
+  <img src="docs/screenshots/podcast-episodes.png" width="190" alt="Picking episodes to download into a playlist">
+</p>
+
 ## Features
 
 **Listening**
@@ -68,6 +77,7 @@ Then unzip it into a folder in Files or iCloud Drive and add the folder in Lecte
 - Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
 
 **Your library**
+- **Add a podcast**: search by name, or paste a link from Apple Podcasts, the show's website, its RSS feed or an MP3. Pick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with the show's transcripts when it publishes them. Pasting a podcast link in the library's search opens it straight away. Lectern doesn't check for new episodes in the background, so it stays light: come back and pick more whenever you like.
 - Edit any playlist: add files, reorder, rename or hide chapters, and keep it downloaded.
 - Search across playlists and episodes.
 - Listening stats, themes and alternate app icons.
@@ -79,7 +89,8 @@ Playback, notes and bookmarks are free for everyone, always.
 - No account and no sign-in.
 - No ads, no analytics and no tracking.
 - Your audio, notes and transcripts stay in your own folders, on the iPhone or in your iCloud Drive. Transcription runs on the iPhone.
-- Nothing leaves the phone unless you share it yourself.
+- Lectern goes online only when you add a podcast: your search goes to Apple's public podcast directory, and the episodes come from the podcast's own servers, like in any podcast app. Nothing runs in the background, and there is no account or tracking.
+- Nothing else leaves the phone unless you share it yourself.
 
 ## FAQ
 
@@ -88,6 +99,9 @@ Yes, Lectern. Playback, notes, bookmarks and transcripts are free, with no ads a
 
 **How do I play NotebookLM Audio Overviews on my iPhone?**
 Download the audio files, save them into one folder in Files or iCloud Drive, numbered in order, and add that folder in Lectern. It plays them as a series and remembers where you stopped.
+
+**Can I add a podcast without knowing its RSS feed?**
+Yes. Tap **+** and **Podcast or link**, then type the show's name, or paste its Apple Podcasts link or website. Lectern finds the feed, lists the episodes, and downloads the ones you tick. Spotify, YouTube and Audible keep their episodes inside their own apps, so those links can't be added; most shows there also have a public feed you can find by name.
 
 **Does it work offline?**
 Yes. Files on the iPhone always play offline, and **Keep downloaded** keeps an iCloud Drive playlist on the phone too.
@@ -100,7 +114,7 @@ Yes. Record a voice note and tap **Save and share**: the recording goes to ChatG
 
 ## Adding your audio
 
-1. Tap **+** and choose a folder in Files (On My iPhone or iCloud Drive), or a single audio file.
+1. Tap **+** and choose a folder in Files (On My iPhone or iCloud Drive), or a single audio file. To download a podcast instead, choose **Podcast or link**.
 2. Optionally, add these files to the folder:
 
 | File | What it does |

@@ -20,6 +20,10 @@ struct ChapterListTests {
             == ["Welcome", "Memory", "Recall", "Review", "10", "Lesson 3", "2024Notes"])
     }
 
+    @Test func displayTitleDropsADownloadedEpisodesDate() {
+        #expect(Chapter(fileName: "2026-11-09 How to truly listen.mp3").displayTitle == "How to truly listen")
+    }
+
     @Test func walksSubfoldersFilesFirstThenFoldersInNaturalOrder() {
         let chapters = ChapterList.make(fromRelativePaths: [
             "Part 10/01.mp3",
