@@ -56,7 +56,10 @@ final class NotesStore {
         notes.insert(note, at: 0)
 
         Task { [weak self] in
-            let transcript = await NoteTranscriber.transcribe(fileAt: audioURL)
+            // The simulator's mic records silence, so UI tests can give the words instead.
+            let transcript = if let fake = UITestSupport.fakeTranscript { fake } else {
+                await NoteTranscriber.transcribe(fileAt: audioURL)
+            }
             self?.setTranscript(transcript, noteID: id, chapterPath: chapter.relativePath)
             if dropIfSkip, Quiz.isSkip(transcript), let self, let note = notes.first(where: { $0.id == id }) {
                 delete(note)

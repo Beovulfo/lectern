@@ -7,7 +7,7 @@ final class PlaybackUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-uitest-sample"]
+        app.launchArguments = ["-uitest-sample", "-quizMode", "off"]
         app.launch()
     }
 

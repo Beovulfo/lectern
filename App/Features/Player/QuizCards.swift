@@ -40,7 +40,7 @@ struct QuizTurnCard: View {
                 .symbolEffect(.variableColor.iterative, options: .repeating, isActive: handsFree)
                 .padding(.top, 14)
                 .accessibilityHidden(true)
-            Button("Skip") { player.play() }
+            Button("Skip") { player.skipQuizQuestion() }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
                 .padding(.top, 6)
@@ -166,8 +166,7 @@ struct QuizMenu: View {
                     Label(contents.actionTitle, systemImage: "sparkles")
                 }
             }
-            Text("Stops after each topic. Quiz me asks what you learned; Notes lets you add a note or a request "
-                 + "for your AI. Hands-free opens the mic by itself.")
+            Text("Pauses after each topic for you to speak")
         } label: {
             Image(systemName: Self.symbol(mode))
                 .foregroundStyle(mode == .off ? Theme.inkMuted : Theme.accent)

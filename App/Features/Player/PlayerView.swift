@@ -355,7 +355,7 @@ extension PlayerView {
     private func skipQuestion() {
         recorder.cancel()
         QuizChime.shared.play()
-        player.play()
+        player.skipQuizQuestion()
     }
 
     /// A press on the AirPods while answering saves the answer.

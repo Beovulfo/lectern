@@ -44,7 +44,7 @@ final class NowPlayingController {
         handle(center.skipBackwardCommand) { $0.skip(.back15) }
         handle(center.skipForwardCommand) { $0.skip(.forward15) }
         // At a Quiz me question, next skips it and plays on.
-        handle(center.nextTrackCommand) { $0.quiz.prompt != nil ? $0.play() : $0.nextChapter() }
+        handle(center.nextTrackCommand) { $0.quiz.prompt != nil ? $0.skipQuizQuestion() : $0.nextChapter() }
         handle(center.previousTrackCommand) { $0.previousChapter() }
 
         center.changePlaybackPositionCommand.addTarget { [weak self] event in

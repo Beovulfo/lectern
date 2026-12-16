@@ -119,8 +119,18 @@ extension Quiz {
                      + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                      + "Start with the first question now. When it's done, tell me in one line what to review again.")
         let numbered = steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
-        return "## How to answer\n" + numbered.joined(separator: "\n") + "\n\nReply in the language of what I said."
+        return "## How to answer\n" + numbered.joined(separator: "\n") + "\n\n" + styleRules
     }
+
+    /// How to sound: short and plain, so a quiz or rehearsal flows, by text or by voice.
+    static let styleRules = """
+    ## Style
+    - Reply in the language of what I said, in plain words, like a good tutor talking to me.
+    - Be concise: short sentences, no long introductions, no recaps of what I just said, no filler or \
+    praise ("Great question!", "Absolutely", "delve", "it's important to note").
+    - In the practice, keep each question to one or two sentences and each piece of feedback to one or \
+    two sentences: right or not, and why, then the next question.
+    """
 
     /// The text for the AI: the prompt, then for each episode and topic spoken about, the topic's
     /// transcript and what was said (with the question, for an answer). Skipped topics and empty entries

@@ -16,6 +16,11 @@ enum UITestSupport {
         #endif
     }
 
+    /// With `-uitestTranscript "words"`, every voice note is transcribed as those words.
+    static var fakeTranscript: String? {
+        isActive ? UserDefaults.standard.string(forKey: "uitestTranscript") : nil
+    }
+
     /// Writes the sample folder and returns a playlist pointing at it.
     @MainActor
     static func makeSamplePlaylist() -> PlaylistRecord? {

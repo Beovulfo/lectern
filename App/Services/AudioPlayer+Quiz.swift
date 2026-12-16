@@ -38,6 +38,13 @@ extension AudioPlayer {
         if quiz.showsResults { quiz.showsResults = false }
     }
 
+    /// Plays on without an answer; after the last topic, shows the results if anything was said before.
+    func skipQuizQuestion() {
+        guard let prompt = quiz.prompt, prompt.isLast, !quiz.answers.isEmpty else { return play() }
+        quiz.prompt = nil
+        quiz.showsResults = true
+    }
+
     /// Keeps the voice note as the answer, then plays on, or shows the results after the last topic.
     func answerQuiz(noteID: String) {
         guard quiz.prompt != nil else { return }
