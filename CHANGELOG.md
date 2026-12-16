@@ -4,6 +4,13 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- **Add a podcast** (tap **+**, then **Podcast or link**): search by name in Apple's podcast directory, or paste a link from Apple Podcasts, a show's website, its RSS feed or an MP3. Tick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with progress for each one. The show's transcript (`.vtt` or `.srt`) and artwork are saved too when the feed has them. Downloading more episodes of the same show later adds them to the same playlist. Spotify, YouTube and Audible links get a short note that those apps don't allow downloads.
+- A podcast link pasted in the library's search opens it in **Add a podcast**, and a search with no matches offers to look for the podcast online.
+
+### Changed
+- Lectern now goes online, but only while you search for or download a podcast. The Privacy section in the README says what is sent where.
+
 ### Fixed
 - A transcription no longer starts over after leaving Lectern and coming back: it keeps running instead of being thrown away. When the episode's folder can't be written, the transcript is kept in Lectern's own storage, so an episode is only transcribed once.
 

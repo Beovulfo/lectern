@@ -28,7 +28,8 @@ public struct Chapter: Identifiable, Hashable, Sendable {
     /// The title shown to people: `title` without a leading sort number such as "01 ", "2 - " or "03_".
     /// Titles that are only a number keep it.
     public var displayTitle: String {
-        guard let match = title.firstMatch(of: /^\d+\s*[-._:)]?\s+|^\d+[-._:)]\s*/) else { return title }
+        // A downloaded episode starts with its date ("2026-11-09 Title"); that goes as a whole.
+        guard let match = title.firstMatch(of: /^\d{4}-\d{2}-\d{2}\s+|^\d+\s*[-._:)]?\s+|^\d+[-._:)]\s*/) else { return title }
         let rest = title[match.range.upperBound...]
         return rest.isEmpty ? title : String(rest)
     }
