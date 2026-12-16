@@ -35,56 +35,19 @@ struct LibraryView: View {
             List {
                 Section {
                     ForEach(playlists) { playlist in
-                        Button {
-                            open(playlist)
-                        } label: {
-                            PlaylistCard(playlist: playlist)
-                        }
-                        .listRowBackground(Theme.panel)
-                        .contextMenu {
-                            Button("Preview chapters", systemImage: "checklist") { previewingPlaylist = playlist }
-                            Button("Edit playlist", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
-                        }
-                        .swipeActions(edge: .leading) {
-                            Button("Edit", systemImage: "list.bullet.indent") { editingPlaylist = playlist }
-                                .tint(Theme.hairline)
-                            Button("Preview", systemImage: "checklist") { previewingPlaylist = playlist }
-                                .tint(Theme.accent)
-                        }
+                        PlaylistRow(playlist: playlist, open: { open(playlist) },
+                                    edit: { editingPlaylist = playlist }, preview: { previewingPlaylist = playlist })
                     }
                     .onDelete(perform: delete)
                 } footer: {
-                    if !playlists.isEmpty {
-                        Text(AppVersion.displayString)
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(Theme.inkSubtle)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 12)
-                            .accessibilityLabel("Lectern version \(AppVersion.marketing), build \(AppVersion.build)")
-                    }
+                    if !playlists.isEmpty { LibraryVersionFooter() }
                 }
             }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
             .overlay {
                 if playlists.isEmpty {
-                    ContentUnavailableView {
-                        Label("Welcome to Lectern", systemImage: "folder.badge.plus")
-                    } description: {
-                        Text("""
-                        Add a folder of lectures or an audiobook from your iPhone or iCloud Drive: \
-                        each file becomes a chapter. A single audio file works too, or open one \
-                        in Lectern from Files or Mail. Or find a podcast and download its episodes.
-
-                        While you listen, tap the mic to record a note or the bookmark to mark a moment.
-                        """)
-                    } actions: {
-                        Button("Add folder or file") { isPickingFolder = true }
-                            .buttonStyle(.borderedProminent)
-                            .foregroundStyle(Theme.canvas)
-                        Button("Find a podcast") { findPodcast("") }
-                            .foregroundStyle(Theme.accent)
-                    }
+                    LibraryWelcome(addFolder: { isPickingFolder = true }, findPodcast: { findPodcast("") })
                 }
             }
             .overlay {
@@ -98,13 +61,17 @@ struct LibraryView: View {
                 }
             }
             .searchable(text: $searchText, prompt: "Playlists, episodes or a podcast link")
+            .textInputAutocapitalization(.never)
             .onSubmit(of: .search) {
                 if case .search = PodcastLink.classify(searchText) { return }
                 findPodcast(searchText)
             }
-            .onChange(of: searchText) { _, text in
-                // A pasted podcast link opens "Add a podcast" on it straight away.
-                if text.contains("://"), PodcastLink.classify(text) != .empty { findPodcast(text) }
+            .task(id: searchText) {
+                // A pasted podcast link opens "Add a podcast" on it. Waiting for a short pause means
+                // a link that is being typed isn't opened half-written.
+                guard searchText.contains("://"), PodcastLink.classify(searchText) != .empty else { return }
+                try? await Task.sleep(for: .milliseconds(700))
+                if !Task.isCancelled { findPodcast(searchText) }
             }
             .safeAreaInset(edge: .bottom) {
                 if let playing = nowPlayingRecord {
@@ -210,7 +177,7 @@ struct LibraryView: View {
             if isFolder {
                 // The same folder picked again: open its playlist instead of listing it twice.
                 let pickedPath = picked.resolvingSymlinksInPath().standardizedFileURL.path
-                if let existing = playlists.first(where: { Self.path(of: $0.bookmarkData) == pickedPath }) {
+                if let existing = playlists.first(where: { PlaylistRow.path(of: $0.bookmarkData) == pickedPath }) {
                     open(existing)
                     return
                 }
@@ -233,13 +200,6 @@ struct LibraryView: View {
         }
     }
 
-    /// Where a saved folder bookmark points, without starting access to it.
-    private static func path(of bookmark: Data) -> String? {
-        var isStale = false
-        return (try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale))
-            .map { $0.resolvingSymlinksInPath().standardizedFileURL.path }
-    }
-
     /// Opens "Add a podcast", looking up `query` first when there is one.
     private func findPodcast(_ query: String) {
         podcastQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -253,7 +213,7 @@ struct LibraryView: View {
         guard let folder = downloadedFolder else { return }
         downloadedFolder = nil
         let path = folder.resolvingSymlinksInPath().standardizedFileURL.path
-        guard let existing = playlists.first(where: { Self.path(of: $0.bookmarkData) == path }) else {
+        guard let existing = playlists.first(where: { PlaylistRow.path(of: $0.bookmarkData) == path }) else {
             add(folder)
             return
         }
@@ -335,7 +295,7 @@ struct LibraryView: View {
 }
 
 /// One playlist in the library: name, where you are, and how much is listened.
-private struct PlaylistCard: View {
+struct PlaylistCard: View {
     let playlist: PlaylistRecord
 
     var body: some View {

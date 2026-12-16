@@ -113,9 +113,10 @@ struct EpisodePickerView: View {
         VStack(spacing: 10) {
             if downloader.isRunning {
                 let total = downloader.status.count
-                ProgressView(value: Double(downloader.doneCount + downloader.failedCount), total: Double(max(total, 1)))
+                let finished = downloader.doneCount + downloader.failedCount
+                ProgressView(value: Double(finished), total: Double(max(total, 1)))
                     .tint(Theme.accent)
-                Text("Downloading \(min(downloader.doneCount + downloader.failedCount + 1, total)) of \(total). Keep Lectern open.")
+                Text("Downloading \(min(finished + 1, total)) of \(total). Keep Lectern open.")
                     .font(.footnote)
                     .foregroundStyle(Theme.inkMuted)
             } else {

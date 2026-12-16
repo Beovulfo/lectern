@@ -68,7 +68,7 @@ enum PodcastClient {
         if PodcastFeedParser.looksLikeFeed(body) {
             return try PodcastFeedParser.parse(body, feedURL: response.url ?? url)
         }
-        let html = String(decoding: body, as: UTF8.self)
+        let html = String(bytes: body, encoding: .utf8) ?? String(bytes: body, encoding: .isoLatin1) ?? ""
         for feedURL in FeedDiscovery.feedLinks(inHTML: html, pageURL: response.url ?? url).prefix(3) {
             if let found = try? await feed(at: feedURL), !found.episodes.isEmpty { return found }
         }

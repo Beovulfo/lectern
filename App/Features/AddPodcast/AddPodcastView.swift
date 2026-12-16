@@ -93,9 +93,12 @@ struct AddPodcastView: View {
                 if results.isEmpty, searchedFor.isEmpty {
                     Section {
                         Hint(icon: "magnifyingglass", text: "Search by the podcast's name.")
-                        Hint(icon: "link", text: "Or paste a link: Apple Podcasts, the show's website, its RSS feed or an MP3.")
-                        Hint(icon: "captions.bubble", text: "Episodes download into a playlist, with transcripts when the podcast has them.")
-                        Hint(icon: "nosign", text: "Spotify, YouTube and Audible keep their episodes in their own apps, so they can't be added.")
+                        Hint(icon: "link",
+                             text: "Or paste a link: Apple Podcasts, the show's website, its RSS feed or an MP3.")
+                        Hint(icon: "captions.bubble",
+                             text: "Episodes download into a playlist, with transcripts when the podcast has them.")
+                        Hint(icon: "nosign",
+                             text: "Spotify, YouTube and Audible keep their episodes in their own apps, so they can't be added.")
                     } header: {
                         Text("Find a podcast")
                     }
@@ -227,7 +230,8 @@ private struct ShowRow: View {
     }
 
     private var caption: String {
-        [show.author, show.episodeCount.map { "\($0) episodes" }].compactMap { $0 }.joined(separator: " · ")
+        let count = show.episodeCount.map { $0 == 1 ? "1 episode" : "\($0) episodes" }
+        return [show.author, count].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

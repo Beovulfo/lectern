@@ -107,7 +107,8 @@ public enum PodcastFeedParser {
 
     /// True when the start of a download looks like an RSS or Atom feed rather than a web page.
     public static func looksLikeFeed(_ data: Data) -> Bool {
-        let head = String(decoding: data.prefix(2048), as: UTF8.self).lowercased()
+        let start = data.prefix(2048)
+        let head = (String(bytes: start, encoding: .utf8) ?? String(bytes: start, encoding: .isoLatin1) ?? "").lowercased()
         return head.contains("<rss") || head.contains("<feed") || (head.contains("<?xml") && !head.contains("<html"))
     }
 }
@@ -171,21 +172,14 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
     }
 
     func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
-        text += String(decoding: CDATABlock, as: UTF8.self)
+        text += String(bytes: CDATABlock, encoding: .utf8) ?? String(bytes: CDATABlock, encoding: .isoLatin1) ?? ""
     }
 
     func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let parent = path.count >= 2 ? path[path.count - 2] : ""
         if item != nil {
-            switch name {
-            case "title" where parent == "item": item?.title = value
-            case "guid": item?.guid = value
-            case "pubDate": item?.published = dates.parse(value)
-            case "itunes:duration": item?.duration = EpisodeDuration.parse(value)
-            case "item": finishItem()
-            default: break
-            }
+            endItemElement(name, value: value, parent: parent)
         } else if parent == "channel" {
             switch name {
             case "title": title = value
@@ -197,6 +191,17 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
         }
         path.removeLast()
         text = ""
+    }
+
+    private func endItemElement(_ name: String, value: String, parent: String) {
+        switch name {
+        case "title" where parent == "item": item?.title = value
+        case "guid": item?.guid = value
+        case "pubDate": item?.published = dates.parse(value)
+        case "itunes:duration": item?.duration = EpisodeDuration.parse(value)
+        case "item": finishItem()
+        default: break
+        }
     }
 
     private func finishItem() {

@@ -52,6 +52,11 @@ Then unzip it into a folder in Files or iCloud Drive and add the folder in Lecte
 
 Lectern also works with the podcasts already out there. Tap **+**, choose **Podcast or link**, and type the show's name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. Tick the episodes you want to study and they download into a playlist, with the show's transcripts when it publishes them, ready for notes, bookmarks and **Play what's left**. Lecture series, language courses and free LibriVox audiobooks work well this way.
 
+<p align="center">
+  <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
+  <img src="docs/screenshots/podcast-episodes.png" width="190" alt="Picking episodes to download into a playlist">
+</p>
+
 ## Features
 
 **Listening**
