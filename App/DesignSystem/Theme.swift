@@ -22,6 +22,11 @@ enum Theme {
     // The only accent: progress, focus and the selected item.
     static var accent: Color { palette.accent }
 
+    // Brand colours of the chosen palette (Midnight: the logo's blue, red and yellow).
+    static var deep: Color { palette.deep }
+    static var deepEnd: Color { palette.deepEnd }
+    static var signal: Color { palette.signal }
+
     /// Canvas with a soft navy glow at the top, behind every screen.
     static var background: some View {
         RadialGradient(

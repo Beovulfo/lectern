@@ -9,6 +9,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - A podcast link pasted in the library's search opens it in **Add a podcast**, and a search with no matches offers to look for the podcast online.
 
 ### Changed
+- **New player look.** What's playing (chapter, title and playlist, next to a small Lectern tile) now sits at the top, and the transcript has its own card with a **Transcript** label, left-aligned text and a marker on the line being spoken, so the two never blur together. The tile and the card take their colours from the palette chosen in Appearance.
 - Lectern now goes online, but only while you search for or download a podcast. The Privacy section in the README says what is sent where.
 
 ### Fixed

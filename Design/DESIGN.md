@@ -27,7 +27,11 @@ Defined in `App/DesignSystem/Theme.swift`. Change both together.
 | `ink` | `#F3F5F9` | Titles, play button fill |
 | `inkMuted` | `#D0D6E0` | Control labels, list text |
 | `inkSubtle` | `#8A93A6` | Meta text, times, footer |
-| `accent` | `#FCDD09` | Progress fill, tint, finished marks |
+| `accent` | `#FCDD09` | Progress fill, tint, finished marks, transcript label and line marker |
+| `deep` → `deepEnd` | `#0B4FB8` → `#002560` | Player tile gradient; `deep` also washes the top of the transcript card |
+| `signal` | `#E4232B` | Bars of the Lectern mark in the player tile (outlined in `accent`) |
+
+Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the player follows the chosen look. The values above are Midnight's.
 
 ## Shapes and sizes
 
@@ -41,5 +45,5 @@ Defined in `App/DesignSystem/Theme.swift`. Change both together.
 ## Don'ts
 
 - No warm cream or amber tones.
-- No second accent colour. Red stays in the logo.
-- No gradients on controls. The only gradient is the background glow.
+- No second accent colour in controls. Red (`signal`) stays in the Lectern mark.
+- No gradients on controls. Gradients: the background glow, the player tile and the transcript card's wash.

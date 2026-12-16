@@ -24,27 +24,29 @@ struct PlayerView: View {
         @Bindable var player = player
 
         VStack(spacing: 0) {
+            NowPlayingHeader(
+                caption: chapterCaption,
+                title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder",
+                playlistName: playlist.name
+            )
+            .padding(.top, 4)
+
+            // The transcript (or the waves) gets its own card, so it never runs into the title.
             // Waves and the scrub bar follow the time twice a second; with the screen locked or
             // the app in the background nobody sees them, so they stop to save battery.
             Group {
                 if scenePhase != .background { WaveformView(player: player) } else { Color.clear }
             }
-                .frame(height: 260)
-                .padding(.top, 24)
-
-            // The hidden copy is always as tall as a two-line title, so the controls below
-            // stay put from chapter to chapter.
-            ZStack(alignment: .topLeading) {
-                titleBlock(title: "Two\nlines").hidden().accessibilityHidden(true)
-                titleBlock(title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 28)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
+            .background { StageCardBackground() }
+            .padding(.top, 20)
 
             Group {
                 if scenePhase != .background { ProgressSlider(player: player, marks: chapterMarks) } else { Color.clear }
             }
-                .padding(.top, 20)
+                .padding(.top, 18)
 
             HStack {
                 Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
@@ -72,11 +74,9 @@ struct PlayerView: View {
             }
             // Fixed-size controls: past this size the skip labels truncate. VoiceOver still reads them in full.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(.top, 20)
+            .padding(.top, 14)
 
-            if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 18) }
-
-            Spacer()
+            if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 14) }
 
             Divider().overlay(Theme.track)
             // Three equal columns so the record button sits in the middle.
@@ -109,7 +109,7 @@ struct PlayerView: View {
             .foregroundStyle(Theme.inkSubtle)
             .lineLimit(1)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .padding(.top, 14)
+            .padding(.top, 12)
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
@@ -194,25 +194,6 @@ struct PlayerView: View {
             playerWasOpen = false
             savePosition()
             QuickActions.shared.addBookmark = nil
-        }
-    }
-
-    private func titleBlock(title: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(chapterCaption)
-                .font(.footnote)
-                .foregroundStyle(Theme.inkSubtle)
-                .lineLimit(1)
-            Text(title)
-                .font(.title2.weight(.semibold))
-                .tracking(-0.4)
-                .foregroundStyle(Theme.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.85)
-            Text(playlist.name)
-                .font(.subheadline)
-                .foregroundStyle(Theme.inkSubtle)
-                .lineLimit(1)
         }
     }
 
@@ -357,5 +338,17 @@ extension PlayerView {
         } else {
             _ = player.jump(toChapterID: player.chapters[target.chapterIndex].id, at: target.position)
         }
+    }
+}
+
+/// The transcript card: a panel washed with the palette's brand colour from the top, with a hairline edge.
+private struct StageCardBackground: View {
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        shape
+            .fill(LinearGradient(colors: [Theme.deep.opacity(0.30), Theme.panel.opacity(0.85)],
+                                 startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [Theme.deep.opacity(0.7), Theme.hairline],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1))
     }
 }

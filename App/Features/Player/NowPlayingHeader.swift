@@ -1,0 +1,85 @@
+import SwiftUI
+
+/// The top of the player: a small artwork tile, then which chapter of which playlist is playing.
+/// It sits above the transcript card, so what is being said and what is playing never mix.
+struct NowPlayingHeader: View {
+    let caption: String
+    let title: String
+    let playlistName: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            BrandTile()
+                .frame(width: 64, height: 64)
+            // The hidden copy is always as tall as a two-line title, so nothing below moves
+            // from chapter to chapter.
+            ZStack(alignment: .leading) {
+                text(title: "Two\nlines").hidden().accessibilityHidden(true)
+                text(title: title)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func text(title: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(caption)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .tracking(-0.3)
+                .foregroundStyle(Theme.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .accessibilityAddTraits(.isHeader)
+            Label(playlistName, systemImage: "folder.fill")
+                .labelStyle(.titleAndIcon)
+                .font(.footnote)
+                .foregroundStyle(Theme.inkSubtle)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// The Lectern mark on the palette's gradient: with Midnight, the app icon in miniature.
+struct BrandTile: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(LinearGradient(colors: [Theme.deep, Theme.deepEnd],
+                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay {
+                GeometryReader { proxy in
+                    let side = min(proxy.size.width, proxy.size.height)
+                    ZStack {
+                        WaveLMark().stroke(Theme.accent, style: .init(lineWidth: side * 0.09, lineCap: .round, lineJoin: .round))
+                        WaveLMark().stroke(Theme.signal, style: .init(lineWidth: side * 0.06, lineCap: .round, lineJoin: .round))
+                    }
+                }
+            }
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
+            .shadow(color: Theme.deep.opacity(0.45), radius: 14, y: 6)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The logo's L that turns into sound bars, drawn from the icon's 1024-point outline.
+struct WaveLMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) / 1024
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * scale, y: rect.minY + y * scale)
+        }
+        var path = Path()
+        path.move(to: point(260, 280))
+        path.addLine(to: point(260, 744))
+        path.addLine(to: point(386, 744))
+        path.addLine(to: point(386, 600))
+        for (x, top) in [(512.0, 440.0), (638.0, 524.0), (764.0, 632.0)] {
+            path.move(to: point(x, 744))
+            path.addLine(to: point(x, top))
+        }
+        return path
+    }
+}
