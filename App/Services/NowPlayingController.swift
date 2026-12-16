@@ -33,7 +33,7 @@ final class NowPlayingController {
 
     private func registerCommands() {
         let center = MPRemoteCommandCenter.shared()
-        // While a Quiz me answer is being recorded, a press on the AirPods saves it.
+        // While a Recall answer is being recorded, a press on the AirPods saves it.
         handle(center.playCommand) { if QuickActions.shared.finishAnswer?() != true { $0.play() } }
         handle(center.pauseCommand) { if QuickActions.shared.finishAnswer?() != true { $0.pause() } }
         handle(center.togglePlayPauseCommand) { if QuickActions.shared.finishAnswer?() != true { $0.togglePlayPause() } }
@@ -43,7 +43,7 @@ final class NowPlayingController {
         center.skipForwardCommand.preferredIntervals = [15]
         handle(center.skipBackwardCommand) { $0.skip(.back15) }
         handle(center.skipForwardCommand) { $0.skip(.forward15) }
-        // At a Quiz me question, next skips it and plays on.
+        // At a Recall question, next skips it and plays on.
         handle(center.nextTrackCommand) { $0.quiz.prompt != nil ? $0.skipQuizQuestion() : $0.nextChapter() }
         handle(center.previousTrackCommand) { $0.previousChapter() }
 

@@ -2,7 +2,7 @@ import AVFoundation
 import PlayerCore
 import UIKit
 
-/// Quiz me: stops at the end of each topic, with a chime (heard in AirPods too) and a haptic, and
+/// Recall: stops at the end of each topic, with a chime (heard in AirPods too) and a haptic, and
 /// waits for an answer recorded with the dock's mic. Playing on skips the question.
 extension AudioPlayer {
     /// Off, after each topic, or hands-free; remembered between launches.
@@ -15,7 +15,7 @@ extension AudioPlayer {
         }
     }
 
-    /// On each tick while playing: at the end of a topic, pause and ask. Quiz me shows the results after
+    /// On each tick while playing: at the end of a topic, pause and ask. Recall shows the results after
     /// each episode; Notes keeps going through the playlist, for listening hands-free, and gathers the
     /// notes until the end (they can be sent from the menu at any time).
     func askAfterTopic(from before: TimeInterval) {

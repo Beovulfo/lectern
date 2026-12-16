@@ -58,6 +58,6 @@ final class QuickActions {
     var recordNoteRequested = false
     /// Set by the open player: bookmarks the current moment, false when nothing is playing.
     @ObservationIgnored var addBookmark: (() -> Bool)?
-    /// Set by the open player: saves the Quiz me answer being recorded (an AirPods press), false when none is.
+    /// Set by the open player: saves the Recall answer being recorded (an AirPods press), false when none is.
     @ObservationIgnored var finishAnswer: (() -> Bool)?
 }

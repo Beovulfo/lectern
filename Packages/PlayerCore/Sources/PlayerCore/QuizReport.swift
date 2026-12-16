@@ -1,6 +1,6 @@
 import Foundation
 
-/// What "Check my answers with AI" and "Send my notes to AI" share: a prompt that tells any AI who is
+/// What "Evaluate My Answers with AI" and "Send my notes to AI" share: a prompt that tells any AI who is
 /// speaking, what the material is and what to do, then each topic's transcript with the answer or note.
 extension Quiz {
     /// One episode's part of the report: its topics, transcript, and what was said after each topic.
@@ -11,7 +11,7 @@ extension Quiz {
         public let duration: TimeInterval
         /// What was said by topic index; nil while it is still being transcribed.
         public let answers: [Int: String?]
-        /// The topics whose entry is a free note (Lectern mode) rather than an answer (Quiz me).
+        /// The topics whose entry is a free note (Lectern mode) rather than an answer (Recall).
         public let notes: Set<Int>
         /// When each entry was said, as a position in the episode; the topic's end if not given.
         public let saidAt: [Int: TimeInterval]
@@ -43,7 +43,7 @@ extension Quiz {
             switch (answers > 0, notes > 0) {
             case (true, true): "Send Answers and Notes to AI"
             case (false, true): "Send My Notes to AI"
-            default: "Check My Answers with AI"
+            default: "Evaluate My Answers with AI"
             }
         }
     }
@@ -67,7 +67,8 @@ extension Quiz {
         let asked = "asked me \"\(question)\" and I answered out loud"
         let noted = "I spoke a short note about the topic, hands-free"
         let paused = switch (hasAnswers, hasNotes) {
-        case (true, true): "paused. In some parts it \(asked) (\"My answer\"); in others \(noted) (\"My note\")"
+        case (true, true):
+            "paused. In some parts it \(asked) (\"Learner's answer\"); in others \(noted) (\"Learner's note\")"
         case (false, true): "paused and \(noted)"
         default: "paused and \(asked)"
         }
@@ -85,26 +86,29 @@ extension Quiz {
     }
 
     static let timeline = """
-    Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the \
-    moment I said it, right after its topic: it refers to what I heard up to that moment.
+    Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" \
+    is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or \
+    "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that \
+    moment.
     """
 
     static let topicLayout = """
     For each topic, you get its title and time, the transcript of that part of the episode (what I heard), \
-    and what I said, marked "My answer". Topics I skipped are left out.
+    and what I said, marked "Learner's answer". Topics I skipped are left out.
     """
 
     static let episodeLayout = """
     For each episode I spoke about, you get its list of topics (the map), then its whole transcript split \
-    by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". \
+    by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or \
+    "Learner's note". \
     Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
     this whole episode"): use the whole transcript for that, and only the transcript.
     """
 
     static let gradingRules = """
     ## Grading my answers
-    Each "My answer" is free recall: right after hearing the topic, I explained it from memory in my own \
-    words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short \
+    Each "Learner's answer" is free recall: right after hearing the topic, I explained it from memory in \
+    my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short \
     answers and spoken style are fine.
     For each answer:
     1. Key points: list the 2 to 5 key points of that part of the transcript, each marked covered or missed.
@@ -118,7 +122,7 @@ extension Quiz {
 
     static let noteRules = """
     ## What my notes mean
-    Each "My note" is a request to you, a question, or a thought. For example:
+    Each "Learner's note" is a request to you, a question, or a thought. For example:
     - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply \
     or explain the idea, not just recall it.
     - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
@@ -136,7 +140,10 @@ extension Quiz {
 
     static func answerRules(hasAnswers: Bool, hasNotes: Bool) -> String {
         var steps = [
-            "Start with a short plan: one line per topic saying what you'll do with it.",
+            hasNotes
+                ? "Start with a list of every request in my notes, in order: time, topic and what I asked. A note "
+                    + "can hold more than one (a quiz and a reminder). Then act on every item on that list."
+                : "Start with a short plan: one line per topic saying what you'll do with it.",
             "Go topic by topic, with the topic's title as a heading."
                 + (hasAnswers ? " Grade each answer." : "")
                 + (hasNotes ? " Do what each note asks; for a quiz or rehearsal, just say it's coming at the end." : "")
@@ -154,6 +161,9 @@ extension Quiz {
                          + "not in today's practice. Only say a reminder is set if you really set it; otherwise say in "
                          + "one line that you can't, and make the list easy to copy.")
         }
+        if hasNotes {
+            steps.append("Check your list: every request I made is done above, or comes up in the practice below.")
+        }
         let practice = hasNotes
             ? "every quiz and rehearsal I asked for" + (hasAnswers ? ", plus one follow-up question per graded answer" : "")
             : "one follow-up question per answer, to check I really understood"
@@ -166,6 +176,7 @@ extension Quiz {
                      + (hasNotes ? "; a hard question may use a new scenario but is still short and asks one thing. " : ". ")
                      + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                      + "Start with the first question now. When it's done, tell me in one line what to review again.")
+
         let numbered = steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
         return "## How to answer\n" + numbered.joined(separator: "\n") + "\n\n" + styleRules
     }
@@ -241,16 +252,16 @@ extension Quiz {
         """
     }
 
-    /// What was said after a topic, with the moment: "My note (said at 4:20): …".
+    /// What was said after a topic, with the moment: "[4:20] Learner's note: …".
     private static func spokenLine(_ episode: Episode, _ index: Int) -> String {
         let said = answerText(episode, index) ?? ""
         let moment = TopicPrompt.clock(episode.saidAt[index] ?? episode.end(of: index))
         return episode.notes.contains(index)
-            ? ">> My note (said at \(moment)): \(said)"
-            : ">> Question: \(question)\n>> My answer (said at \(moment)): \(said)"
+            ? "[\(moment)] Learner's note: \(said)"
+            : "[\(moment)] Lectern: \(question)\n[\(moment)] Learner's answer: \(said)"
     }
 
-    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] …".
+    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] Episode: …".
     static func timed(_ cues: [TranscriptCue], from start: TimeInterval, to end: TimeInterval) -> String {
         var paragraphs: [(start: TimeInterval, text: [String])] = []
         for cue in cues where cue.start < end && cue.end > start {
@@ -261,7 +272,7 @@ extension Quiz {
             }
         }
         guard !paragraphs.isEmpty else { return "(no transcript for this part)" }
-        return paragraphs.map { "[\(TopicPrompt.clock($0.start))] " + $0.text.joined(separator: " ") }
+        return paragraphs.map { "[\(TopicPrompt.clock($0.start))] Episode: " + $0.text.joined(separator: " ") }
             .joined(separator: "\n")
     }
 

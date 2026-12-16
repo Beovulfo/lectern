@@ -1,6 +1,6 @@
 import XCTest
 
-/// Quiz me end to end: answer one topic, skip the rest, and get the button that sends the answer to an AI.
+/// Recall end to end: answer one topic, skip the rest, and get the button that sends the answer to an AI.
 /// The simulator's mic records silence, so the app is told what the answer "said".
 final class QuizUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -17,7 +17,7 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
         playlist.tap()
         app.buttons["Pause after topics"].tap()
-        app.buttons["Quiz me"].tap()
+        app.buttons["Recall"].tap()
         app.buttons["Play"].tap()
 
         XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "stops after the first topic")
@@ -32,7 +32,7 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Next steps"].waitForExistence(timeout: 15), "and after the last one")
         app.buttons["Skip"].tap()
 
-        let check = app.buttons["Check My Answers with AI"]
+        let check = app.buttons["Evaluate My Answers with AI"]
         XCTAssertTrue(check.waitForExistence(timeout: 10), "skipping the last topic still shows the results")
         XCTAssertTrue(app.buttons["Play"].exists, "and playback waits")
     }

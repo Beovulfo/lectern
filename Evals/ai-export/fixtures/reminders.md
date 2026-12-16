@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -14,10 +14,11 @@ Scope: a playlist holds episodes, and each episode is split into topics. A note 
 Do only what each note asks.
 
 ## How to answer
-1. Start with a short plan: one line per topic saying what you'll do with it.
+1. Start with a list of every request in my notes, in order: time, topic and what I asked. A note can hold more than one (a quiz and a reminder). Then act on every item on that list.
 2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
 3. If I asked for reminders or reviews, add a "To review" list (in my language): topic, date (counting from today) and what to review. A quiz I asked for on a later day goes on this list, not in today's practice. Only say a reminder is set if you really set it; otherwise say in one line that you can't, and make the list easy to copy.
-4. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+4. Check your list: every request I made is done above, or comes up in the practice below.
+5. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
@@ -37,19 +38,19 @@ Playlist: Spanish grammar
 
 #### Transcript, with what I said
 [Topic 1: Ser for identity]
-[0:00] In Spanish there are two verbs for to be. Ser is used for what something is: identity, origin, profession, and time. Soy ingeniera, I am an engineer. Somos de Valencia, we are from Valencia. Son las tres, it's three o'clock.
+[0:00] Episode: In Spanish there are two verbs for to be. Ser is used for what something is: identity, origin, profession, and time. Soy ingeniera, I am an engineer. Somos de Valencia, we are from Valencia. Son las tres, it's three o'clock.
 
->> My note (said at 2:40): remind me to review this tomorrow
+[2:40] Learner's note: remind me to review this tomorrow
 
 [Topic 2: Estar for states and places]
-[2:40] Estar is used for states and location. Estoy cansado, I'm tired. El libro está en la mesa, the book is on the table. Even permanent locations use estar: Madrid está en España.
+[2:40] Episode: Estar is used for states and location. Estoy cansado, I'm tired. El libro está en la mesa, the book is on the table. Even permanent locations use estar: Madrid está en España.
 
->> My note (said at 5:20): remind me next week
+[5:20] Learner's note: remind me next week
 
 [Topic 3: Adjectives that change meaning]
-[5:20] Some adjectives change meaning with the verb. Ser listo means to be clever; estar listo means to be ready. Ser aburrido means to be boring; estar aburrido means to be bored.
+[5:20] Episode: Some adjectives change meaning with the verb. Ser listo means to be clever; estar listo means to be ready. Ser aburrido means to be boring; estar aburrido means to be bored.
 
->> My note (said at 7:50): review this on monday and quiz me then
+[7:50] Learner's note: review this on monday and quiz me then
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

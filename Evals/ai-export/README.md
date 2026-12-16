@@ -1,6 +1,6 @@
 # AI export evals
 
-Lectern is **AI-ready**: after a study session, **Check my answers with AI** and **Send my notes to AI** export one text: a prompt, the transcript of what you heard, and what you said after each topic. You paste it into the AI you already use. These evals check that the major chat AIs do what the learner asked, every time.
+Lectern is **AI-ready**: after a study session, **Evaluate My Answers with AI** (Recall) and **Send my notes to AI** (Lectern mode) export one text: a prompt, the transcript of what you heard, and what you said after each topic. You paste it into the AI you already use. These evals check that the major chat AIs do what the learner asked, every time.
 
 ## How it works
 

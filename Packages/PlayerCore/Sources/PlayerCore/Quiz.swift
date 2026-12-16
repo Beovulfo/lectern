@@ -1,13 +1,13 @@
 import Foundation
 
 /// After each topic, playback stops so the person can speak: an answer to "What did you just learn?"
-/// (Quiz me, graded by their AI at the end) or a free note on the topic (Notes, no grading). Either
+/// (Recall, graded by their AI at the end) or a free note on the topic (Notes, no grading). Either
 /// can open the mic by itself (hands-free), for listening with AirPods.
 public enum QuizMode: String, CaseIterable, Sendable {
     case off
-    /// Quiz me, waiting for a tap on the mic.
+    /// Recall, waiting for a tap on the mic.
     case afterTopic
-    /// Quiz me, opening the mic by itself.
+    /// Recall, opening the mic by itself.
     case handsFree
     /// Lectern mode (a free note after each topic), waiting for a tap on the mic.
     case notes
@@ -21,7 +21,7 @@ public enum QuizMode: String, CaseIterable, Sendable {
         public var label: String {
             switch self {
             case .off: "Off"
-            case .quiz: "Quiz me"
+            case .quiz: "Recall"
             case .notes: "Lectern mode"
             }
         }
@@ -53,7 +53,7 @@ public enum QuizMode: String, CaseIterable, Sendable {
     public static let storageKey = "quizMode"
 }
 
-/// Quiz me while listening: the question waiting for an answer, and the answers given so far.
+/// Recall while listening: the question waiting for an answer, and the answers given so far.
 public struct QuizSession: Equatable, Sendable {
     public struct Prompt: Equatable, Sendable, Identifiable {
         public let chapterID: String
@@ -76,7 +76,7 @@ public struct QuizSession: Equatable, Sendable {
         public let topicIndex: Int
         /// The voice note holding the answer; its text comes from the notes.
         public let noteID: String
-        /// An answer to the question (Quiz me) or a free note (Lectern mode).
+        /// An answer to the question (Recall) or a free note (Lectern mode).
         public let kind: QuizMode.Kind
 
         public init(chapterID: String, topicIndex: Int, noteID: String, kind: QuizMode.Kind = .quiz) {
@@ -90,7 +90,7 @@ public struct QuizSession: Equatable, Sendable {
     public var mode: QuizMode
     public var prompt: Prompt?
     public var answers: [Answer] = []
-    /// Shows "Check my answers with AI" after the last topic's answer, until playback goes on.
+    /// Shows "Evaluate My Answers with AI" after the last topic's answer, until playback goes on.
     public var showsResults = false
 
     public init(mode: QuizMode = .off) {

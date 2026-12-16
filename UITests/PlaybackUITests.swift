@@ -49,9 +49,9 @@ final class PlaybackUITests: XCTestCase {
         playlist.swipeRight()
         app.buttons["Preview"].tap()
         XCTAssertTrue(app.staticTexts["0 of 3 listened"].waitForExistence(timeout: 5))
-        app.buttons["Mark Recall listened"].tap()
+        app.buttons["Mark Retrieval listened"].tap()
         XCTAssertTrue(app.staticTexts["1 of 3 listened"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Mark Recall unlistened"].exists, "the check should turn into an unmark")
+        XCTAssertTrue(app.buttons["Mark Retrieval unlistened"].exists, "the check should turn into an unmark")
         app.buttons["Flagged"].tap()
         XCTAssertTrue(app.staticTexts["Nothing flagged"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
@@ -73,7 +73,7 @@ final class PlaybackUITests: XCTestCase {
     func testQuizMeStopsAfterATopicAndSkipPlaysOn() {
         openSamplePlaylist()
         app.buttons["Pause after topics"].tap()
-        app.buttons["Quiz me"].tap()
+        app.buttons["Recall"].tap()
         app.buttons["Play"].tap()
         // The sample's first topic ends at 7 s.
         XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "playback stops to ask")
