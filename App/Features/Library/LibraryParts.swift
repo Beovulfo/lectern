@@ -85,8 +85,9 @@ struct LibraryWelcome: View {
         } description: {
             Text("""
             Add a folder of lectures or an audiobook from your iPhone or iCloud Drive: \
-            each file becomes a chapter. A single audio file works too, or open one \
-            in Lectern from Files or Mail. Or find a podcast and download its episodes.
+            each file becomes a chapter. Pick a folder of course folders to add each \
+            course as its own playlist. A single audio file works too, or open one in Lectern \
+            from Files or Mail. Or find a podcast and download its episodes.
 
             While you listen, tap the mic to record a note or the bookmark to mark a moment.
             """)

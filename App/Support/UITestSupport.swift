@@ -32,6 +32,36 @@ enum UITestSupport {
         }
     }
 
+    /// With this argument too, the library opens "Add Folders" on sample folders, as if several were picked.
+    static let batchArgument = "-uitest-add-folders"
+
+    static var isBatchActive: Bool { isActive && ProcessInfo.processInfo.arguments.contains(batchArgument) }
+
+    /// With this argument instead, the library adds the sample "Courses" folder, as if picked alone in Files.
+    static let parentArgument = "-uitest-add-parent"
+
+    static var isParentActive: Bool { isActive && ProcessInfo.processInfo.arguments.contains(parentArgument) }
+
+    /// Sample course folders for "Add Folders": two ready, one with a name already in the library,
+    /// one already added and one without audio.
+    static func makeSampleFolders() -> [URL] {
+        let root = URL.temporaryDirectory.appending(path: "Courses", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: root)
+        let folders: [(String, Int)] = [("Biology", 3), ("Physics", 2), (sampleFolderName, 2), ("Notes", 0)]
+        return folders.compactMap { name, episodes in
+            let folder = root.appending(path: name, directoryHint: .isDirectory)
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                for index in 0..<episodes {
+                    try writeSilence(seconds: 5, to: folder.appending(path: "0\(index + 1) Lecture.wav"))
+                }
+                return folder
+            } catch {
+                return nil
+            }
+        } + [URL.temporaryDirectory.appending(path: sampleFolderName, directoryHint: .isDirectory)]
+    }
+
     private static func writeSilence(seconds: Double, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)

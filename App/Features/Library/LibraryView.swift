@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// The list of folders added as playlists.
 struct LibraryView: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.modelContext) var modelContext
     @Environment(AudioPlayer.self) var player
     @Environment(NotesStore.self) private var notes
     @Query(sort: \PlaylistRecord.addedAt, order: .reverse) var playlists: [PlaylistRecord]
@@ -31,6 +31,12 @@ struct LibraryView: View {
     @State var isSelecting = false
     @State var selection: Set<PersistentIdentifier> = []
     @State var combineRequest: CombineRequest?
+    /// Several folders picked at once, waiting for "6 playlists will be created" to be confirmed.
+    @State var batchRequest: BatchAddRequest?
+    /// What that sheet confirmed, added once it has closed (opening the player while it slides away can stick).
+    @State var confirmedBatch: BatchChoice?
+    /// A parent folder whose subfolders are listed in that sheet, kept readable until it closes.
+    @State var heldParent: URL?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
 
@@ -104,12 +110,29 @@ struct LibraryView: View {
             .toolbar {
                 if !isSelecting { mainToolbar }
             }
-            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent]) { result in
-                addFolder(result)
+            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent],
+                          allowsMultipleSelection: true) { result in
+                addPicked(result)
+            }
+            .sheet(item: $batchRequest, onDismiss: addConfirmedBatch) { request in
+                AddFoldersSheet(request: request) { choice in
+                    confirmedBatch = choice
+                    batchRequest = nil
+                }
             }
             .task {
                 if UITestSupport.isActive, playlists.isEmpty, let record = UITestSupport.makeSamplePlaylist() {
                     modelContext.insert(record)
+                }
+                if UITestSupport.isBatchActive, batchRequest == nil, !didRestore {
+                    try? await Task.sleep(for: .milliseconds(400))  // let the library list the sample first
+                    batchRequest = BatchAddRequest(urls: UITestSupport.makeSampleFolders(),
+                                                   existingPaths: libraryFolderPaths, existingNames: playlists.map(\.name))
+                }
+                if UITestSupport.isParentActive, batchRequest == nil, !didRestore,
+                   let course = UITestSupport.makeSampleFolders().first {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    add(course.deletingLastPathComponent())
                 }
                 // Back where you were: if iOS closed the app while the player was open, reopen it
                 // on the last playlist, paused at the saved chapter and position.
@@ -160,44 +183,6 @@ struct LibraryView: View {
         }
     }
 
-    private func addFolder(_ result: Result<URL, Error>) {
-        do {
-            add(try result.get())
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    /// Adds a folder in place, or copies a single audio file in as a one-episode playlist.
-    private func add(_ picked: URL) {
-        do {
-            let isFolder = picked.hasDirectoryPath
-            if isFolder {
-                // The same folder picked again: open its playlist instead of listing it twice.
-                let pickedPath = picked.resolvingSymlinksInPath().standardizedFileURL.path
-                if let existing = playlists.first(where: { PlaylistRow.path(of: $0.bookmarkData) == pickedPath }) {
-                    open(existing)
-                    return
-                }
-                let didStart = picked.startAccessingSecurityScopedResource()
-                defer { if didStart { picked.stopAccessingSecurityScopedResource() } }
-                if try FolderAccess.chapters(in: picked).isEmpty {
-                    errorMessage = "“\(picked.lastPathComponent)” has no audio files. Pick a folder with MP3, M4A or other audio."
-                    return
-                }
-            }
-            let url = isFolder ? picked : try AudioFileImport.importFile(at: picked)
-            let bookmark = try FolderAccess.makeBookmark(for: url)
-            let name = isFolder ? url.lastPathComponent : picked.deletingPathExtension().lastPathComponent
-            let record = PlaylistRecord(name: name, bookmarkData: bookmark)
-            modelContext.insert(record)
-            try? modelContext.save()  // write now: iOS may close the app before SwiftData autosaves
-            open(record)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
     /// Opens "Add a podcast", looking up `query` first when there is one.
     func findPodcast(_ query: String) {
         podcastQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -235,7 +220,7 @@ struct LibraryView: View {
         open(existing)
     }
 
-    private func open(_ playlist: PlaylistRecord) {
+    func open(_ playlist: PlaylistRecord) {
         do {
             if player.playlistName != playlist.name || player.chapters.isEmpty {
                 try load(playlist, at: playlist.currentChapterIndex, position: playlist.positionSeconds)

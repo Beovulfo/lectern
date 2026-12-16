@@ -13,7 +13,7 @@ extension LibraryView {
             // sometimes ignores taps next to navigationDestination(item:).
             Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
             Menu("Add", systemImage: "plus") {
-                Button("Folder or file", systemImage: "folder.badge.plus") { isPickingFolder = true }
+                Button("Folders or files", systemImage: "folder.badge.plus") { isPickingFolder = true }
                 Button("Podcast or link", systemImage: "antenna.radiowaves.left.and.right") { findPodcast("") }
                 if playlists.count > 1 {
                     Divider()

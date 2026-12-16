@@ -5,6 +5,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
+- **Add several folders at once**: pick a folder that holds a folder per course (say "Courses") and Lectern offers one playlist per subfolder. It says what will happen ("6 playlists will be created") and lists each folder with its episodes. Tap a folder to leave it out, or switch on **Merge into one** for a single playlist with a section per folder. Several audio files picked together work the same way. Folders already in your library or without audio are skipped, and a name that's taken gets a number ("Biology 2").
 - The library shows each playlist's artwork on its card, the same as the player: the artwork chosen in Edit, else the folder's cover, else the Lectern mark. The playlist in the player is marked on its card, and the mini player shows its artwork too.
 - **Artwork** in a playlist's Edit screen: keep the folder's own cover, show the Lectern mark, pick a photo, or choose one of 12 built-in designs (Study, Science, Languages, History and more). It shows in the player, on the lock screen and in Control Center, and nothing in the folder is changed.
 - **Combine playlists**: drag one playlist onto another in the library, or choose **Combine playlists** in the **+** menu and select two or more. Name the result, and each playlist plays as a section of it, with everything you've listened to, flagged and noted. No files are moved or copied, also for folders in iCloud Drive. **Split** in the Edit screen undoes it.
