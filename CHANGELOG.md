@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
 ### Added
 - **Add several folders at once**: pick a folder that holds a folder per course (say "Courses") and Lectern offers one playlist per subfolder. It says what will happen ("6 playlists will be created") and lists each folder with its episodes. Tap a folder to leave it out, or switch on **Merge into one** for a single playlist with a section per folder. Several audio files picked together work the same way. Folders already in your library or without audio are skipped, and a name that's taken gets a number ("Biology 2").
 - The library shows each playlist's artwork on its card, the same as the player: the artwork chosen in Edit, else the folder's cover, else the Lectern mark. The playlist in the player is marked on its card, and the mini player shows its artwork too.
@@ -14,16 +16,14 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - **Remove listened episodes** in the Edit screen frees space by deleting the audio of listened episodes that Lectern downloaded. Your notes stay, and files you added from Files or iCloud Drive are never deleted.
 - Episode lists open on the newest 10, with **Show more** and **Show all**, and the filter searches the whole feed, so shows with thousands of episodes stay quick.
 - The download bar shows how much you are about to download, and warns when it won't fit on the iPhone.
-
-### Added
 - **Add a podcast** (tap **+**, then **Podcast or link**): search by name in Apple's podcast directory, or paste a link from Apple Podcasts, a show's website, its RSS feed or an MP3. Tick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with progress for each one. The show's transcript (`.vtt` or `.srt`) and artwork are saved too when the feed has them. Downloading more episodes of the same show later adds them to the same playlist. Spotify, YouTube and Audible links get a short note that those apps don't allow downloads.
 - The player's transcript is now the whole text, following the voice like a page: scroll to read back or ahead, tap **Now** to return, and tap any line to play from its start.
 - The study actions sit in one dock at the bottom of the player: Chapters, Bookmark, a larger record button for voice notes, **Clip** (share a clip, moved here from the top bar) and Notes.
 - A strip under the title shows where the chapter sits in the playlist.
 - A podcast link pasted in the library's search opens it in **Add a podcast**, and a search with no matches offers to look for the podcast online.
-
 - **Transcript language** under **Transcripts** in the Appearance screen: English, Automatic (the previous guess among your iPhone's languages), or any language the iPhone can transcribe.
 - **Transcribe Again**: touch and hold a transcript in the player to redo it in the current language. The old one stays on screen until the new one is ready.
+- **CarPlay**: browse your playlists and their chapters on the car screen and play from there, with skip back 15, ahead 30 and previous/next chapter on Now Playing.
 
 ### Changed
 - **New player look.** What's playing (chapter, title and playlist, next to a small Lectern tile) now sits at the top, and the transcript has its own card with a **Transcript** label, left-aligned text and a marker on the line being spoken, so the two never blur together. The tile and the card take their colours from the palette chosen in Appearance.
