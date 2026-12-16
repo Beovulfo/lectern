@@ -34,7 +34,7 @@ struct EpisodePickerView: View {
     /// Free space on the iPhone, to warn before a download that won't fit.
     @State var freeBytes: Int64?
 
-    private struct Problem: Identifiable {
+    struct Problem: Identifiable {
         let id = UUID()
         let text: String
         let folder: URL?
