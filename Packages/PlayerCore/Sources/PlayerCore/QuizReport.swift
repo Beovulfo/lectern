@@ -115,6 +115,9 @@ extension Quiz {
     - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
     - "OK, that made sense": nothing to do; say so in one line.
     - "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
+    Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, \
+    or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix \
+    episodes in one answer.
     Do only what each note asks.
     """
 
@@ -141,7 +144,7 @@ extension Quiz {
         let practice = hasNotes
             ? "every quiz and rehearsal I asked for" + (hasAnswers ? ", plus one follow-up question per graded answer" : "")
             : "one follow-up question per answer, to check I really understood"
-        steps.append("Then practise with me, all topics together: \(practice). "
+        steps.append("Then practise with me, one episode at a time, each question about one topic or one episode: \(practice). "
                      + (hasNotes && !hasAnswers
                         ? "If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. "
                         : "")

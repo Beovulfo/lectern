@@ -142,9 +142,21 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 </details>
 
+## How Lectern is organised
+
+```
+Playlist        a folder: one subject or course
+└─ Episode      one audio file
+   └─ Topic     one idea in the episode, from its start time
+```
+
+- You listen to a **playlist**, episode after episode.
+- **Notes and answers** belong to an episode: you give them after each topic, and they're saved next to that episode (`Episode.notes.md`).
+- **Requests to your AI** ("quiz me", "rehearse this", "give me more examples") apply to the topic the note follows, or to the whole episode when the note says so ("quiz me on this whole episode"). Never to the whole playlist: each episode stands on its own.
+
 ## Topics
 
-Topics split an episode into the ideas it covers, so you can find your way around it like a chapter of a book. When an episode has them:
+Topics split an episode into the ideas it covers, so you can find your way around it. When an episode has them:
 
 - The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go in another topic to start it. Letting go in the topic that's playing, or away from the bar, changes nothing, so a stray touch never moves you. The chapter strip under the title steps aside while an episode has topics, so there's only one bar.
 - The **lock screen and CarPlay** show the topic you're in.
