@@ -67,16 +67,26 @@ extension Quiz {
         var sections = ["""
         ## Context
         I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. \
-        After each topic, the player \(paused). For each \
-        topic, you get its title and time, the transcript of that part of the episode (what I heard), and \
-        what I said, marked "My answer" or "My note". Everything I said was transcribed by speech \
-        recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+        After each topic, the player \(paused). \(hasNotes ? episodeLayout : topicLayout) Everything I said \
+        was transcribed by speech recognition, so expect small word errors and read it charitably.
         """]
         if hasAnswers { sections.append(gradingRules) }
         if hasNotes { sections.append(noteRules) }
         sections.append(answerRules(hasAnswers: hasAnswers, hasNotes: hasNotes))
         return sections.joined(separator: "\n\n")
     }
+
+    static let topicLayout = """
+    For each topic, you get its title and time, the transcript of that part of the episode (what I heard), \
+    and what I said, marked "My answer". Topics I skipped are left out.
+    """
+
+    static let episodeLayout = """
+    For each episode I spoke about, you get its list of topics (the map), its whole transcript split by \
+    topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I \
+    skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
+    this whole episode"): use the whole transcript for that, and only the transcript.
+    """
 
     static let gradingRules = """
     ## Grading my answers
@@ -104,6 +114,7 @@ extension Quiz {
     - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
     - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
     - "OK, that made sense": nothing to do; say so in one line.
+    - "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
     Do only what each note asks.
     """
 
@@ -167,8 +178,10 @@ extension Quiz {
             let spoken = spokenTopics(episode)
             guard !spoken.isEmpty else { continue }
             parts.append("### Episode: \(episode.title)")
-            for index in spoken {
-                parts.append(topicPart(episode, index))
+            if episode.notes.isEmpty {
+                parts.append(contentsOf: spoken.map { topicPart(episode, $0) })
+            } else {
+                parts.append(wholeEpisode(episode, spoken: spoken))
             }
         }
         parts.append("---\nThat's everything. Now go through it as described at the top, topic by topic.")
@@ -189,6 +202,42 @@ extension Quiz {
         \(text.isEmpty ? "(no transcript for this part)" : text)
 
         \(spoken)
+        """
+    }
+
+    /// An episode with notes: the topic map, the whole transcript split by topic, and what was said, so
+    /// a note about the whole episode has everything it needs. Without topics, the transcript comes whole.
+    private static func wholeEpisode(_ episode: Episode, spoken: [Int]) -> String {
+        let ranges = episode.topics.indices.map { index in
+            (start: episode.topics[index].start,
+             end: index + 1 < episode.topics.count ? episode.topics[index + 1].start : episode.duration)
+        }
+        let map = episode.topics.indices.map { index in
+            "\(index + 1). \(episode.topics[index].title) [\(TopicPrompt.clock(ranges[index].start))–"
+                + "\(TopicPrompt.clock(ranges[index].end))]"
+        }
+        let transcript: [String] = ranges.isEmpty
+            ? [episode.cues.map(\.text).joined(separator: " ")]
+            : ranges.indices.map { index in
+                let text = episode.cues.filter { $0.start < ranges[index].end && $0.end > ranges[index].start }
+                    .map(\.text).joined(separator: " ")
+                return "[Topic \(index + 1): \(episode.topics[index].title)]\n"
+                    + (text.isEmpty ? "(no transcript for this part)" : text)
+            }
+        let said = spoken.map { index in
+            let text = answerText(episode, index) ?? ""
+            let what = episode.notes.contains(index) ? "My note: \(text)" : "Question: \(question) My answer: \(text)"
+            return "- Topic \(index + 1), \(episode.topics[index].title). \(what)"
+        }
+        return """
+        #### Topics
+        \(map.isEmpty ? "(this episode has no topics)" : map.joined(separator: "\n"))
+
+        #### Transcript
+        \(transcript.joined(separator: "\n\n"))
+
+        #### What I said
+        \(said.joined(separator: "\n"))
         """
     }
 
