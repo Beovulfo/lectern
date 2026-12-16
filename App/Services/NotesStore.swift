@@ -37,7 +37,7 @@ final class NotesStore {
 
     /// Saves a new recording next to its episode, then transcribes it on the device.
     @discardableResult
-    /// `dropIfSkip`: a Quiz me answer; if all it says is "skip" or "next", it is deleted once transcribed.
+    /// `dropIfSkip`: a Recall answer; if all it says is "skip" or "next", it is deleted once transcribed.
     func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval,
              dropIfSkip: Bool = false) throws -> Note? {
         guard let folder = folders?.location(ofChapterID: chapter.id)?.folder else { return nil }

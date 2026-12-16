@@ -340,7 +340,7 @@ extension PlayerView {
         resumeAfterNote()
     }
 
-    // MARK: Quiz me
+    // MARK: Recall
 
     /// Hands-free: the mic opens by itself, just after the chime.
     private func openMicHandsFree() {

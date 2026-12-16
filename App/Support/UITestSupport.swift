@@ -26,7 +26,7 @@ enum UITestSupport {
     static func makeSamplePlaylist() -> PlaylistRecord? {
         let folder = URL.temporaryDirectory.appending(path: sampleFolderName, directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: folder)
-        let tracks = ["01 Welcome.wav", "Part 1/01 Recall.wav", "Part 1/02 Review.wav"]
+        let tracks = ["01 Welcome.wav", "Part 1/01 Retrieval.wav", "Part 1/02 Review.wav"]
         do {
             for track in tracks {
                 try writeSilence(seconds: 20, to: folder.appending(path: track))

@@ -1,6 +1,6 @@
 # AI export evals
 
-Lectern's **Check my answers with AI** and **Send my notes to AI** share a prompt plus the learner's answers and notes (`Quiz.report` in `PlayerCore/QuizReport.swift`). These evals check that an AI reading that text does what the learner asked.
+Lectern's **Evaluate My Answers with AI** and **Send my notes to AI** share a prompt plus the learner's answers and notes (`Quiz.report` in `PlayerCore/QuizReport.swift`). These evals check that an AI reading that text does what the learner asked.
 
 Each fixture is an export exactly as the app makes it (`fixtures/<name>.md`), with a rubric next to it (`fixtures/<name>.rubric.md`).
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What "Check my answers with AI" and "Send my notes to AI" share: a prompt that tells any AI who is
+/// What "Evaluate My Answers with AI" and "Send my notes to AI" share: a prompt that tells any AI who is
 /// speaking, what the material is and what to do, then each topic's transcript with the answer or note.
 extension Quiz {
     /// One episode's part of the report: its topics, transcript, and what was said after each topic.
@@ -11,7 +11,7 @@ extension Quiz {
         public let duration: TimeInterval
         /// What was said by topic index; nil while it is still being transcribed.
         public let answers: [Int: String?]
-        /// The topics whose entry is a free note (Lectern mode) rather than an answer (Quiz me).
+        /// The topics whose entry is a free note (Lectern mode) rather than an answer (Recall).
         public let notes: Set<Int>
         /// When each entry was said, as a position in the episode; the topic's end if not given.
         public let saidAt: [Int: TimeInterval]
@@ -43,7 +43,7 @@ extension Quiz {
             switch (answers > 0, notes > 0) {
             case (true, true): "Send Answers and Notes to AI"
             case (false, true): "Send My Notes to AI"
-            default: "Check My Answers with AI"
+            default: "Evaluate My Answers with AI"
             }
         }
     }

@@ -46,14 +46,14 @@ Tap **?** next to the speed and choose:
 
 Use it every time, or only when you want to check yourself.
 
-- **Quiz me.** After each topic, Lectern asks *"What did you just learn?"* and you explain it from memory, in your own words. That effort is what makes it stick.
+- **Recall.** After each topic, Lectern asks *"What did you just learn?"* and you explain it from memory, in your own words. That effort is what makes it stick.
 - **Lectern mode.** After each topic, Lectern asks *"Any notes?"*. Say a thought, a question, or a request for your AI: *"quiz me hard on this"*, *"add this to my rehearsal"*, *"I don't get it, give me more examples"*, *"remind me to review this on Friday"*, *"quiz me on this whole episode"*.
 
 Turn on **Hands-free** and keep your phone in your pocket. After a short chime, the mic opens by itself and stops when you stop talking. Say *"skip"*, or stay quiet, to move on. A press on your AirPods saves what you said.
 
 ## 6. Send it to your AI
 
-At the end of the episode, or any time from the **?** menu, tap **Check My Answers with AI** or **Send My Notes to AI**, and choose ChatGPT, Claude, Gemini or any app.
+At the end of the episode, or any time from the **?** menu, tap **Evaluate My Answers with AI** or **Send My Notes to AI**, and choose ChatGPT, Claude, Gemini or any app.
 
 Lectern sends your AI everything it needs, with clear instructions:
 

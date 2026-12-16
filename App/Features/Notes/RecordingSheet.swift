@@ -8,7 +8,7 @@ struct RecordingSheet: View {
     /// Saves, then opens the share sheet, for example to ask an AI app about this moment.
     let onShare: () -> Void
     let onCancel: () -> Void
-    /// Recording after a topic (Quiz me or Notes): no sharing, and this save button title.
+    /// Recording after a topic (Recall or Notes): no sharing, and this save button title.
     var isAnswer = false
     var answerSaveTitle = "Save answer"
 

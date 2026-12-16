@@ -21,7 +21,7 @@ final class AudioPlayer {
     /// The index in `markers` of the topic playing now. Changes only when the topic does, so the
     /// lock screen can show it without following the time.
     private(set) var currentTopic: Int?
-    /// Quiz me: the mode, remembered between launches, and the question waiting and answers given.
+    /// Recall: the mode, remembered between launches, and the question waiting and answers given.
     var quiz = QuizSession(mode: QuizMode(rawValue: UserDefaults.standard.string(forKey: QuizMode.storageKey) ?? "") ?? .off)
     /// Playback speed, remembered between launches.
     var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {

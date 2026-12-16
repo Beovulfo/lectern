@@ -1,7 +1,7 @@
 import PlayerCore
 import SwiftUI
 
-/// After a topic, in the transcript card: "Your turn" (Quiz me) or "Any notes?" (Lectern mode) while the
+/// After a topic, in the transcript card: "Your turn" (Recall) or "Any notes?" (Lectern mode) while the
 /// player waits, and one "with AI" button after the last topic. Minimal on purpose: the dock's mic
 /// does the rest.
 struct QuizTurnCard: View {
@@ -143,7 +143,7 @@ enum QuizExport {
     }
 }
 
-/// The button by the speed: after each topic, Quiz me or Notes (or Off), and Hands-free.
+/// The button by the speed: after each topic, Recall or Notes (or Off), and Hands-free.
 struct QuizMenu: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(NotesStore.self) private var notes
@@ -188,7 +188,7 @@ struct QuizMenu: View {
     }
 }
 
-/// A soft breathing glow behind the dock's mic while a Quiz me question waits for an answer.
+/// A soft breathing glow behind the dock's mic while a Recall question waits for an answer.
 struct QuizMicGlow: View {
     let isOn: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
