@@ -6,6 +6,7 @@ import SwiftUI
 struct TranscriptLanguagePicker: View {
     @Binding var selection: String
     @State private var languages: [Locale] = []
+    @State private var loaded = false
 
     var body: some View {
         List {
@@ -19,8 +20,11 @@ struct TranscriptLanguagePicker: View {
             .listRowBackground(Theme.panel)
 
             Section("All languages") {
-                if languages.isEmpty {
+                if !loaded {
                     ProgressView().frame(maxWidth: .infinity)
+                } else if languages.isEmpty {
+                    Text("The list of languages couldn't be loaded. Check the connection and come back.")
+                        .foregroundStyle(Theme.inkSubtle)
                 }
                 ForEach(languages.filter { $0.language.languageCode?.identifier != "en" }, id: \.identifier) { locale in
                     row(.fixed(locale.identifier))
@@ -32,7 +36,10 @@ struct TranscriptLanguagePicker: View {
         .background { Theme.background }
         .navigationTitle("Transcript Language")
         .navigationBarTitleDisplayMode(.inline)
-        .task { languages = await SpeechLanguage.supportedLanguages() }
+        .task {
+            languages = await SpeechLanguage.supportedLanguages()
+            loaded = true
+        }
     }
 
     private func row(_ language: TranscriptLanguage) -> some View {
