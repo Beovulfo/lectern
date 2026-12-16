@@ -6,11 +6,11 @@ import UniformTypeIdentifiers
 /// The list of folders added as playlists.
 struct LibraryView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(AudioPlayer.self) private var player
+    @Environment(AudioPlayer.self) var player
     @Environment(NotesStore.self) private var notes
-    @Query(sort: \PlaylistRecord.addedAt, order: .reverse) private var playlists: [PlaylistRecord]
+    @Query(sort: \PlaylistRecord.addedAt, order: .reverse) var playlists: [PlaylistRecord]
 
-    @State private var isPickingFolder = false
+    @State var isPickingFolder = false
     /// "Add a podcast" is open; `podcastQuery` is what to look up first (a pasted link or a name).
     @State private var isAddingPodcast = false
     @State private var podcastQuery = ""
@@ -22,21 +22,26 @@ struct LibraryView: View {
     /// A chapter picked in a preview, played once the preview has closed.
     @State private var pendingPick: (playlist: PlaylistRecord, pick: ChapterPick)?
     @State private var searchText = ""
-    @State private var showsStats = false
-    @State private var showsAppearance = false
+    @State var showsStats = false
+    @State var showsAppearance = false
     @State private var didRestore = false
-    @State private var errorMessage: String?
+    @State var errorMessage: String?
     @State private var pendingDelete: PlaylistRecord?
+    /// Select mode, for combining playlists.
+    @State var isSelecting = false
+    @State var selection: Set<PersistentIdentifier> = []
+    @State var combineRequest: CombineRequest?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
 
     var body: some View {
         NavigationStack {
-            List {
+            List(selection: $selection) {
                 Section {
                     ForEach(playlists) { playlist in
                         PlaylistRow(playlist: playlist, open: { open(playlist) },
-                                    edit: { editingPlaylist = playlist }, preview: { previewingPlaylist = playlist })
+                                    edit: { editingPlaylist = playlist }, preview: { previewingPlaylist = playlist },
+                                    combineWith: { combine(playlist, with: $0) })
                     }
                     .onDelete(perform: delete)
                 } footer: {
@@ -92,19 +97,10 @@ struct LibraryView: View {
             } message: {
                 Text("Your progress in it is lost. The audio files and notes stay where they are.")
             }
+            .modifier(LibraryCombining(playlists: playlists, isSelecting: $isSelecting, selection: $selection,
+                                       request: $combineRequest, didCombine: didCombine))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    // Plain buttons and navigationDestination: a NavigationLink in the toolbar
-                    // sometimes ignores taps next to navigationDestination(item:).
-                    Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
-                    Menu("Add", systemImage: "plus") {
-                        Button("Folder or file", systemImage: "folder.badge.plus") { isPickingFolder = true }
-                        Button("Podcast or link", systemImage: "antenna.radiowaves.left.and.right") { findPodcast("") }
-                    }
-                }
+                if !isSelecting { mainToolbar }
             }
             .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent]) { result in
                 addFolder(result)
@@ -201,7 +197,7 @@ struct LibraryView: View {
     }
 
     /// Opens "Add a podcast", looking up `query` first when there is one.
-    private func findPodcast(_ query: String) {
+    func findPodcast(_ query: String) {
         podcastQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
         searchText = ""
         isAddingPodcast = true
@@ -213,7 +209,8 @@ struct LibraryView: View {
         guard let folder = downloadedFolder else { return }
         downloadedFolder = nil
         let path = folder.resolvingSymlinksInPath().standardizedFileURL.path
-        guard let existing = playlists.first(where: { PlaylistRow.path(of: $0.bookmarkData) == path }) else {
+        guard let existing = playlists.first(where: { $0.allBookmarks.contains { PlaylistRow.path(of: $0) == path } })
+        else {
             add(folder)
             return
         }
@@ -221,8 +218,9 @@ struct LibraryView: View {
             let wasPlaying = player.isPlaying
             let currentID = player.currentChapter?.id
             do {
-                let folder = try FolderAccess.openFolder(bookmark: existing.bookmarkData)
-                let chapters = try existing.arrangedChapters(in: folder)
+                let folders = try existing.openFolders()
+                let chapters = try existing.arrangedChapters(in: folders)
+                folders.stopAccessing()
                 if let index = chapters.firstIndex(where: { $0.chapter.id == currentID }) {
                     existing.currentChapterIndex = index
                 }
@@ -248,12 +246,12 @@ struct LibraryView: View {
     }
 
     /// Reads the playlist's folder, applies its own order and removals, and loads it paused.
-    private func load(_ playlist: PlaylistRecord, at index: Int, position: TimeInterval) throws {
-        let folder = try FolderAccess.openFolder(bookmark: playlist.bookmarkData)
-        let chapters = try playlist.arrangedChapters(in: folder)
-        player.load(name: playlist.name, folder: folder, chapters: chapters,
+    func load(_ playlist: PlaylistRecord, at index: Int, position: TimeInterval) throws {
+        let folders = try playlist.openFolders()
+        let chapters = try playlist.arrangedChapters(in: folders)
+        player.load(name: playlist.name, folders: folders, chapters: chapters,
                     startIndex: min(index, max(chapters.count - 1, 0)), position: position)
-        notes.load(folder: folder, chapters: chapters.map(\.chapter))
+        notes.load(folders: folders, chapters: chapters.map(\.chapter))
         // iOS can free up space by removing downloaded iCloud files; fetch them again on open.
         if playlist.keepDownloaded { chapters.forEach { FolderAccess.prefetch($0.url) } }
     }

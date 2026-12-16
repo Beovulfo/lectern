@@ -107,12 +107,8 @@ struct EpisodeFileNameTests {
 
 @Suite("Show folders in a playlist")
 struct ShowFolderTests {
-    @Test func anotherShowGetsItsOwnSection() {
-        #expect(EpisodeFileName.showFolder(title: "TED Talks Daily", inPlaylistFolderNamed: "Study") == "TED Talks Daily")
-    }
-
-    @Test func theSameShowGoesIntoThePlaylistFolder() {
-        #expect(EpisodeFileName.showFolder(title: "How to Be a Better Human",
-                                           inPlaylistFolderNamed: "how to be a better human") == nil)
+    @Test func folderNamedAfterTheShow() {
+        #expect(EpisodeFileName.isFolder(URL(filePath: "/x/How to Be a Better Human"), for: "How to be a better human"))
+        #expect(!EpisodeFileName.isFolder(URL(filePath: "/x/Study"), for: "TED Talks Daily"))
     }
 }

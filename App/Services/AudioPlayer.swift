@@ -49,6 +49,8 @@ final class AudioPlayer {
     @ObservationIgnored var resumeAfterInterruption = false
     /// The open playlist folder; security-scoped access stays on while it is loaded.
     @ObservationIgnored private(set) var folderURL: URL?
+    /// Every folder of the open playlist; access to them stays on while it is loaded.
+    @ObservationIgnored private var openFolders: PlaylistFolders?
 
     init() {
         Self.configurePlaybackSession()
@@ -81,11 +83,12 @@ final class AudioPlayer {
 
     // MARK: Loading
 
-    /// Loads a folder as the current playlist and seeks to the saved position, paused.
-    func load(name: String, folder: URL, chapters loaded: [(chapter: Chapter, url: URL)],
+    /// Loads a playlist's folders as the current playlist and seeks to the saved position, paused.
+    func load(name: String, folders: PlaylistFolders, chapters loaded: [(chapter: Chapter, url: URL)],
               startIndex: Int, position: TimeInterval) {
-        folderURL?.stopAccessingSecurityScopedResource()
-        folderURL = folder
+        openFolders?.stopAccessing()
+        openFolders = folders
+        folderURL = folders.primary
         playlistName = name
         chapters = loaded.map { LoadedChapter(chapter: $0.chapter, url: $0.url) }
         navigator = PlaylistNavigator(count: chapters.count, currentIndex: startIndex)

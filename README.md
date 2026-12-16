@@ -78,6 +78,7 @@ Lectern also works with the podcasts already out there. Tap **+**, choose **Podc
 
 **Your library**
 - **Add a podcast**: search by name, or paste a link from Apple Podcasts, the show's website, its RSS feed or an MP3. Pick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with the show's transcripts when it publishes them. Pasting a podcast link in the library's search opens it straight away. Lectern doesn't check for new episodes in the background, so it stays light: come back and pick more whenever you like.
+- **Combine playlists**: drag one onto another, or select a few, and they play as one playlist with a section each. Your files stay where they are, and **Split** undoes it.
 - Edit any playlist: add files, reorder, rename or hide chapters, and keep it downloaded.
 - Search across playlists and episodes.
 - Listening stats, themes and alternate app icons.

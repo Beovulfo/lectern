@@ -72,10 +72,10 @@ extension PlaylistRecord {
 
 /// The playlist as it plays.
 extension PlaylistRecord {
-    /// The folder's chapters in this playlist's own order, without the ones removed in Edit.
+    /// The folders' chapters in this playlist's own order, without the ones removed in Edit.
     /// Also remembers their IDs, for the library card's count.
-    func arrangedChapters(in folder: URL) throws -> [(chapter: Chapter, url: URL)] {
-        let all = try FolderAccess.chapters(in: folder)
+    func arrangedChapters(in folders: PlaylistFolders) throws -> [(chapter: Chapter, url: URL)] {
+        let all = try folders.chapters()
         let urls = Dictionary(all.map { ($0.chapter.id, $0.url) }, uniquingKeysWith: { first, _ in first })
         let arranged = PlaylistArrangement.arranged(all.map(\.chapter), order: chapterOrder, hidden: hiddenChapters)
             .compactMap { chapter in urls[chapter.id].map { (chapter: chapter, url: $0) } }

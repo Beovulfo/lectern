@@ -47,10 +47,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func showChapters(of record: PlaylistRecord) {
         guard let player = Self.player,
-              let folder = try? FolderAccess.openFolder(bookmark: record.bookmarkData),
-              let chapters = try? record.arrangedChapters(in: folder) else { return }
+              let folders = try? record.openFolders(),
+              let chapters = try? record.arrangedChapters(in: folders) else { return }
         if player.playlistName != record.name || player.chapters.isEmpty {
-            player.load(name: record.name, folder: folder, chapters: chapters,
+            player.load(name: record.name, folders: folders, chapters: chapters,
                         startIndex: record.currentChapterIndex, position: record.positionSeconds)
         }
         let items = player.chapters.enumerated().map { index, loaded in

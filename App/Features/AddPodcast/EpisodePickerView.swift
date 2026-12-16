@@ -208,12 +208,14 @@ struct EpisodePickerView: View {
         case .lectern: try? AudioFileImport.podcastFolder(named: feed.title, create: create)
         case .folder(let url): url
         case .playlist(let playlist):
-            guard let sub = EpisodeFileName.showFolder(title: feed.title,
-                                                       inPlaylistFolderNamed: playlist.folder.lastPathComponent)
-            else { return playlist.folder }
-            let folder = playlist.folder.appending(path: sub, directoryHint: .isDirectory)
-            if create { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
-            return folder
+            // The show's folder when the playlist has it already, else a new one in Lectern's storage,
+            // which the playlist then plays as one more section. Other folders are never written to.
+            if let known = playlist.showFolder ?? playlist.sourceFolders.first(where: {
+                EpisodeFileName.isFolder($0, for: feed.title)
+            }) {
+                return known
+            }
+            return try? AudioFileImport.podcastFolder(named: feed.title, create: create)
         }
     }
 
@@ -241,8 +243,7 @@ struct EpisodePickerView: View {
             let failures = downloader.status.values.compactMap { status -> String? in
                 if case .failed(let reason) = status { reason } else { nil }
             }
-            // A show added to a playlist reports the playlist's folder, not its own subfolder.
-            let added = target?.folder ?? folder
+            let added = folder
             if failures.isEmpty {
                 if saved > 0 { onAdded(added) }
             } else {

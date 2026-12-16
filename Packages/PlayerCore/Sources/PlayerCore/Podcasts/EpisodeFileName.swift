@@ -11,13 +11,10 @@ public enum EpisodeFileName {
         return name.isEmpty ? day : "\(day) \(name)"
     }
 
-    /// The folder for a show's episodes when they are added to an existing playlist: the playlist's
-    /// own folder when it is that show's folder already, else a subfolder named after the show, which
-    /// the playlist then plays as a section.
-    public static func showFolder(title: String, inPlaylistFolderNamed folderName: String) -> String? {
-        let name = clean(title)
-        guard !name.isEmpty, name.lowercased() != folderName.lowercased() else { return nil }
-        return name
+    /// True when `folder` is named after the show, as Lectern names the folders it downloads into.
+    public static func isFolder(_ folder: URL, for showTitle: String) -> Bool {
+        let name = clean(showTitle)
+        return !name.isEmpty && folder.lastPathComponent.lowercased() == name.lowercased()
     }
 
     /// A title that is safe as a file name on the iPhone and in iCloud Drive.

@@ -118,11 +118,13 @@ extension EpisodePickerView {
 
 /// An existing playlist to add a show's episodes to, from its Edit screen.
 struct PodcastTarget: Equatable {
-    /// The playlist folder, already opened for access by the Edit screen.
-    let folder: URL
+    /// The playlist's folders, already opened for access by the Edit screen.
+    let sourceFolders: [URL]
     let name: String
+    /// "Check for new episodes": the folder this show was downloaded into.
+    var showFolder: URL?
     /// "Check for new episodes": tick the episodes out since the last download.
-    var checkingForNew = false
+    var checkingForNew: Bool { showFolder != nil }
 }
 
 /// One episode: tick, title, date, length, and whether it has a transcript or is already saved.

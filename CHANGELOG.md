@@ -5,7 +5,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
-- **Add from a podcast or link** in a playlist's Edit screen: another show's episodes go into a section named after it, the same show's into the playlist itself.
+- **Combine playlists**: drag one playlist onto another in the library, or choose **Combine playlists** in the **+** menu and select two or more. Name the result, and each playlist plays as a section of it, with everything you've listened to, flagged and noted. No files are moved or copied, also for folders in iCloud Drive. **Split** in the Edit screen undoes it.
+- **Add from a podcast or link** in a playlist's Edit screen: another show's episodes download into Lectern and join the playlist as one more section; the same show's go into the playlist itself.
 - **Check for new episodes** in the Edit screen of a downloaded show: it reads the feed only when you tap, and ticks the episodes out since your last download.
 - **Remove listened episodes** in the Edit screen frees space by deleting the audio of listened episodes that Lectern downloaded. Your notes stay, and files you added from Files or iCloud Drive are never deleted.
 - Episode lists open on the newest 10, with **Show more** and **Show all**, and the filter searches the whole feed, so shows with thousands of episodes stay quick.
