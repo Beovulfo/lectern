@@ -31,6 +31,9 @@ final class PlaylistRecord {
     var chapterFractions: [String: Double] = [:]
     /// Chapters flagged to hear again before an exam or interview.
     var flaggedChapterIDs: [String] = []
+    /// Topics heard to the end or ticked by hand, and topics flagged to review; see `TopicStudy.key`.
+    var coveredTopics: [String] = []
+    var flaggedTopics: [String] = []
     /// A combined playlist's section names, one per folder, the first for `bookmarkData`.
     /// Empty for an ordinary one-folder playlist, whose chapter ids have no section in front.
     var sourceKeys: [String] = []

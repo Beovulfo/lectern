@@ -21,6 +21,9 @@ final class AudioPlayer {
     /// The index in `markers` of the topic playing now. Changes only when the topic does, so the
     /// lock screen can show it without following the time.
     private(set) var currentTopic: Int?
+    /// While playing only some topics (the flagged ones): their spans in this episode.
+    /// Set through `playTopics(_:)` and `stopTopicRun()`.
+    var topicRun: [Range<TimeInterval>] = []
     /// Playback speed, remembered between launches.
     var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {
         didSet {
@@ -295,7 +298,9 @@ final class AudioPlayer {
     // MARK: Helpers
 
     private func updateTime(_ time: CMTime) {
+        let before = currentTime
         if time.isNumeric { currentTime = time.seconds }
+        followTopics(from: before)
         // Set only on a real change: every assignment wakes whatever watches the duration.
         if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric, duration != itemDuration.seconds {
             duration = itemDuration.seconds
@@ -360,25 +365,10 @@ extension AudioPlayer {
     }
 }
 
-/// The open playlist's artwork, with its pictures drawn or read once.
-@MainActor
-final class ArtworkCache {
-    private(set) var artwork: PlaylistArtwork = .automatic
-    /// The chosen artwork's picture; nil for the Lectern mark or automatic artwork.
-    private(set) var chosenImage: UIImage?
-    /// Folder covers by episode folder, for automatic artwork; nil where a folder has none.
-    var covers: [URL: UIImage?] = [:]
-
-    func reset(for artwork: PlaylistArtwork) {
-        self.artwork = artwork
-        chosenImage = ArtworkImages.image(for: artwork, folders: [])
-        covers = [:]
-    }
-}
-
 extension AudioPlayer {
     /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
     fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
+        topicRun = []
         Task { [weak self] in
             let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
             let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile

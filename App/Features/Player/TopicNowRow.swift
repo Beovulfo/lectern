@@ -25,7 +25,11 @@ struct TopicNowRow: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.ink)
                             .lineLimit(1)
-                        if let position, player.duration > 0 {
+                        if !player.topicRun.isEmpty {
+                            Text("Playing flagged topics")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Theme.accent)
+                        } else if let position, player.duration > 0 {
                             let left = Duration.seconds(position.timeLeft(at: player.currentTime))
                                 .formatted(.time(pattern: .minuteSecond))
                             Text("\(left) left in this topic")
@@ -41,6 +45,9 @@ struct TopicNowRow: View {
                                 ?? "Topics")
             .accessibilityHint("Shows every topic in this episode")
 
+            if !player.topicRun.isEmpty {
+                topicButton("Stop playing flagged topics", systemImage: "xmark") { player.stopTopicRun() }
+            }
             topicButton("Replay topic", systemImage: "arrow.counterclockwise") { player.replayTopic() }
             topicButton("Next topic", systemImage: "chevron.forward.2") { player.nextTopic() }
                 .disabled(TopicNavigation.nextTarget(in: topics, at: player.currentTime) == nil)
@@ -65,23 +72,5 @@ struct TopicNowRow: View {
             .frame(width: 36, height: 36)
             .background(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Theme.hairline))
             .contentShape(Rectangle())
-    }
-}
-
-extension AudioPlayer {
-    /// Back to the start of the topic playing (or the one before, in its first seconds).
-    func replayTopic() {
-        seek(to: TopicNavigation.replayTarget(in: markers, at: currentTime))
-    }
-
-    /// On to the next topic in this episode, if there is one.
-    func nextTopic() {
-        if let target = TopicNavigation.nextTarget(in: markers, at: currentTime) { seek(to: target) }
-    }
-
-    /// Where each topic starts, from 0, for the pieces of the progress bar; empty without topics.
-    var topicStarts: [TimeInterval] {
-        guard let first = markers.first else { return [] }
-        return (first.start > 0.5 ? [0] : []) + markers.map(\.start)
     }
 }

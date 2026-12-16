@@ -141,7 +141,7 @@ struct PlayerView: View {
             ChapterListView(playlist: playlist) { player.play($0, in: playlist) }
         }
         .sheet(isPresented: $showsTopics) {
-            TopicsView()
+            TopicsView(playlist: playlist)
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showsNotes) {

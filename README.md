@@ -148,6 +148,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 - Under the transcript, the **topic playing now** shows how long it has left, with **Replay topic** and **Next topic**. Tap it to see every topic and jump to one.
 - The transcript shows each topic's **title where it starts**.
 - The **lock screen and CarPlay** show the topic you're in.
+- Tap the topic for the **study outline**: every topic with a tick once you've heard it to the end, and your notes and bookmarks under the topic they belong to. Swipe to **flag** a hard topic, then **Replay flagged** plays only those. **Share outline** sends it all as text: a revision sheet for Notes, or for your AI.
 
 **Where topics come from**, in this order:
 
