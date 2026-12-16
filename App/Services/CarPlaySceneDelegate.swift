@@ -51,7 +51,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
               let chapters = try? record.arrangedChapters(in: folders) else { return }
         if player.playlistName != record.name || player.chapters.isEmpty {
             player.load(name: record.name, folders: folders, chapters: chapters,
-                        startIndex: record.currentChapterIndex, position: record.positionSeconds)
+                        startIndex: record.currentChapterIndex, position: record.positionSeconds,
+                        artwork: record.artwork)
         }
         let items = player.chapters.enumerated().map { index, loaded in
             let item = CPListItem(text: loaded.chapter.displayTitle, detailText: loaded.chapter.sectionTitle)

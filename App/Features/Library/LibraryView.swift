@@ -252,7 +252,8 @@ struct LibraryView: View {
         let folders = try playlist.openFolders()
         let chapters = try playlist.arrangedChapters(in: folders)
         player.load(name: playlist.name, folders: folders, chapters: chapters,
-                    startIndex: min(index, max(chapters.count - 1, 0)), position: position)
+                    startIndex: min(index, max(chapters.count - 1, 0)), position: position,
+                    artwork: playlist.artwork)
         notes.load(folders: folders, chapters: chapters.map(\.chapter))
         // iOS can free up space by removing downloaded iCloud files; fetch them again on open.
         if playlist.keepDownloaded { chapters.forEach { FolderAccess.prefetch($0.url) } }

@@ -1,6 +1,7 @@
 import AVFoundation
 import Observation
 import PlayerCore
+import UIKit
 
 /// Plays a playlist's chapters in order. The single source of playback state for the UI and lock screen.
 @MainActor
@@ -51,8 +52,8 @@ final class AudioPlayer {
     @ObservationIgnored private(set) var folderURL: URL?
     /// Every folder of the open playlist; access to them stays on while it is loaded.
     @ObservationIgnored private var openFolders: PlaylistFolders?
-    /// Goes up by one each time a playlist is loaded, so per-playlist caches know to start again.
-    @ObservationIgnored private(set) var loadCount = 0
+    /// The playlist's artwork and its pictures, read again each time a playlist loads.
+    private let artworkCache = ArtworkCache()
 
     init() {
         Self.configurePlaybackSession()
@@ -83,20 +84,15 @@ final class AudioPlayer {
         }
     }
 
-    /// The source folder a chapter comes from: in a combined playlist, its own show's folder.
-    func sourceFolder(of chapter: LoadedChapter) -> URL? {
-        openFolders?.location(ofChapterID: chapter.id)?.folder ?? folderURL
-    }
-
     // MARK: Loading
 
     /// Loads a playlist's folders as the current playlist and seeks to the saved position, paused.
     func load(name: String, folders: PlaylistFolders, chapters loaded: [(chapter: Chapter, url: URL)],
-              startIndex: Int, position: TimeInterval) {
+              startIndex: Int, position: TimeInterval, artwork: PlaylistArtwork = .automatic) {
         openFolders?.stopAccessing()
         openFolders = folders
         folderURL = folders.primary
-        loadCount += 1
+        artworkCache.reset(for: artwork)
         playlistName = name
         chapters = loaded.map { LoadedChapter(chapter: $0.chapter, url: $0.url) }
         navigator = PlaylistNavigator(count: chapters.count, currentIndex: startIndex)
@@ -342,5 +338,40 @@ extension AudioPlayer {
 
     func skip(_ interval: SkipInterval) {
         seek(to: interval.target(from: currentTime, duration: duration))
+    }
+}
+
+extension AudioPlayer {
+    /// A chapter's artwork picture, or nil for the Lectern mark. With automatic artwork it is the
+    /// cover in the episode's own folder (a subfolder), else in the folder of the source it comes
+    /// from: in a combined playlist that is its own show, never another show's cover.
+    func artworkImage(for chapter: LoadedChapter) -> UIImage? {
+        guard case .automatic = artworkCache.artwork else { return artworkCache.chosenImage }
+        let episodeFolder = chapter.url.deletingLastPathComponent()
+        if let cached = artworkCache.covers[episodeFolder] { return cached }
+        var folders = [episodeFolder]
+        if let source = openFolders?.location(ofChapterID: chapter.id)?.folder ?? folderURL,
+           source.standardizedFileURL != episodeFolder.standardizedFileURL {
+            folders.append(source)
+        }
+        let image = ArtworkImages.image(for: .automatic, folders: folders)
+        artworkCache.covers[episodeFolder] = image
+        return image
+    }
+}
+
+/// The open playlist's artwork, with its pictures drawn or read once.
+@MainActor
+final class ArtworkCache {
+    private(set) var artwork: PlaylistArtwork = .automatic
+    /// The chosen artwork's picture; nil for the Lectern mark or automatic artwork.
+    private(set) var chosenImage: UIImage?
+    /// Folder covers by episode folder, for automatic artwork; nil where a folder has none.
+    var covers: [URL: UIImage?] = [:]
+
+    func reset(for artwork: PlaylistArtwork) {
+        self.artwork = artwork
+        chosenImage = ArtworkImages.image(for: artwork, folders: [])
+        covers = [:]
     }
 }

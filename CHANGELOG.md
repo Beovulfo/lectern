@@ -5,6 +5,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
+- **Artwork** in a playlist's Edit screen: keep the folder's own cover, show the Lectern mark, pick a photo, or choose one of 12 built-in designs (Study, Science, Languages, History and more). It shows in the player, on the lock screen and in Control Center, and nothing in the folder is changed.
 - **Combine playlists**: drag one playlist onto another in the library, or choose **Combine playlists** in the **+** menu and select two or more. Name the result, and each playlist plays as a section of it, with everything you've listened to, flagged and noted. No files are moved or copied, also for folders in iCloud Drive. **Split** in the Edit screen undoes it.
 - **Add from a podcast or link** in a playlist's Edit screen: another show's episodes download into Lectern and join the playlist as one more section; the same show's go into the playlist itself.
 - **Check for new episodes** in the Edit screen of a downloaded show: it reads the feed only when you tap, and ticks the episodes out since your last download.
@@ -29,7 +30,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Lectern now goes online, but only while you search for or download a podcast. The Privacy section in the README says what is sent where.
 
 ### Fixed
-- In a combined playlist, the lock screen shows each show's own artwork, so removing the episodes of the show with a cover no longer leaves its artwork on the others. A changed or removed cover shows the next time the playlist opens.
+- In a combined playlist, each episode shows its own show's cover, so removing the episodes of the show with a cover no longer leaves its artwork on the others. A changed or removed cover shows the next time the playlist opens.
 - A transcription no longer starts over after leaving Lectern and coming back: it keeps running instead of being thrown away. When the episode's folder can't be written, the transcript is kept in Lectern's own storage, so an episode is only transcribed once.
 
 ## [0.5.1] - 2026-12-15
