@@ -67,7 +67,8 @@ extension Quiz {
         let asked = "asked me \"\(question)\" and I answered out loud"
         let noted = "I spoke a short note about the topic, hands-free"
         let paused = switch (hasAnswers, hasNotes) {
-        case (true, true): "paused. In some parts it \(asked) (\"My answer\"); in others \(noted) (\"My note\")"
+        case (true, true):
+            "paused. In some parts it \(asked) (\"Learner's answer\"); in others \(noted) (\"Learner's note\")"
         case (false, true): "paused and \(noted)"
         default: "paused and \(asked)"
         }
@@ -85,26 +86,28 @@ extension Quiz {
     }
 
     static let timeline = """
-    Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the \
-    moment I said it, right after its topic: it refers to what I heard up to that moment.
+    Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I \
+    heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the \
+    moment I said it, right after its topic: they refer to what I heard up to that moment.
     """
 
     static let topicLayout = """
     For each topic, you get its title and time, the transcript of that part of the episode (what I heard), \
-    and what I said, marked "My answer". Topics I skipped are left out.
+    and what I said, marked "Learner's answer". Topics I skipped are left out.
     """
 
     static let episodeLayout = """
     For each episode I spoke about, you get its list of topics (the map), then its whole transcript split \
-    by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". \
+    by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or \
+    "Learner's note". \
     Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
     this whole episode"): use the whole transcript for that, and only the transcript.
     """
 
     static let gradingRules = """
     ## Grading my answers
-    Each "My answer" is free recall: right after hearing the topic, I explained it from memory in my own \
-    words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short \
+    Each "Learner's answer" is free recall: right after hearing the topic, I explained it from memory in \
+    my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short \
     answers and spoken style are fine.
     For each answer:
     1. Key points: list the 2 to 5 key points of that part of the transcript, each marked covered or missed.
@@ -118,7 +121,7 @@ extension Quiz {
 
     static let noteRules = """
     ## What my notes mean
-    Each "My note" is a request to you, a question, or a thought. For example:
+    Each "Learner's note" is a request to you, a question, or a thought. For example:
     - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply \
     or explain the idea, not just recall it.
     - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
@@ -241,16 +244,16 @@ extension Quiz {
         """
     }
 
-    /// What was said after a topic, with the moment: "My note (said at 4:20): …".
+    /// What was said after a topic, with the moment: "Learner's note (said at 4:20): …".
     private static func spokenLine(_ episode: Episode, _ index: Int) -> String {
         let said = answerText(episode, index) ?? ""
         let moment = TopicPrompt.clock(episode.saidAt[index] ?? episode.end(of: index))
         return episode.notes.contains(index)
-            ? ">> My note (said at \(moment)): \(said)"
-            : ">> Question: \(question)\n>> My answer (said at \(moment)): \(said)"
+            ? ">> Learner's note (said at \(moment)): \(said)"
+            : ">> Question: \(question)\n>> Learner's answer (said at \(moment)): \(said)"
     }
 
-    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] …".
+    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "Episode [1:05] …".
     static func timed(_ cues: [TranscriptCue], from start: TimeInterval, to end: TimeInterval) -> String {
         var paragraphs: [(start: TimeInterval, text: [String])] = []
         for cue in cues where cue.start < end && cue.end > start {
@@ -261,7 +264,7 @@ extension Quiz {
             }
         }
         guard !paragraphs.isEmpty else { return "(no transcript for this part)" }
-        return paragraphs.map { "[\(TopicPrompt.clock($0.start))] " + $0.text.joined(separator: " ") }
+        return paragraphs.map { "Episode [\(TopicPrompt.clock($0.start))] " + $0.text.joined(separator: " ") }
             .joined(separator: "\n")
     }
 

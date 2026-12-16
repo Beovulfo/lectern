@@ -55,15 +55,15 @@ struct QuizTests {
         #### Topic 1: Why cramming feels good [0:00–1:40]
 
         Transcript:
-        [0:00] Cramming feels fluent.
-        [0:50] But it fades fast.
+        Episode [0:00] Cramming feels fluent.
+        Episode [0:50] But it fades fast.
 
         >> Question: What did you just learn?
-        >> My answer (said at 1:40): Cramming fades.
+        >> Learner's answer (said at 1:40): Cramming fades.
         """), "a timed transcript, and the answer anchored at the moment it was said")
         #expect(report.contains("Times (m:ss) are positions in the episode"))
         #expect(report.contains("#### Topic 2: Blocked vs interleaved [1:40–5:00]"))
-        #expect(report.contains("My answer (said at 5:00): Mixing types helps you pick the method."))
+        #expect(report.contains("Learner's answer (said at 5:00): Mixing types helps you pick the method."))
         #expect(!report.contains("Interleaving mixes problem types. But"), "each topic only gets its own part")
     }
 
@@ -95,9 +95,9 @@ struct QuizTests {
         #expect(report.contains("""
         #### Transcript, with what I said
         [Topic 1: Why cramming feels good]
-        [0:00] Cramming feels fluent.
+        Episode [0:00] Cramming feels fluent.
 
-        >> My note (said at 1:40): Quiz me on this tomorrow.
+        >> Learner's note (said at 1:40): Quiz me on this tomorrow.
 
         [Topic 2: Blocked vs interleaved]
         (no transcript for this part)
@@ -122,8 +122,8 @@ struct QuizTests {
         #expect(Quiz.contents(episodes).actionTitle == "Send Answers and Notes to AI")
         #expect(report.contains("## Grading my answers") && report.contains("## What my notes mean"))
         #expect(report.contains("in others I spoke a short note"))
-        #expect(report.contains("My answer (said at 1:40): Spacing wins."))
-        #expect(report.contains("My note (said at 5:00): Rehearse this."))
+        #expect(report.contains("Learner's answer (said at 1:40): Spacing wins."))
+        #expect(report.contains("Learner's note (said at 5:00): Rehearse this."))
         #expect(report.contains("plus one follow-up question per graded answer"))
     }
 
@@ -138,8 +138,9 @@ struct QuizTests {
 
     @Test func transcriptComesInTimedParagraphs() {
         let cues = (0..<8).map { TranscriptCue(start: Double($0) * 10, end: Double($0) * 10 + 10, text: "c\($0).") }
-        #expect(Quiz.timed(cues, from: 0, to: 80) == "[0:00] c0. c1. c2.\n[0:30] c3. c4. c5.\n[1:00] c6. c7.")
-        #expect(Quiz.timed(cues, from: 35, to: 55) == "[0:35] c3. c4. c5.", "starts at the topic, not before")
+        #expect(Quiz.timed(cues, from: 0, to: 80)
+                == "Episode [0:00] c0. c1. c2.\nEpisode [0:30] c3. c4. c5.\nEpisode [1:00] c6. c7.")
+        #expect(Quiz.timed(cues, from: 35, to: 55) == "Episode [0:35] c3. c4. c5.", "starts at the topic, not before")
     }
 
     @Test func spokenSkipIsRecognised() {

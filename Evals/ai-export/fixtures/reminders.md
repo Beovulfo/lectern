@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -37,19 +37,19 @@ Playlist: Spanish grammar
 
 #### Transcript, with what I said
 [Topic 1: Ser for identity]
-[0:00] In Spanish there are two verbs for to be. Ser is used for what something is: identity, origin, profession, and time. Soy ingeniera, I am an engineer. Somos de Valencia, we are from Valencia. Son las tres, it's three o'clock.
+Episode [0:00] In Spanish there are two verbs for to be. Ser is used for what something is: identity, origin, profession, and time. Soy ingeniera, I am an engineer. Somos de Valencia, we are from Valencia. Son las tres, it's three o'clock.
 
->> My note (said at 2:40): remind me to review this tomorrow
+>> Learner's note (said at 2:40): remind me to review this tomorrow
 
 [Topic 2: Estar for states and places]
-[2:40] Estar is used for states and location. Estoy cansado, I'm tired. El libro está en la mesa, the book is on the table. Even permanent locations use estar: Madrid está en España.
+Episode [2:40] Estar is used for states and location. Estoy cansado, I'm tired. El libro está en la mesa, the book is on the table. Even permanent locations use estar: Madrid está en España.
 
->> My note (said at 5:20): remind me next week
+>> Learner's note (said at 5:20): remind me next week
 
 [Topic 3: Adjectives that change meaning]
-[5:20] Some adjectives change meaning with the verb. Ser listo means to be clever; estar listo means to be ready. Ser aburrido means to be boring; estar aburrido means to be bored.
+Episode [5:20] Some adjectives change meaning with the verb. Ser listo means to be clever; estar listo means to be ready. Ser aburrido means to be boring; estar aburrido means to be bored.
 
->> My note (said at 7:50): review this on monday and quiz me then
+>> Learner's note (said at 7:50): review this on monday and quiz me then
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

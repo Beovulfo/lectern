@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -37,19 +37,19 @@ Playlist: Quantum for beginners
 
 #### Transcript, with what I said
 [Topic 1: Superposition]
-[0:00] A classical bit is either 0 or 1. A qubit can be in a superposition of both, described by two amplitudes. When you measure it, you get 0 or 1 with probabilities given by the squares of those amplitudes, and the superposition is gone.
+Episode [0:00] A classical bit is either 0 or 1. A qubit can be in a superposition of both, described by two amplitudes. When you measure it, you get 0 or 1 with probabilities given by the squares of those amplitudes, and the superposition is gone.
 
->> My note (said at 2:30): I don't get this at all, explain it like I'm twelve
+>> Learner's note (said at 2:30): I don't get this at all, explain it like I'm twelve
 
 [Topic 2: Entanglement]
-[2:30] Two qubits can be entangled, which means their joint state cannot be described as two separate states. Measure one and you instantly know the result of measuring the other, however far apart they are. This does not let you send a message faster than light, because each result on its own looks random.
+Episode [2:30] Two qubits can be entangled, which means their joint state cannot be described as two separate states. Measure one and you instantly know the result of measuring the other, however far apart they are. This does not let you send a message faster than light, because each result on its own looks random.
 
->> My note (said at 5:00): wait so how is it not faster than light, give me more examples
+>> Learner's note (said at 5:00): wait so how is it not faster than light, give me more examples
 
 [Topic 3: Decoherence]
-[5:00] Qubits are fragile. Any interaction with the environment, heat, stray fields, vibration, leaks information about the state and destroys the superposition. This is decoherence, and it is the main reason quantum computers need to be cooled close to absolute zero and need error correction.
+Episode [5:00] Qubits are fragile. Any interaction with the environment, heat, stray fields, vibration, leaks information about the state and destroys the superposition. This is decoherence, and it is the main reason quantum computers need to be cooled close to absolute zero and need error correction.
 
->> My note (said at 7:30): ok that one made sense
+>> Learner's note (said at 7:30): ok that one made sense
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

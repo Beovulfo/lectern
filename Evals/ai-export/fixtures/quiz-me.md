@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -37,17 +37,17 @@ Playlist: Economics explained
 
 #### Transcript, with what I said
 [Topic 1: What the Fed does]
-[0:00] The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
+Episode [0:00] The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
 
->> My note (said at 2:30): quiz me on this
+>> Learner's note (said at 2:30): quiz me on this
 
 [Topic 2: Interest rates as a lever]
-[2:30] Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.
+Episode [2:30] Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.
 
->> My note (said at 5:20): quiz me on this one too
+>> Learner's note (said at 5:20): quiz me on this one too
 
 [Topic 3: Why it takes time]
-[5:20] Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.
+Episode [5:20] Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

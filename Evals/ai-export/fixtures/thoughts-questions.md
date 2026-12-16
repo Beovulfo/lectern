@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -37,19 +37,19 @@ Playlist: Climate science
 
 #### Transcript, with what I said
 [Topic 1: The greenhouse effect]
-[0:00] Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
+Episode [0:00] Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
 
->> My note (said at 2:50): so basically the greenhouse gases block the sunlight from coming in, that's what warms us
+>> Learner's note (said at 2:50): so basically the greenhouse gases block the sunlight from coming in, that's what warms us
 
 [Topic 2: Carbon dioxide levels]
-[2:50] Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
+Episode [2:50] Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
 
->> My note (said at 5:20): why did it take so long for people to notice this
+>> Learner's note (said at 5:20): why did it take so long for people to notice this
 
 [Topic 3: Feedback loops]
-[5:20] Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
+Episode [5:20] Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
 
->> My note (said at 8:00): so it's like a snowball, warming makes more warming
+>> Learner's note (said at 8:00): so it's like a snowball, warming makes more warming
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

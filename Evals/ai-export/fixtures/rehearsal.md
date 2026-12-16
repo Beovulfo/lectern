@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -37,19 +37,19 @@ Playlist: History of Rome
 
 #### Transcript, with what I said
 [Topic 1: The crisis of the third century]
-[0:00] Between 235 and 284 AD the Roman Empire went through about fifty years of chaos. More than twenty emperors claimed the throne, most of them murdered. Plague, inflation from debased silver coins, and invasions on the Rhine and the Danube hit at the same time.
+Episode [0:00] Between 235 and 284 AD the Roman Empire went through about fifty years of chaos. More than twenty emperors claimed the throne, most of them murdered. Plague, inflation from debased silver coins, and invasions on the Rhine and the Danube hit at the same time.
 
->> My note (said at 3:10): rehearse this
+>> Learner's note (said at 3:10): rehearse this
 
 [Topic 2: Diocletian's reforms]
-[3:10] Diocletian, emperor from 284, split the empire into an eastern and a western half and created the Tetrarchy, a rule by four emperors: two senior Augusti and two junior Caesars. He also tried to fix prices by law in his Edict on Maximum Prices in 301, which largely failed.
+Episode [3:10] Diocletian, emperor from 284, split the empire into an eastern and a western half and created the Tetrarchy, a rule by four emperors: two senior Augusti and two junior Caesars. He also tried to fix prices by law in his Edict on Maximum Prices in 301, which largely failed.
 
->> My note (said at 6:20): add this to my rehearsal
+>> Learner's note (said at 6:20): add this to my rehearsal
 
 [Topic 3: The fall of the West]
-[6:20] In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.
+Episode [6:20] In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.
 
->> My note (said at 9:20): and this one too for the rehearsal
+>> Learner's note (said at 9:20): and this one too for the rehearsal
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

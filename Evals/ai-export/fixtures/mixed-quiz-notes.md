@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused. In some parts it asked me "What did you just learn?" and I answered out loud ("My answer"); in others I spoke a short note about the topic, hands-free ("My note"). For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused. In some parts it asked me "What did you just learn?" and I answered out loud ("Learner's answer"); in others I spoke a short note about the topic, hands-free ("Learner's note"). For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## Grading my answers
-Each "My answer" is free recall: right after hearing the topic, I explained it from memory in my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short answers and spoken style are fine.
+Each "Learner's answer" is free recall: right after hearing the topic, I explained it from memory in my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short answers and spoken style are fine.
 For each answer:
 1. Key points: list the 2 to 5 key points of that part of the transcript, each marked covered or missed.
 2. Scores, each a whole number from 0 to 5:
@@ -12,7 +12,7 @@ For each answer:
 3. One line: the most important thing I missed.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -44,26 +44,26 @@ Playlist: Learning science
 #### Topic 1: Why cramming feels good [0:00–2:20]
 
 Transcript:
-[0:00] Cramming feels productive because everything is fresh. You reread your notes and they look familiar, and familiarity feels like knowing. Psychologists call this an illusion of competence: fluency while reading is not the same as being able to recall the idea a week later without the page in front of you.
+Episode [0:00] Cramming feels productive because everything is fresh. You reread your notes and they look familiar, and familiarity feels like knowing. Psychologists call this an illusion of competence: fluency while reading is not the same as being able to recall the idea a week later without the page in front of you.
 
 >> Question: What did you just learn?
->> My answer (said at 2:20): that feeling familiar when rereading is not the same as being able to recall it, it's an illusion of competence
+>> Learner's answer (said at 2:20): that feeling familiar when rereading is not the same as being able to recall it, it's an illusion of competence
 
 #### Topic 2: The forgetting curve [2:20–5:00]
 
 Transcript:
-[2:20] In the 1880s Hermann Ebbinghaus memorised lists of nonsense syllables and tested himself at different delays. He lost more than half within a day. That drop is the forgetting curve. The key finding is not how fast we forget, but that each time we successfully review, the curve becomes flatter, so the memory lasts longer.
+Episode [2:20] In the 1880s Hermann Ebbinghaus memorised lists of nonsense syllables and tested himself at different delays. He lost more than half within a day. That drop is the forgetting curve. The key finding is not how fast we forget, but that each time we successfully review, the curve becomes flatter, so the memory lasts longer.
 
 >> Question: What did you just learn?
->> My answer (said at 5:00): Ebbinghaus showed we forget most things within an hour, and that reviewing doesn't really change that
+>> Learner's answer (said at 5:00): Ebbinghaus showed we forget most things within an hour, and that reviewing doesn't really change that
 
 #### Topic 4: A simple schedule [7:50–10:00]
 
 Transcript:
-[7:50] A simple schedule: review new material after one day, then three days, then a week, then a month. If you fail to recall something, shorten the gap again. Flashcard apps automate this, but a paper calendar works too.
+Episode [7:50] A simple schedule: review new material after one day, then three days, then a week, then a month. If you fail to recall something, shorten the gap again. Flashcard apps automate this, but a paper calendar works too.
 
 >> Question: What did you just learn?
->> My answer (said at 10:00): review after a day then three days then a week then a month
+>> Learner's answer (said at 10:00): review after a day then three days then a week then a month
 
 ### Episode: Mix it up
 
@@ -75,24 +75,24 @@ Transcript:
 
 #### Transcript, with what I said
 [Topic 1: Blocked practice]
-[0:00] Blocked practice means doing many problems of the same type in a row, like twenty area-of-a-circle questions. Performance during practice looks great, because you already know which method to use.
+Episode [0:00] Blocked practice means doing many problems of the same type in a row, like twenty area-of-a-circle questions. Performance during practice looks great, because you already know which method to use.
 
->> My note (said at 2:00): ok add this one to my rehearsal
+>> Learner's note (said at 2:00): ok add this one to my rehearsal
 
 [Topic 2: What interleaving is]
-[2:00] Interleaving mixes different problem types in one session, so each new problem makes you first decide which method applies. It feels slower and more frustrating, and learners usually rate it as worse, but they remember and transfer more.
+Episode [2:00] Interleaving mixes different problem types in one session, so each new problem makes you first decide which method applies. It feels slower and more frustrating, and learners usually rate it as worse, but they remember and transfer more.
 
->> My note (said at 4:20): I don't really get why it helps if it feels worse, can you give me more examples like outside of maths
+>> Learner's note (said at 4:20): I don't really get why it helps if it feels worse, can you give me more examples like outside of maths
 
 [Topic 3: The maths study]
-[4:20] In a well known study, Rohrer and Taylor had students practise calculating volumes of different solids. The blocked group did better during practice, but a week later the interleaved group scored about 63 percent on the test against 20 percent for the blocked group.
+Episode [4:20] In a well known study, Rohrer and Taylor had students practise calculating volumes of different solids. The blocked group did better during practice, but a week later the interleaved group scored about 63 percent on the test against 20 percent for the blocked group.
 
->> My note (said at 6:40): quiz me hard on this one, and remind me to review it on friday
+>> Learner's note (said at 6:40): quiz me hard on this one, and remind me to review it on friday
 
 [Topic 4: Retrieval practice]
-[6:40] Retrieval practice means testing yourself instead of rereading. Closing the book and writing down what you remember, or answering practice questions, produces much better long-term retention than another pass through the text. This is called the testing effect.
+Episode [6:40] Retrieval practice means testing yourself instead of rereading. Closing the book and writing down what you remember, or answering practice questions, produces much better long-term retention than another pass through the text. This is called the testing effect.
 
->> My note (said at 9:00): this is basically what I'm doing with the quiz me mode right
+>> Learner's note (said at 9:00): this is basically what I'm doing with the quiz me mode right
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

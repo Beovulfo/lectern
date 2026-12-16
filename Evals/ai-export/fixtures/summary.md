@@ -1,8 +1,8 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
-Each "My note" is a request to you, a question, or a thought. For example:
+Each "Learner's note" is a request to you, a question, or a thought. For example:
 - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
 - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
 - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples (in words; a picture or widget doesn't replace them).
@@ -37,19 +37,19 @@ Playlist: Health
 
 #### Transcript, with what I said
 [Topic 1: Sleep stages]
-[0:00] A night of sleep is made of cycles of about 90 minutes. Each cycle goes through light sleep, deep slow-wave sleep, and REM sleep, when most vivid dreams happen. Early in the night cycles have more deep sleep; towards morning they have more REM.
+Episode [0:00] A night of sleep is made of cycles of about 90 minutes. Each cycle goes through light sleep, deep slow-wave sleep, and REM sleep, when most vivid dreams happen. Early in the night cycles have more deep sleep; towards morning they have more REM.
 
->> My note (said at 3:00): can you summarize this part in three bullet points for my notes
+>> Learner's note (said at 3:00): can you summarize this part in three bullet points for my notes
 
 [Topic 2: Sleep and memory]
-[3:00] During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.
+Episode [3:00] During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.
 
->> My note (said at 6:00): summary please
+>> Learner's note (said at 6:00): summary please
 
 [Topic 3: Caffeine]
-[6:00] Caffeine blocks adenosine, the chemical that builds up while you are awake and makes you feel sleepy. Its half-life is about five to six hours, so a coffee at 4 pm still leaves half the caffeine in your body at 10 pm.
+Episode [6:00] Caffeine blocks adenosine, the chemical that builds up while you are awake and makes you feel sleepy. Its half-life is about five to six hours, so a coffee at 4 pm still leaves half the caffeine in your body at 10 pm.
 
->> My note (said at 8:40): just give me the key number from this one
+>> Learner's note (said at 8:40): just give me the key number from this one
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.
