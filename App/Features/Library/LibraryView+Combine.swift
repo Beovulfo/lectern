@@ -1,0 +1,56 @@
+import PlayerCore
+import SwiftData
+import SwiftUI
+
+/// The library's toolbar and combining playlists.
+extension LibraryView {
+    @ToolbarContentBuilder var mainToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            // Plain buttons and navigationDestination: a NavigationLink in the toolbar
+            // sometimes ignores taps next to navigationDestination(item:).
+            Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
+            Menu("Add", systemImage: "plus") {
+                Button("Folder or file", systemImage: "folder.badge.plus") { isPickingFolder = true }
+                Button("Podcast or link", systemImage: "antenna.radiowaves.left.and.right") { findPodcast("") }
+                if playlists.count > 1 {
+                    Divider()
+                    Button("Combine playlists", systemImage: "rectangle.stack.badge.plus") { isSelecting = true }
+                }
+            }
+        }
+    }
+
+    /// A playlist dropped on another, or "Combine with…": the target first. From the menu, with no
+    /// other playlist named yet, Select mode starts with this one ticked.
+    func combine(_ target: PlaylistRecord, with other: PersistentIdentifier) {
+        guard other != target.persistentModelID, let dragged = playlists.first(where: { $0.persistentModelID == other })
+        else {
+            selection = [target.persistentModelID]
+            isSelecting = true
+            return
+        }
+        combineRequest = CombineRequest(playlists: [target, dragged])
+    }
+
+    /// Keeps the player on the same episode when the playlist it had open was combined.
+    func didCombine(_ combined: PlaylistRecord, _ parts: [(name: String, rename: PlaylistCombiner.Rename)]) {
+        guard !player.chapters.isEmpty, let loaded = parts.first(where: { $0.name == player.playlistName }) else { return }
+        let wasPlaying = player.isPlaying
+        let position = player.currentTime
+        let newID = player.currentChapter.flatMap { loaded.rename($0.id) }
+        do {
+            let folders = try combined.openFolders()
+            let chapters = try combined.arrangedChapters(in: folders)
+            folders.stopAccessing()
+            let index = newID.flatMap { id in chapters.firstIndex { $0.chapter.id == id } } ?? combined.currentChapterIndex
+            combined.currentChapterIndex = index
+            try load(combined, at: index, position: newID == nil ? 0 : position)
+            if wasPlaying { player.play() }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}

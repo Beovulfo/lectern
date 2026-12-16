@@ -7,8 +7,14 @@ public enum EpisodeFileName {
     public static func base(title: String, published: Date?) -> String {
         let name = clean(title)
         guard let published else { return name.isEmpty ? "Episode" : name }
-        let day = dayFormatter.string(from: published)
+        let day = published.formatted(.iso8601.year().month().day())
         return name.isEmpty ? day : "\(day) \(name)"
+    }
+
+    /// True when `folder` is named after the show, as Lectern names the folders it downloads into.
+    public static func isFolder(_ folder: URL, for showTitle: String) -> Bool {
+        let name = clean(showTitle)
+        return !name.isEmpty && folder.lastPathComponent.lowercased() == name.lowercased()
     }
 
     /// A title that is safe as a file name on the iPhone and in iCloud Drive.
@@ -37,13 +43,5 @@ public enum EpisodeFileName {
         case "audio/wav", "audio/x-wav": return "wav"
         default: return "mp3"
         }
-    }
-
-    private static var dayFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "UTC")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
     }
 }

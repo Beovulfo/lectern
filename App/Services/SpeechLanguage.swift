@@ -2,9 +2,12 @@ import AVFoundation
 import PlayerCore
 import Speech
 
-/// Finds which of the person's languages a recording is in. Apple's speech recognition must be
-/// told the language, so each candidate (up to three, from Settings › Language & Region) hears
-/// the audio and the one the recogniser is most confident in wins. With one language, it's one pass.
+/// Picks the language a recording is transcribed in. Apple's speech recognition must be told the
+/// language. Episodes use the person's choice (English unless they pick another). Voice notes,
+/// and episodes set to Automatic, are heard in each of the person's languages (up to three, from
+/// Settings › Language & Region) and the one the recogniser is most confident in wins.
+/// The recogniser's confidence isn't comparable across languages, so on long recordings, judged
+/// on their first seconds, Automatic can pick the wrong one; that's why English is the default.
 enum SpeechLanguage {
     struct Attempt {
         let locale: Locale
@@ -37,6 +40,32 @@ enum SpeechLanguage {
         guard let sample = try? excerpt(of: file, seconds: seconds) else { return locales.first }
         defer { try? FileManager.default.removeItem(at: sample) }
         return await best(of: sample, in: locales)?.locale ?? locales.first
+    }
+
+    /// The language to transcribe an episode in, for the person's choice in Settings.
+    static func locale(for choice: TranscriptLanguage, of file: URL) async -> Locale? {
+        switch choice {
+        case .english:
+            let english = TranscriptLanguage.englishIdentifier(preferred: Locale.preferredLanguages)
+            if let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: english)) {
+                return locale
+            }
+            return await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US"))
+        case .automatic:
+            return await detect(in: file)
+        case .fixed(let identifier):
+            return await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier))
+        }
+    }
+
+    /// Every language that can be transcribed on this iPhone, by name.
+    static func supportedLanguages() async -> [Locale] {
+        let names = Locale.current
+        return await SpeechTranscriber.supportedLocales.sorted {
+            (names.localizedString(forIdentifier: $0.identifier) ?? $0.identifier)
+                .localizedStandardCompare(names.localizedString(forIdentifier: $1.identifier) ?? $1.identifier)
+                == .orderedAscending
+        }
     }
 
     /// Downloads the speech model for a transcriber's language, once.

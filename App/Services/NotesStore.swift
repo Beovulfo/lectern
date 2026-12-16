@@ -4,6 +4,7 @@ import PlayerCore
 
 /// The open playlist's voice notes. They live in the playlist folder itself, so they travel
 /// with it through iCloud Drive: one `Episode.notes.md` per episode, recordings in "Lectern Notes".
+/// In a combined playlist each note stays in its own episode's folder.
 @MainActor
 @Observable
 final class NotesStore {
@@ -17,17 +18,16 @@ final class NotesStore {
     /// Newest first, across every episode in the playlist.
     private(set) var notes: [Note] = []
 
-    @ObservationIgnored private var folder: URL?
+    @ObservationIgnored private var folders: PlaylistFolders?
     @ObservationIgnored private var chapters: [Chapter] = []
 
-    /// Reads every episode's notes file in the folder.
-    func load(folder: URL, chapters: [Chapter]) {
-        self.folder = folder
+    /// Reads every episode's notes file in the playlist's folders.
+    func load(folders: PlaylistFolders, chapters: [Chapter]) {
+        self.folders = folders
         self.chapters = chapters
         var loaded: [Note] = []
         for chapter in chapters {
-            let url = folder.appending(path: NotesDocument.path(forChapterPath: chapter.relativePath))
-            guard let text = read(url) else { continue }
+            guard let url = notesURL(forChapterID: chapter.id), let text = read(url) else { continue }
             loaded += NotesDocument.parse(text).map {
                 Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: $0)
             }
@@ -38,7 +38,7 @@ final class NotesStore {
     /// Saves a new recording next to its episode, then transcribes it on the device.
     @discardableResult
     func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval) throws -> Note? {
-        guard let folder else { return nil }
+        guard let folder = folders?.location(ofChapterID: chapter.id)?.folder else { return nil }
         let id = UUID().uuidString
         let audioPath = "\(NotesDocument.audioFolder)/\(id).m4a"
         let audioURL = folder.appending(path: audioPath)
@@ -84,8 +84,15 @@ final class NotesStore {
                              notes: notes.map { ($0.chapterID, $0.entry) })
     }
 
+    /// A recording's path is relative to the folder its episode is in.
     func audioURL(for note: Note) -> URL? {
-        note.entry.isBookmark ? nil : folder?.appending(path: note.entry.audioPath)
+        guard !note.entry.isBookmark, let folder = folders?.location(ofChapterID: note.chapterID)?.folder else { return nil }
+        return folder.appending(path: note.entry.audioPath)
+    }
+
+    /// "Episode.notes.md" next to the episode, in whichever of the playlist's folders it is.
+    private func notesURL(forChapterID id: String) -> URL? {
+        folders?.location(ofChapterID: id).map { $0.folder.appending(path: NotesDocument.path(forChapterPath: $0.path)) }
     }
 
     private func setTranscript(_ transcript: String?, noteID: String, chapterPath: String) {
@@ -111,8 +118,7 @@ final class NotesStore {
 
     /// Reads, transforms and writes an episode's notes file in one coordinated step, so iCloud sees one change.
     private func updateFile(forChapterPath chapterPath: String, _ transform: (String?) -> String) throws {
-        guard let folder else { return }
-        let url = folder.appending(path: NotesDocument.path(forChapterPath: chapterPath))
+        guard let url = notesURL(forChapterID: chapterPath) else { return }
         var coordinationError: NSError?
         var writeError: Error?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { writeURL in

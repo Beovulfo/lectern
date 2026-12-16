@@ -104,3 +104,11 @@ struct EpisodeFileNameTests {
         #expect(EpisodeFileName.audioExtension(url: page, mimeType: "audio/mpeg") == "mp3")
     }
 }
+
+@Suite("Show folders in a playlist")
+struct ShowFolderTests {
+    @Test func folderNamedAfterTheShow() {
+        #expect(EpisodeFileName.isFolder(URL(filePath: "/x/How to Be a Better Human"), for: "How to be a better human"))
+        #expect(!EpisodeFileName.isFolder(URL(filePath: "/x/Study"), for: "TED Talks Daily"))
+    }
+}
