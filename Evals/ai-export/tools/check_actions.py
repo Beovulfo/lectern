@@ -13,6 +13,12 @@ learner asked, then checks every saved reply in runs/<round>/<provider>/<case>-r
   one_question   the reply ends with exactly one question (practice or offer)
   no_unasked_quiz  no multi-question quiz when no note asked for practice
 
+Quality checks (for the prompt tweaks of 16 Dec 2026), reported in their own column:
+
+  q_short        the closing question is short: at most 45 words and 3 sentences, labels excluded
+  q_one_ask      it asks one thing: one "?" and no "... and why/how/what ..." second ask
+  final_check    with notes, the check of the request list is written out
+
 Each check is PASS, FAIL or ? (the code can't decide: send that run to the LLM
 judge). Quality items (grounding, scope, concision) stay with the judge.
 
@@ -57,6 +63,51 @@ def tail_question_count(reply: str) -> int:
     q = text.count("?")
     # "Question 1: Name the three ..." is one question even without a question mark.
     return 1 if (start and q == 0) else q
+
+
+LABEL = re.compile(r"^[#*\s]*(question \d|pregunta \d|q\d|topic\b|tema\b|difficulty|dificultad|episode\b|episodio\b|"
+                   r"free recall|hard\b|rehearsal\b|practice\b|\d+\.\s*practice)", re.I)
+TWO_ASKS = re.compile(r"\b(and|y|e) (what|why|how|which|when|where|who|name|explain|give|describe|list|"
+                      r"qu[eé]|por qu[eé]|c[oó]mo|cu[aá]l)\b", re.I)
+
+
+def last_question(reply: str):
+    """The text of the question the reply ends on (without headers and labels), or None."""
+    lines = [l.strip() for l in reply.strip().splitlines() if l.strip() and not UI_NOISE.match(l.strip())]
+    start = None
+    for i, l in enumerate(lines):
+        if re.match(r"^[#*\s]*(question 1\b|q1\b|pregunta 1\b)", l, re.I):
+            start = i
+    if start is None:
+        return None
+    body = []
+    for l in lines[start:]:
+        clean = re.sub(r"^[#*>\s]*(\*\*)?(question|pregunta|q)\s*1\b[^:]*:?\**\s*", "", l, flags=re.I)
+        if not clean or (LABEL.match(l) and clean == l):
+            continue
+        body.append(clean)
+    return " ".join(body).strip() or None
+
+
+def quality(case: str, reply: str, fixture: str):
+    """Quality checks for the three prompt tweaks: short single-ask questions, a written final check."""
+    notes, answers = requests(fixture)
+    res = {}
+    q = last_question(reply)
+    if q:
+        words = len(q.split())
+        sentences = len([x for x in re.split(r"(?<=[.?!])\s+", q) if x.strip()])
+        res["q_short"] = "PASS" if words <= 45 and sentences <= 3 else f"FAIL ({words} words, {sentences} sentences)"
+        asks = q.count("?") > 1 or TWO_ASKS.search(q)
+        res["q_one_ask"] = "PASS" if not asks else f"FAIL ({(TWO_ASKS.search(q) or ['two ?'])[0]})"
+    if notes:
+        checked = re.search(r"^[#*\s]*(\d+\.\s*)?(request |session |final |completion )?(check|checklist|verification|comprobaci[oó]n|revisi[oó]n)\b",
+                            reply, re.I | re.M) or re.search(
+            r"\ball (\w+ )?(of your )?(requests|notes)\b[^.\n]{0,40}\b(covered|done|handled|completed|answered|addressed)",
+            reply, re.I)
+        ticks = len(re.findall(r"[✔✓✅]|\b(done|hecho)\b", reply, re.I))
+        res["final_check"] = "PASS" if checked or ticks >= len(notes) else "FAIL (no written check)"
+    return res
 
 
 def check(case: str, reply: str, fixture: str):
@@ -132,7 +183,7 @@ def main():
     rnd = Path(sys.argv[1])
     rnd = rnd if rnd.is_absolute() else (Path.cwd() / rnd if (Path.cwd() / rnd).exists() else ROOT / rnd)
     only = set(sys.argv[2:])
-    rows = ["| Case | Provider | Run | Verdict | Checks |", "|---|---|---|---|---|"]
+    rows = ["| Case | Provider | Run | Actions | Checks | Quality | Quality checks |", "|---|---|---|---|---|---|---|"]
     for prov in sorted(p for p in rnd.iterdir() if p.is_dir() and p.name != "grades"):
         for f in sorted(prov.glob("*-r[0-9].md")):
             case, run = f.stem.rsplit("-", 1)
@@ -141,11 +192,13 @@ def main():
             fx = ROOT / "fixtures" / f"{case}.md"
             if not fx.exists():
                 continue
-            res = check(case, f.read_text(), fx.read_text())
+            text, fxt = f.read_text(), fx.read_text()
+            res, qual = check(case, text, fxt), quality(case, text, fxt)
             checks = "; ".join(f"{k}: {v}" for k, v in res.items())
-            rows.append(f"| {case} | {prov.name} | {run} | {verdict(res)} | {checks} |")
+            qchecks = "; ".join(f"{k}: {v}" for k, v in qual.items())
+            rows.append(f"| {case} | {prov.name} | {run} | {verdict(res)} | {checks} | {verdict(qual)} | {qchecks} |")
     out = "\n".join(rows) + "\n"
-    (rnd / "actions.md").write_text("# Action checks (code, no LLM)\n\n" + out)
+    (rnd / "actions.md").write_text("# Action and quality checks (code, no LLM)\n\n" + out)
     print(out)
 
 

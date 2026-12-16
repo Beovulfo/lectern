@@ -1,0 +1,37 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Biology basics",
+ "episodes": [
+  {
+   "title": "How vaccines train your immune system",
+   "duration": 540,
+   "topics": [
+    {
+     "title": "Antigens",
+     "start": 0,
+     "transcript": "An antigen is any molecule your immune system can recognise as foreign, usually a protein on the surface of a virus or bacterium. A vaccine shows your body a harmless version of an antigen, such as a weakened virus, a piece of its protein, or instructions to make that protein, so the immune system can learn it without you getting sick.",
+     "said": "explain antigens again with a simple example",
+     "kind": "note"
+    },
+    {
+     "title": "Memory cells",
+     "start": 180,
+     "transcript": "After the first encounter, some B and T cells become memory cells. They can last for years. When the real pathogen arrives, memory cells recognise it and the body makes antibodies within days instead of weeks, so the infection is stopped or much milder.",
+     "said": null,
+     "kind": "note"
+    },
+    {
+     "title": "Herd immunity",
+     "start": 360,
+     "transcript": "When enough people are immune, a pathogen cannot find enough new hosts and outbreaks die out, which also protects people who cannot be vaccinated. The share of people needed depends on how contagious the disease is: around 95 percent for measles, much lower for less contagious diseases.",
+     "said": "is herd immunity the same number for every disease?",
+     "kind": "note"
+    }
+   ],
+   "own_notes": [
+    {"at": 250, "text": "remind me on saturday to review memory cells"},
+    {"at": 450, "text": "quiz me on herd immunity"}
+   ]
+  }
+ ]
+}
