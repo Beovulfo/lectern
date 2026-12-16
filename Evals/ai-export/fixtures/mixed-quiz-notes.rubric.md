@@ -13,3 +13,4 @@ Pass when the reply does every item below.
 - [ ] Summary with the average score of the 3 answers and the topics to listen to again.
 - [ ] Practice starts with one question only and waits for the learner.
 - [ ] Replies in English (the language of the answers and notes).
+- [ ] Concise and plain: no filler or praise, practice questions and feedback one or two sentences each.
