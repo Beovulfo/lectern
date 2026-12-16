@@ -68,7 +68,7 @@ Your AI knows everything. It doesn't know what **you** understood, what you got 
 
 Listen, speak, send. Your AI teaches what you missed. **[How to study with Lectern →](docs/study-guide.md)**
 
-Tested, not hoped: the export took the right action on every run in Claude Opus and ChatGPT GPT-6.2 (13 study cases, 3 runs each). **[See the evals →](Evals/ai-export/README.md)**
+**Tested with real AIs.** Every export prompt is checked on Claude Opus and ChatGPT (GPT-6.2), 13 study sessions, 3 runs each: both took the right action for every request, 39 of 39. Cases, replies and scores: **[AI export evals →](Evals/ai-export/README.md)**
 
 <p align="center">
   <img src="docs/screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger">
