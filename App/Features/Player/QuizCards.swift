@@ -1,7 +1,7 @@
 import PlayerCore
 import SwiftUI
 
-/// After a topic, in the transcript card: "Your turn" (Quiz me) or "Any notes?" (Notes) while the
+/// After a topic, in the transcript card: "Your turn" (Quiz me) or "Any notes?" (Lectern mode) while the
 /// player waits, and one "with AI" button after the last topic. Minimal on purpose: the dock's mic
 /// does the rest.
 struct QuizTurnCard: View {

@@ -9,9 +9,9 @@ public enum QuizMode: String, CaseIterable, Sendable {
     case afterTopic
     /// Quiz me, opening the mic by itself.
     case handsFree
-    /// Notes after each topic, waiting for a tap on the mic.
+    /// Lectern mode (a free note after each topic), waiting for a tap on the mic.
     case notes
-    /// Notes after each topic, opening the mic by itself.
+    /// Lectern mode, opening the mic by itself.
     case notesHandsFree
 
     /// What happens after each topic, leaving the mic aside.
@@ -22,7 +22,7 @@ public enum QuizMode: String, CaseIterable, Sendable {
             switch self {
             case .off: "Off"
             case .quiz: "Quiz me"
-            case .notes: "Notes after each topic"
+            case .notes: "Lectern mode"
             }
         }
     }
@@ -76,7 +76,7 @@ public struct QuizSession: Equatable, Sendable {
         public let topicIndex: Int
         /// The voice note holding the answer; its text comes from the notes.
         public let noteID: String
-        /// An answer to the question (Quiz me) or a free note (Notes).
+        /// An answer to the question (Quiz me) or a free note (Lectern mode).
         public let kind: QuizMode.Kind
 
         public init(chapterID: String, topicIndex: Int, noteID: String, kind: QuizMode.Kind = .quiz) {

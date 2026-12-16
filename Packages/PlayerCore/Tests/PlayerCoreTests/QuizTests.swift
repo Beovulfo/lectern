@@ -47,6 +47,8 @@ struct QuizTests {
         )])
         #expect(report.hasPrefix("## Context\nI am a learner"), "the AI first learns who is speaking")
         #expect(report.contains("## Grading my answers"))
+        #expect(report.contains("free recall") && report.contains("Completeness") && report.contains("Accuracy")
+                && report.contains("Understanding"), "recall is graded on separate criteria")
         #expect(!report.contains("## What my notes mean"), "no note rules without notes")
         #expect(report.contains("### Episode: Interleaving"))
         #expect(report.contains("""
@@ -86,7 +88,12 @@ struct QuizTests {
         #expect(report.contains("I spoke a short note about the topic, hands-free"))
         #expect(report.contains("Quiz me on this"), "the AI is told notes can be requests")
         #expect(report.contains("Playlist: Learning science"))
-        #expect(report.contains("Cramming feels fluent.\n\nMy note: Quiz me on this tomorrow."))
+        #expect(report.contains("#### Topics\n1. Why cramming feels good [0:00–1:40]\n2. Blocked vs interleaved [1:40–5:00]"),
+                "the whole topic map, also topics without a note")
+        #expect(report.contains("#### Transcript\n[Topic 1: Why cramming feels good]\nCramming feels fluent."))
+        #expect(report.contains("[Topic 2: Blocked vs interleaved]\n(no transcript for this part)"))
+        #expect(report.contains("- Topic 1, Why cramming feels good. My note: Quiz me on this tomorrow."))
+        #expect(report.contains("whole episode"), "the AI knows notes can be about the whole episode")
         #expect(!report.contains("Question: What did you just learn?"))
         #expect(!report.contains("## Grading my answers"))
         #expect(report.contains("If I asked for no quiz or rehearsal, skip the practice"),
@@ -116,7 +123,7 @@ struct QuizTests {
         #expect(QuizMode(kind: .off, handsFree: true) == .off)
         #expect(QuizMode.handsFree.kind == .quiz && QuizMode.handsFree.opensMic)
         #expect(QuizMode.notes.kind == .notes && !QuizMode.notes.opensMic)
-        #expect(QuizMode.notesHandsFree.label == "Notes after each topic, hands-free")
+        #expect(QuizMode.notesHandsFree.label == "Lectern mode, hands-free")
     }
 
     @Test func spokenSkipIsRecognised() {

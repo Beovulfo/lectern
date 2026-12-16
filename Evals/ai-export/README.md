@@ -10,7 +10,11 @@ Each fixture is an export exactly as the app makes it (`fixtures/<name>.md`), wi
 2. Paste the whole fixture as the first message.
 3. Check the reply against the rubric, item by item.
 
-When the prompt in `QuizReport.swift` changes, regenerate the fixtures with the same sample data and run them again.
+Each case's sample data is in `cases/<name>.json`. The app renders the fixtures itself: `EvalFixtureTests` in PlayerCore runs every case through `Quiz.report` and fails if a fixture differs from what the app would send. When the prompt in `QuizReport.swift` changes, write the fixtures again and rerun the evals:
+
+```sh
+cd Packages/PlayerCore && LECTERN_WRITE_FIXTURES=1 swift test --filter EvalFixtureTests
+```
 
 ## Fixtures
 

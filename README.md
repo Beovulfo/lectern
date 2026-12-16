@@ -43,13 +43,13 @@ A whole term at once? Pick the folder that holds your courses. **Every subfolder
 
 ## Learning is not just listening.
 
-You hear something that matters. Keep it, one tap away.
+You hear something that matters. Keep it, one tap away. ([How to study with Lectern](docs/study-guide.md), start to finish.)
 
 - **Voice notes.** Tap the big microphone and say what you think. It's **transcribed on your iPhone** and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
 - **Topics.** The scrub bar becomes a map of the episode's topics: tap one to jump to it. Your AI makes them from the transcript in a minute.
 - **Quiz me.** Lectern stops after each topic and asks what you just learned. Answer with the mic, hands-free with AirPods if you like. At the end, **Check my answers with AI** sends each topic's transcript and your answer to your AI, which grades them one by one.
-- **Notes after each topic.** The same pause, with no grading: say a thought, a question or a request ("quiz me on this tomorrow", "give me more examples"). **Send my notes to AI** gives your AI the transcript of each topic with your note and clear context, so it acts on them.
+- **Lectern mode.** A note after each topic. The same pause, with no grading: say a thought, a question or a request ("quiz me on this tomorrow", "give me more examples"). **Send my notes to AI** gives your AI the transcript of each topic with your note and clear context, so it acts on them.
 - **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to **your AI as a seed**: explore the idea further, get quizzed on the topic, or rehearse an interview.
 - **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. **Listen, wonder, ask, keep walking.**
 
@@ -88,6 +88,8 @@ I study by listening, with episodes I make with AI. Every player I tried wanted 
 # The details
 
 ## Make your own study podcasts with AI
+
+New to studying this way? **[How to study with Lectern](docs/study-guide.md)** walks you through it, from your sources to your AI's quiz.
 
 This is how I make my episodes. Any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. ChatGPT or Claude can help you shape the material and the prompt, and answer the voice questions you send back from Lectern. Give it your material and a prompt like this one:
 
@@ -142,9 +144,21 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 </details>
 
+## How Lectern is organised
+
+```
+Playlist        a folder: one subject or course
+└─ Episode      one audio file
+   └─ Topic     one idea in the episode, from its start time
+```
+
+- You listen to a **playlist**, episode after episode.
+- **Notes and answers** belong to an episode: you give them after each topic, and they're saved next to that episode (`Episode.notes.md`).
+- **Requests to your AI** ("quiz me", "rehearse this", "give me more examples") apply to the topic the note follows, or to the whole episode when the note says so ("quiz me on this whole episode"). Never to the whole playlist: each episode stands on its own.
+
 ## Topics
 
-Topics split an episode into the ideas it covers, so you can find your way around it like a chapter of a book. When an episode has them:
+Topics split an episode into the ideas it covers, so you can find your way around it. When an episode has them:
 
 - The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go in another topic to start it. Letting go in the topic that's playing, or away from the bar, changes nothing, so a stray touch never moves you. The chapter strip under the title steps aside while an episode has topics, so there's only one bar.
 - The **lock screen and CarPlay** show the topic you're in.
@@ -152,7 +166,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 
 **Quiz me.** Tap **?** next to the speed (it shows when an episode has topics) and choose **Quiz me**; turn on **Hands-free** if you like. At the end of each topic playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves when you stop talking; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last topic, **Check my answers with AI** shares the transcript of each topic you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped topics and empty answers are left out.
 
-**Notes after each topic.** Choose **Notes after each topic** in the same menu. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that topic. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last topic, **Send my notes to AI** shares each noted topic's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note topic by topic.
+**Lectern mode.** Choose **Lectern mode** in the same menu, and turn on **Hands-free** to keep your phone in your pocket. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that topic. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last topic, **Send my notes to AI** shares each noted topic's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note topic by topic.
 
 **Where topics come from**, in this order:
 
