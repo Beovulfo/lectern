@@ -11,6 +11,7 @@ struct PlayerView: View {
     @Environment(NotesStore.self) private var notes
     @State private var showsChapters = false
     @State private var showsNotes = false
+    @State private var showsClip = false
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
@@ -83,38 +84,8 @@ struct PlayerView: View {
 
             if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 14) }
 
-            Divider().overlay(Theme.track)
-            // Three equal columns so the record button sits in the middle.
-            HStack(spacing: 0) {
-                Button { showsChapters = true } label: {
-                    Label("Chapters", systemImage: "list.bullet").frame(maxWidth: .infinity, alignment: .leading)
-                }
-                HStack(spacing: 14) {
-                    Color.clear.frame(width: 40, height: 40)
-                    Button("Record a note", systemImage: "mic.fill") { startNote() }
-                        .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .foregroundStyle(Theme.canvas)
-                        .frame(width: 48, height: 48)
-                        .background(Circle().fill(Theme.accent))
-                    Button("Bookmark this moment", systemImage: "bookmark") { _ = addBookmark() }
-                        .labelStyle(.iconOnly)
-                        .symbolEffect(.bounce, value: bookmarkCount)
-                        .sensoryFeedback(.success, trigger: bookmarkCount)
-                        .foregroundStyle(Theme.accent)
-                        .frame(width: 40, height: 40)
-                        .background(Circle().strokeBorder(Theme.hairline))
-                }
-                .disabled(player.currentChapter == nil)
-                Button { showsNotes = true } label: {
-                    Label("Notes", systemImage: "text.bubble").frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            }
-            .font(.subheadline)
-            .foregroundStyle(Theme.inkSubtle)
-            .lineLimit(1)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .padding(.top, 12)
+            actionDock
+                .padding(.top, 16)
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
@@ -123,7 +94,7 @@ struct PlayerView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .clipSharing()
+        .clipSharing(isPresented: $showsClip)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 AirPlayButton()
@@ -200,6 +171,62 @@ struct PlayerView: View {
             savePosition()
             QuickActions.shared.addBookmark = nil
         }
+    }
+
+    /// The study actions, always one tap away: chapters, bookmark, a voice note in the middle,
+    /// a clip to share and the notes. Five equal columns so the record button sits in the centre.
+    private var actionDock: some View {
+        HStack(alignment: .center, spacing: 0) {
+            dockButton("Chapters", systemImage: "list.bullet") { showsChapters = true }
+            dockButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
+                       tint: Theme.accent) { _ = addBookmark() }
+                .symbolEffect(.bounce, value: bookmarkCount)
+                .sensoryFeedback(.success, trigger: bookmarkCount)
+                .disabled(player.currentChapter == nil)
+            Button { startNote() } label: {
+                Image(systemName: "mic.fill")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Theme.canvas)
+                    .frame(width: 60, height: 60)
+                    .background(Circle().fill(Theme.accent))
+                    .overlay(Circle().strokeBorder(Theme.signal.opacity(0.9), lineWidth: 2).padding(-4))
+                    .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 4)
+            }
+            .accessibilityLabel("Record a note")
+            .frame(maxWidth: .infinity)
+            .disabled(player.currentChapter == nil)
+            dockButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
+                       tint: Theme.accent) { showsClip = true }
+                .disabled(player.currentChapter == nil)
+            dockButton("Notes", systemImage: "text.bubble") { showsNotes = true }
+        }
+        .padding(.vertical, 8)
+        .background {
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .fill(Theme.panel)
+                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Theme.hairline))
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// An icon over a short label; `spoken` is the longer name VoiceOver and the UI tests use.
+    private func dockButton(_ title: String, spoken: String? = nil, systemImage: String,
+                            tint: Color? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                    .foregroundStyle(tint ?? Theme.inkMuted)
+                    .frame(height: 26)
+                Text(title)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(Theme.inkSubtle)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(spoken ?? title)
     }
 
     private func skipButton(_ interval: SkipInterval) -> some View {
