@@ -6,6 +6,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ### Added
 - **Add a podcast** (tap **+**, then **Podcast or link**): search by name in Apple's podcast directory, or paste a link from Apple Podcasts, a show's website, its RSS feed or an MP3. Tick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with progress for each one. The show's transcript (`.vtt` or `.srt`) and artwork are saved too when the feed has them. Downloading more episodes of the same show later adds them to the same playlist. Spotify, YouTube and Audible links get a short note that those apps don't allow downloads.
+- Tap a line of the transcript to play from the start of that line: the one before to hear it again, the next to skip on. The transcript card shows when the current line started.
+- A strip under the title shows where the chapter sits in the playlist.
 - A podcast link pasted in the library's search opens it in **Add a podcast**, and a search with no matches offers to look for the podcast online.
 
 ### Changed
