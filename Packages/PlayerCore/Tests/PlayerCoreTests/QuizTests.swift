@@ -47,6 +47,8 @@ struct QuizTests {
         )])
         #expect(report.hasPrefix("## Context\nI am a learner"), "the AI first learns who is speaking")
         #expect(report.contains("## Grading my answers"))
+        #expect(report.contains("free recall") && report.contains("Completeness") && report.contains("Accuracy")
+                && report.contains("Understanding"), "recall is graded on separate criteria")
         #expect(!report.contains("## What my notes mean"), "no note rules without notes")
         #expect(report.contains("### Episode: Interleaving"))
         #expect(report.contains("""

@@ -80,8 +80,17 @@ extension Quiz {
 
     static let gradingRules = """
     ## Grading my answers
-    Grade each "My answer" only against the transcript of its own topic: a whole-number score from 0 to 5, what I got \
-    right, and what I missed or got wrong, quoting the transcript.
+    Each "My answer" is free recall: right after hearing the topic, I explained it from memory in my own \
+    words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short \
+    answers and spoken style are fine.
+    For each answer:
+    1. Key points: list the 2 to 5 key points of that part of the transcript, each marked covered or missed.
+    2. Scores, each a whole number from 0 to 5:
+       - Completeness: how many of the key points I covered.
+       - Accuracy: whether what I said is right. Quote the transcript for anything wrong or distorted; \
+    5 if nothing was wrong, even if I said little.
+       - Understanding: whether I explained why or how, not just named terms.
+    3. One line: the most important thing I missed.
     """
 
     static let noteRules = """
@@ -109,7 +118,8 @@ extension Quiz {
                 + " If something I said is unclear, make your best guess and say what you assumed.",
         ]
         if hasAnswers {
-            steps.append("Sum up my answers: my average score, and the topics I should listen to again.")
+            steps.append("Sum up my answers: my average for each of Completeness, Accuracy and Understanding, and the topics I "
+                         + "should listen to again.")
         }
         if hasNotes {
             steps.append("If I asked for reminders or reviews, add a \"To review\" list (in my language): topic, date "
