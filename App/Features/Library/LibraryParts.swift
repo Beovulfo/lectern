@@ -17,10 +17,9 @@ struct PlaylistRow: View {
         Button(action: open) {
             PlaylistCard(playlist: playlist)
         }
+        // A plain panel, so the rows join into one card; the section rounds its own corners.
         .listRowBackground(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Theme.panel)
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: isTargeted ? 2 : 0))
+            Theme.panel.overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: isTargeted ? 2 : 0))
         )
         .scaleEffect(isTargeted ? 1.02 : 1)
         .animation(.snappy(duration: 0.2), value: isTargeted)
