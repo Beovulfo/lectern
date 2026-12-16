@@ -7,7 +7,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ### Added
 - **Topics**: episodes can be split into the ideas they cover. The scrub bar becomes a map of the topics: touch and slide along it to browse the topics by name, and let go to start one. The lock screen and CarPlay show the topic you're in, and Chapters lists the topics on top.
 - **Quiz me** (the **?** by the speed): playback stops after each topic with a short chime and a haptic, and the dock's mic glows for your answer. **Hands-free** opens the mic by itself and saves when you stop talking, or with a press on the AirPods; Skip (or Play/Next on headphones) moves on. After the last topic, **Check my answers with AI** shares each answered topic's transcript, the question and your answer with a grading prompt.
-- **Lectern mode** (same menu): a spoken note after each topic;: the same pause asks "Any notes?" with no grading; **Send my notes to AI** shares each topic's transcript and your note, with context so your AI acts on requests like "quiz me on this" or "remind me tomorrow". Both modes work hands-free.
+- **Lectern mode** (same menu): a spoken note after each topic. The same pause asks "Any notes?" with no grading; **Send my notes to AI** shares each topic's transcript and your note, with context so your AI acts on requests like "quiz me on this" or "remind me tomorrow". Both modes work hands-free.
 - Voice notes now record with AirPods' mic when they're connected.
 - Topics can be **flagged for review** in Chapters, like chapters: swipe left on a topic.
 - Topics come from an `Episode.chapters.vtt` next to the episode, from a podcast's chapters (saved while downloading), or from chapters inside the audio file.
