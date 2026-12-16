@@ -68,6 +68,16 @@ Your AI knows everything. It doesn't know what **you** understood, what you got 
 
 Listen, speak, send. Your AI teaches what you missed. **[How to study with Lectern →](docs/study-guide.md)**
 
+<p align="center">
+  <img src="docs/screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger">
+  <img src="docs/screenshots/recall-turn.png" width="190" alt="Recall: playback pauses after a topic and asks what you just learned, with the mic glowing">
+  <img src="docs/screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes? Anything to note, ask or review later">
+</p>
+<p align="center">
+  <img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
+  <img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI">
+</p>
+
 ## And everything a learner needs.
 
 - **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
@@ -173,7 +183,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 - The **lock screen and CarPlay** show the topic you're in.
 - **Chapters** lists the episode's topics on top. Tap one to play it, or swipe left to **flag** a hard topic for review, just like a chapter.
 
-**Recall.** Tap **?** next to the speed (it shows when an episode has topics) and choose **Recall**; turn on **Hands-free** if you like. At the end of each topic playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves when you stop talking; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last topic, **Evaluate My Answers with AI** shares the transcript of each topic you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped topics and empty answers are left out.
+**Recall.** Tap the **sparkles** next to the speed (it shows when an episode has topics) and choose **Recall**; turn on **Hands-free** if you like. At the end of each topic playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves when you stop talking; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last topic, **Evaluate My Answers with AI** shares the transcript of each topic you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped topics and empty answers are left out.
 
 **Lectern mode.** Choose **Lectern mode** in the same menu, and turn on **Hands-free** to keep your phone in your pocket. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that topic. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last topic, **Send my notes to AI** shares each noted topic's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note topic by topic.
 

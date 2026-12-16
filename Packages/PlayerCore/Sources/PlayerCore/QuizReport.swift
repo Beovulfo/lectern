@@ -307,7 +307,8 @@ extension Quiz {
             let index = lines.firstIndex { $0.at > note.moment } ?? lines.count
             lines.insert((note.moment, "[\(TopicPrompt.clock(note.moment))] Learner's note: \(note.text)"), at: index)
         }
-        return lines.map(\.text).joined(separator: "\n")
+        // A blank line between paragraphs and notes, the same spacing as around the pause lines.
+        return lines.map(\.text).joined(separator: "\n\n")
     }
 
     private static func spokenTopics(_ episode: Episode) -> [Int] {

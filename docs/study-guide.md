@@ -38,11 +38,19 @@ Unzip it into a folder in Files or iCloud Drive, and add the folder in Lectern. 
 
 ## 4. Listen
 
+<p align="center"><img src="screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger"></p>
+
 The scrub bar is a map of the episode's topics. Slide along it to see them, and let go on one to jump there. Listen anywhere: on a walk, in the car, at the gym.
 
 ## 5. Pause after each topic
 
-Tap **?** next to the speed and choose:
+<p align="center">
+  <img src="screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
+  <img src="screenshots/recall-turn.png" width="190" alt="Recall: the pause after a topic asks what you just learned">
+  <img src="screenshots/lectern-mode.png" width="190" alt="Lectern mode: the pause after a topic asks for any notes">
+</p>
+
+Tap the **sparkles** next to the speed and choose:
 
 Use it every time, or only when you want to check yourself.
 
@@ -53,7 +61,9 @@ Turn on **Hands-free** and keep your phone in your pocket. After a short chime, 
 
 ## 6. Send it to your AI
 
-At the end of the episode, or any time from the **?** menu, tap **Evaluate My Answers with AI** or **Send My Notes to AI**, and choose ChatGPT, Claude, Gemini or any app.
+<p align="center"><img src="screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI"></p>
+
+At the end of the episode, or any time from the **sparkles** menu, tap **Evaluate My Answers with AI** or **Send My Notes to AI**, and choose ChatGPT, Claude, Gemini or any app.
 
 Lectern sends your AI everything it needs, with clear instructions:
 

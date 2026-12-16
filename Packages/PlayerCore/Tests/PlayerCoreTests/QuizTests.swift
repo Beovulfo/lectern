@@ -57,6 +57,7 @@ struct QuizTests {
 
         Transcript:
         [0:00] Episode: Cramming feels fluent.
+
         [0:50] Episode: But it fades fast.
 
         [1:40] Lectern: What did you just learn?
@@ -149,6 +150,7 @@ struct QuizTests {
         #expect(Quiz.contents([episode]) == Quiz.Contents(answers: 0, notes: 1), "empty notes don't count")
         #expect(report.contains("""
         [1:00] Episode: But it fades fast.
+
         [1:10] Learner's note: So fluency isn't learning.
 
         [Topic 2: Blocked vs interleaved]
@@ -159,7 +161,7 @@ struct QuizTests {
     @Test func transcriptComesInTimedParagraphs() {
         let cues = (0..<8).map { TranscriptCue(start: Double($0) * 10, end: Double($0) * 10 + 10, text: "c\($0).") }
         #expect(Quiz.timed(cues, from: 0, to: 80)
-                == "[0:00] Episode: c0. c1. c2.\n[0:30] Episode: c3. c4. c5.\n[1:00] Episode: c6. c7.")
+                == "[0:00] Episode: c0. c1. c2.\n\n[0:30] Episode: c3. c4. c5.\n\n[1:00] Episode: c6. c7.")
         #expect(Quiz.timed(cues, from: 35, to: 55) == "[0:35] Episode: c3. c4. c5.", "starts at the topic, not before")
     }
 
