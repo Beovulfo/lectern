@@ -31,6 +31,8 @@ targets:
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: Lectern records voice notes while you listen.
         NSSpeechRecognitionUsageDescription: Lectern turns your voice notes into text on your iPhone.
+        # App Store export compliance: only HTTPS and SHA-256 file names, so no non-exempt encryption.
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         # Podcast feeds and episodes live on the shows' own servers, and some still only serve plain
         # http. Lectern asks for https first and falls back to http only when that fails.
