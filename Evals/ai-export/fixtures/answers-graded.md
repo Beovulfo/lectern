@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and asked me "What did you just learn?" and I answered out loud. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "Learner's answer". Topics I skipped are left out. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and asked me "What did you just learn?" and I answered out loud. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "Learner's answer". Topics I skipped are left out. Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## Grading my answers
 Each "Learner's answer" is free recall: right after hearing the topic, I explained it from memory in my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short answers and spoken style are fine.
@@ -31,26 +31,26 @@ Playlist: Biology 101
 #### Topic 1: Light reactions [0:00–2:50]
 
 Transcript:
-Episode [0:00] Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
+[0:00] Episode: Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
 
->> Question: What did you just learn?
->> Learner's answer (said at 2:50): chlorophyll captures light and the energy splits water which gives off oxygen, and the energy gets stored in ATP and NADPH
+[2:50] Lectern: What did you just learn?
+[2:50] Learner's answer: chlorophyll captures light and the energy splits water which gives off oxygen, and the energy gets stored in ATP and NADPH
 
 #### Topic 2: The Calvin cycle [2:50–5:30]
 
 Transcript:
-Episode [2:50] The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
+[2:50] Episode: The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
 
->> Question: What did you just learn?
->> Learner's answer (said at 5:30): the Calvin cycle happens in the thylakoids and it needs light to turn oxygen into sugar
+[5:30] Lectern: What did you just learn?
+[5:30] Learner's answer: the Calvin cycle happens in the thylakoids and it needs light to turn oxygen into sugar
 
 #### Topic 3: Why leaves are green [5:30–8:00]
 
 Transcript:
-Episode [5:30] Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
+[5:30] Episode: Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
 
->> Question: What did you just learn?
->> Learner's answer (said at 8:00): leaves are green because chlorophyll reflects green light
+[8:00] Lectern: What did you just learn?
+[8:00] Learner's answer: leaves are green because chlorophyll reflects green light
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

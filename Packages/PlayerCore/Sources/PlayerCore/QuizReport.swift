@@ -86,9 +86,10 @@ extension Quiz {
     }
 
     static let timeline = """
-    Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I \
-    heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the \
-    moment I said it, right after its topic: they refer to what I heard up to that moment.
+    Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" \
+    is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or \
+    "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that \
+    moment.
     """
 
     static let topicLayout = """
@@ -244,16 +245,16 @@ extension Quiz {
         """
     }
 
-    /// What was said after a topic, with the moment: "Learner's note (said at 4:20): …".
+    /// What was said after a topic, with the moment: "[4:20] Learner's note: …".
     private static func spokenLine(_ episode: Episode, _ index: Int) -> String {
         let said = answerText(episode, index) ?? ""
         let moment = TopicPrompt.clock(episode.saidAt[index] ?? episode.end(of: index))
         return episode.notes.contains(index)
-            ? ">> Learner's note (said at \(moment)): \(said)"
-            : ">> Question: \(question)\n>> Learner's answer (said at \(moment)): \(said)"
+            ? "[\(moment)] Learner's note: \(said)"
+            : "[\(moment)] Lectern: \(question)\n[\(moment)] Learner's answer: \(said)"
     }
 
-    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "Episode [1:05] …".
+    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] Episode: …".
     static func timed(_ cues: [TranscriptCue], from start: TimeInterval, to end: TimeInterval) -> String {
         var paragraphs: [(start: TimeInterval, text: [String])] = []
         for cue in cues where cue.start < end && cue.end > start {
@@ -264,7 +265,7 @@ extension Quiz {
             }
         }
         guard !paragraphs.isEmpty else { return "(no transcript for this part)" }
-        return paragraphs.map { "Episode [\(TopicPrompt.clock($0.start))] " + $0.text.joined(separator: " ") }
+        return paragraphs.map { "[\(TopicPrompt.clock($0.start))] Episode: " + $0.text.joined(separator: " ") }
             .joined(separator: "\n")
     }
 

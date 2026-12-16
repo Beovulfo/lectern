@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "Learner's note" is a request to you, a question, or a thought. For example:
@@ -37,19 +37,19 @@ Playlist: Climate science
 
 #### Transcript, with what I said
 [Topic 1: The greenhouse effect]
-Episode [0:00] Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
+[0:00] Episode: Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
 
->> Learner's note (said at 2:50): so basically the greenhouse gases block the sunlight from coming in, that's what warms us
+[2:50] Learner's note: so basically the greenhouse gases block the sunlight from coming in, that's what warms us
 
 [Topic 2: Carbon dioxide levels]
-Episode [2:50] Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
+[2:50] Episode: Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
 
->> Learner's note (said at 5:20): why did it take so long for people to notice this
+[5:20] Learner's note: why did it take so long for people to notice this
 
 [Topic 3: Feedback loops]
-Episode [5:20] Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
+[5:20] Episode: Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
 
->> Learner's note (said at 8:00): so it's like a snowball, warming makes more warming
+[8:00] Learner's note: so it's like a snowball, warming makes more warming
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

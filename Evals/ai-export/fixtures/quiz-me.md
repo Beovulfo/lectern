@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "Learner's note" is a request to you, a question, or a thought. For example:
@@ -37,17 +37,17 @@ Playlist: Economics explained
 
 #### Transcript, with what I said
 [Topic 1: What the Fed does]
-Episode [0:00] The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
+[0:00] Episode: The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
 
->> Learner's note (said at 2:30): quiz me on this
+[2:30] Learner's note: quiz me on this
 
 [Topic 2: Interest rates as a lever]
-Episode [2:30] Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.
+[2:30] Episode: Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.
 
->> Learner's note (said at 5:20): quiz me on this one too
+[5:20] Learner's note: quiz me on this one too
 
 [Topic 3: Why it takes time]
-Episode [5:20] Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.
+[5:20] Episode: Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

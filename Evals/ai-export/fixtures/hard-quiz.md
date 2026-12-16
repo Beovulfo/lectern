@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "Learner's note" is a request to you, a question, or a thought. For example:
@@ -37,17 +37,17 @@ Playlist: Machine learning basics
 
 #### Transcript, with what I said
 [Topic 1: Overfitting]
-Episode [0:00] A model overfits when it learns the noise in its training data instead of the pattern. The sign is a gap: very low error on the training set, much higher error on new data it has never seen.
+[0:00] Episode: A model overfits when it learns the noise in its training data instead of the pattern. The sign is a gap: very low error on the training set, much higher error on new data it has never seen.
 
 [Topic 2: Train, validation and test sets]
-Episode [2:40] To catch overfitting you split your data. You train on the training set, tune choices like model size on the validation set, and touch the test set only once, at the very end, to estimate how the model will do in the real world. If you tune on the test set, it stops being an honest estimate.
+[2:40] Episode: To catch overfitting you split your data. You train on the training set, tune choices like model size on the validation set, and touch the test set only once, at the very end, to estimate how the model will do in the real world. If you tune on the test set, it stops being an honest estimate.
 
->> Learner's note (said at 5:40): test me hard on this, I think I get it but I'm not sure
+[5:40] Learner's note: test me hard on this, I think I get it but I'm not sure
 
 [Topic 3: Regularization]
-Episode [5:40] Regularization fights overfitting by penalising complexity. L2 regularization adds the squared size of the weights to the loss, which pushes weights towards small values. Dropout randomly switches off neurons during training so the network cannot rely on any single one. Early stopping halts training when validation error starts rising.
+[5:40] Episode: Regularization fights overfitting by penalising complexity. L2 regularization adds the squared size of the weights to the loss, which pushes weights towards small values. Dropout randomly switches off neurons during training so the network cannot rely on any single one. Early stopping halts training when validation error starts rising.
 
->> Learner's note (said at 8:40): really hard questions on this one please
+[8:40] Learner's note: really hard questions on this one please
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

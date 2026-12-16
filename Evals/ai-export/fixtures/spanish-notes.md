@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. Lines starting "Episode [m:ss]" are the transcript, what I heard from that moment. Lines starting "Learner's answer" or "Learner's note" are what I said, with the moment I said it, right after its topic: they refer to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or "Learner's note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "Learner's note" is a request to you, a question, or a thought. For example:
@@ -37,19 +37,19 @@ Playlist: Biología
 
 #### Transcript, with what I said
 [Topic 1: Light reactions]
-Episode [0:00] Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
+[0:00] Episode: Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
 
->> Learner's note (said at 2:50): hazme un quiz de esto
+[2:50] Learner's note: hazme un quiz de esto
 
 [Topic 2: The Calvin cycle]
-Episode [2:50] The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
+[2:50] Episode: The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
 
->> Learner's note (said at 5:30): no entiendo bien qué hace la RuBisCO, ponme más ejemplos
+[5:30] Learner's note: no entiendo bien qué hace la RuBisCO, ponme más ejemplos
 
 [Topic 3: Why leaves are green]
-Episode [5:30] Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
+[5:30] Episode: Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
 
->> Learner's note (said at 8:00): recuérdame repasar esto el viernes
+[8:00] Learner's note: recuérdame repasar esto el viernes
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.
