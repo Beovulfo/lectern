@@ -166,7 +166,8 @@ extension Quiz {
                 + (hasAnswers ? " Grade each answer." : "")
                 + (hasNotes ? " Do what each note asks; for a quiz or rehearsal, just say it's coming at the end." : "")
                 + " Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example,"
-                + " an analogy) gets a short \"not from the episode\"."
+                + " an analogy, even a short comparison inside a sentence) gets \"(not from the episode)\" right after it,"
+                + " in the practice too."
                 + " If something I said is unclear, make your best guess and say what you assumed.",
         ]
         if hasAnswers {
@@ -180,7 +181,8 @@ extension Quiz {
                          + "one line that you can't, and make the list easy to copy.")
         }
         if hasNotes {
-            steps.append("Check your list: every request I made is done above, or comes up in the practice below.")
+            steps.append("Check your list, and write the check out: one line per request, marked done above or "
+                         + "coming up in the practice below.")
         }
         let practice = hasNotes
             ? "every quiz and rehearsal I asked for" + (hasAnswers ? ", plus one follow-up question per graded answer" : "")
@@ -190,8 +192,8 @@ extension Quiz {
                         ? "If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. "
                         : "")
                      + (hasNotes ? "Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). " : "")
-                     + "Base every question on the transcript"
-                     + (hasNotes ? "; a hard question may use a new scenario but is still short and asks one thing. " : ". ")
+                     + "Base every question on the transcript. Every question asks one thing, never two joined by \"and\""
+                     + (hasNotes ? "; a hard question may use a new scenario but stays short. " : ". ")
                      + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                      + "Start with the first question now. When it's done, tell me in one line what to review again.")
 

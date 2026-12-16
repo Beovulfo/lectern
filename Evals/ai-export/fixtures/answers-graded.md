@@ -13,9 +13,9 @@ For each answer:
 
 ## How to answer
 1. Start with a short plan: one line per topic saying what you'll do with it.
-2. Go topic by topic, with the topic's title as a heading. Grade each answer. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
+2. Go topic by topic, with the topic's title as a heading. Grade each answer. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy, even a short comparison inside a sentence) gets "(not from the episode)" right after it, in the practice too. If something I said is unclear, make your best guess and say what you assumed.
 3. Sum up my answers: my average for each of Completeness, Accuracy and Understanding, and the topics I should listen to again.
-4. Then practise with me, one episode at a time, each question about one topic or one episode: one follow-up question per answer, to check I really understood. Base every question on the transcript. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+4. Then practise with me, one episode at a time, each question about one topic or one episode: one follow-up question per answer, to check I really understood. Base every question on the transcript. Every question asks one thing, never two joined by "and". Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
