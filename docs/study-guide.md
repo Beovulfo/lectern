@@ -2,6 +2,16 @@
 
 From a pile of sources to knowing it cold. Seven steps, most of them while you walk.
 
+Lectern doesn't try to be your AI. It's the loop around it:
+
+```
+your sources ──▶ your AI makes the podcast ──▶ Lectern: listen, pause, speak
+      ▲                                                     │
+      └──── your AI teaches what you missed ◀── ready prompt with your words
+```
+
+Your AI already knows everything. What it doesn't know is what *you* understood, what you got wrong, and where you're stuck. Lectern captures exactly that, while you listen, and hands it back ready to use. Every round, the AI works on your gaps, not on the whole subject again.
+
 ```
 Playlist        one subject: a folder
 └─ Episode      one audio file, 5 to 10 minutes
@@ -18,6 +28,8 @@ Give your sources to an AI that can make audio, such as NotebookLM's Audio Overv
 
 > Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small episodes of 5 to 10 minutes, one subject each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each episode with what it covers and end with a quick recap. Deliver everything as one zip file: each episode as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`). For each episode, also give a list of its topics as a WebVTT file named like the audio with `.chapters.vtt` (`01 Basics.chapters.vtt`): one cue per topic, with a short title.
 
+One prompt, three things per episode: the **audio**, its **transcript**, and its **topics**. You bring all three into Lectern together.
+
 No transcript or topics from your tool? Lectern transcribes on your iPhone. Then, from the transcript card, **Add topics** gets them from your AI in a minute.
 
 ## 3. Make it a playlist
@@ -31,6 +43,8 @@ The scrub bar is a map of the episode's topics. Slide along it to see them, and 
 ## 5. Pause after each topic
 
 Tap **?** next to the speed and choose:
+
+Use it every time, or only when you want to check yourself.
 
 - **Quiz me.** After each topic, Lectern asks *"What did you just learn?"* and you explain it from memory, in your own words. That effort is what makes it stick.
 - **Lectern mode.** After each topic, Lectern asks *"Any notes?"*. Say a thought, a question, or a request for your AI: *"quiz me hard on this"*, *"add this to my rehearsal"*, *"I don't get it, give me more examples"*, *"remind me to review this on Friday"*, *"quiz me on this whole episode"*.
@@ -49,11 +63,13 @@ Lectern sends your AI everything it needs, with clear instructions:
 
 Each request stays within its topic, or its episode when you say so. Never the whole playlist: each episode stands on its own.
 
-Then answer the AI's questions, one at a time, typing or by voice.
+You write no prompt: Lectern prepares it after your notes. Then ask your AI for anything else on top: a rehearsal, a harder quiz, a deeper explanation, a diagram or a visual of the topic you're stuck on. Answer its questions one at a time, typing or by voice.
 
 ## 7. Review and repeat
 
-Put the "To review" dates in your calendar. When one comes up, open the playlist and replay the topics you missed. **Flag** a topic in **Chapters** to find it again. Then pause, explain, send. Spaced out over days, that's how it stays.
+Put the "To review" dates in your calendar. When one comes up, open the playlist and replay the topics you missed. **Flag** a topic in **Chapters** to find it again. Then pause, explain, send again, and compare your scores with last time. Spaced out over days, that's how it stays.
+
+Need more on a topic? Ask your AI for a new episode about it, add it to the same folder, and go round the loop again.
 
 ---
 
