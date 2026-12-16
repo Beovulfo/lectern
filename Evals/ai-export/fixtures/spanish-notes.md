@@ -40,16 +40,19 @@ Playlist: Biología
 [Topic 1: Light reactions]
 [0:00] Episode: Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
 
+[2:50] Lectern: Anything to note, ask or review later?
 [2:50] Learner's note: hazme un quiz de esto
 
 [Topic 2: The Calvin cycle]
 [2:50] Episode: The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
 
+[5:30] Lectern: Anything to note, ask or review later?
 [5:30] Learner's note: no entiendo bien qué hace la RuBisCO, ponme más ejemplos
 
 [Topic 3: Why leaves are green]
 [5:30] Episode: Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
 
+[8:00] Lectern: Anything to note, ask or review later?
 [8:00] Learner's note: recuérdame repasar esto el viernes
 
 ---

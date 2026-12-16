@@ -78,21 +78,25 @@ Transcript:
 [Topic 1: Blocked practice]
 [0:00] Episode: Blocked practice means doing many problems of the same type in a row, like twenty area-of-a-circle questions. Performance during practice looks great, because you already know which method to use.
 
+[2:00] Lectern: Anything to note, ask or review later?
 [2:00] Learner's note: ok add this one to my rehearsal
 
 [Topic 2: What interleaving is]
 [2:00] Episode: Interleaving mixes different problem types in one session, so each new problem makes you first decide which method applies. It feels slower and more frustrating, and learners usually rate it as worse, but they remember and transfer more.
 
+[4:20] Lectern: Anything to note, ask or review later?
 [4:20] Learner's note: I don't really get why it helps if it feels worse, can you give me more examples like outside of maths
 
 [Topic 3: The maths study]
 [4:20] Episode: In a well known study, Rohrer and Taylor had students practise calculating volumes of different solids. The blocked group did better during practice, but a week later the interleaved group scored about 63 percent on the test against 20 percent for the blocked group.
 
+[6:40] Lectern: Anything to note, ask or review later?
 [6:40] Learner's note: quiz me hard on this one, and remind me to review it on friday
 
 [Topic 4: Retrieval practice]
 [6:40] Episode: Retrieval practice means testing yourself instead of rereading. Closing the book and writing down what you remember, or answering practice questions, produces much better long-term retention than another pass through the text. This is called the testing effect.
 
+[9:00] Lectern: Anything to note, ask or review later?
 [9:00] Learner's note: this is basically what I'm doing with the quiz me mode right
 
 ---

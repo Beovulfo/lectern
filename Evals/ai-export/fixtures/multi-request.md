@@ -40,6 +40,7 @@ Playlist: Machine learning basics
 [Topic 1: Overfitting]
 [0:00] Episode: A model overfits when it learns the noise in its training data instead of the pattern. The sign is a gap: very low error on the training set, much higher error on new data it has never seen.
 
+[2:40] Lectern: Anything to note, ask or review later?
 [2:40] Learner's note: ok so overfitting is basically memorizing. give me a couple more examples, then quiz me on it, and remind me to go over it again next week
 
 [Topic 2: Train, validation and test sets]
@@ -48,6 +49,7 @@ Playlist: Machine learning basics
 [Topic 3: Regularization]
 [5:40] Episode: Regularization fights overfitting by penalising complexity. L2 regularization adds the squared size of the weights to the loss, which pushes weights towards small values. Dropout randomly switches off neurons during training so the network cannot rely on any single one. Early stopping halts training when validation error starts rising.
 
+[8:40] Lectern: Anything to note, ask or review later?
 [8:40] Learner's note: rehearse this one and also what's the difference between L1 and L2, they only said L2
 
 ---

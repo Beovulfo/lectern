@@ -1,3 +1,4 @@
+import AVFoundation
 import PlayerCore
 import SwiftUI
 
@@ -11,7 +12,7 @@ struct QuizTurnCard: View {
     private var isNotes: Bool { mode.kind == .notes }
 
     static func caption(_ mode: QuizMode) -> String { mode.kind == .notes ? "Any notes?" : "Your turn" }
-    static let notesQuestion = "Anything to note, ask or review later?"
+    static let notesQuestion = Quiz.notesQuestion
     @Environment(AudioPlayer.self) private var player
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var nudge = false
@@ -117,7 +118,10 @@ enum QuizExport {
         let byChapter = Dictionary(grouping: player.quiz.answers, by: \.chapterID)
         return player.chapters.compactMap { chapter -> Quiz.Episode? in
             guard let answers = byChapter[chapter.id] else { return nil }
-            let topics = chapter.id == player.currentChapter?.id ? player.markers : TopicFiles.topics(for: chapter.url)
+            let isCurrent = chapter.id == player.currentChapter?.id
+            let topics = isCurrent
+                ? player.pauseMarkers
+                : pauseTopics(TopicFiles.topics(for: chapter.url), episode: chapter.chapter.displayTitle)
             let cues = TranscriptFiles.cues(for: chapter.url)
             var texts: [Int: String?] = [:]
             var noteTopics = Set<Int>()
@@ -129,10 +133,21 @@ enum QuizExport {
                 saidAt[answer.topicIndex] = note.entry.position
                 if answer.kind == .notes { noteTopics.insert(answer.topicIndex) }
             }
-            let duration = chapter.id == player.currentChapter?.id ? player.duration : (cues.last?.end ?? 0)
+            let duration = isCurrent ? player.duration : length(of: chapter.url) ?? cues.last?.end ?? 0
             return Quiz.Episode(title: chapter.chapter.displayTitle, topics: topics, cues: cues,
                                 duration: duration, answers: texts, notes: noteTopics, saidAt: saidAt)
         }
+    }
+
+    /// The topics to pause after; an episode with none is one topic, named after the episode.
+    static func pauseTopics(_ topics: [EpisodeMarker], episode: String) -> [EpisodeMarker] {
+        topics.count > 1 ? topics : [EpisodeMarker(title: episode, start: 0)]
+    }
+
+    /// An episode's length from its file, for an episode that isn't playing now.
+    private static func length(of url: URL) -> TimeInterval? {
+        guard let file = try? AVAudioFile(forReading: url), file.fileFormat.sampleRate > 0 else { return nil }
+        return Double(file.length) / file.fileFormat.sampleRate
     }
 
     /// Whether an answer or note is still being turned into text.

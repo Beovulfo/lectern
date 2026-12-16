@@ -40,16 +40,19 @@ Playlist: Health
 [Topic 1: Sleep stages]
 [0:00] Episode: A night of sleep is made of cycles of about 90 minutes. Each cycle goes through light sleep, deep slow-wave sleep, and REM sleep, when most vivid dreams happen. Early in the night cycles have more deep sleep; towards morning they have more REM.
 
+[3:00] Lectern: Anything to note, ask or review later?
 [3:00] Learner's note: can you summarize this part in three bullet points for my notes
 
 [Topic 2: Sleep and memory]
 [3:00] Episode: During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.
 
+[6:00] Lectern: Anything to note, ask or review later?
 [6:00] Learner's note: summary please
 
 [Topic 3: Caffeine]
 [6:00] Episode: Caffeine blocks adenosine, the chemical that builds up while you are awake and makes you feel sleepy. Its half-life is about five to six hours, so a coffee at 4 pm still leaves half the caffeine in your body at 10 pm.
 
+[8:40] Lectern: Anything to note, ask or review later?
 [8:40] Learner's note: just give me the key number from this one
 
 ---

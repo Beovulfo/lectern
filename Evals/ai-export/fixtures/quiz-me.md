@@ -40,11 +40,13 @@ Playlist: Economics explained
 [Topic 1: What the Fed does]
 [0:00] Episode: The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.
 
+[2:30] Lectern: Anything to note, ask or review later?
 [2:30] Learner's note: quiz me on this
 
 [Topic 2: Interest rates as a lever]
 [2:30] Episode: Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.
 
+[5:20] Lectern: Anything to note, ask or review later?
 [5:20] Learner's note: quiz me on this one too
 
 [Topic 3: Why it takes time]

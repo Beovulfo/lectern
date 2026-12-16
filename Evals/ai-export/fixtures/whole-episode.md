@@ -46,6 +46,7 @@ Playlist: Mixed study
 [Topic 3: The fall of the West]
 [6:20] Episode: In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.
 
+[9:20] Lectern: Anything to note, ask or review later?
 [9:20] Learner's note: ok now quiz me on everything in this episode, not just this part
 
 ### Episode: Why we sleep
@@ -62,6 +63,7 @@ Playlist: Mixed study
 [Topic 2: Sleep and memory]
 [3:00] Episode: During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.
 
+[6:00] Lectern: Anything to note, ask or review later?
 [6:00] Learner's note: I don't get how sleep moves things to long term memory, give me more examples
 
 [Topic 3: Caffeine]

@@ -43,11 +43,13 @@ Playlist: Machine learning basics
 [Topic 2: Train, validation and test sets]
 [2:40] Episode: To catch overfitting you split your data. You train on the training set, tune choices like model size on the validation set, and touch the test set only once, at the very end, to estimate how the model will do in the real world. If you tune on the test set, it stops being an honest estimate.
 
+[5:40] Lectern: Anything to note, ask or review later?
 [5:40] Learner's note: test me hard on this, I think I get it but I'm not sure
 
 [Topic 3: Regularization]
 [5:40] Episode: Regularization fights overfitting by penalising complexity. L2 regularization adds the squared size of the weights to the loss, which pushes weights towards small values. Dropout randomly switches off neurons during training so the network cannot rely on any single one. Early stopping halts training when validation error starts rising.
 
+[8:40] Lectern: Anything to note, ask or review later?
 [8:40] Learner's note: really hard questions on this one please
 
 ---

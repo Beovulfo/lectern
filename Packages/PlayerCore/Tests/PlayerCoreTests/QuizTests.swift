@@ -17,7 +17,8 @@ struct QuizTests {
     @Test func jumpsAndRewindsDoNotStop() {
         #expect(Quiz.topicEnded(from: 10, to: 150, in: topics, duration: 300) == nil)
         #expect(Quiz.topicEnded(from: 101, to: 99, in: topics, duration: 300) == nil)
-        #expect(Quiz.topicEnded(from: 99.6, to: 100.1, in: [topics[0]], duration: 300) == nil, "one topic is none")
+        #expect(Quiz.topicEnded(from: 298.8, to: 299.2, in: [topics[0]], duration: 300) == 0,
+                "an episode without topics is one topic: it pauses at its end")
     }
 
     @Test func answeringMovesOnAndShowsResultsAfterTheLastTopic() {
@@ -97,13 +98,14 @@ struct QuizTests {
         [Topic 1: Why cramming feels good]
         [0:00] Episode: Cramming feels fluent.
 
+        [1:40] Lectern: Anything to note, ask or review later?
         [1:40] Learner's note: Quiz me on this tomorrow.
 
         [Topic 2: Blocked vs interleaved]
         (no transcript for this part)
         """), "the note sits in the timeline, right after its topic")
         #expect(report.contains("whole episode"), "the AI knows notes can be about the whole episode")
-        #expect(!report.contains("Question: What did you just learn?"))
+        #expect(!report.contains("What did you just learn?"))
         #expect(!report.contains("## Grading my answers"))
         #expect(report.contains("If I asked for no quiz or rehearsal, skip the practice"),
                 "notes that ask for no quiz don't start one (eval: explain-again, thoughts-questions)")
