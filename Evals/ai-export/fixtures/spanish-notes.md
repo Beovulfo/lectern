@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), its whole transcript split by topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "My note" is a request to you, a question, or a thought. For example:
@@ -35,20 +35,21 @@ Playlist: Biología
 2. The Calvin cycle [2:50–5:30]
 3. Why leaves are green [5:30–8:00]
 
-#### Transcript
+#### Transcript, with what I said
 [Topic 1: Light reactions]
-Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
+[0:00] Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
+
+>> My note (said at 2:50): hazme un quiz de esto
 
 [Topic 2: The Calvin cycle]
-The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
+[2:50] The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
+
+>> My note (said at 5:30): no entiendo bien qué hace la RuBisCO, ponme más ejemplos
 
 [Topic 3: Why leaves are green]
-Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
+[5:30] Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
 
-#### What I said
-- Topic 1, Light reactions. My note: hazme un quiz de esto
-- Topic 2, The Calvin cycle. My note: no entiendo bien qué hace la RuBisCO, ponme más ejemplos
-- Topic 3, Why leaves are green. My note: recuérdame repasar esto el viernes
+>> My note (said at 8:00): recuérdame repasar esto el viernes
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

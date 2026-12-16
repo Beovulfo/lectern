@@ -55,13 +55,15 @@ struct QuizTests {
         #### Topic 1: Why cramming feels good [0:00–1:40]
 
         Transcript:
-        Cramming feels fluent. But it fades fast.
+        [0:00] Cramming feels fluent.
+        [0:50] But it fades fast.
 
-        Question: What did you just learn?
-        My answer: Cramming fades.
-        """))
+        >> Question: What did you just learn?
+        >> My answer (said at 1:40): Cramming fades.
+        """), "a timed transcript, and the answer anchored at the moment it was said")
+        #expect(report.contains("Times (m:ss) are positions in the episode"))
         #expect(report.contains("#### Topic 2: Blocked vs interleaved [1:40–5:00]"))
-        #expect(report.contains("My answer: Mixing types helps you pick the method."))
+        #expect(report.contains("My answer (said at 5:00): Mixing types helps you pick the method."))
         #expect(!report.contains("Interleaving mixes problem types. But"), "each topic only gets its own part")
     }
 
@@ -90,9 +92,16 @@ struct QuizTests {
         #expect(report.contains("Playlist: Learning science"))
         #expect(report.contains("#### Topics\n1. Why cramming feels good [0:00–1:40]\n2. Blocked vs interleaved [1:40–5:00]"),
                 "the whole topic map, also topics without a note")
-        #expect(report.contains("#### Transcript\n[Topic 1: Why cramming feels good]\nCramming feels fluent."))
-        #expect(report.contains("[Topic 2: Blocked vs interleaved]\n(no transcript for this part)"))
-        #expect(report.contains("- Topic 1, Why cramming feels good. My note: Quiz me on this tomorrow."))
+        #expect(report.contains("""
+        #### Transcript, with what I said
+        [Topic 1: Why cramming feels good]
+        [0:00] Cramming feels fluent.
+
+        >> My note (said at 1:40): Quiz me on this tomorrow.
+
+        [Topic 2: Blocked vs interleaved]
+        (no transcript for this part)
+        """), "the note sits in the timeline, right after its topic")
         #expect(report.contains("whole episode"), "the AI knows notes can be about the whole episode")
         #expect(!report.contains("Question: What did you just learn?"))
         #expect(!report.contains("## Grading my answers"))
@@ -113,7 +122,8 @@ struct QuizTests {
         #expect(Quiz.contents(episodes).actionTitle == "Send Answers and Notes to AI")
         #expect(report.contains("## Grading my answers") && report.contains("## What my notes mean"))
         #expect(report.contains("in others I spoke a short note"))
-        #expect(report.contains("My answer: Spacing wins.") && report.contains("My note: Rehearse this."))
+        #expect(report.contains("My answer (said at 1:40): Spacing wins."))
+        #expect(report.contains("My note (said at 5:00): Rehearse this."))
         #expect(report.contains("plus one follow-up question per graded answer"))
     }
 
@@ -124,6 +134,12 @@ struct QuizTests {
         #expect(QuizMode.handsFree.kind == .quiz && QuizMode.handsFree.opensMic)
         #expect(QuizMode.notes.kind == .notes && !QuizMode.notes.opensMic)
         #expect(QuizMode.notesHandsFree.label == "Lectern mode, hands-free")
+    }
+
+    @Test func transcriptComesInTimedParagraphs() {
+        let cues = (0..<8).map { TranscriptCue(start: Double($0) * 10, end: Double($0) * 10 + 10, text: "c\($0).") }
+        #expect(Quiz.timed(cues, from: 0, to: 80) == "[0:00] c0. c1. c2.\n[0:30] c3. c4. c5.\n[1:00] c6. c7.")
+        #expect(Quiz.timed(cues, from: 35, to: 55) == "[0:35] c3. c4. c5.", "starts at the topic, not before")
     }
 
     @Test func spokenSkipIsRecognised() {

@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), its whole transcript split by topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), then its whole transcript split by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the moment I said it, right after its topic: it refers to what I heard up to that moment. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "My note" is a request to you, a question, or a thought. For example:
@@ -35,20 +35,21 @@ Playlist: Quantum for beginners
 2. Entanglement [2:30–5:00]
 3. Decoherence [5:00–7:30]
 
-#### Transcript
+#### Transcript, with what I said
 [Topic 1: Superposition]
-A classical bit is either 0 or 1. A qubit can be in a superposition of both, described by two amplitudes. When you measure it, you get 0 or 1 with probabilities given by the squares of those amplitudes, and the superposition is gone.
+[0:00] A classical bit is either 0 or 1. A qubit can be in a superposition of both, described by two amplitudes. When you measure it, you get 0 or 1 with probabilities given by the squares of those amplitudes, and the superposition is gone.
+
+>> My note (said at 2:30): I don't get this at all, explain it like I'm twelve
 
 [Topic 2: Entanglement]
-Two qubits can be entangled, which means their joint state cannot be described as two separate states. Measure one and you instantly know the result of measuring the other, however far apart they are. This does not let you send a message faster than light, because each result on its own looks random.
+[2:30] Two qubits can be entangled, which means their joint state cannot be described as two separate states. Measure one and you instantly know the result of measuring the other, however far apart they are. This does not let you send a message faster than light, because each result on its own looks random.
+
+>> My note (said at 5:00): wait so how is it not faster than light, give me more examples
 
 [Topic 3: Decoherence]
-Qubits are fragile. Any interaction with the environment, heat, stray fields, vibration, leaks information about the state and destroys the superposition. This is decoherence, and it is the main reason quantum computers need to be cooled close to absolute zero and need error correction.
+[5:00] Qubits are fragile. Any interaction with the environment, heat, stray fields, vibration, leaks information about the state and destroys the superposition. This is decoherence, and it is the main reason quantum computers need to be cooled close to absolute zero and need error correction.
 
-#### What I said
-- Topic 1, Superposition. My note: I don't get this at all, explain it like I'm twelve
-- Topic 2, Entanglement. My note: wait so how is it not faster than light, give me more examples
-- Topic 3, Decoherence. My note: ok that one made sense
+>> My note (said at 7:30): ok that one made sense
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

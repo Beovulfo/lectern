@@ -13,15 +13,22 @@ extension Quiz {
         public let answers: [Int: String?]
         /// The topics whose entry is a free note (Lectern mode) rather than an answer (Quiz me).
         public let notes: Set<Int>
+        /// When each entry was said, as a position in the episode; the topic's end if not given.
+        public let saidAt: [Int: TimeInterval]
 
         public init(title: String, topics: [EpisodeMarker], cues: [TranscriptCue], duration: TimeInterval,
-                    answers: [Int: String?], notes: Set<Int> = []) {
+                    answers: [Int: String?], notes: Set<Int> = [], saidAt: [Int: TimeInterval] = [:]) {
             self.title = title
             self.topics = topics
             self.cues = cues
             self.duration = duration
             self.answers = answers
             self.notes = notes
+            self.saidAt = saidAt
+        }
+
+        func end(of index: Int) -> TimeInterval {
+            index + 1 < topics.count ? topics[index + 1].start : duration
         }
     }
 
@@ -67,8 +74,9 @@ extension Quiz {
         var sections = ["""
         ## Context
         I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. \
-        After each topic, the player \(paused). \(hasNotes ? episodeLayout : topicLayout) Everything I said \
-        was transcribed by speech recognition, so expect small word errors and read it charitably.
+        After each topic, the player \(paused). \(hasNotes ? episodeLayout : topicLayout) \(timeline) \
+        Everything I said was transcribed by speech recognition, so expect small word errors and read it \
+        charitably.
         """]
         if hasAnswers { sections.append(gradingRules) }
         if hasNotes { sections.append(noteRules) }
@@ -76,15 +84,20 @@ extension Quiz {
         return sections.joined(separator: "\n\n")
     }
 
+    static let timeline = """
+    Times (m:ss) are positions in the episode. The transcript is timed, and what I said is marked with the \
+    moment I said it, right after its topic: it refers to what I heard up to that moment.
+    """
+
     static let topicLayout = """
     For each topic, you get its title and time, the transcript of that part of the episode (what I heard), \
     and what I said, marked "My answer". Topics I skipped are left out.
     """
 
     static let episodeLayout = """
-    For each episode I spoke about, you get its list of topics (the map), its whole transcript split by \
-    topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I \
-    skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
+    For each episode I spoke about, you get its list of topics (the map), then its whole transcript split \
+    by topic (what I heard), with what I said placed where I said it, marked "My answer" or "My note". \
+    Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
     this whole episode"): use the whole transcript for that, and only the transcript.
     """
 
@@ -192,56 +205,64 @@ extension Quiz {
     }
 
     private static func topicPart(_ episode: Episode, _ index: Int) -> String {
-        let start = episode.topics[index].start
-        let end = index + 1 < episode.topics.count ? episode.topics[index + 1].start : episode.duration
-        let text = episode.cues.filter { $0.start < end && $0.end > start }.map(\.text).joined(separator: " ")
-        let said = answerText(episode, index) ?? ""
-        let spoken = episode.notes.contains(index) ? "My note: \(said)" : "Question: \(question)\nMy answer: \(said)"
+        let start = episode.topics[index].start, end = episode.end(of: index)
         return """
         #### Topic \(index + 1): \(episode.topics[index].title) \
         [\(TopicPrompt.clock(start))–\(TopicPrompt.clock(end))]
 
         Transcript:
-        \(text.isEmpty ? "(no transcript for this part)" : text)
+        \(timed(episode.cues, from: start, to: end))
 
-        \(spoken)
+        \(spokenLine(episode, index))
         """
     }
 
     /// An episode with notes: the topic map, the whole transcript split by topic, and what was said, so
     /// a note about the whole episode has everything it needs. Without topics, the transcript comes whole.
     private static func wholeEpisode(_ episode: Episode, spoken: [Int]) -> String {
-        let ranges = episode.topics.indices.map { index in
-            (start: episode.topics[index].start,
-             end: index + 1 < episode.topics.count ? episode.topics[index + 1].start : episode.duration)
-        }
         let map = episode.topics.indices.map { index in
-            "\(index + 1). \(episode.topics[index].title) [\(TopicPrompt.clock(ranges[index].start))–"
-                + "\(TopicPrompt.clock(ranges[index].end))]"
+            "\(index + 1). \(episode.topics[index].title) [\(TopicPrompt.clock(episode.topics[index].start))–"
+                + "\(TopicPrompt.clock(episode.end(of: index)))]"
         }
-        let transcript: [String] = ranges.isEmpty
-            ? [episode.cues.map(\.text).joined(separator: " ")]
-            : ranges.indices.map { index in
-                let text = episode.cues.filter { $0.start < ranges[index].end && $0.end > ranges[index].start }
-                    .map(\.text).joined(separator: " ")
-                return "[Topic \(index + 1): \(episode.topics[index].title)]\n"
-                    + (text.isEmpty ? "(no transcript for this part)" : text)
+        let transcript: [String] = episode.topics.isEmpty
+            ? [timed(episode.cues, from: 0, to: .infinity)]
+            : episode.topics.indices.map { index in
+                var part = "[Topic \(index + 1): \(episode.topics[index].title)]\n"
+                    + timed(episode.cues, from: episode.topics[index].start, to: episode.end(of: index))
+                if spoken.contains(index) { part += "\n\n" + spokenLine(episode, index) }
+                return part
             }
-        let said = spoken.map { index in
-            let text = answerText(episode, index) ?? ""
-            let what = episode.notes.contains(index) ? "My note: \(text)" : "Question: \(question) My answer: \(text)"
-            return "- Topic \(index + 1), \(episode.topics[index].title). \(what)"
-        }
         return """
         #### Topics
         \(map.isEmpty ? "(this episode has no topics)" : map.joined(separator: "\n"))
 
-        #### Transcript
+        #### Transcript, with what I said
         \(transcript.joined(separator: "\n\n"))
-
-        #### What I said
-        \(said.joined(separator: "\n"))
         """
+    }
+
+    /// What was said after a topic, with the moment: "My note (said at 4:20): …".
+    private static func spokenLine(_ episode: Episode, _ index: Int) -> String {
+        let said = answerText(episode, index) ?? ""
+        let moment = TopicPrompt.clock(episode.saidAt[index] ?? episode.end(of: index))
+        return episode.notes.contains(index)
+            ? ">> My note (said at \(moment)): \(said)"
+            : ">> Question: \(question)\n>> My answer (said at \(moment)): \(said)"
+    }
+
+    /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] …".
+    static func timed(_ cues: [TranscriptCue], from start: TimeInterval, to end: TimeInterval) -> String {
+        var paragraphs: [(start: TimeInterval, text: [String])] = []
+        for cue in cues where cue.start < end && cue.end > start {
+            if let last = paragraphs.last, cue.start - last.start < 30 {
+                paragraphs[paragraphs.count - 1].text.append(cue.text)
+            } else {
+                paragraphs.append((max(cue.start, start), [cue.text]))
+            }
+        }
+        guard !paragraphs.isEmpty else { return "(no transcript for this part)" }
+        return paragraphs.map { "[\(TopicPrompt.clock($0.start))] " + $0.text.joined(separator: " ") }
+            .joined(separator: "\n")
     }
 
     private static func spokenTopics(_ episode: Episode) -> [Int] {
