@@ -6,14 +6,25 @@ import SwiftUI
 struct TranscriptLinesView: View {
     let cues: [TranscriptCue]
     let time: TimeInterval
+    @Environment(AudioPlayer.self) private var player
 
     var body: some View {
         let index = TranscriptBuilder.index(in: cues, at: time)
         VStack(alignment: .leading, spacing: 0) {
-            Label("Transcript", systemImage: "captions.bubble.fill")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.accent)
-                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Label("Transcript", systemImage: "captions.bubble.fill")
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                // When the line being spoken started: the place to come back to.
+                if let index, cues.indices.contains(index) {
+                    Text(Duration.seconds(cues[index].start), format: .time(pattern: .minuteSecond))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.inkSubtle)
+                        .accessibilityHidden(true)
+                }
+            }
+            .font(.caption.weight(.semibold))
             Spacer(minLength: 12)
             VStack(alignment: .leading, spacing: 14) {
                 line(index.map { $0 - 1 }, font: .callout, color: Theme.inkSubtle, limit: 2)
@@ -36,12 +47,16 @@ struct TranscriptLinesView: View {
     }
 
     private func line(_ index: Int?, font: Font, color: Color, limit: Int) -> some View {
-        let text = index.flatMap { cues.indices.contains($0) ? cues[$0].text : nil } ?? " "
-        return Text(text)
+        let cue = index.flatMap { cues.indices.contains($0) ? cues[$0] : nil }
+        return Text(cue?.text ?? " ")
             .font(font)
             .foregroundStyle(color)
             .lineLimit(limit)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            // Tap a line to hear it from its start: the one before to catch it again, the next to skip on.
+            .onTapGesture { if let cue { player.seek(to: cue.start) } }
+            .accessibilityAction(named: "Play from this line") { if let cue { player.seek(to: cue.start) } }
             // The old line goes at once and the new one rises in, so two lines never overlap.
             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .identity))
             .id(index)

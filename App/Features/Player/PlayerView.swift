@@ -31,6 +31,11 @@ struct PlayerView: View {
             )
             .padding(.top, 4)
 
+            if player.chapters.count > 1 {
+                ChapterStrip(count: player.chapters.count, current: player.navigator.currentIndex)
+                    .padding(.top, 14)
+            }
+
             // The transcript (or the waves) gets its own card, so it never runs into the title.
             // Waves and the scrub bar follow the time twice a second; with the screen locked or
             // the app in the background nobody sees them, so they stop to save battery.
@@ -41,7 +46,7 @@ struct PlayerView: View {
             .padding(.vertical, 18)
             .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
             .background { StageCardBackground() }
-            .padding(.top, 20)
+            .padding(.top, 16)
 
             Group {
                 if scenePhase != .background { ProgressSlider(player: player, marks: chapterMarks) } else { Color.clear }

@@ -83,3 +83,38 @@ struct WaveLMark: Shape {
         return path
     }
 }
+
+/// Where this chapter sits in the playlist: one segment per chapter, the ones before it lit softly,
+/// this one in full. Past 40 chapters the segments get too thin, so it becomes one bar.
+struct ChapterStrip: View {
+    let count: Int
+    let current: Int
+
+    var body: some View {
+        Group {
+            if count > 40 {
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Theme.track)
+                        Capsule().fill(Theme.accent.opacity(0.6))
+                            .frame(width: proxy.size.width * CGFloat(current + 1) / CGFloat(max(count, 1)))
+                    }
+                }
+            } else {
+                HStack(spacing: 3) {
+                    ForEach(0..<count, id: \.self) { index in
+                        Capsule().fill(color(for: index))
+                    }
+                }
+            }
+        }
+        .frame(height: 3)
+        .animation(.easeOut(duration: 0.3), value: current)
+        .accessibilityHidden(true)
+    }
+
+    private func color(for index: Int) -> Color {
+        if index == current { return Theme.accent }
+        return index < current ? Theme.accent.opacity(0.35) : Theme.track
+    }
+}
