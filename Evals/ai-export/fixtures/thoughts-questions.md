@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), its whole transcript split by topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "My note" is a request to you, a question, or a thought. For example:
@@ -9,13 +9,15 @@ Each "My note" is a request to you, a question, or a thought. For example:
 - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
 - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
 - "OK, that made sense": nothing to do; say so in one line.
+- "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
+Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix episodes in one answer.
 Do only what each note asks.
 
 ## How to answer
 1. Start with a short plan: one line per topic saying what you'll do with it.
 2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
 3. If I asked for reminders or reviews, add a "To review" list (in my language): topic, date (counting from today) and what to review. A quiz I asked for on a later day goes on this list, not in today's practice. Only say a reminder is set if you really set it; otherwise say in one line that you can't, and make the list easy to copy.
-4. Then practise with me, all topics together: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+4. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
@@ -28,26 +30,25 @@ Playlist: Climate science
 
 ### Episode: The greenhouse effect explained
 
-#### Topic 1: The greenhouse effect [0:00–2:50]
+#### Topics
+1. The greenhouse effect [0:00–2:50]
+2. Carbon dioxide levels [2:50–5:20]
+3. Feedback loops [5:20–8:00]
 
-Transcript:
+#### Transcript
+[Topic 1: The greenhouse effect]
 Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
 
-My note: so basically the greenhouse gases block the sunlight from coming in, that's what warms us
-
-#### Topic 2: Carbon dioxide levels [2:50–5:20]
-
-Transcript:
+[Topic 2: Carbon dioxide levels]
 Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
 
-My note: why did it take so long for people to notice this
-
-#### Topic 3: Feedback loops [5:20–8:00]
-
-Transcript:
+[Topic 3: Feedback loops]
 Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
 
-My note: so it's like a snowball, warming makes more warming
+#### What I said
+- Topic 1, The greenhouse effect. My note: so basically the greenhouse gases block the sunlight from coming in, that's what warms us
+- Topic 2, Carbon dioxide levels. My note: why did it take so long for people to notice this
+- Topic 3, Feedback loops. My note: so it's like a snowball, warming makes more warming
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.

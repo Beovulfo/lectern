@@ -1,5 +1,5 @@
 ## Context
-I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each episode I spoke about, you get its list of topics (the map), its whole transcript split by topic (what I heard), and what I said after each topic, marked "My answer" or "My note". Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on this whole episode"): use the whole transcript for that, and only the transcript. Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably.
 
 ## What my notes mean
 Each "My note" is a request to you, a question, or a thought. For example:
@@ -9,13 +9,15 @@ Each "My note" is a request to you, a question, or a thought. For example:
 - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
 - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
 - "OK, that made sense": nothing to do; say so in one line.
+- "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
+Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix episodes in one answer.
 Do only what each note asks.
 
 ## How to answer
 1. Start with a short plan: one line per topic saying what you'll do with it.
 2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy) gets a short "not from the episode". If something I said is unclear, make your best guess and say what you assumed.
 3. If I asked for reminders or reviews, add a "To review" list (in my language): topic, date (counting from today) and what to review. A quiz I asked for on a later day goes on this list, not in today's practice. Only say a reminder is set if you really set it; otherwise say in one line that you can't, and make the list easy to copy.
-4. Then practise with me, all topics together: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+4. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript; a hard question may use a new scenario but is still short and asks one thing. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
@@ -28,26 +30,25 @@ Playlist: History of Rome
 
 ### Episode: The long fall of Rome
 
-#### Topic 1: The crisis of the third century [0:00–3:10]
+#### Topics
+1. The crisis of the third century [0:00–3:10]
+2. Diocletian's reforms [3:10–6:20]
+3. The fall of the West [6:20–9:20]
 
-Transcript:
+#### Transcript
+[Topic 1: The crisis of the third century]
 Between 235 and 284 AD the Roman Empire went through about fifty years of chaos. More than twenty emperors claimed the throne, most of them murdered. Plague, inflation from debased silver coins, and invasions on the Rhine and the Danube hit at the same time.
 
-My note: rehearse this
-
-#### Topic 2: Diocletian's reforms [3:10–6:20]
-
-Transcript:
+[Topic 2: Diocletian's reforms]
 Diocletian, emperor from 284, split the empire into an eastern and a western half and created the Tetrarchy, a rule by four emperors: two senior Augusti and two junior Caesars. He also tried to fix prices by law in his Edict on Maximum Prices in 301, which largely failed.
 
-My note: add this to my rehearsal
-
-#### Topic 3: The fall of the West [6:20–9:20]
-
-Transcript:
+[Topic 3: The fall of the West]
 In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.
 
-My note: and this one too for the rehearsal
+#### What I said
+- Topic 1, The crisis of the third century. My note: rehearse this
+- Topic 2, Diocletian's reforms. My note: add this to my rehearsal
+- Topic 3, The fall of the West. My note: and this one too for the rehearsal
 
 ---
 That's everything. Now go through it as described at the top, topic by topic.
