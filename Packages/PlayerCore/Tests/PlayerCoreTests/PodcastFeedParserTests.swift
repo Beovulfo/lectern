@@ -74,3 +74,30 @@ struct PodcastFeedParserTests {
         #expect(EpisodeDuration.parse("about an hour") == nil)
     }
 }
+
+@Suite("Show info and sizes")
+struct PodcastShowInfoTests {
+    private func episode(_ id: String, day: Double) -> PodcastEpisode {
+        PodcastEpisode(id: id, title: id, published: Date(timeIntervalSince1970: day * 86_400),
+                       audioURL: URL(string: "https://x.com/\(id).mp3")!)
+    }
+
+    @Test func newEpisodesAreThoseAfterTheLastDownload() throws {
+        let feed = PodcastFeed(title: "Show", episodes: [episode("c", day: 3), episode("b", day: 2), episode("a", day: 1)],
+                               feedURL: URL(string: "https://x.com/rss"))
+        let info = PodcastShowInfo(title: "Show", feedURL: URL(string: "https://x.com/rss")!,
+                                   newestSeen: Date(timeIntervalSince1970: 86_400))
+        #expect(info.newEpisodes(in: feed).map(\.id) == ["c", "b"])
+        let after = info.updated(with: feed)
+        #expect(after.newEpisodes(in: feed).isEmpty)
+        #expect(PodcastShowInfo.decode(try after.encoded()) == after)
+    }
+
+    @Test func enclosureLengthBecomesTheSize() throws {
+        let parsed = try PodcastFeedParser.parse(Data(PodcastFeedParserTests.feed.utf8))
+        #expect(parsed.episodes[0].byteCount == nil)  // length="123" is a placeholder, not a size
+        let sized = parsed.episodes[0].withByteCount("48000000")
+        #expect(sized.byteCount == 48_000_000)
+        #expect(parsed.feedURL == nil)
+    }
+}

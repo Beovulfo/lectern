@@ -9,12 +9,16 @@ public struct PodcastFeed: Equatable, Sendable {
     public var author: String?
     public var artworkURL: URL?
     public var episodes: [PodcastEpisode]
+    /// Where the feed was read from, kept with downloads so "Check for new episodes" can read it again.
+    public var feedURL: URL?
 
-    public init(title: String, author: String? = nil, artworkURL: URL? = nil, episodes: [PodcastEpisode]) {
+    public init(title: String, author: String? = nil, artworkURL: URL? = nil, episodes: [PodcastEpisode],
+                feedURL: URL? = nil) {
         self.title = title
         self.author = author
         self.artworkURL = artworkURL
         self.episodes = episodes
+        self.feedURL = feedURL
     }
 
     /// A one-episode "feed" for a link straight to an audio file.
@@ -35,6 +39,8 @@ public struct PodcastEpisode: Identifiable, Equatable, Sendable {
     public var audioURL: URL
     public var audioType: String?
     public var transcript: TranscriptLink?
+    /// The audio file's size as the feed states it, when it does (0 and junk values are left out).
+    public var byteCount: Int64?
 
     public init(id: String, title: String, published: Date? = nil, duration: TimeInterval? = nil,
                 audioURL: URL, audioType: String? = nil, transcript: TranscriptLink? = nil) {
@@ -45,6 +51,15 @@ public struct PodcastEpisode: Identifiable, Equatable, Sendable {
         self.audioURL = audioURL
         self.audioType = audioType
         self.transcript = transcript
+    }
+
+    /// Size of the audio as the feed states it; feeds that leave it out or put 0 there give nil.
+    public func withByteCount(_ text: String?) -> PodcastEpisode {
+        var copy = self
+        if let text, let value = Int64(text.trimmingCharacters(in: .whitespaces)), value > 10_000 {
+            copy.byteCount = value
+        }
+        return copy
     }
 
     /// The file name to save the audio as, e.g. "2025-03-14 How memory works.mp3".
@@ -101,7 +116,8 @@ public enum PodcastFeedParser {
             title: delegate.title.isEmpty ? (feedURL?.host ?? "Podcast") : delegate.title,
             author: delegate.author,
             artworkURL: delegate.artwork,
-            episodes: delegate.episodes
+            episodes: delegate.episodes,
+            feedURL: feedURL
         )
     }
 
@@ -134,6 +150,7 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
         var duration: TimeInterval?
         var audioURL: URL?
         var audioType: String?
+        var audioLength: String?
         var transcripts: [TranscriptLink] = []
     }
 
@@ -154,6 +171,7 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
             if let link = attributes["url"].flatMap(resolve), item?.audioURL == nil {
                 item?.audioURL = link
                 item?.audioType = attributes["type"]
+                item?.audioLength = attributes["length"]
             }
         case "podcast:transcript" where item != nil:
             if let link = attributes["url"].flatMap(resolve),
@@ -217,7 +235,7 @@ private final class FeedDelegate: NSObject, XMLParserDelegate {
             audioURL: audio,
             audioType: draft.audioType,
             transcript: transcript
-        ))
+        ).withByteCount(draft.audioLength))
     }
 
     private func resolve(_ string: String) -> URL? {

@@ -7,8 +7,17 @@ public enum EpisodeFileName {
     public static func base(title: String, published: Date?) -> String {
         let name = clean(title)
         guard let published else { return name.isEmpty ? "Episode" : name }
-        let day = dayFormatter.string(from: published)
+        let day = published.formatted(.iso8601.year().month().day())
         return name.isEmpty ? day : "\(day) \(name)"
+    }
+
+    /// The folder for a show's episodes when they are added to an existing playlist: the playlist's
+    /// own folder when it is that show's folder already, else a subfolder named after the show, which
+    /// the playlist then plays as a section.
+    public static func showFolder(title: String, inPlaylistFolderNamed folderName: String) -> String? {
+        let name = clean(title)
+        guard !name.isEmpty, name.lowercased() != folderName.lowercased() else { return nil }
+        return name
     }
 
     /// A title that is safe as a file name on the iPhone and in iCloud Drive.
@@ -37,13 +46,5 @@ public enum EpisodeFileName {
         case "audio/wav", "audio/x-wav": return "wav"
         default: return "mp3"
         }
-    }
-
-    private static var dayFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "UTC")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
     }
 }

@@ -26,6 +26,9 @@ struct PlaylistEditView: View {
     @State private var removed: [Chapter] = []
     @State private var folder: URL?
     @State private var isPickingFiles = false
+    @State private var addingPodcast: PodcastTarget?
+    @State private var podcastQuery = ""
+    @State private var podcastDownloads = 0
     @State private var isAdding = false
     @State private var errorMessage: String?
     /// The episode being listened to when the editor opened.
@@ -64,11 +67,18 @@ struct PlaylistEditView: View {
                     Text("\(episodes.count) episodes")
                 } footer: {
                     Text(
-                        "Drag to reorder. Added files are copied into this playlist's folder; "
-                            + "removing an episode keeps its file."
+                        "Drag to reorder. Added files are copied into this playlist's folder, and another "
+                            + "show's episodes go into a section named after it; removing an episode keeps its file."
                     )
                 }
                 .listRowBackground(Theme.panel)
+
+                if let folder {
+                    PlaylistPodcastSection(folder: folder, playlist: playlist, playlistName: name,
+                                           currentID: currentID, episodes: $episodes, removed: $removed,
+                                           adding: $addingPodcast, initialQuery: $podcastQuery,
+                                           downloads: podcastDownloads)
+                }
 
                 if !removed.isEmpty {
                     Section("Removed") {
@@ -104,6 +114,12 @@ struct PlaylistEditView: View {
             .fileImporter(isPresented: $isPickingFiles, allowedContentTypes: [.audio, .audiovisualContent],
                           allowsMultipleSelection: true) { result in
                 addFiles(result)
+            }
+            .sheet(item: $addingPodcast) { target in
+                AddPodcastView(initialQuery: podcastQuery, target: target) { _ in
+                    addingPodcast = nil
+                    podcastDownloads += 1
+                }
             }
             .alert("Couldn't change the playlist", isPresented: .constant(errorMessage != nil)) {
                 Button("OK") { errorMessage = nil }
