@@ -23,6 +23,9 @@ struct PlaylistEditView: View {
 
     @State private var name = ""
     @State private var keepDownloaded = false
+    @State private var artwork: PlaylistArtwork = .automatic
+    /// The cover in the playlist's folder, when it has one.
+    @State private var folderCover: UIImage?
     @State private var episodes: [Chapter] = []
     @State private var removed: [Chapter] = []
     @State private var folders: PlaylistFolders?
@@ -44,6 +47,16 @@ struct PlaylistEditView: View {
                     TextField("Playlist name", text: $name)
                         .foregroundStyle(Theme.ink)
                         .submitLabel(.done)
+                    NavigationLink {
+                        ArtworkPickerView(selection: $artwork, folderCover: folderCover)
+                    } label: {
+                        HStack(spacing: 12) {
+                            artworkTile
+                                .frame(width: 36, height: 36)
+                            Text("Artwork")
+                                .foregroundStyle(Theme.ink)
+                        }
+                    }
                     Toggle("Keep downloaded", isOn: $keepDownloaded)
                         .foregroundStyle(Theme.ink)
                         .tint(Theme.accent)
@@ -162,9 +175,11 @@ struct PlaylistEditView: View {
         guard folders == nil else { return }
         name = playlist.name
         keepDownloaded = playlist.keepDownloaded
+        artwork = playlist.artwork
         do {
             let opened = try playlist.openFolders()
             folders = opened
+            folderCover = ArtworkImages.cover(in: opened.primary)
             let all = try opened.chapters().map(\.chapter)
             episodes = PlaylistArrangement.arranged(all, order: playlist.chapterOrder, hidden: playlist.hiddenChapters)
             let hidden = Set(playlist.hiddenChapters)
@@ -262,6 +277,7 @@ struct PlaylistEditView: View {
         playlist.chapterCount = ids.count
         playlist.chapterIDs = ids
         playlist.keepDownloaded = keepDownloaded
+        playlist.artwork = artwork
         if keepDownloaded, let folders {
             for chapter in episodes { folders.url(ofChapterID: chapter.id).map(FolderAccess.prefetch) }
         }
@@ -269,5 +285,17 @@ struct PlaylistEditView: View {
         try? modelContext.save()
         onSave(Result(previousName: previousName, keptCurrentEpisode: kept != nil))
         dismiss()
+    }
+}
+
+extension PlaylistEditView {
+    /// A small preview of the chosen artwork.
+    @ViewBuilder private var artworkTile: some View {
+        switch artwork {
+        case .automatic: PlaylistArtworkTile(image: folderCover)
+        case .lectern: BrandTile()
+        case .preset(let preset): ArtworkPresetView(preset: preset, cornerRadius: 8)
+        case .photo(let data): PlaylistArtworkTile(image: UIImage(data: data))
+        }
     }
 }

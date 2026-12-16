@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The top of the player: a small artwork tile, then which chapter of which playlist is playing.
 /// It sits above the transcript card, so what is being said and what is playing never mix.
@@ -6,10 +7,12 @@ struct NowPlayingHeader: View {
     let caption: String
     let title: String
     let playlistName: String
+    /// The playlist's artwork, or nil for the Lectern mark.
+    var artwork: UIImage?
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            BrandTile()
+            PlaylistArtworkTile(image: artwork)
                 .frame(width: 64, height: 64)
             // The hidden copy is always as tall as a two-line title, so nothing below moves
             // from chapter to chapter.

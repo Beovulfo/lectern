@@ -36,6 +36,10 @@ final class PlaylistRecord {
     var sourceKeys: [String] = []
     /// A combined playlist's other folders, after `bookmarkData`, in the order of `sourceKeys`.
     var extraBookmarks: [Data] = []
+    /// The artwork chosen in Edit; see `artwork`. Empty uses the folder's cover.
+    var artworkStyle: String = ""
+    /// A picture chosen from Photos, made small (about 600 points) before it is saved.
+    @Attribute(.externalStorage) var artworkPhoto: Data?
 
     init(name: String, bookmarkData: Data) {
         self.name = name

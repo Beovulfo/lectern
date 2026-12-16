@@ -8,8 +8,8 @@ import PlayerCore
 @MainActor
 final class NowPlayingController {
     private let player: AudioPlayer
-    /// Artwork per folder, so the cover file is read once.
-    private var artworkCache: [URL: MPMediaItemArtwork] = [:]
+    /// The lock screen picture last sent, so the same artwork object is reused while it doesn't change.
+    private var lastArtwork: (image: UIImage?, artwork: MPMediaItemArtwork?)?
 
     init(player: AudioPlayer) {
         self.player = player
@@ -97,29 +97,17 @@ final class NowPlayingController {
             MPNowPlayingInfoPropertyPlaybackQueueIndex: player.navigator.currentIndex,
             MPNowPlayingInfoPropertyPlaybackQueueCount: player.chapters.count
         ]
-        if let folder = player.folderURL {
-            info[MPMediaItemPropertyArtwork] = artwork(for: folder, episodeFolder: chapter.url.deletingLastPathComponent())
-        }
+        info[MPMediaItemPropertyArtwork] = artwork(for: chapter)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    /// The cover in the episode's own folder (a subfolder, or a combined playlist's show), else the
-    /// playlist folder's cover, else the Lectern artwork.
-    private func artwork(for folder: URL, episodeFolder: URL) -> MPMediaItemArtwork? {
-        let folders = episodeFolder.standardizedFileURL == folder.standardizedFileURL ? [folder] : [episodeFolder, folder]
-        if let cached = artworkCache[folders[0]] { return cached }
-        let image = folders.lazy.compactMap(Self.coverImage(in:)).first ?? UIImage(named: "Artwork")
+    /// The playlist's artwork for this chapter (see `AudioPlayer.artworkImage(for:)`), else the Lectern artwork.
+    private func artwork(for chapter: AudioPlayer.LoadedChapter) -> MPMediaItemArtwork? {
+        let image = player.artworkImage(for: chapter) ?? UIImage(named: "Artwork")
+        if let lastArtwork, lastArtwork.image === image { return lastArtwork.artwork }
         let artwork = image.map(Self.makeArtwork)
-        artworkCache[folders[0]] = artwork
+        lastArtwork = (image, artwork)
         return artwork
-    }
-
-    /// A cover.jpg, cover.png, folder.jpg or folder.png in the folder, any letter case.
-    private static func coverImage(in folder: URL) -> UIImage? {
-        let names: Set = ["cover.jpg", "cover.jpeg", "cover.png", "folder.jpg", "folder.jpeg", "folder.png"]
-        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        return files.first { names.contains($0.lastPathComponent.lowercased()) }
-            .flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
     /// Nonisolated so the request handler is not tied to the main actor; iOS calls it from other threads.

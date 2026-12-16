@@ -28,7 +28,8 @@ struct PlayerView: View {
             NowPlayingHeader(
                 caption: chapterCaption,
                 title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder",
-                playlistName: playlist.name
+                playlistName: playlist.name,
+                artwork: player.currentChapter.flatMap { player.artworkImage(for: $0) }
             )
             .padding(.top, 4)
 
