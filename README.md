@@ -2,7 +2,9 @@
 
 <h1 align="center">Lectern</h1>
 
-<p align="center"><strong>A lightweight, ad-free player for your study podcasts. Simple and powerful, and designed for the episodes you generate with AI: ask questions with your own voice and send them straight back to your AI.</strong></p>
+<h3 align="center">Your walk is now a lecture hall.</h3>
+
+<p align="center">A lightweight, ad-free iPhone player for study podcasts,<br>including the ones you make with AI.</p>
 
 <p align="center">
   <img alt="iOS 26+" src="https://img.shields.io/badge/iOS-26%2B-0B4FB8?logo=apple&logoColor=white">
@@ -17,28 +19,112 @@
 
 <p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
 
+---
+
+## Think about your day.
+
+The walk to work. The drive home. The queue at the shop. The run on Sunday morning.
+
+That's hours every week. Hours your eyes are busy, but your mind is free.
+
+**Lectern turns that time into learning.**
+
+Take the paper you never got to. The course you keep postponing. The book everyone talks about. Turn it into a short podcast series with AI. Put it on your phone. Press play.
+
+By the time you get home, you've learned something.
+
+## It starts with a folder.
+
+Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern turns it into a playlist. Every file is a chapter. Subfolders become sections. Everything plays in the right order, 2 before 10.
+
+It remembers where you stopped. It keeps going when a chapter ends. It picks up again after a call, or when your headphones come out.
+
+You don't manage it. You just listen.
+
+## Missed that? Go back.
+
+Skip back **15 seconds**. Skip ahead **30**. From the lock screen, your headphones or the car.
+
+Change the speed from 0.75× to 2×. Set a sleep timer. Send it to a speaker with AirPlay.
+
+The controls you reach for, exactly where your thumb expects them.
+
 <p align="center">
-  <img src="docs/screenshots/player.png" width="190" alt="The player: chapter and playlist at the top, sound waves that follow the voice, skip controls and the study dock">
-  <img src="docs/screenshots/transcript.png" width="190" alt="The player with the transcript card, the line being spoken marked in yellow">
+  <img src="docs/screenshots/player.png" width="220" alt="The player: chapter and playlist at the top, sound waves that follow the voice, skip controls and the study dock">
+  <img src="docs/screenshots/transcript.png" width="220" alt="The player with the transcript card, the line being spoken marked in yellow">
+</p>
+
+## Words that follow the voice.
+
+Every episode can have a transcript. And it moves with the voice, line by line, like a page that reads along with you.
+
+Scroll back to reread a sentence. Tap **Now** to catch up. Tap any line, and Lectern plays from there.
+
+No transcript? Your iPhone writes one. Privately. Offline. Short episodes are transcribed on their own while they play.
+
+## Learning is not just listening.
+
+You hear something that matters. You want to keep it. So Lectern gives you a dock with everything you need, one tap away.
+
+- **Voice notes.** Tap the big microphone and say what you're thinking. It's transcribed on your iPhone and saved right next to the episode.
+- **Bookmarks.** One tap. Or ask Siri. Or press the Action button.
+- **Clips.** Share 30 seconds of a moment, with its transcript and your note, to a friend or a study group.
+- **Ask your AI.** **Save and share** sends your question, with the episode and what was being said, straight to ChatGPT, Claude or any app. Listen, wonder, ask, and keep walking.
+
+<p align="center">
+  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
   <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
+  <img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left">
+</p>
+
+## Know what you know.
+
+Finished a chapter? It gets a check mark. Halfway through? A progress ring shows how far.
+
+Flag the parts you want to hear again. Then, the night before the exam or the interview, tap **Play what's left**. Lectern plays only what you haven't heard. Or only what you flagged.
+
+Preview any playlist from the library and see at a glance what's done and what's missing.
+
+## Any podcast. Your classroom.
+
+Lectern doesn't stop at your own files. Search any public podcast by name, or paste a link. Pick the episodes. They download into a playlist, with transcripts and cover art when the show publishes them.
+
+Lecture series. Language courses. Free audiobooks. All of it, ready for notes, bookmarks and **Play what's left**.
+
+Want a few shows together? **Combine playlists.** Drag one onto another, and they play as one, each in its own section. Change your mind? **Split.**
+
+<p align="center">
+  <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
+  <img src="docs/screenshots/podcast-episodes.png" width="190" alt="Picking episodes to download into a playlist">
+  <img src="docs/screenshots/combine.png" width="190" alt="Combining two playlists, each kept as a section">
   <img src="docs/screenshots/playlist.png" width="190" alt="Editing a playlist, with Keep downloaded turned on">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left">
-  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
-</p>
-<p align="center"><em>Track what you've heard, flag what to revisit, and send a voice note with its context to a friend or an AI assistant.</em></p>
+## Light. Quiet. Yours.
 
-## Why Lectern
+**No ads.** Not one. Not ever.
 
-I study by listening. I turn articles, papers and course notes into short podcast episodes with my AI provider, and listen to them on my phone while I walk or drive.
+**No account.** Open it and listen.
 
-What I couldn't find was a simple player for that. I wanted folders that play as a series, a quick way to jump back, notes and bookmarks while listening, and the option to share a clip with a friend. Every app I tried was paid, wanted a subscription, or showed ads. So I built my own and made it free.
+**No tracking.** Your audio, notes and transcripts stay in your own folders, on your iPhone or in your iCloud Drive. Lectern goes online only when you add a podcast. Nothing runs in the background. Nothing leaves your phone unless you share it.
 
-Lectern turns a folder on your iPhone or in iCloud Drive into a playlist, with each audio file as a chapter. It remembers where you stopped and keeps going. It has no ads, no accounts and no tracking, and your files stay where they are. The free app covers the whole use case I built it for. A few optional extras can be unlocked once if you'd like to support the project. I hope it helps you study too.
+**Tiny.** A few megabytes, with no third-party code inside.
+
+**Offline.** **Keep downloaded** keeps a whole playlist on your iPhone, so it plays on the plane, in the metro, anywhere.
+
+## Why Lectern exists.
+
+I study by listening. I turn articles, papers and course notes into short podcast episodes with AI, and I listen while I walk or drive.
+
+I couldn't find a simple player for that. One that plays a folder as a series. That lets me jump back, take notes and share a moment. Every app I tried wanted a subscription or showed me ads.
+
+So I built my own. I hope it changes the way you learn, the way it changed mine.
 
 [Meet the creator →](https://lessdatamorestories.com/about)
+
+---
+
+# The details
 
 ## Make your own study podcasts with AI
 
@@ -59,59 +145,24 @@ Each new overview you save into the same folder shows up as the next chapter.
 
 ## Learn from existing podcasts
 
-Lectern also works with the podcasts already out there, so you can import your favourite shows and study them like your own episodes.
-
 1. **Find the show.** Tap **+**, choose **Podcast or link**, and type its name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. A link pasted in the library's search opens it too.
 2. **Pick episodes.** The newest 10 come first, with **Show more** and a search across every episode, so even shows with thousands of episodes stay quick. The download bar shows the size before you start.
-3. **Listen and study.** The episodes download into a playlist, with the show's transcripts and cover when it publishes them, ready for notes, bookmarks and **Play what's left**.
+3. **Listen and study.** The episodes download into a playlist, on the iPhone or in a folder you choose.
 
-To keep a few shows together, add one to an existing playlist with **Add from a podcast or link** in its Edit screen, or combine playlists: drag one onto another in the library, or choose **Combine playlists** in the **+** menu and tick them. Each show plays as its own section, and your progress comes along. No files are moved, and **Split** undoes it. Later, **Check for new episodes** fetches what came out since your last download, only when you tap it. **Remove listened episodes** frees the space again, and only touches files Lectern downloaded.
+To add a show to an existing playlist, use **Add from a podcast or link** in its Edit screen, or choose **Combine playlists** in the **+** menu. Your progress comes along and no files are moved. **Check for new episodes** fetches what came out since your last download, only when you tap it. **Remove listened episodes** frees the space again, and only touches files Lectern downloaded.
 
-Lecture series, language courses and free LibriVox audiobooks work well this way.
+<p align="center"><img src="docs/screenshots/podcast-show-more.png" width="190" alt="The newest episodes first, with Show more and Show all"></p>
 
-<p align="center">
-  <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
-  <img src="docs/screenshots/podcast-episodes.png" width="190" alt="Picking episodes to download into a playlist">
-  <img src="docs/screenshots/podcast-show-more.png" width="190" alt="The newest episodes first, with Show more and Show all">
-  <img src="docs/screenshots/combine.png" width="190" alt="Combining two playlists, each kept as a section">
-</p>
+## Everything else
 
-## Features
-
-**Listening**
-- Folders become playlists, subfolders become sections, and files play in natural order (2 before 10).
-- Skip 15 s or 30 s, change speed from 0.75× to 2×, set a sleep timer, and use AirPlay.
-- Lectern picks up where you left off, also after a call or when headphones come out.
 - Lock screen, Control Center, headphone and CarPlay controls, with previous and next chapter in the car.
-- **Keep downloaded** keeps a whole playlist on the iPhone, so iCloud Drive episodes play without a connection.
-- A clear player: what's playing at the top, with a strip showing where the chapter sits in the playlist, then the transcript (or sound waves that follow the voice) in its own card, then the controls. Its colours follow the theme you pick. The waves stop drawing when the screen is locked to save battery.
-- The study actions sit in one dock at the bottom: Chapters, Bookmark, a large record button for voice notes, Clip and Notes.
 - Chapters stored inside M4B/M4A files show up as jump points.
-
-**Studying**
-- Chapters you have listened to get a check mark, started ones a progress ring. Mark or unmark them by hand, flag the ones to hear again, and **Play what's left** before an exam or interview.
-- Preview a playlist's chapters from the library to see what is done and what is missing.
-- Voice notes: tap the microphone, speak, and the note is transcribed on the iPhone and saved next to the episode. **Save and share** sends the recording with the moment's context to Claude, ChatGPT or any app.
-- Bookmarks in one tap, from the app, Siri, Shortcuts or the Action button.
-- Transcripts: add a `.vtt` or `.srt` file next to an episode, or let the iPhone make one, privately and offline after a one-time download of Apple's speech model: episodes under 20 minutes are transcribed on their own while they play, longer ones with **Transcribe this episode**. Episodes are transcribed in English unless you pick another language under **Transcripts** in Appearance, and **Transcribe Again** (touch and hold the transcript) redoes one. The player then shows the whole transcript following the voice, like a page: scroll back to reread, tap **Now** to return, or tap any line to play from it.
-- Share a clip of a moment with its transcript and a note, or share all your notes as one file, ready for an AI chat.
-
-**Your library**
-- **Add a podcast**: search by name, or paste a link from Apple Podcasts, the show's website, its RSS feed or an MP3. Pick the episodes you want and they download into a playlist, on the iPhone or in a folder you choose, with the show's transcripts when it publishes them. Pasting a podcast link in the library's search opens it straight away. Lectern doesn't check for new episodes in the background, so it stays light: come back and pick more whenever you like.
-- **Combine playlists**: drag one onto another, or select a few, and they play as one playlist with a section each. Your files stay where they are, and **Split** undoes it.
-- Edit any playlist: add files, reorder, rename or hide chapters, and keep it downloaded.
+- Edit any playlist: add files, reorder, rename or hide chapters.
 - Search across playlists and episodes.
-- Listening stats, themes and alternate app icons.
-
-Playback, notes and bookmarks are free for everyone, always.
-
-## Privacy
-
-- No account and no sign-in.
-- No ads, no analytics and no tracking.
-- Your audio, notes and transcripts stay in your own folders, on the iPhone or in your iCloud Drive. Transcription runs on the iPhone.
-- Lectern goes online only when you add a podcast: your search goes to Apple's public podcast directory, and the episodes come from the podcast's own servers, like in any podcast app. Nothing runs in the background, and there is no account or tracking.
-- Nothing else leaves the phone unless you share it yourself.
+- Episodes are transcribed in English unless you pick another language under **Transcripts** in Appearance. Touch and hold the transcript for **Transcribe Again**.
+- Share all your notes for an episode as one file, ready for an AI chat.
+- Listening stats, themes that colour the whole player, and alternate app icons.
+- The sound waves stop drawing when the screen is locked, to save battery.
 
 ## FAQ
 
