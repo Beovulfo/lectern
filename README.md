@@ -33,6 +33,14 @@ Turn the paper you never read, or the course you keep postponing, into a short p
 
 Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern turns it into **a playlist**, every file a chapter, in the right order. It remembers where you stopped and keeps going. You just listen.
 
+A whole term at once? Pick the folder that holds your courses. **Every subfolder becomes its own playlist**, or one playlist with a section each. Give each one **its own artwork**: the folder's cover, your photo, or one of a dozen designs. Your library looks like your subjects.
+
+<p align="center">
+  <img src="docs/screenshots/library.png" width="190" alt="The library: study playlists, each with its own artwork and progress, and the mini player">
+  <img src="docs/screenshots/add-folders.png" width="190" alt="Adding a Courses folder: 4 playlists will be created, one per subfolder">
+  <img src="docs/screenshots/artwork.png" width="190" alt="Choosing playlist artwork: folder cover, the Lectern mark, your photo or a design">
+</p>
+
 ## Learning is not just listening.
 
 You hear something that matters. Keep it, one tap away.
@@ -51,6 +59,7 @@ You hear something that matters. Keep it, one tap away.
 ## And everything a learner needs.
 
 - **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
+- **CarPlay.** Browse your playlists and pick a chapter from the car's screen.
 - **Transcripts that follow the voice.** Tap any line to play from it. No transcript? Your iPhone writes one, **privately and offline**.
 - **Know what you know.** Check marks for finished chapters, flags for the ones to revisit, and **Play what's left** the night before the exam.
 - **Any podcast.** Search a show by name or paste a link, pick episodes, and study them like your own. Combine playlists into one.
@@ -111,9 +120,9 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 <details>
 <summary><strong>Everything else</strong></summary>
 
-- Lock screen, Control Center, headphone and CarPlay controls, with previous and next chapter in the car.
+- Lock screen, Control Center, headphone and CarPlay controls, with previous and next chapter in the car. In CarPlay, switch playlists and chapters from the car's screen.
 - Chapters stored inside M4B/M4A files show up as jump points.
-- Edit any playlist: add files, reorder, rename or hide chapters.
+- Edit any playlist: add files, reorder, rename or hide chapters, and choose its artwork.
 - Search across playlists and episodes.
 - Episodes are transcribed in English unless you pick another language under **Transcripts** in Appearance. Touch and hold the transcript for **Transcribe Again**.
 - Share all your notes for an episode as one file, ready for an AI chat.
@@ -169,7 +178,11 @@ Yes. Record a voice note and tap **Save and share**: the recording goes to ChatG
 | --- | --- |
 | `Episode.vtt` or `Episode.srt` | Timed transcript, shown in the player and added to shared clips |
 | `Episode.notes.md` | Your voice notes and bookmarks, written by Lectern |
-| `cover.jpg` or `cover.png` | Artwork for the lock screen, one per folder |
+| `cover.jpg` or `cover.png` | The playlist's artwork, in the library, the player and the lock screen, one per folder. Or pick a design or your own photo in Edit |
+
+<p align="center">
+  <img src="docs/screenshots/add-folders-merge.png" width="190" alt="Add Folders with Merge into one playlist switched on: one playlist with a section per folder">
+</p>
 
 Supported audio: mp3, m4a, m4b, aac, wav, aiff, caf, flac, alac, amr, ac3, and the audio in mp4 and mov files.
 
