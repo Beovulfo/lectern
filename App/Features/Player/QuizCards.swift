@@ -121,15 +121,17 @@ enum QuizExport {
             let cues = TranscriptFiles.cues(for: chapter.url)
             var texts: [Int: String?] = [:]
             var noteTopics = Set<Int>()
+            var saidAt: [Int: TimeInterval] = [:]
             // A note dropped since (a spoken "skip") leaves nothing to send.
             for answer in answers {
                 guard let note = notes.notes.first(where: { $0.id == answer.noteID }) else { continue }
                 texts[answer.topicIndex] = note.entry.text
+                saidAt[answer.topicIndex] = note.entry.position
                 if answer.kind == .notes { noteTopics.insert(answer.topicIndex) }
             }
             let duration = chapter.id == player.currentChapter?.id ? player.duration : (cues.last?.end ?? 0)
             return Quiz.Episode(title: chapter.chapter.displayTitle, topics: topics, cues: cues,
-                                duration: duration, answers: texts, notes: noteTopics)
+                                duration: duration, answers: texts, notes: noteTopics, saidAt: saidAt)
         }
     }
 
