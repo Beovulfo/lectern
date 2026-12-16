@@ -289,7 +289,8 @@ extension PlayerView {
         Task {
             do {
                 // Hands-free stops by itself: saved once the person has spoken, dropped if they said nothing.
-                try await recorder.start(onSilence: handsFree ? { spoke in spoke ? saveNote() : skipQuestion() } : nil)
+                try await recorder.start(onSilence: handsFree ? { spoke in spoke ? saveNote() : skipQuestion() } : nil,
+                                         handsFree: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
                 errorMessage = error.localizedDescription
                 if wasPlayingBeforeNote { player.play() }

@@ -63,22 +63,22 @@ struct QuizResultsCard: View {
 
     var body: some View {
         let episodes = QuizExport.episodes(player: player, notes: notes)
-        let count = Quiz.answerCount(episodes)
-        let isNotes = player.quizMode.kind == .notes
-        let noun = isNotes ? "note" : "answer"
+        let contents = Quiz.contents(episodes)
+        let count = contents.total
+        let isNotes = contents.notes > 0 || (count == 0 && player.quizMode.kind == .notes)
         VStack(spacing: 10) {
-            Text(count == 1 ? "1 \(noun)" : "\(count) \(noun)s")
+            Text(Self.countLabel(contents))
                 .font(.caption.weight(.bold))
                 .textCase(.uppercase)
                 .tracking(1.2)
                 .foregroundStyle(Theme.accent)
-            Text(isNotes ? "Your notes are ready" : "How did you do?")
+            Text(contents.answers > 0 ? "How did you do?" : "Your notes are ready")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Theme.ink)
                 .padding(.bottom, 14)
             if count > 0 {
-                ShareLink(item: Quiz.report(episodes, kind: isNotes ? .notes : .quiz, playlist: player.playlistName)) {
-                    Label(isNotes ? "Send my notes to AI" : "Check my answers with AI", systemImage: "sparkles")
+                ShareLink(item: Quiz.report(episodes, playlist: player.playlistName, date: .now)) {
+                    Label(contents.actionTitle, systemImage: "sparkles")
                         .font(.headline)
                         .foregroundStyle(Theme.canvas)
                         .padding(.horizontal, 22)
@@ -87,18 +87,30 @@ struct QuizResultsCard: View {
                 }
                 .accessibilityHint(isNotes ? "Shares the transcript and your notes, so your AI can act on them"
                                    : "Shares the transcript and your answers with a grading prompt")
-            } else {
+            } else if QuizExport.isTranscribing(player: player, notes: notes) {
                 // Answers are transcribed on the iPhone; it takes a few seconds.
                 ProgressView().tint(Theme.accent)
+            } else {
+                Text(isNotes ? "No notes this time." : "No answers this time.")
+                    .foregroundStyle(Theme.inkMuted)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .sensoryFeedback(.success, trigger: count > 0)
     }
+
+    private static func countLabel(_ contents: Quiz.Contents) -> String {
+        func plural(_ count: Int, _ noun: String) -> String { count == 1 ? "1 \(noun)" : "\(count) \(noun)s" }
+        switch (contents.answers > 0, contents.notes > 0) {
+        case (true, true): return plural(contents.answers, "answer") + " · " + plural(contents.notes, "note")
+        case (false, true): return plural(contents.notes, "note")
+        default: return plural(contents.answers, "answer")
+        }
+    }
 }
 
-/// What "Check my answers with AI" sends: only the episodes answered in, each with its topics,
-/// transcript and the transcribed answers.
+/// What the "with AI" button sends: only the episodes answered in, each with its topics, transcript,
+/// and the transcribed answers and notes.
 @MainActor
 enum QuizExport {
     static func episodes(player: AudioPlayer, notes: NotesStore) -> [Quiz.Episode] {
@@ -108,12 +120,23 @@ enum QuizExport {
             let topics = chapter.id == player.currentChapter?.id ? player.markers : TopicFiles.topics(for: chapter.url)
             let cues = TranscriptFiles.cues(for: chapter.url)
             var texts: [Int: String?] = [:]
+            var noteTopics = Set<Int>()
+            // A note dropped since (a spoken "skip") leaves nothing to send.
             for answer in answers {
-                texts[answer.topicIndex] = notes.notes.first { $0.id == answer.noteID }?.entry.text
+                guard let note = notes.notes.first(where: { $0.id == answer.noteID }) else { continue }
+                texts[answer.topicIndex] = note.entry.text
+                if answer.kind == .notes { noteTopics.insert(answer.topicIndex) }
             }
             let duration = chapter.id == player.currentChapter?.id ? player.duration : (cues.last?.end ?? 0)
             return Quiz.Episode(title: chapter.chapter.displayTitle, topics: topics, cues: cues,
-                                duration: duration, answers: texts)
+                                duration: duration, answers: texts, notes: noteTopics)
+        }
+    }
+
+    /// Whether an answer or note is still being turned into text.
+    static func isTranscribing(player: AudioPlayer, notes: NotesStore) -> Bool {
+        player.quiz.answers.contains { answer in
+            notes.notes.contains { $0.id == answer.noteID && $0.entry.text == nil }
         }
     }
 }
@@ -121,6 +144,7 @@ enum QuizExport {
 /// The button by the speed: after each topic, Quiz me or Notes (or Off), and Hands-free.
 struct QuizMenu: View {
     @Environment(AudioPlayer.self) private var player
+    @Environment(NotesStore.self) private var notes
 
     var body: some View {
         let mode = player.quizMode
@@ -135,6 +159,13 @@ struct QuizMenu: View {
                 get: { mode.opensMic }, set: { player.quizMode = QuizMode(kind: mode.kind, handsFree: $0) }
             ))
             .disabled(mode.kind == .off)
+            let episodes = QuizExport.episodes(player: player, notes: notes)
+            let contents = Quiz.contents(episodes)
+            if contents.total > 0 {
+                ShareLink(item: Quiz.report(episodes, playlist: player.playlistName, date: .now)) {
+                    Label(contents.actionTitle, systemImage: "sparkles")
+                }
+            }
             Text("Stops after each topic. Quiz me asks what you learned; Notes lets you add a note or a request "
                  + "for your AI. Hands-free opens the mic by itself.")
         } label: {

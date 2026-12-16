@@ -15,7 +15,9 @@ extension AudioPlayer {
         }
     }
 
-    /// On each tick while playing: at the end of a topic, pause and ask.
+    /// On each tick while playing: at the end of a topic, pause and ask. Quiz me shows the results after
+    /// each episode; Notes keeps going through the playlist, for listening hands-free, and gathers the
+    /// notes until the end (they can be sent from the menu at any time).
     func askAfterTopic(from before: TimeInterval) {
         guard quizMode != .off, quiz.prompt == nil, let current = currentChapter,
               let index = Quiz.topicEnded(from: before, to: currentTime, in: markers, duration: duration)
@@ -24,7 +26,7 @@ extension AudioPlayer {
         pause()
         seek(to: end)  // resumes exactly at the next topic, with no rewind into this one
         quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: markers[index].title,
-                            isLast: index == markers.count - 1)
+                            isLast: index == markers.count - 1 && (quizMode.kind == .quiz || current.id == chapters.last?.id))
         quiz.showsResults = false
         QuizChime.shared.play()
         UINotificationFeedbackGenerator().notificationOccurred(.warning)

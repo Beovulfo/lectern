@@ -76,11 +76,14 @@ public struct QuizSession: Equatable, Sendable {
         public let topicIndex: Int
         /// The voice note holding the answer; its text comes from the notes.
         public let noteID: String
+        /// An answer to the question (Quiz me) or a free note (Notes).
+        public let kind: QuizMode.Kind
 
-        public init(chapterID: String, topicIndex: Int, noteID: String) {
+        public init(chapterID: String, topicIndex: Int, noteID: String, kind: QuizMode.Kind = .quiz) {
             self.chapterID = chapterID
             self.topicIndex = topicIndex
             self.noteID = noteID
+            self.kind = kind
         }
     }
 
@@ -98,7 +101,8 @@ public struct QuizSession: Equatable, Sendable {
     public mutating func answer(noteID: String) {
         guard let prompt else { return }
         answers.removeAll { $0.chapterID == prompt.chapterID && $0.topicIndex == prompt.topicIndex }
-        answers.append(Answer(chapterID: prompt.chapterID, topicIndex: prompt.topicIndex, noteID: noteID))
+        answers.append(Answer(chapterID: prompt.chapterID, topicIndex: prompt.topicIndex, noteID: noteID,
+                              kind: mode.kind == .notes ? .notes : .quiz))
         showsResults = prompt.isLast
         self.prompt = nil
     }
@@ -126,104 +130,6 @@ public enum Quiz {
         let words = (text ?? "").lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
         let skipWords: Set = ["skip", "next", "pass", "siguiente", "saltar", "salta", "paso", "pasa"]
         return (1...3).contains(words.count) && words.contains(where: skipWords.contains)
-    }
-
-    /// One episode's part of the report: its topics, transcript and the answers, by topic.
-    public struct Episode: Equatable, Sendable {
-        public let title: String
-        public let topics: [EpisodeMarker]
-        public let cues: [TranscriptCue]
-        public let duration: TimeInterval
-        /// The answer's text by topic index; nil while it is still being transcribed.
-        public let answers: [Int: String?]
-
-        public init(title: String, topics: [EpisodeMarker], cues: [TranscriptCue], duration: TimeInterval,
-                    answers: [Int: String?]) {
-            self.title = title
-            self.topics = topics
-            self.cues = cues
-            self.duration = duration
-            self.answers = answers
-        }
-    }
-
-    /// Quiz me: who is speaking, what the material is, and how to grade each answer.
-    public static let prompt = """
-    Context: I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) \
-    below. After each topic, the player paused and asked me "\(question)", and I answered out loud. \
-    Below, for each topic I answered: the topic's title and time, the transcript of that part of the \
-    episode (what I heard), the question, and my answer. My answers were transcribed by speech \
-    recognition, so ignore small word errors. Topics I skipped are not included.
-
-    You are my tutor. Grade my answers one by one, each only against the transcript of its own topic:
-    1. A score from 0 to 5.
-    2. What I got right.
-    3. What I missed or got wrong, quoting the transcript.
-    4. One follow-up question to check I really understood.
-
-    Finish with a short summary: my average score and the topics I should listen to again.
-    """
-
-    /// Notes after each topic: who is speaking, what the material is, and that the notes may hold requests.
-    public static let notesPrompt = """
-    Context: I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) \
-    below. After each topic, the player paused and I recorded a short spoken note about it. Below, for \
-    each topic I noted: the topic's title and time, the transcript of that part of the episode (what I \
-    heard), and my note. My notes were transcribed by speech recognition, so ignore small word errors. \
-    Topics without a note are not included.
-
-    You are my study partner. My notes may be thoughts, questions or requests to you, for example \
-    "quiz me on this", "let's rehearse this", "I don't understand this, give me more examples", or \
-    "remind me to review this tomorrow". Go topic by topic:
-    1. If the note asks for something, do it, using the transcript of that topic as the source.
-    2. If the note is a question or shows a misunderstanding, answer or correct it from the transcript.
-    3. If the note is just a thought, reply briefly, adding one thing from the transcript worth remembering.
-
-    If I asked to be reminded or to review something later and you can't set reminders, end with a short \
-    "To review" list (topic, when) that I can copy into my reminders.
-    """
-
-    /// The text for the AI: the prompt, then for each episode and topic spoken about, the topic's
-    /// transcript and what was said (with the question, for Quiz me). Skipped topics and empty answers
-    /// (silence, or not transcribed) are left out: not every topic is worth a question.
-    public static func report(_ episodes: [Episode], kind: QuizMode.Kind = .quiz, playlist: String? = nil) -> String {
-        var parts = [kind == .notes ? notesPrompt : prompt]
-        if let playlist, !playlist.isEmpty { parts.append("Playlist: \(playlist)") }
-        for episode in episodes {
-            let answered = episode.answers.keys.sorted().filter { index in
-                episode.topics.indices.contains(index) && !(answerText(episode, index) ?? "").isEmpty
-            }
-            guard !answered.isEmpty else { continue }
-            parts.append("# Episode: \(episode.title)")
-            for index in answered {
-                let start = episode.topics[index].start
-                let end = index + 1 < episode.topics.count ? episode.topics[index + 1].start : episode.duration
-                let text = episode.cues.filter { $0.start < end && $0.end > start }.map(\.text).joined(separator: " ")
-                let said = answerText(episode, index) ?? ""
-                let spoken = kind == .notes ? "My note: \(said)" : "Question: \(question)\n\nMy answer: \(said)"
-                parts.append("""
-                ## Topic \(index + 1): \(episode.topics[index].title) \
-                [\(TopicPrompt.clock(start))–\(TopicPrompt.clock(end))]
-
-                Transcript:
-                \(text.isEmpty ? "(no transcript for this part)" : text)
-
-                \(spoken)
-                """)
-            }
-        }
-        return parts.joined(separator: "\n\n") + "\n"
-    }
-
-    private static func answerText(_ episode: Episode, _ index: Int) -> String? {
-        (episode.answers[index] ?? nil)?.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    /// How many answers the report would hold.
-    public static func answerCount(_ episodes: [Episode]) -> Int {
-        episodes.reduce(0) { total, episode in
-            total + episode.answers.keys.filter { !(answerText(episode, $0) ?? "").isEmpty }.count
-        }
     }
 
     /// A soft two-note chime as a WAV file (16-bit mono), made in code so the app carries no sound file.

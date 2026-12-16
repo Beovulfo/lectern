@@ -45,27 +45,27 @@ struct QuizTests {
             title: "Interleaving", topics: topics, cues: cues, duration: 300,
             answers: [1: "Mixing types helps you pick the method.", 0: "Cramming fades."]
         )])
-        #expect(report.hasPrefix("Context: I am a learner"), "the AI first learns who is speaking")
-        #expect(report.contains("You are my tutor."))
-        #expect(report.contains("# Episode: Interleaving"))
+        #expect(report.hasPrefix("## Context\nI am a learner"), "the AI first learns who is speaking")
+        #expect(report.contains("## Grading my answers"))
+        #expect(!report.contains("## What my notes mean"), "no note rules without notes")
+        #expect(report.contains("### Episode: Interleaving"))
         #expect(report.contains("""
-        ## Topic 1: Why cramming feels good [0:00–1:40]
+        #### Topic 1: Why cramming feels good [0:00–1:40]
 
         Transcript:
         Cramming feels fluent. But it fades fast.
 
         Question: What did you just learn?
-
         My answer: Cramming fades.
         """))
-        #expect(report.contains("## Topic 2: Blocked vs interleaved [1:40–5:00]"))
+        #expect(report.contains("#### Topic 2: Blocked vs interleaved [1:40–5:00]"))
         #expect(report.contains("My answer: Mixing types helps you pick the method."))
         #expect(!report.contains("Interleaving mixes problem types. But"), "each topic only gets its own part")
     }
 
     @Test func reportLeavesOutEmptyAndPendingAnswers() {
         let episode = Quiz.Episode(title: "E", topics: topics, cues: [], duration: 300, answers: [0: "  ", 1: nil])
-        #expect(!Quiz.report([episode]).contains("## Topic"))
+        #expect(!Quiz.report([episode]).contains("#### Topic"))
         #expect(Quiz.answerCount([episode]) == 0)
     }
 
@@ -78,15 +78,33 @@ struct QuizTests {
         let cues = [TranscriptCue(start: 0, end: 100, text: "Cramming feels fluent.")]
         let report = Quiz.report([Quiz.Episode(
             title: "Interleaving", topics: topics, cues: cues, duration: 300,
-            answers: [0: "Quiz me on this tomorrow."]
-        )], kind: .notes, playlist: "Learning science")
-        #expect(report.hasPrefix("Context: I am a learner"))
-        #expect(report.contains("recorded a short spoken note"))
-        #expect(report.contains("quiz me on this"), "the AI is told notes can be requests")
+            answers: [0: "Quiz me on this tomorrow."], notes: [0]
+        )], playlist: "Learning science", date: Date(timeIntervalSince1970: 1_797_422_400))
+        #expect(report.hasPrefix("## Context\nI am a learner"))
+        #expect(report.contains("Today: Wednesday 16 December 2026"), "so \"tomorrow\" has a date")
+        #expect(report.hasSuffix("Now go through it as described at the top, topic by topic.\n"))
+        #expect(report.contains("I spoke a short note about the topic, hands-free"))
+        #expect(report.contains("Quiz me on this"), "the AI is told notes can be requests")
         #expect(report.contains("Playlist: Learning science"))
         #expect(report.contains("Cramming feels fluent.\n\nMy note: Quiz me on this tomorrow."))
         #expect(!report.contains("Question: What did you just learn?"))
-        #expect(!report.contains("You are my tutor."))
+        #expect(!report.contains("## Grading my answers"))
+        #expect(Quiz.contents([]).actionTitle == "Check My Answers with AI")
+    }
+
+    @Test func mixedReportGradesAnswersAndActsOnNotes() {
+        let cues = [TranscriptCue(start: 0, end: 300, text: "Spacing beats cramming.")]
+        let episodes = [
+            Quiz.Episode(title: "One", topics: topics, cues: cues, duration: 300, answers: [0: "Spacing wins."]),
+            Quiz.Episode(title: "Two", topics: topics, cues: cues, duration: 300, answers: [1: "Rehearse this."], notes: [1]),
+        ]
+        let report = Quiz.report(episodes)
+        #expect(Quiz.contents(episodes) == Quiz.Contents(answers: 1, notes: 1))
+        #expect(Quiz.contents(episodes).actionTitle == "Send Answers and Notes to AI")
+        #expect(report.contains("## Grading my answers") && report.contains("## What my notes mean"))
+        #expect(report.contains("in others I spoke a short note"))
+        #expect(report.contains("My answer: Spacing wins.") && report.contains("My note: Rehearse this."))
+        #expect(report.contains("plus one follow-up question per graded answer"))
     }
 
     @Test func modesSplitIntoKindAndHandsFree() {

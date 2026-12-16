@@ -35,9 +35,21 @@ final class VoiceNoteRecorder {
     @ObservationIgnored private var onSilence: ((_ spoke: Bool) -> Void)?
     @ObservationIgnored private var lastSound: TimeInterval = 0
     @ObservationIgnored private var spoke = false
+    @ObservationIgnored private var speechTime: TimeInterval = 0
+    @ObservationIgnored private var handsFree = HandsFree.answer
+
+    /// How hands-free listening ends: after this much quiet once the person has spoken, or this long at most.
+    struct HandsFree {
+        var quiet: TimeInterval
+        var longest: TimeInterval
+        /// A quiz answer: short, so playback goes on quickly.
+        static let answer = HandsFree(quiet: 2, longest: 90)
+        /// A note: room to pause and think mid-sentence, and to say more.
+        static let note = HandsFree(quiet: 2.6, longest: 180)
+    }
 
     /// `onSilence`: stop by itself, hands-free (see the property).
-    func start(onSilence: ((_ spoke: Bool) -> Void)? = nil) async throws {
+    func start(onSilence: ((_ spoke: Bool) -> Void)? = nil, handsFree: HandsFree = .answer) async throws {
         guard !isRecording else { return }
         guard await AVAudioApplication.requestRecordPermission() else { throw RecorderError.permissionDenied }
 
@@ -57,7 +69,9 @@ final class VoiceNoteRecorder {
         let recorder = try AVAudioRecorder(url: url, settings: settings)
         recorder.isMeteringEnabled = onSilence != nil
         self.onSilence = onSilence
+        self.handsFree = handsFree
         spoke = false
+        speechTime = 0
         lastSound = 0
         guard recorder.record() else {
             AudioPlayer.configurePlaybackSession()
@@ -77,16 +91,18 @@ final class VoiceNoteRecorder {
         }
     }
 
-    /// Hands-free: 2 s of quiet after speaking ends the answer; 6 s with nothing said gives up.
+    /// Hands-free: quiet after speaking ends the recording; 6 s with nothing said gives up. Speech
+    /// counts after about half a second of voice, so a cough or a bump doesn't.
     private func listenForSilence(_ recorder: AVAudioRecorder) {
         guard let onSilence else { return }
         recorder.updateMeters()
         if recorder.averagePower(forChannel: 0) > -38 {
-            spoke = true
+            speechTime += 0.2
             lastSound = recorder.currentTime
+            if speechTime >= 0.4 { spoke = true }
         }
-        let done = spoke ? recorder.currentTime - lastSound > 2 : recorder.currentTime > 6
-        guard done || recorder.currentTime > 90 else { return }
+        let done = spoke ? recorder.currentTime - lastSound > handsFree.quiet : recorder.currentTime - lastSound > 6
+        guard done || recorder.currentTime > handsFree.longest else { return }
         self.onSilence = nil
         onSilence(spoke)
     }
