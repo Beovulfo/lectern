@@ -122,11 +122,15 @@ struct AddFoldersSheet: View {
             }
             .tint(Theme.accent)
             if isMerged {
-                TextField("Playlist name", text: $mergeName)
-                    .foregroundStyle(Theme.ink)
-                    .submitLabel(.done)
-                    .onSubmit(done)
-                    .accessibilityLabel("Name of the merged playlist")
+                LabeledContent("Name") {
+                    TextField("Playlist name", text: $mergeName)
+                        .multilineTextAlignment(.trailing)
+                        .foregroundStyle(Theme.ink)
+                        .submitLabel(.done)
+                        .onSubmit(done)
+                        .accessibilityLabel("Name of the merged playlist")
+                }
+                .foregroundStyle(Theme.inkSubtle)
             }
         }
         .listRowBackground(Theme.panel)
