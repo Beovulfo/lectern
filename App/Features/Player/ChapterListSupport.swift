@@ -40,6 +40,8 @@ enum ChapterLengths {
 /// Its own view: it follows the time, and the rest of the list should not redraw with it.
 struct EpisodeMarkersSection: View {
     let onPick: () -> Void
+    /// Opens the study outline; nil leaves the link out.
+    var onOutline: (() -> Void)?
     @Environment(AudioPlayer.self) private var player
 
     var body: some View {
@@ -64,10 +66,19 @@ struct EpisodeMarkersSection: View {
                 .accessibilityValue(index == current ? "Playing now" : "")
             }
         } header: {
-            Label("Topics in this episode", systemImage: "list.bullet.indent")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Theme.inkSubtle)
-                .textCase(nil)
+            HStack {
+                Label("Topics in this episode", systemImage: "list.bullet.indent")
+                    .foregroundStyle(Theme.inkSubtle)
+                Spacer()
+                if let onOutline {
+                    Button("Outline", systemImage: "chevron.forward", action: onOutline)
+                        .labelStyle(TrailingIconLabelStyle())
+                        .foregroundStyle(Theme.accent)
+                        .accessibilityHint("Your notes, flags and covered topics")
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .textCase(nil)
         }
     }
 }
@@ -82,6 +93,16 @@ extension AudioPlayer {
         case .focus(let focus):
             playFocused(ChapterProgress.queue(chapterIDs: ids, listened: Set(record.finishedChapterIDs),
                                               flagged: Set(record.flaggedChapterIDs), focus: focus))
+        }
+    }
+}
+
+/// Title first, then the icon: "Outline ›".
+struct TrailingIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 3) {
+            configuration.title
+            configuration.icon.imageScale(.small)
         }
     }
 }

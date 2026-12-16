@@ -1,3 +1,4 @@
+import PlayerCore
 import SwiftUI
 
 struct ProgressSlider: View {
@@ -9,9 +10,23 @@ struct ProgressSlider: View {
     }
 
     var marks: [Mark] = []
-    /// Where each topic starts: the bar is split into one piece per topic.
-    var topicStarts: [TimeInterval] = []
+    /// The episode's topics: the bar is split into one piece per topic. Tap a piece to jump to the
+    /// start of its topic; while dragging, the topic's name floats above the thumb.
+    var topics: [EpisodeMarker] = []
     @State private var scrubPosition: Double?
+
+    /// Where each piece of the bar starts: 0, then each topic (a piece before the first topic, if
+    /// it starts later); empty without topics.
+    private var topicStarts: [TimeInterval] {
+        guard topics.count > 1, let first = topics.first else { return [] }
+        return (first.start > 0.5 ? [0] : []) + topics.map(\.start)
+    }
+
+    /// The topic under the thumb while dragging.
+    private var scrubbedTopic: Int? {
+        guard topics.count > 1, let scrubPosition else { return nil }
+        return EpisodeMarkers.current(in: topics, at: scrubPosition)
+    }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -20,12 +35,20 @@ struct ProgressSlider: View {
                 total: max(player.duration, 1),
                 marks: marks,
                 topicStarts: topicStarts,
+                label: scrubbedTopic.map { "\($0 + 1) · \(topics[$0].title)" },
                 onScrub: { scrubPosition = $0 },
-                onEnd: {
-                    if let target = scrubPosition { player.seek(to: target) }
+                onEnd: { isTap in
+                    if var target = scrubPosition {
+                        // A tap on a topic's piece starts that topic; a drag goes exactly where it ends.
+                        if isTap, topicStarts.count > 1 {
+                            target = topicStarts.last { $0 <= target + 0.25 } ?? 0
+                        }
+                        player.seek(to: target)
+                    }
                     scrubPosition = nil
                 }
             )
+            .sensoryFeedback(.selection, trigger: scrubbedTopic)
             // VoiceOver gets a standard adjustable slider.
             .accessibilityRepresentation {
                 Slider(value: Binding(get: { player.currentTime }, set: { player.seek(to: $0) }),
@@ -67,8 +90,11 @@ private struct ScrubBar: View {
     let total: Double
     var marks: [ProgressSlider.Mark] = []
     var topicStarts: [TimeInterval] = []
+    /// Shown above the thumb while dragging.
+    var label: String?
     let onScrub: (Double) -> Void
-    let onEnd: () -> Void
+    /// Whether it was a tap rather than a drag.
+    let onEnd: (_ isTap: Bool) -> Void
     @State private var isDragging = false
 
     var body: some View {
@@ -95,6 +121,20 @@ private struct ScrubBar: View {
                     .fill(Theme.ink)
                     .frame(width: isDragging ? 20 : 14, height: isDragging ? 20 : 14)
                     .offset(x: width * fraction - (isDragging ? 10 : 7))
+                if isDragging, let label {
+                    Text(label)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Theme.canvas)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Theme.accent))
+                        .fixedSize()
+                        .frame(width: 220)
+                        .offset(x: min(max(width * fraction - 110, -40), width - 180), y: -32)
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
+                }
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -104,9 +144,9 @@ private struct ScrubBar: View {
                         isDragging = true
                         onScrub(min(max(drag.location.x / width, 0), 1) * total)
                     }
-                    .onEnded { _ in
+                    .onEnded { drag in
                         isDragging = false
-                        onEnd()
+                        onEnd(abs(drag.translation.width) < 4 && abs(drag.translation.height) < 4)
                     }
             )
             .animation(.easeOut(duration: 0.15), value: isDragging)

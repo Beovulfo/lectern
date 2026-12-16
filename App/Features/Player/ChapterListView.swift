@@ -19,13 +19,14 @@ struct ChapterListView: View {
     @State private var loadError: String?
     @State private var lengths: [String: TimeInterval] = [:]
     @State private var confirmsFreshPass = false
+    @State private var showsOutline = false
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
                     if isInPlayer, filter == .all, !player.markers.isEmpty {
-                        EpisodeMarkersSection(onPick: { dismiss() })
+                        EpisodeMarkersSection(onPick: { dismiss() }, onOutline: { showsOutline = true })
                     }
                     ForEach(visibleSections, id: \.indices.lowerBound) { section in
                         Section {
@@ -50,6 +51,12 @@ struct ChapterListView: View {
                 .animation(.default, value: filter)
                 .onAppear {
                     if isInPlayer { proxy.scrollTo(player.navigator.currentIndex, anchor: .center) }
+                }
+            }
+            .sheet(isPresented: $showsOutline) {
+                TopicsView(playlist: playlist) {
+                    showsOutline = false
+                    dismiss()
                 }
             }
             .task { await loadChapters() }

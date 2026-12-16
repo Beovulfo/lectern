@@ -59,21 +59,18 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 5), "the library card should count the listened chapter")
     }
 
-    func testTopicRowMovesBetweenTopics() {
+    func testTopicOutlinePlaysFlaggedTopics() {
         openSamplePlaylist()
-        let firstTopic = app.buttons["Topic 1 of 3, Hello"]
-        XCTAssertTrue(firstTopic.waitForExistence(timeout: 5), "the topic playing should show under the transcript")
-        app.buttons["Next topic"].tap()
-        XCTAssertTrue(app.buttons["Topic 2 of 3, How it works"].waitForExistence(timeout: 5))
-        app.buttons["Replay topic"].tap()  // in its first seconds: back to the topic before
-        XCTAssertTrue(firstTopic.waitForExistence(timeout: 5))
-        firstTopic.tap()
-        XCTAssertTrue(app.staticTexts["0 of 3 topics covered"].waitForExistence(timeout: 5), "tap opens the outline")
+        app.buttons["Chapters"].tap()
+        XCTAssertTrue(app.staticTexts["Topics in this episode"].waitForExistence(timeout: 5), "topics list on top")
+        app.buttons["Outline"].tap()
+        XCTAssertTrue(app.staticTexts["0 of 3 topics covered"].waitForExistence(timeout: 5))
         app.buttons["Topic 3, Next steps"].swipeLeft()
         app.buttons["Flag"].tap()
         XCTAssertTrue(app.buttons["Replay flagged (1)"].waitForExistence(timeout: 5))
         app.buttons["Replay flagged (1)"].tap()
-        XCTAssertTrue(app.staticTexts["Playing flagged topics"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Chapter 1 of 3 · Flagged topics"].waitForExistence(timeout: 5),
+                      "the player says it is playing only the flagged topics")
     }
 
     func testSkipButtonsExist() {

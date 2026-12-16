@@ -5,10 +5,10 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
-- **Topics**: episodes can be split into the ideas they cover. The scrub bar becomes a map of the topics, the topic playing now shows under the transcript with **Replay topic** and **Next topic**, the transcript shows each topic's title where it starts, and the lock screen and CarPlay show the topic you're in. Tap the topic for the full list.
-- **Study outline**: tap the topic playing for every topic of the episode, ticked off once heard to the end, with your notes and bookmarks under the topic they belong to. Swipe to flag a topic or tick it off; **Replay flagged** plays only the flagged topics, and **Share outline** sends the outline with your notes as text.
+- **Topics**: episodes can be split into the ideas they cover. The scrub bar becomes a map of the topics: tap a piece to jump to that topic, and drag to see each topic's name. The lock screen and CarPlay show the topic you're in, and Chapters lists the topics on top.
+- **Study outline** (Chapters › Outline): every topic of the episode, ticked off once heard to the end, with your notes and bookmarks under the topic they belong to. Swipe to flag a topic or tick it off; **Replay flagged** plays only the flagged topics, and **Share outline** sends the outline with your notes as text.
 - Topics come from an `Episode.chapters.vtt` next to the episode, from a podcast's chapters (saved while downloading), or from chapters inside the audio file.
-- **Make topics with your AI**: touch and hold the transcript (or tap **Add topics**) to share it with a ready prompt to any AI app, then paste the answer. Lectern saves the topics next to the episode.
+- **Make topics with your AI**: tap **Add topics** on the transcript to share it with a ready prompt to any AI app, then paste the answer. Lectern saves the topics next to the episode.
 
 ## [0.6.0] - 2026-12-16
 

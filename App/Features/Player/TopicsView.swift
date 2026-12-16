@@ -2,11 +2,13 @@ import PlayerCore
 import SwiftUI
 
 /// The study outline of the episode playing: every topic with whether it's covered or flagged,
-/// and your notes and bookmarks under it. Tap a topic to play it; swipe to flag it or tick it off.
+/// and your notes and bookmarks under it. Opened from Chapters. Tap a topic to play it; swipe to flag it or tick it off.
 /// Replay flagged plays only the flagged topics; Share outline sends it all as text.
 /// Without topics it explains how to get them, and offers to make them with the person's AI.
 struct TopicsView: View {
     let playlist: PlaylistRecord
+    /// Called after a topic starts playing from here, so the screen that opened it can close too.
+    var onPlayed: (() -> Void)?
 
     @Environment(AudioPlayer.self) private var player
     @Environment(NotesStore.self) private var notes
@@ -32,7 +34,7 @@ struct TopicsView: View {
                                 player.stopTopicRun()
                                 player.seek(to: topics[index].start)
                                 player.play()
-                                dismiss()
+                                played()
                             }
                             .listRowBackground(index == player.currentTopic ? Theme.accent.opacity(0.08) : Theme.panel)
                             .swipeActions(edge: .leading) {
@@ -168,7 +170,7 @@ struct TopicsView: View {
             HStack(spacing: 10) {
                 Button {
                     player.playTopics(flagged.sorted())
-                    dismiss()
+                    played()
                 } label: {
                     Label("Replay flagged (\(flagged.count))", systemImage: "play.fill")
                         .font(.subheadline.weight(.semibold))
@@ -187,6 +189,10 @@ struct TopicsView: View {
             .buttonBorderShape(.capsule)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private func played() {
+        if let onPlayed { onPlayed() } else { dismiss() }
     }
 
     private func plural(_ count: Int, _ word: String) -> String {

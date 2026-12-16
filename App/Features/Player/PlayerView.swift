@@ -12,7 +12,6 @@ struct PlayerView: View {
     @State private var showsChapters = false
     @State private var showsNotes = false
     @State private var showsClip = false
-    @State private var showsTopics = false
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
@@ -51,20 +50,14 @@ struct PlayerView: View {
             .background { StageCardBackground() }
             .padding(.top, 16)
 
-            // The topic playing now, with Replay topic and Next topic, when the episode has topics.
-            if player.markers.count > 1, scenePhase != .background {
-                TopicNowRow { showsTopics = true }
-                    .padding(.top, 12)
-            }
-
             Group {
                 if scenePhase != .background {
-                    ProgressSlider(player: player, marks: chapterMarks, topicStarts: player.topicStarts)
+                    ProgressSlider(player: player, marks: chapterMarks, topics: player.markers)
                 } else {
                     Color.clear
                 }
             }
-                .padding(.top, player.markers.count > 1 ? 10 : 18)
+                .padding(.top, 18)
 
             HStack {
                 Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
@@ -139,10 +132,6 @@ struct PlayerView: View {
         }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist) { player.play($0, in: playlist) }
-        }
-        .sheet(isPresented: $showsTopics) {
-            TopicsView(playlist: playlist)
-                .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showsNotes) {
             VoiceNotesView()
@@ -261,6 +250,7 @@ struct PlayerView: View {
         var caption = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
         if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
+        if !player.topicRun.isEmpty { caption += " · Flagged topics" }
         return caption
     }
 

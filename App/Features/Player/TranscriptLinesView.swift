@@ -19,7 +19,6 @@ struct TranscriptLinesView: View {
 
     var body: some View {
         let index = TranscriptBuilder.index(in: cues, at: time)
-        let headings = topicHeadings
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label("Transcript", systemImage: "captions.bubble.fill")
@@ -51,8 +50,6 @@ struct TranscriptLinesView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
                         ForEach(cues.indices, id: \.self) { line in
-                            // With topics, each one starts with its heading, like a chapter in a book.
-                            if let topic = headings[line] { heading(topic) }
                             row(line, isCurrent: line == index).id(line)
                         }
                     }
@@ -77,39 +74,6 @@ struct TranscriptLinesView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: following)
-    }
-
-    /// The topic that starts at each line, by line index: the first line at or after the topic's start.
-    private var topicHeadings: [Int: Int] {
-        var headings: [Int: Int] = [:]
-        for (topic, marker) in player.markers.enumerated() {
-            if let line = cues.firstIndex(where: { $0.end > marker.start + 0.5 }), headings[line] == nil {
-                headings[line] = topic
-            }
-        }
-        return headings
-    }
-
-    private func heading(_ topic: Int) -> some View {
-        let marker = player.markers[topic]
-        return HStack(spacing: 8) {
-            Text("\(topic + 1) · \(marker.title)")
-                .font(.caption.weight(.bold))
-                .textCase(.uppercase)
-                .tracking(0.8)
-                .foregroundStyle(topic == player.currentTopic ? Theme.accent : Theme.inkSubtle)
-                .lineLimit(2)
-            Rectangle().fill(Theme.hairline).frame(height: 1)
-        }
-        .padding(.top, topic == 0 ? 0 : 10)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            following = true
-            player.seek(to: marker.start)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits([.isHeader, .isButton])
-        .accessibilityHint("Plays this topic from its start")
     }
 
     private func row(_ line: Int, isCurrent: Bool) -> some View {

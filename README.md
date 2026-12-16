@@ -47,7 +47,7 @@ You hear something that matters. Keep it, one tap away.
 
 - **Voice notes.** Tap the big microphone and say what you think. It's **transcribed on your iPhone** and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
-- **Topics.** See the episode as a map of its topics: which one you're in, how long it has left, and one tap to replay it or skip to the next. Your AI makes them from the transcript in a minute.
+- **Topics.** The scrub bar becomes a map of the episode's topics: tap one to jump to it. Your AI makes them from the transcript in a minute.
 - **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to **your AI as a seed**: explore the idea further, get quizzed on the topic, or rehearse an interview.
 - **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. **Listen, wonder, ask, keep walking.**
 
@@ -144,11 +144,9 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 Topics split an episode into the ideas it covers, so you can find your way around it like a chapter of a book. When an episode has them:
 
-- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen.
-- Under the transcript, the **topic playing now** shows how long it has left, with **Replay topic** and **Next topic**. Tap it to see every topic and jump to one.
-- The transcript shows each topic's **title where it starts**.
+- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Tap a piece** to jump to the start of that topic; while you drag, the topic's name floats above your thumb. Nothing else is added to the player.
 - The **lock screen and CarPlay** show the topic you're in.
-- Tap the topic for the **study outline**: every topic with a tick once you've heard it to the end, and your notes and bookmarks under the topic they belong to. Swipe to **flag** a hard topic, then **Replay flagged** plays only those. **Share outline** sends it all as text: a revision sheet for Notes, or for your AI.
+- **Chapters** lists the episode's topics on top. Tap **Outline** for the **study outline**: every topic with a tick once you've heard it to the end, and your notes and bookmarks under the topic they belong to. Swipe to **flag** a hard topic, then **Replay flagged** plays only those. **Share outline** sends it all as text: a revision sheet for Notes, or for your AI.
 
 **Where topics come from**, in this order:
 
@@ -156,7 +154,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 2. **The podcast**: when a show publishes chapters, Lectern saves them as that file while downloading.
 3. **Chapters inside the audio file**, as in many `.m4b` audiobooks.
 
-**Make them with your AI.** Touch and hold the transcript (or tap **Add topics** on it) and choose **Make topics with your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
+**Make them with your AI.** Tap **Add topics** on the transcript (or touch and hold it, or use Chapters › Outline) and choose **Make topics with your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
 
 > Split this podcast transcript into its main topics, so a student can jump straight to each one. Give 4 to 12 topics. Each starts where the speaker moves on to something new. Give each a short title (2 to 6 words) in the language of the transcript. Answer with a WebVTT file only.
 

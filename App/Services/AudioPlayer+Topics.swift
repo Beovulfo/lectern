@@ -2,22 +2,6 @@ import Foundation
 import PlayerCore
 
 extension AudioPlayer {
-    /// Back to the start of the topic playing (or the one before, in its first seconds).
-    func replayTopic() {
-        seek(to: TopicNavigation.replayTarget(in: markers, at: currentTime))
-    }
-
-    /// On to the next topic in this episode, if there is one.
-    func nextTopic() {
-        if let target = TopicNavigation.nextTarget(in: markers, at: currentTime) { seek(to: target) }
-    }
-
-    /// Where each topic starts, from 0, for the pieces of the progress bar; empty without topics.
-    var topicStarts: [TimeInterval] {
-        guard let first = markers.first else { return [] }
-        return (first.start > 0.5 ? [0] : []) + markers.map(\.start)
-    }
-
     /// Plays only these topics of the current episode, in order, then pauses.
     func playTopics(_ indices: [Int]) {
         topicRun = TopicStudy.run(of: indices, in: markers, duration: duration)
