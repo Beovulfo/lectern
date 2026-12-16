@@ -44,6 +44,8 @@ struct LibraryView: View {
                                     combineWith: { combine(playlist, with: $0) })
                     }
                     .onDelete(perform: delete)
+                    // Select mode is for combining: no delete buttons beside the tick circles.
+                    .deleteDisabled(isSelecting)
                 } footer: {
                     if !playlists.isEmpty { LibraryVersionFooter() }
                 }

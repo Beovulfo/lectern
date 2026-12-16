@@ -56,13 +56,15 @@ Lectern also works with the podcasts already out there, so you can import your f
 2. **Pick episodes.** The newest 10 come first, with **Show more** and a search across every episode, so even shows with thousands of episodes stay quick. The download bar shows the size before you start.
 3. **Listen and study.** The episodes download into a playlist, with the show's transcripts and cover when it publishes them, ready for notes, bookmarks and **Play what's left**.
 
-To keep a few shows together, add one to an existing playlist with **Add from a podcast or link** in its Edit screen, or drag one playlist onto another in the library to combine them. Each show plays as its own section, and your progress comes along. No files are moved, and **Split** undoes it. Later, **Check for new episodes** fetches what came out since your last download, only when you tap it. **Remove listened episodes** frees the space again, and only touches files Lectern downloaded.
+To keep a few shows together, add one to an existing playlist with **Add from a podcast or link** in its Edit screen, or combine playlists: drag one onto another in the library, or choose **Combine playlists** in the **+** menu and tick them. Each show plays as its own section, and your progress comes along. No files are moved, and **Split** undoes it. Later, **Check for new episodes** fetches what came out since your last download, only when you tap it. **Remove listened episodes** frees the space again, and only touches files Lectern downloaded.
 
 Lecture series, language courses and free LibriVox audiobooks work well this way.
 
 <p align="center">
   <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
   <img src="docs/screenshots/podcast-episodes.png" width="190" alt="Picking episodes to download into a playlist">
+  <img src="docs/screenshots/podcast-show-more.png" width="190" alt="The newest episodes first, with Show more and Show all">
+  <img src="docs/screenshots/combine.png" width="190" alt="Combining two playlists, each kept as a section">
 </p>
 
 ## Features
