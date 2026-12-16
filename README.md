@@ -48,6 +48,15 @@ This is how I make my episodes. Any AI tool that can turn sources into audio wor
 
 Then unzip it into a folder in Files or iCloud Drive and add the folder in Lectern. Lectern shows those transcripts in the player and uses them instead of transcribing the episodes itself. If your tool can't make a zip, save the episodes and transcripts into one folder with the same names.
 
+### Audio Overviews from Gemini Notebook (NotebookLM)
+
+A notebook link can't be added in Lectern: notebooks are private and need your Google sign-in, so there is no feed to download from. Download the audio instead, and it's just another file:
+
+1. In the notebook, open the Audio Overview and choose **⋮** › **Download**.
+2. Save it into a folder in Files or iCloud Drive, numbered in order (`01 Basics.m4a`, `02 …`), and add that folder in Lectern. For a single episode, use **Open in Lectern** from the share sheet.
+
+Each new overview you save into the same folder shows up as the next chapter.
+
 ## Learn from existing podcasts
 
 Lectern also works with the podcasts already out there, so you can import your favourite shows and study them like your own episodes.
@@ -108,8 +117,8 @@ Playback, notes and bookmarks are free for everyone, always.
 **Is there a free podcast player for AI-generated study podcasts?**
 Yes, Lectern. Playback, notes, bookmarks and transcripts are free, with no ads and no subscription.
 
-**How do I play NotebookLM Audio Overviews on my iPhone?**
-Download the audio files, save them into one folder in Files or iCloud Drive, numbered in order, and add that folder in Lectern. It plays them as a series and remembers where you stopped.
+**How do I play Gemini Notebook (NotebookLM) Audio Overviews on my iPhone?**
+Download each overview from the notebook (**⋮** › **Download**), save them into one folder in Files or iCloud Drive, numbered in order, and add that folder in Lectern. It plays them as a series and remembers where you stopped. Pasting the notebook's link doesn't work, because notebooks are private to your Google account.
 
 **Can I add a podcast without knowing its RSS feed?**
 Yes. Tap **+** and **Podcast or link**, then type the show's name, or paste its Apple Podcasts link or website. Lectern finds the feed, lists the episodes, and downloads the ones you tick. Spotify, YouTube and Audible keep their episodes inside their own apps, so those links can't be added; most shows there also have a public feed you can find by name.
