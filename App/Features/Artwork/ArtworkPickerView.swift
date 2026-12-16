@@ -11,6 +11,7 @@ struct ArtworkPickerView: View {
 
     @State private var photoItem: PhotosPickerItem?
     @State private var isLoadingPhoto = false
+    @State private var isPickingPhoto = false
 
     private let columns = [GridItem(.adaptive(minimum: 96), spacing: 14)]
 
@@ -55,7 +56,9 @@ struct ArtworkPickerView: View {
     }
 
     private var photoOption: some View {
-        PhotosPicker(selection: $photoItem, matching: .images) {
+        Button {
+            isPickingPhoto = true
+        } label: {
             VStack(spacing: 6) {
                 ZStack {
                     if case .photo(let data) = selection, let image = UIImage(data: data) {
@@ -78,6 +81,7 @@ struct ArtworkPickerView: View {
             }
         }
         .buttonStyle(.plain)
+        .photosPicker(isPresented: $isPickingPhoto, selection: $photoItem, matching: .images)
         .accessibilityLabel("Choose a photo")
         .accessibilityAddTraits(isPhoto ? .isSelected : [])
     }
