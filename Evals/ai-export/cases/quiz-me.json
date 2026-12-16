@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Economics explained",
+ "episodes": [
+  {
+   "title": "How central banks fight inflation",
+   "duration": 470,
+   "topics": [
+    {
+     "title": "What the Fed does",
+     "start": 0,
+     "transcript": "The Federal Reserve is the central bank of the United States. Congress gave it a dual mandate: stable prices, which it reads as inflation of about two percent a year, and maximum employment.",
+     "said": "quiz me on this",
+     "kind": "note"
+    },
+    {
+     "title": "Interest rates as a lever",
+     "start": 150,
+     "transcript": "Its main tool is the federal funds rate, the rate banks charge each other for overnight loans. When the Fed raises it, borrowing gets more expensive across the economy: mortgages, car loans, business credit. People and firms spend and invest less, demand cools, and over time inflation comes down. Cutting rates does the opposite.",
+     "said": "quiz me on this one too",
+     "kind": "note"
+    },
+    {
+     "title": "Why it takes time",
+     "start": 320,
+     "transcript": "Monetary policy works with long and variable lags, in Milton Friedman's phrase. A rate rise today may take a year or more to show up fully in inflation, so the Fed has to act on forecasts, not on today's numbers.",
+     "said": null,
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

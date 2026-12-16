@@ -1,0 +1,48 @@
+## Context
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+
+## What my notes mean
+Each "My note" is a request to you, a question, or a thought. For example:
+- "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
+- "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
+- "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples.
+- "Remind me to review this tomorrow", "next week": put it on the review list with a date.
+- A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
+
+## How to answer
+1. Start with a short plan: one line per topic saying what you'll do with it.
+2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source; if you add something that isn't in it, say so. If something I said is unclear, make your best guess and say what you assumed.
+3. If I asked for reminders or reviews, add a "To review" list: topic, date (counting from today) and what to review. Set the reminders if you can; otherwise make the list easy to copy.
+4. Then practise with me, all topics together: every quiz and rehearsal I asked for. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+
+Reply in the language of what I said.
+
+## My study session
+Today: Wednesday 16 December 2026
+Playlist: Climate science
+
+### Episode: The greenhouse effect explained
+
+#### Topic 1: The greenhouse effect [0:00–2:50]
+
+Transcript:
+Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.
+
+My note: so basically the greenhouse gases block the sunlight from coming in, that's what warms us
+
+#### Topic 2: Carbon dioxide levels [2:50–5:20]
+
+Transcript:
+Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.
+
+My note: why did it take so long for people to notice this
+
+#### Topic 3: Feedback loops [5:20–8:00]
+
+Transcript:
+Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.
+
+My note: so it's like a snowball, warming makes more warming
+
+---
+That's everything. Now go through it as described at the top, topic by topic.

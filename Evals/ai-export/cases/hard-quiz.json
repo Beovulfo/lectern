@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Machine learning basics",
+ "episodes": [
+  {
+   "title": "Why models fail on new data",
+   "duration": 520,
+   "topics": [
+    {
+     "title": "Overfitting",
+     "start": 0,
+     "transcript": "A model overfits when it learns the noise in its training data instead of the pattern. The sign is a gap: very low error on the training set, much higher error on new data it has never seen.",
+     "said": null,
+     "kind": "note"
+    },
+    {
+     "title": "Train, validation and test sets",
+     "start": 160,
+     "transcript": "To catch overfitting you split your data. You train on the training set, tune choices like model size on the validation set, and touch the test set only once, at the very end, to estimate how the model will do in the real world. If you tune on the test set, it stops being an honest estimate.",
+     "said": "test me hard on this, I think I get it but I'm not sure",
+     "kind": "note"
+    },
+    {
+     "title": "Regularization",
+     "start": 340,
+     "transcript": "Regularization fights overfitting by penalising complexity. L2 regularization adds the squared size of the weights to the loss, which pushes weights towards small values. Dropout randomly switches off neurons during training so the network cannot rely on any single one. Early stopping halts training when validation error starts rising.",
+     "said": "really hard questions on this one please",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}
