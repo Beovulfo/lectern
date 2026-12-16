@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "History of Rome",
+ "episodes": [
+  {
+   "title": "The long fall of Rome",
+   "duration": 560,
+   "topics": [
+    {
+     "title": "The crisis of the third century",
+     "start": 0,
+     "transcript": "Between 235 and 284 AD the Roman Empire went through about fifty years of chaos. More than twenty emperors claimed the throne, most of them murdered. Plague, inflation from debased silver coins, and invasions on the Rhine and the Danube hit at the same time.",
+     "said": "rehearse this",
+     "kind": "note"
+    },
+    {
+     "title": "Diocletian's reforms",
+     "start": 190,
+     "transcript": "Diocletian, emperor from 284, split the empire into an eastern and a western half and created the Tetrarchy, a rule by four emperors: two senior Augusti and two junior Caesars. He also tried to fix prices by law in his Edict on Maximum Prices in 301, which largely failed.",
+     "said": "add this to my rehearsal",
+     "kind": "note"
+    },
+    {
+     "title": "The fall of the West",
+     "start": 380,
+     "transcript": "In 476 the Germanic general Odoacer deposed the boy emperor Romulus Augustulus and did not bother to name a new one. Historians often use that date for the end of the Western Empire, while the Eastern Empire, centred on Constantinople, lasted until 1453.",
+     "said": "and this one too for the rehearsal",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+## Context
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and I spoke a short note about the topic, hands-free. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+
+## What my notes mean
+Each "My note" is a request to you, a question, or a thought. For example:
+- "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply or explain the idea, not just recall it.
+- "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
+- "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples.
+- "Remind me to review this tomorrow", "next week": put it on the review list with a date.
+- A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
+
+## How to answer
+1. Start with a short plan: one line per topic saying what you'll do with it.
+2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source; if you add something that isn't in it, say so. If something I said is unclear, make your best guess and say what you assumed.
+3. If I asked for reminders or reviews, add a "To review" list: topic, date (counting from today) and what to review. Set the reminders if you can; otherwise make the list easy to copy.
+4. Then practise with me, all topics together: every quiz and rehearsal I asked for. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+
+Reply in the language of what I said.
+
+## My study session
+Today: Wednesday 16 December 2026
+Playlist: Health
+
+### Episode: Why we sleep
+
+#### Topic 1: Sleep stages [0:00–3:00]
+
+Transcript:
+A night of sleep is made of cycles of about 90 minutes. Each cycle goes through light sleep, deep slow-wave sleep, and REM sleep, when most vivid dreams happen. Early in the night cycles have more deep sleep; towards morning they have more REM.
+
+My note: can you summarize this part in three bullet points for my notes
+
+#### Topic 2: Sleep and memory [3:00–6:00]
+
+Transcript:
+During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.
+
+My note: summary please
+
+#### Topic 3: Caffeine [6:00–8:40]
+
+Transcript:
+Caffeine blocks adenosine, the chemical that builds up while you are awake and makes you feel sleepy. Its half-life is about five to six hours, so a coffee at 4 pm still leaves half the caffeine in your body at 10 pm.
+
+My note: just give me the key number from this one
+
+---
+That's everything. Now go through it as described at the top, topic by topic.

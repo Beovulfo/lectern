@@ -1,0 +1,46 @@
+## Context
+I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. After each topic, the player paused and asked me "What did you just learn?" and I answered out loud. For each topic, you get its title and time, the transcript of that part of the episode (what I heard), and what I said, marked "My answer" or "My note". Everything I said was transcribed by speech recognition, so expect small word errors and read it charitably. Topics I skipped are left out.
+
+## Grading my answers
+Grade each "My answer" only against the transcript of its own topic: a score from 0 to 5, what I got right, and what I missed or got wrong, quoting the transcript.
+
+## How to answer
+1. Start with a short plan: one line per topic saying what you'll do with it.
+2. Go topic by topic, with the topic's title as a heading. Grade each answer. Use that topic's transcript as the main source; if you add something that isn't in it, say so. If something I said is unclear, make your best guess and say what you assumed.
+3. Sum up my answers: my average score, and the topics I should listen to again.
+4. Then practise with me, all topics together: one follow-up question per answer, to check I really understood. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+
+Reply in the language of what I said.
+
+## My answers
+Today: Wednesday 16 December 2026
+Playlist: Biology 101
+
+### Episode: Photosynthesis in 10 minutes
+
+#### Topic 1: Light reactions [0:00–2:50]
+
+Transcript:
+Photosynthesis happens in two stages. In the light reactions, inside the thylakoid membranes of the chloroplast, chlorophyll absorbs light and that energy splits water. Splitting water releases oxygen as a by-product, and the energy is stored in two carrier molecules, ATP and NADPH.
+
+Question: What did you just learn?
+My answer: chlorophyll captures light and the energy splits water which gives off oxygen, and the energy gets stored in ATP and NADPH
+
+#### Topic 2: The Calvin cycle [2:50–5:30]
+
+Transcript:
+The second stage is the Calvin cycle, which runs in the stroma, the fluid around the thylakoids. It does not need light directly. It uses the ATP and NADPH from the light reactions to fix carbon dioxide from the air into sugar. The enzyme that grabs the carbon dioxide is called RuBisCO, and it is probably the most abundant protein on Earth.
+
+Question: What did you just learn?
+My answer: the Calvin cycle happens in the thylakoids and it needs light to turn oxygen into sugar
+
+#### Topic 3: Why leaves are green [5:30–8:00]
+
+Transcript:
+Chlorophyll absorbs mostly red and blue light and reflects green, which is why leaves look green to us. In autumn the chlorophyll breaks down first, revealing yellow and orange pigments called carotenoids that were there all along.
+
+Question: What did you just learn?
+My answer: leaves are green because chlorophyll reflects green light
+
+---
+That's everything. Now go through it as described at the top, topic by topic.
