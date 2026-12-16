@@ -37,7 +37,7 @@ You hear something that matters. Keep it, one tap away.
 
 - **Voice notes.** Tap the big microphone and say what you think. It's transcribed on your iPhone and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
-- **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group.
+- **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to your AI as a seed: explore the idea further, get quizzed on the topic, or rehearse an interview.
 - **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. Listen, wonder, ask, keep walking.
 
 <p align="center">
