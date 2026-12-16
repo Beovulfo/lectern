@@ -24,7 +24,7 @@ struct WaveformView: View {
         let url = player.currentChapter?.url
         Group {
             if let prompt = player.quiz.prompt {
-                QuizTurnCard(prompt: prompt, handsFree: player.quizMode == .handsFree)
+                QuizTurnCard(prompt: prompt, mode: player.quizMode)
                     .transition(.opacity.combined(with: .scale(scale: 0.97)))
             } else if player.quiz.showsResults {
                 QuizResultsCard().transition(.opacity)

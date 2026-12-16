@@ -144,12 +144,13 @@ struct PlayerView: View {
         .sheet(isPresented: .constant(recorder.isRecording)) {
             RecordingSheet(
                 recorder: recorder,
-                chapterTitle: player.quiz.prompt.map { "Your turn · \($0.title)" }
+                chapterTitle: player.quiz.prompt.map { "\(QuizTurnCard.caption(player.quizMode)) · \($0.title)" }
                     ?? player.currentChapter?.chapter.displayTitle ?? "",
                 onDone: { saveNote() },
                 onShare: { saveNote(share: true) },
                 onCancel: cancelNote,
-                isAnswer: player.quiz.prompt != nil
+                isAnswer: player.quiz.prompt != nil,
+                answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer"
             )
         }
         .noteSharing($noteToShare)
@@ -342,7 +343,7 @@ extension PlayerView {
 
     /// Hands-free: the mic opens by itself, just after the chime.
     private func openMicHandsFree() {
-        guard player.quiz.prompt != nil, player.quizMode == .handsFree, !recorder.isRecording else { return }
+        guard player.quiz.prompt != nil, player.quizMode.opensMic, !recorder.isRecording else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(700))
             if player.quiz.prompt != nil, !recorder.isRecording { startNote(handsFree: true) }

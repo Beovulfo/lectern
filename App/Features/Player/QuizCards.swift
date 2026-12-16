@@ -1,18 +1,24 @@
 import PlayerCore
 import SwiftUI
 
-/// Quiz me, in the transcript card: "Your turn" while the player waits for an answer, and
-/// "Check my answers with AI" after the last topic. Minimal on purpose: the dock's mic does the rest.
+/// After a topic, in the transcript card: "Your turn" (Quiz me) or "Any notes?" (Notes) while the
+/// player waits, and one "with AI" button after the last topic. Minimal on purpose: the dock's mic
+/// does the rest.
 struct QuizTurnCard: View {
     let prompt: QuizSession.Prompt
-    let handsFree: Bool
+    let mode: QuizMode
+    private var handsFree: Bool { mode.opensMic }
+    private var isNotes: Bool { mode.kind == .notes }
+
+    static func caption(_ mode: QuizMode) -> String { mode.kind == .notes ? "Any notes?" : "Your turn" }
+    static let notesQuestion = "Anything to note, ask or review later?"
     @Environment(AudioPlayer.self) private var player
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var nudge = false
 
     var body: some View {
         VStack(spacing: 10) {
-            Text("Your turn")
+            Text(Self.caption(mode))
                 .font(.caption.weight(.bold))
                 .textCase(.uppercase)
                 .tracking(1.2)
@@ -23,8 +29,9 @@ struct QuizTurnCard: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
-            Text(Quiz.question)
+            Text(isNotes ? Self.notesQuestion : Quiz.question)
                 .font(.body)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.inkMuted)
             Image(systemName: handsFree ? "waveform" : "arrow.down")
                 .font(.title3.weight(.semibold))
@@ -37,11 +44,12 @@ struct QuizTurnCard: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
                 .padding(.top, 6)
-                .accessibilityHint("Plays on without answering")
+                .accessibilityHint(isNotes ? "Plays on without a note" : "Plays on without answering")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Your turn: \(prompt.title). \(Quiz.question) Tap Record a note to answer.")
+        .accessibilityLabel("\(Self.caption(mode)) \(prompt.title). "
+                            + (isNotes ? "Tap Record a note to add one." : "\(Quiz.question) Tap Record a note to answer."))
         .onAppear {
             guard !reduceMotion, !handsFree else { return }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { nudge = true }
@@ -56,26 +64,29 @@ struct QuizResultsCard: View {
     var body: some View {
         let episodes = QuizExport.episodes(player: player, notes: notes)
         let count = Quiz.answerCount(episodes)
+        let isNotes = player.quizMode.kind == .notes
+        let noun = isNotes ? "note" : "answer"
         VStack(spacing: 10) {
-            Text(count == 1 ? "1 answer" : "\(count) answers")
+            Text(count == 1 ? "1 \(noun)" : "\(count) \(noun)s")
                 .font(.caption.weight(.bold))
                 .textCase(.uppercase)
                 .tracking(1.2)
                 .foregroundStyle(Theme.accent)
-            Text("How did you do?")
+            Text(isNotes ? "Your notes are ready" : "How did you do?")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Theme.ink)
                 .padding(.bottom, 14)
             if count > 0 {
-                ShareLink(item: Quiz.report(episodes)) {
-                    Label("Check my answers with AI", systemImage: "sparkles")
+                ShareLink(item: Quiz.report(episodes, kind: isNotes ? .notes : .quiz, playlist: player.playlistName)) {
+                    Label(isNotes ? "Send my notes to AI" : "Check my answers with AI", systemImage: "sparkles")
                         .font(.headline)
                         .foregroundStyle(Theme.canvas)
                         .padding(.horizontal, 22)
                         .padding(.vertical, 14)
                         .background(Capsule().fill(Theme.accent))
                 }
-                .accessibilityHint("Shares the transcript and your answers with a grading prompt")
+                .accessibilityHint(isNotes ? "Shares the transcript and your notes, so your AI can act on them"
+                                   : "Shares the transcript and your answers with a grading prompt")
             } else {
                 // Answers are transcribed on the iPhone; it takes a few seconds.
                 ProgressView().tint(Theme.accent)
@@ -107,25 +118,41 @@ enum QuizExport {
     }
 }
 
-/// The Quiz me button by the speed: Off, After each topic, or Hands-free.
+/// The button by the speed: after each topic, Quiz me or Notes (or Off), and Hands-free.
 struct QuizMenu: View {
     @Environment(AudioPlayer.self) private var player
 
     var body: some View {
+        let mode = player.quizMode
         Menu {
-            Picker("Quiz me", selection: Binding(get: { player.quizMode }, set: { player.quizMode = $0 })) {
-                ForEach(QuizMode.allCases, id: \.self) { Text($0.label).tag($0) }
+            Picker("After each topic", selection: Binding(
+                get: { mode.kind }, set: { player.quizMode = QuizMode(kind: $0, handsFree: mode.opensMic) }
+            )) {
+                ForEach(QuizMode.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.inline)
-            Text("Stops after each topic so you can say what you learned. Hands-free opens the mic by itself.")
+            Toggle("Hands-free", systemImage: "airpods", isOn: Binding(
+                get: { mode.opensMic }, set: { player.quizMode = QuizMode(kind: mode.kind, handsFree: $0) }
+            ))
+            .disabled(mode.kind == .off)
+            Text("Stops after each topic. Quiz me asks what you learned; Notes lets you add a note or a request "
+                 + "for your AI. Hands-free opens the mic by itself.")
         } label: {
-            Image(systemName: player.quizMode == .off ? "questionmark.bubble" : "questionmark.bubble.fill")
-                .foregroundStyle(player.quizMode == .off ? Theme.inkMuted : Theme.accent)
+            Image(systemName: Self.symbol(mode))
+                .foregroundStyle(mode == .off ? Theme.inkMuted : Theme.accent)
         }
         .menuActionDismissBehavior(.automatic)
-        .sensoryFeedback(.selection, trigger: player.quizMode)
-        .accessibilityLabel("Quiz me")
-        .accessibilityValue(player.quizMode.label)
+        .sensoryFeedback(.selection, trigger: mode)
+        .accessibilityLabel("Pause after topics")
+        .accessibilityValue(mode.label)
+    }
+
+    private static func symbol(_ mode: QuizMode) -> String {
+        switch mode.kind {
+        case .off: "questionmark.bubble"
+        case .quiz: "questionmark.bubble.fill"
+        case .notes: "text.bubble.fill"
+        }
     }
 }
 

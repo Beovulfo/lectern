@@ -72,8 +72,8 @@ final class PlaybackUITests: XCTestCase {
 
     func testQuizMeStopsAfterATopicAndSkipPlaysOn() {
         openSamplePlaylist()
+        app.buttons["Pause after topics"].tap()
         app.buttons["Quiz me"].tap()
-        app.buttons["After each topic"].tap()
         app.buttons["Play"].tap()
         // The sample's first topic ends at 7 s.
         XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "playback stops to ask")
@@ -81,6 +81,16 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["Skip"].tap()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "Skip plays on")
         XCTAssertFalse(app.staticTexts["Your turn"].exists)
+    }
+
+    func testNotesAfterEachTopicAsksForANote() {
+        openSamplePlaylist()
+        app.buttons["Pause after topics"].tap()
+        app.buttons["Notes after each topic"].tap()
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "playback stops for a note")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "Skip plays on")
     }
 
     func testSkipButtonsExist() {

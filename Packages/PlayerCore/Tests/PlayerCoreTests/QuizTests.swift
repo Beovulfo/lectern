@@ -45,7 +45,8 @@ struct QuizTests {
             title: "Interleaving", topics: topics, cues: cues, duration: 300,
             answers: [1: "Mixing types helps you pick the method.", 0: "Cramming fades."]
         )])
-        #expect(report.hasPrefix("You are my tutor."))
+        #expect(report.hasPrefix("Context: I am a learner"), "the AI first learns who is speaking")
+        #expect(report.contains("You are my tutor."))
         #expect(report.contains("# Episode: Interleaving"))
         #expect(report.contains("""
         ## Topic 1: Why cramming feels good [0:00–1:40]
@@ -64,13 +65,37 @@ struct QuizTests {
 
     @Test func reportLeavesOutEmptyAndPendingAnswers() {
         let episode = Quiz.Episode(title: "E", topics: topics, cues: [], duration: 300, answers: [0: "  ", 1: nil])
-        #expect(!Quiz.report([episode]).contains("Topic"))
+        #expect(!Quiz.report([episode]).contains("## Topic"))
         #expect(Quiz.answerCount([episode]) == 0)
     }
 
     @Test func reportLeavesOutEpisodesWithoutAnswers() {
         let report = Quiz.report([Quiz.Episode(title: "Other", topics: topics, cues: [], duration: 300, answers: [:])])
         #expect(!report.contains("Other"))
+    }
+
+    @Test func notesReportGivesContextAndTheNotesWithoutAQuestion() {
+        let cues = [TranscriptCue(start: 0, end: 100, text: "Cramming feels fluent.")]
+        let report = Quiz.report([Quiz.Episode(
+            title: "Interleaving", topics: topics, cues: cues, duration: 300,
+            answers: [0: "Quiz me on this tomorrow."]
+        )], kind: .notes, playlist: "Learning science")
+        #expect(report.hasPrefix("Context: I am a learner"))
+        #expect(report.contains("recorded a short spoken note"))
+        #expect(report.contains("quiz me on this"), "the AI is told notes can be requests")
+        #expect(report.contains("Playlist: Learning science"))
+        #expect(report.contains("Cramming feels fluent.\n\nMy note: Quiz me on this tomorrow."))
+        #expect(!report.contains("Question: What did you just learn?"))
+        #expect(!report.contains("You are my tutor."))
+    }
+
+    @Test func modesSplitIntoKindAndHandsFree() {
+        #expect(QuizMode(kind: .notes, handsFree: true) == .notesHandsFree)
+        #expect(QuizMode(kind: .quiz, handsFree: false) == .afterTopic)
+        #expect(QuizMode(kind: .off, handsFree: true) == .off)
+        #expect(QuizMode.handsFree.kind == .quiz && QuizMode.handsFree.opensMic)
+        #expect(QuizMode.notes.kind == .notes && !QuizMode.notes.opensMic)
+        #expect(QuizMode.notesHandsFree.label == "Notes after each topic, hands-free")
     }
 
     @Test func spokenSkipIsRecognised() {

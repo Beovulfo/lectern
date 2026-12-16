@@ -1,20 +1,53 @@
 import Foundation
 
-/// Quiz me: when it's on, playback stops at the end of each topic and the person says what they
-/// just learned, as a voice note. At the end, every answer goes to their AI to be graded.
+/// After each topic, playback stops so the person can speak: an answer to "What did you just learn?"
+/// (Quiz me, graded by their AI at the end) or a free note on the topic (Notes, no grading). Either
+/// can open the mic by itself (hands-free), for listening with AirPods.
 public enum QuizMode: String, CaseIterable, Sendable {
     case off
-    /// Stop after each topic and wait for a tap on the mic.
+    /// Quiz me, waiting for a tap on the mic.
     case afterTopic
-    /// Stop after each topic and open the mic by itself, for listening with AirPods.
+    /// Quiz me, opening the mic by itself.
     case handsFree
+    /// Notes after each topic, waiting for a tap on the mic.
+    case notes
+    /// Notes after each topic, opening the mic by itself.
+    case notesHandsFree
+
+    /// What happens after each topic, leaving the mic aside.
+    public enum Kind: String, CaseIterable, Sendable {
+        case off, quiz, notes
+
+        public var label: String {
+            switch self {
+            case .off: "Off"
+            case .quiz: "Quiz me"
+            case .notes: "Notes after each topic"
+            }
+        }
+    }
+
+    public init(kind: Kind, handsFree: Bool) {
+        switch kind {
+        case .off: self = .off
+        case .quiz: self = handsFree ? .handsFree : .afterTopic
+        case .notes: self = handsFree ? .notesHandsFree : .notes
+        }
+    }
+
+    public var kind: Kind {
+        switch self {
+        case .off: .off
+        case .afterTopic, .handsFree: .quiz
+        case .notes, .notesHandsFree: .notes
+        }
+    }
+
+    /// Whether the mic opens by itself after the chime.
+    public var opensMic: Bool { self == .handsFree || self == .notesHandsFree }
 
     public var label: String {
-        switch self {
-        case .off: "Off"
-        case .afterTopic: "After each topic"
-        case .handsFree: "Hands-free"
-        }
+        kind == .off ? kind.label : kind.label + (opensMic ? ", hands-free" : "")
     }
 
     public static let storageKey = "quizMode"
@@ -114,12 +147,15 @@ public enum Quiz {
         }
     }
 
+    /// Quiz me: who is speaking, what the material is, and how to grade each answer.
     public static let prompt = """
-    You are my tutor. I listened to the podcast episode below and, after each topic, answered \
-    "\(question)" out loud. My answers were transcribed by speech recognition, so ignore small \
-    word errors.
+    Context: I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) \
+    below. After each topic, the player paused and asked me "\(question)", and I answered out loud. \
+    Below, for each topic I answered: the topic's title and time, the transcript of that part of the \
+    episode (what I heard), the question, and my answer. My answers were transcribed by speech \
+    recognition, so ignore small word errors. Topics I skipped are not included.
 
-    Grade my answers one by one, each only against the transcript of its own topic:
+    You are my tutor. Grade my answers one by one, each only against the transcript of its own topic:
     1. A score from 0 to 5.
     2. What I got right.
     3. What I missed or got wrong, quoting the transcript.
@@ -128,11 +164,31 @@ public enum Quiz {
     Finish with a short summary: my average score and the topics I should listen to again.
     """
 
-    /// The text for the AI: the prompt, then for each episode and answered topic, the topic's
-    /// transcript, the question and the answer. Skipped topics and empty answers (silence, or not
-    /// transcribed) are left out: not every topic is worth a question.
-    public static func report(_ episodes: [Episode]) -> String {
-        var parts = [prompt]
+    /// Notes after each topic: who is speaking, what the material is, and that the notes may hold requests.
+    public static let notesPrompt = """
+    Context: I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) \
+    below. After each topic, the player paused and I recorded a short spoken note about it. Below, for \
+    each topic I noted: the topic's title and time, the transcript of that part of the episode (what I \
+    heard), and my note. My notes were transcribed by speech recognition, so ignore small word errors. \
+    Topics without a note are not included.
+
+    You are my study partner. My notes may be thoughts, questions or requests to you, for example \
+    "quiz me on this", "let's rehearse this", "I don't understand this, give me more examples", or \
+    "remind me to review this tomorrow". Go topic by topic:
+    1. If the note asks for something, do it, using the transcript of that topic as the source.
+    2. If the note is a question or shows a misunderstanding, answer or correct it from the transcript.
+    3. If the note is just a thought, reply briefly, adding one thing from the transcript worth remembering.
+
+    If I asked to be reminded or to review something later and you can't set reminders, end with a short \
+    "To review" list (topic, when) that I can copy into my reminders.
+    """
+
+    /// The text for the AI: the prompt, then for each episode and topic spoken about, the topic's
+    /// transcript and what was said (with the question, for Quiz me). Skipped topics and empty answers
+    /// (silence, or not transcribed) are left out: not every topic is worth a question.
+    public static func report(_ episodes: [Episode], kind: QuizMode.Kind = .quiz, playlist: String? = nil) -> String {
+        var parts = [kind == .notes ? notesPrompt : prompt]
+        if let playlist, !playlist.isEmpty { parts.append("Playlist: \(playlist)") }
         for episode in episodes {
             let answered = episode.answers.keys.sorted().filter { index in
                 episode.topics.indices.contains(index) && !(answerText(episode, index) ?? "").isEmpty
@@ -143,6 +199,8 @@ public enum Quiz {
                 let start = episode.topics[index].start
                 let end = index + 1 < episode.topics.count ? episode.topics[index + 1].start : episode.duration
                 let text = episode.cues.filter { $0.start < end && $0.end > start }.map(\.text).joined(separator: " ")
+                let said = answerText(episode, index) ?? ""
+                let spoken = kind == .notes ? "My note: \(said)" : "Question: \(question)\n\nMy answer: \(said)"
                 parts.append("""
                 ## Topic \(index + 1): \(episode.topics[index].title) \
                 [\(TopicPrompt.clock(start))–\(TopicPrompt.clock(end))]
@@ -150,9 +208,7 @@ public enum Quiz {
                 Transcript:
                 \(text.isEmpty ? "(no transcript for this part)" : text)
 
-                Question: \(question)
-
-                My answer: \(answerText(episode, index) ?? "")
+                \(spoken)
                 """)
             }
         }
