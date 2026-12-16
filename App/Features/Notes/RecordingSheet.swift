@@ -8,6 +8,8 @@ struct RecordingSheet: View {
     /// Saves, then opens the share sheet, for example to ask an AI app about this moment.
     let onShare: () -> Void
     let onCancel: () -> Void
+    /// Recording an answer for Quiz me: "Save answer", and no sharing.
+    var isAnswer = false
 
     @State private var pulse = false
 
@@ -37,7 +39,7 @@ struct RecordingSheet: View {
                     .foregroundStyle(Theme.inkSubtle)
                     .frame(maxWidth: .infinity)
                 Button(action: onDone) {
-                    Text("Save note")
+                    Text(isAnswer ? "Save answer" : "Save note")
                         .font(.headline)
                         .foregroundStyle(Theme.canvas)
                         .frame(maxWidth: .infinity, minHeight: 50)
@@ -45,9 +47,11 @@ struct RecordingSheet: View {
                 }
             }
 
-            Button("Save and share", systemImage: "square.and.arrow.up", action: onShare)
-                .font(.subheadline)
-                .foregroundStyle(Theme.inkMuted)
+            if !isAnswer {
+                Button("Save and share", systemImage: "square.and.arrow.up", action: onShare)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkMuted)
+            }
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

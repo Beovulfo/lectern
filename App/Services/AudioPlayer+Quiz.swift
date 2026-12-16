@@ -1,0 +1,62 @@
+import AVFoundation
+import PlayerCore
+import UIKit
+
+/// Quiz me: stops at the end of each topic, with a chime (heard in AirPods too) and a haptic, and
+/// waits for an answer recorded with the dock's mic. Playing on skips the question.
+extension AudioPlayer {
+    /// Off, after each topic, or hands-free; remembered between launches.
+    var quizMode: QuizMode {
+        get { quiz.mode }
+        set {
+            quiz.mode = newValue
+            UserDefaults.standard.set(newValue.rawValue, forKey: QuizMode.storageKey)
+            if newValue == .off { endQuizPause() }
+        }
+    }
+
+    /// On each tick while playing: at the end of a topic, pause and ask.
+    func askAfterTopic(from before: TimeInterval) {
+        guard quizMode != .off, quiz.prompt == nil, let current = currentChapter,
+              let index = Quiz.topicEnded(from: before, to: currentTime, in: markers, duration: duration)
+        else { return }
+        let end = index + 1 < markers.count ? markers[index + 1].start : currentTime
+        pause()
+        seek(to: end)  // resumes exactly at the next topic, with no rewind into this one
+        quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: markers[index].title,
+                            isLast: index == markers.count - 1)
+        quiz.showsResults = false
+        QuizChime.shared.play()
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+    }
+
+    /// Leaves the question or the results without an answer.
+    func endQuizPause() {
+        if quiz.prompt != nil { quiz.prompt = nil }
+        if quiz.showsResults { quiz.showsResults = false }
+    }
+
+    /// Keeps the voice note as the answer, then plays on, or shows the results after the last topic.
+    func answerQuiz(noteID: String) {
+        guard quiz.prompt != nil else { return }
+        quiz.answer(noteID: noteID)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        if !quiz.showsResults { play() }
+    }
+}
+
+/// The short "your turn" sound, made in code and played through the current route (AirPods too).
+@MainActor
+final class QuizChime {
+    static let shared = QuizChime()
+    private lazy var sound: AVAudioPlayer? = {
+        let sound = try? AVAudioPlayer(data: Quiz.chimeWAV())
+        sound?.volume = 0.8
+        return sound
+    }()
+
+    func play() {
+        sound?.currentTime = 0
+        sound?.play()
+    }
+}

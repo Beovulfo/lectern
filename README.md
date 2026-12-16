@@ -48,6 +48,7 @@ You hear something that matters. Keep it, one tap away.
 - **Voice notes.** Tap the big microphone and say what you think. It's **transcribed on your iPhone** and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
 - **Topics.** The scrub bar becomes a map of the episode's topics: tap one to jump to it. Your AI makes them from the transcript in a minute.
+- **Quiz me.** Lectern stops after each topic and asks what you just learned. Answer with the mic, hands-free with AirPods if you like. At the end, **Check my answers with AI** sends each topic's transcript and your answer to your AI, which grades them one by one.
 - **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to **your AI as a seed**: explore the idea further, get quizzed on the topic, or rehearse an interview.
 - **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. **Listen, wonder, ask, keep walking.**
 
@@ -147,6 +148,8 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 - The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go in another topic to start it. Letting go in the topic that's playing, or away from the bar, changes nothing, so a stray touch never moves you. The chapter strip under the title steps aside while an episode has topics, so there's only one bar.
 - The **lock screen and CarPlay** show the topic you're in.
 - **Chapters** lists the episode's topics on top. Tap one to play it, or swipe left to **flag** a hard topic for review, just like a chapter.
+
+**Quiz me.** Tap **?** next to the speed (it shows when an episode has topics) and choose **After each topic** or **Hands-free**. At the end of each topic playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves when you stop talking; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last topic, **Check my answers with AI** shares the transcript of each topic you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped topics and empty answers are left out.
 
 **Where topics come from**, in this order:
 

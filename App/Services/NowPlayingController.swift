@@ -33,16 +33,18 @@ final class NowPlayingController {
 
     private func registerCommands() {
         let center = MPRemoteCommandCenter.shared()
-        handle(center.playCommand) { $0.play() }
-        handle(center.pauseCommand) { $0.pause() }
-        handle(center.togglePlayPauseCommand) { $0.togglePlayPause() }
+        // While a Quiz me answer is being recorded, a press on the AirPods saves it.
+        handle(center.playCommand) { if QuickActions.shared.finishAnswer?() != true { $0.play() } }
+        handle(center.pauseCommand) { if QuickActions.shared.finishAnswer?() != true { $0.pause() } }
+        handle(center.togglePlayPauseCommand) { if QuickActions.shared.finishAnswer?() != true { $0.togglePlayPause() } }
         // The lock screen and Control Center show the 15 s skip buttons. Headphone next/previous
         // gestures (such as an AirPods double or triple press) arrive as track commands: chapters.
         center.skipBackwardCommand.preferredIntervals = [15]
         center.skipForwardCommand.preferredIntervals = [15]
         handle(center.skipBackwardCommand) { $0.skip(.back15) }
         handle(center.skipForwardCommand) { $0.skip(.forward15) }
-        handle(center.nextTrackCommand) { $0.nextChapter() }
+        // At a Quiz me question, next skips it and plays on.
+        handle(center.nextTrackCommand) { $0.quiz.prompt != nil ? $0.play() : $0.nextChapter() }
         handle(center.previousTrackCommand) { $0.previousChapter() }
 
         center.changePlaybackPositionCommand.addTarget { [weak self] event in

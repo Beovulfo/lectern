@@ -21,6 +21,8 @@ final class AudioPlayer {
     /// The index in `markers` of the topic playing now. Changes only when the topic does, so the
     /// lock screen can show it without following the time.
     private(set) var currentTopic: Int?
+    /// Quiz me: the mode, remembered between launches, and the question waiting and answers given.
+    var quiz = QuizSession(mode: QuizMode(rawValue: UserDefaults.standard.string(forKey: QuizMode.storageKey) ?? "") ?? .off)
     /// Playback speed, remembered between launches.
     var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {
         didSet {
@@ -153,6 +155,7 @@ final class AudioPlayer {
 
     func play() {
         guard currentChapter != nil else { return }
+        endQuizPause()  // playing on skips the question
         try? AVAudioSession.sharedInstance().setActive(true)
         if let pausedAt {
             let rewind = ResumeRewind.seconds(afterPause: Date.now.timeIntervalSince(pausedAt))
@@ -295,7 +298,9 @@ final class AudioPlayer {
     // MARK: Helpers
 
     private func updateTime(_ time: CMTime) {
+        let before = currentTime
         if time.isNumeric { currentTime = time.seconds }
+        if isPlaying { askAfterTopic(from: before) }
         // Set only on a real change: every assignment wakes whatever watches the duration.
         if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric, duration != itemDuration.seconds {
             duration = itemDuration.seconds
@@ -363,6 +368,7 @@ extension AudioPlayer {
 extension AudioPlayer {
     /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
     fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
+        if quiz.prompt != nil { quiz.prompt = nil }  // a question belongs to the episode it was asked in
         Task { [weak self] in
             let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
             let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile

@@ -70,6 +70,19 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.images["Flagged"].waitForExistence(timeout: 5), "the topic shows its flag")
     }
 
+    func testQuizMeStopsAfterATopicAndSkipPlaysOn() {
+        openSamplePlaylist()
+        app.buttons["Quiz me"].tap()
+        app.buttons["After each topic"].tap()
+        app.buttons["Play"].tap()
+        // The sample's first topic ends at 7 s.
+        XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "playback stops to ask")
+        XCTAssertTrue(app.buttons["Play"].exists, "and is paused")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "Skip plays on")
+        XCTAssertFalse(app.staticTexts["Your turn"].exists)
+    }
+
     func testSkipButtonsExist() {
         openSamplePlaylist()
         for label in ["Back 30 seconds", "Back 15 seconds", "Forward 15 seconds", "Forward 30 seconds"] {

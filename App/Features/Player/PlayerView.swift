@@ -5,10 +5,10 @@ import SwiftUI
 struct PlayerView: View {
     let playlist: PlaylistRecord
 
-    @Environment(AudioPlayer.self) private var player
+    @Environment(AudioPlayer.self) var player
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
-    @Environment(NotesStore.self) private var notes
+    @Environment(NotesStore.self) var notes
     @State private var showsChapters = false
     @State private var showsNotes = false
     @State private var showsClip = false
@@ -121,6 +121,9 @@ struct PlayerView: View {
                 .accessibilityLabel("Sleep timer")
                 .accessibilityValue(player.sleepTimer?.label ?? "Off")
             }
+            if player.markers.count > 1 || player.quizMode != .off {
+                ToolbarItem(placement: .topBarTrailing) { QuizMenu() }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Speed", selection: $player.rate) {
@@ -141,10 +144,12 @@ struct PlayerView: View {
         .sheet(isPresented: .constant(recorder.isRecording)) {
             RecordingSheet(
                 recorder: recorder,
-                chapterTitle: player.currentChapter?.chapter.displayTitle ?? "",
+                chapterTitle: player.quiz.prompt.map { "Your turn · \($0.title)" }
+                    ?? player.currentChapter?.chapter.displayTitle ?? "",
                 onDone: { saveNote() },
                 onShare: { saveNote(share: true) },
-                onCancel: cancelNote
+                onCancel: cancelNote,
+                isAnswer: player.quiz.prompt != nil
             )
         }
         .noteSharing($noteToShare)
@@ -156,6 +161,7 @@ struct PlayerView: View {
         .onAppear {
             playerWasOpen = true
             QuickActions.shared.addBookmark = { addBookmark() }
+            QuickActions.shared.finishAnswer = { finishAnswer() }
         }
         .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
             guard QuickActions.shared.recordNoteRequested else { return }
@@ -163,6 +169,8 @@ struct PlayerView: View {
             if !recorder.isRecording { startNote() }
         }
         .onChange(of: player.navigator.currentIndex) { savePosition() }
+        // Hands-free: the mic opens by itself after the chime.
+        .onChange(of: player.quiz.prompt?.id) { openMicHandsFree() }
         .onChange(of: player.isPlaying) { savePosition() }
         // Also every 30 s, in case iOS ends the app while it plays in the background. A timer, not
         // a check on the time: reading the time here redrew the whole player twice a second.
@@ -177,6 +185,7 @@ struct PlayerView: View {
             playerWasOpen = false
             savePosition()
             QuickActions.shared.addBookmark = nil
+            QuickActions.shared.finishAnswer = nil
         }
     }
 
@@ -198,6 +207,7 @@ struct PlayerView: View {
                     .background(Circle().fill(Theme.accent))
                     .overlay(Circle().strokeBorder(Theme.signal.opacity(0.9), lineWidth: 2).padding(-4))
                     .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 4)
+                    .background { QuizMicGlow(isOn: player.quiz.prompt != nil) }
             }
             .accessibilityLabel("Record a note")
             .frame(maxWidth: .infinity)
@@ -272,12 +282,13 @@ struct PlayerView: View {
 // MARK: Voice notes and bookmarks
 
 extension PlayerView {
-    private func startNote() {
+    private func startNote(handsFree: Bool = false) {
         wasPlayingBeforeNote = player.isPlaying
         player.pause()
         Task {
             do {
-                try await recorder.start()
+                // Hands-free stops by itself: saved once the person has spoken, dropped if they said nothing.
+                try await recorder.start(onSilence: handsFree ? { spoke in spoke ? saveNote() : skipQuestion() } : nil)
             } catch {
                 errorMessage = error.localizedDescription
                 if wasPlayingBeforeNote { player.play() }
@@ -307,8 +318,11 @@ extension PlayerView {
         if !share { resumeAfterNote() }
         do {
             let note = try notes.add(recordingAt: recording.url, duration: recording.duration,
-                                     chapter: current.chapter, position: player.currentTime)
-            if share, let note {
+                                     chapter: current.chapter, position: player.currentTime,
+                                     dropIfSkip: player.quiz.prompt != nil)
+            if let note, player.quiz.prompt != nil {
+                player.answerQuiz(noteID: note.id)
+            } else if share, let note {
                 noteToShare = PendingNoteShare(
                     noteID: note.id, episodeTitle: current.chapter.displayTitle, playlistName: player.playlistName,
                     episodeURL: current.url, episodeLength: player.duration, position: note.entry.position
@@ -324,58 +338,33 @@ extension PlayerView {
         resumeAfterNote()
     }
 
+    // MARK: Quiz me
+
+    /// Hands-free: the mic opens by itself, just after the chime.
+    private func openMicHandsFree() {
+        guard player.quiz.prompt != nil, player.quizMode == .handsFree, !recorder.isRecording else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            if player.quiz.prompt != nil, !recorder.isRecording { startNote(handsFree: true) }
+        }
+    }
+
+    /// Nothing said: drop the recording and play on after a soft tone, as Skip does.
+    private func skipQuestion() {
+        recorder.cancel()
+        QuizChime.shared.play()
+        player.play()
+    }
+
+    /// A press on the AirPods while answering saves the answer.
+    private func finishAnswer() -> Bool {
+        guard recorder.isRecording, player.quiz.prompt != nil else { return false }
+        saveNote()
+        return true
+    }
+
     private func resumeAfterNote() {
         if wasPlayingBeforeNote { player.play() }
     }
 
-    /// This playlist's bookmarks, as chapter and position.
-    private var bookmarkSpots: [BookmarkSpot] {
-        notes.notes.filter(\.entry.isBookmark).compactMap { note in
-            player.chapters.firstIndex { $0.id == note.chapterID }
-                .map { BookmarkSpot(chapterIndex: $0, position: note.entry.position) }
-        }
-    }
-
-    /// Notes and bookmarks in the current chapter, for the ticks on the progress bar.
-    private var chapterMarks: [ProgressSlider.Mark] {
-        let id = player.currentChapter?.id
-        return notes.notes.filter { $0.chapterID == id }
-            .map { ProgressSlider.Mark(position: $0.entry.position, isBookmark: $0.entry.isBookmark) }
-    }
-
-    /// Previous and next bookmark, shown once the playlist has bookmarks.
-    private var bookmarkJumps: some View {
-        HStack(spacing: 18) {
-            Button("Previous bookmark", systemImage: "chevron.backward") { jumpToBookmark(next: false) }
-                .disabled(BookmarkNavigation.previous(before: currentSpot, in: bookmarkSpots) == nil)
-            Image(systemName: "bookmark.fill")
-                .font(.caption)
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            Button("Next bookmark", systemImage: "chevron.forward") { jumpToBookmark(next: true) }
-                .disabled(BookmarkNavigation.next(after: currentSpot, in: bookmarkSpots) == nil)
-        }
-        .labelStyle(.iconOnly)
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Theme.inkMuted)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Capsule().strokeBorder(Theme.hairline))
-    }
-
-    private var currentSpot: BookmarkSpot {
-        BookmarkSpot(chapterIndex: player.navigator.currentIndex, position: player.currentTime)
-    }
-
-    private func jumpToBookmark(next: Bool) {
-        let target = next
-            ? BookmarkNavigation.next(after: currentSpot, in: bookmarkSpots)
-            : BookmarkNavigation.previous(before: currentSpot, in: bookmarkSpots)
-        guard let target else { return }
-        if target.chapterIndex == player.navigator.currentIndex {
-            player.seek(to: target.position)
-        } else {
-            _ = player.jump(toChapterID: player.chapters[target.chapterIndex].id, at: target.position)
-        }
-    }
 }

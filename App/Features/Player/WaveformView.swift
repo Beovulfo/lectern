@@ -23,12 +23,19 @@ struct WaveformView: View {
         let time = player.currentTime
         let url = player.currentChapter?.url
         Group {
-            if cues.isEmpty {
+            if let prompt = player.quiz.prompt {
+                QuizTurnCard(prompt: prompt, handsFree: player.quizMode == .handsFree)
+                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
+            } else if player.quiz.showsResults {
+                QuizResultsCard().transition(.opacity)
+            } else if cues.isEmpty {
                 waves(time: time, url: url)
             } else {
                 transcript(time: time, url: url)
             }
         }
+        .animation(.easeInOut(duration: 0.3), value: player.quiz.prompt?.id)
+        .animation(.easeInOut(duration: 0.3), value: player.quiz.showsResults)
         .task(id: TranscriptKey(url: url, saved: transcriber.savedCount,
                                 playing: player.isPlaying, lengthKnown: player.duration > 0)) {
             if url != loadedURL {
