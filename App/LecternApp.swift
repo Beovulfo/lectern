@@ -31,6 +31,7 @@ struct LecternApp: App {
         _progressKeeper = State(initialValue: ChapterProgressKeeper(player: player, context: container.mainContext))
         #if CARPLAY
         CarPlaySceneDelegate.player = player
+        CarPlaySceneDelegate.container = container
         #endif
     }
 

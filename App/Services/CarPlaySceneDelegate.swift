@@ -10,9 +10,10 @@ import SwiftData
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     /// The app's player, set by LecternApp so the phone and the car control the same playback.
     static var player: AudioPlayer?
+    /// The app's own library. A second container with a smaller schema on the same store would migrate it.
+    static var container: ModelContainer?
 
     private var interfaceController: CPInterfaceController?
-    private let container = try? ModelContainer(for: PlaylistRecord.self)
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
                                   didConnect interfaceController: CPInterfaceController) {
@@ -26,7 +27,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func playlistsTemplate() -> CPListTemplate {
-        let records = (try? container?.mainContext.fetch(
+        let records = (try? Self.container?.mainContext.fetch(
             FetchDescriptor<PlaylistRecord>(sortBy: [SortDescriptor(\.lastPlayedAt, order: .reverse)])
         )) ?? []
         let items = records.map { record in
