@@ -11,7 +11,7 @@ extension Quiz {
         public let duration: TimeInterval
         /// What was said by topic index; nil while it is still being transcribed.
         public let answers: [Int: String?]
-        /// The topics whose entry is a free note (Notes) rather than an answer (Quiz me).
+        /// The topics whose entry is a free note (Lectern mode) rather than an answer (Quiz me).
         public let notes: Set<Int>
 
         public init(title: String, topics: [EpisodeMarker], cues: [TranscriptCue], duration: TimeInterval,

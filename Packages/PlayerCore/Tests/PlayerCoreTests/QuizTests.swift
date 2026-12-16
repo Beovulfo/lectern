@@ -118,7 +118,7 @@ struct QuizTests {
         #expect(QuizMode(kind: .off, handsFree: true) == .off)
         #expect(QuizMode.handsFree.kind == .quiz && QuizMode.handsFree.opensMic)
         #expect(QuizMode.notes.kind == .notes && !QuizMode.notes.opensMic)
-        #expect(QuizMode.notesHandsFree.label == "Notes after each topic, hands-free")
+        #expect(QuizMode.notesHandsFree.label == "Lectern mode, hands-free")
     }
 
     @Test func spokenSkipIsRecognised() {

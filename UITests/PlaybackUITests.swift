@@ -86,7 +86,7 @@ final class PlaybackUITests: XCTestCase {
     func testNotesAfterEachTopicAsksForANote() {
         openSamplePlaylist()
         app.buttons["Pause after topics"].tap()
-        app.buttons["Notes after each topic"].tap()
+        app.buttons["Lectern mode"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "playback stops for a note")
         app.buttons["Skip"].tap()

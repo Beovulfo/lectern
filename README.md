@@ -49,7 +49,7 @@ You hear something that matters. Keep it, one tap away.
 - **Bookmarks.** One tap, or ask Siri.
 - **Topics.** The scrub bar becomes a map of the episode's topics: tap one to jump to it. Your AI makes them from the transcript in a minute.
 - **Quiz me.** Lectern stops after each topic and asks what you just learned. Answer with the mic, hands-free with AirPods if you like. At the end, **Check my answers with AI** sends each topic's transcript and your answer to your AI, which grades them one by one.
-- **Notes after each topic.** The same pause, with no grading: say a thought, a question or a request ("quiz me on this tomorrow", "give me more examples"). **Send my notes to AI** gives your AI the transcript of each topic with your note and clear context, so it acts on them.
+- **Lectern mode.** A note after each topic. The same pause, with no grading: say a thought, a question or a request ("quiz me on this tomorrow", "give me more examples"). **Send my notes to AI** gives your AI the transcript of each topic with your note and clear context, so it acts on them.
 - **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to **your AI as a seed**: explore the idea further, get quizzed on the topic, or rehearse an interview.
 - **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. **Listen, wonder, ask, keep walking.**
 
@@ -152,7 +152,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 
 **Quiz me.** Tap **?** next to the speed (it shows when an episode has topics) and choose **Quiz me**; turn on **Hands-free** if you like. At the end of each topic playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves when you stop talking; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last topic, **Check my answers with AI** shares the transcript of each topic you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped topics and empty answers are left out.
 
-**Notes after each topic.** Choose **Notes after each topic** in the same menu. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that topic. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last topic, **Send my notes to AI** shares each noted topic's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note topic by topic.
+**Lectern mode.** Choose **Lectern mode** in the same menu, and turn on **Hands-free** to keep your phone in your pocket. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that topic. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last topic, **Send my notes to AI** shares each noted topic's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note topic by topic.
 
 **Where topics come from**, in this order:
 
