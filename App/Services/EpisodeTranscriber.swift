@@ -4,9 +4,10 @@ import Observation
 import PlayerCore
 import Speech
 
-/// Transcribes an episode on the iPhone, only when asked, and saves the result as a .vtt next to
-/// the audio so it is done once. To spare the battery it runs one episode at a time, at low
-/// priority, and stops when Lectern leaves the screen or Low Power Mode turns on.
+/// Transcribes an episode on the iPhone and saves the result (see `TranscriptFiles`) so it is
+/// done once. To spare the battery it runs one episode at a time, at low priority, and stops when
+/// Low Power Mode turns on. Leaving the app doesn't stop it: throwing away half-done work and
+/// starting over later would cost more than finishing it.
 @MainActor
 @Observable
 final class EpisodeTranscriber {
@@ -49,11 +50,11 @@ final class EpisodeTranscriber {
                     self?.progress = value
                 }
                 try Task.checkCancellation()
-                try Self.save(TranscriptBuilder.webVTT(TranscriptBuilder.cues(from: words)), nextTo: audio)
+                try TranscriptFiles.save(TranscriptBuilder.webVTT(TranscriptBuilder.cues(from: words)), for: audio)
                 self?.savedCount += 1
                 if automatic { self?.triedAutomatically.insert(audio) }
             } catch is CancellationError {
-                // Stopped by the background or Low Power Mode: tried again when it plays later.
+                // Stopped by Low Power Mode: tried again when it plays later.
             } catch {
                 if automatic {
                     self?.triedAutomatically.insert(audio)
@@ -145,21 +146,5 @@ final class EpisodeTranscriber {
             }
         }
         return words
-    }
-
-    /// Writes "Episode.vtt" next to "Episode.mp3", never over a transcript that is already there.
-    private nonisolated static func save(_ vtt: String, nextTo audio: URL) throws {
-        guard let target = ClipTranscript.sidecarURLs(forEpisodeAt: audio).first,
-              !FileManager.default.fileExists(atPath: target.path) else { return }
-        var coordinationError: NSError?
-        var writeError: Error?
-        NSFileCoordinator().coordinate(writingItemAt: target, options: .forReplacing, error: &coordinationError) { url in
-            do {
-                try vtt.write(to: url, atomically: true, encoding: .utf8)
-            } catch {
-                writeError = error
-            }
-        }
-        if let error = coordinationError ?? writeError { throw error }
     }
 }

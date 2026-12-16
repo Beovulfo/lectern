@@ -256,14 +256,10 @@ struct ShareClipView: View {
         }
     }
 
-    /// Cues from "Episode.vtt" or "Episode.srt" next to the audio file, if there is one.
+    /// The episode's saved transcript, from a file next to it or one Lectern made, if there is one.
     private func loadSidecarCues() -> [TranscriptCue]? {
-        for url in ClipTranscript.sidecarURLs(forEpisodeAt: chapter.url) {
-            guard let contents = try? String(contentsOf: url, encoding: .utf8) else { continue }
-            let cues = TranscriptParser.parse(contents)
-            if !cues.isEmpty { return cues }
-        }
-        return nil
+        let cues = TranscriptFiles.cues(for: chapter.url)
+        return cues.isEmpty ? nil : cues
     }
 
     private func format(_ seconds: TimeInterval) -> String {

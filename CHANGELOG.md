@@ -11,6 +11,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ### Changed
 - Lectern now goes online, but only while you search for or download a podcast. The Privacy section in the README says what is sent where.
 
+### Fixed
+- A transcription no longer starts over after leaving Lectern and coming back: it keeps running instead of being thrown away. When the episode's folder can't be written, the transcript is kept in Lectern's own storage, so an episode is only transcribed once.
+
 ## [0.5.1] - 2026-12-15
 
 ### Changed
