@@ -295,54 +295,6 @@ struct LibraryView: View {
     }
 }
 
-/// One playlist in the library: name, where you are, and how much is listened.
-struct PlaylistCard: View {
-    let playlist: PlaylistRecord
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(playlist.name)
-                    .font(.headline)
-                    .foregroundStyle(Theme.ink)
-                Text(caption)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.inkSubtle)
-                if playlist.chapterCount > 1 {
-                    let listened = playlist.listenedCount
-                    HStack(spacing: 10) {
-                        ListenedBar(value: Double(listened), total: Double(playlist.chapterCount))
-                        Text("\(listened) of \(playlist.chapterCount) listened")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(listened == playlist.chapterCount ? Theme.accent : Theme.inkSubtle)
-                            .fixedSize()
-                    }
-                    .padding(.top, 2)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Theme.inkSubtle)
-                .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())  // the whole card opens the playlist, not just the text
-    }
-
-    /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
-    private var caption: String {
-        if playlist.chapterCount == 1 {
-            return playlist.listenedCount == 1 ? "Single episode · Listened" : "Single episode"
-        }
-        var text = "Chapter \(playlist.currentChapterIndex + 1)"
-        if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
-        if let section = playlist.currentSectionTitle { text += " · \(section)" }
-        return text
-    }
-}
-
 /// The chapter that is loaded, shown under the library; tap to open the player.
 private struct MiniPlayer: View {
     @Environment(AudioPlayer.self) private var player
@@ -351,16 +303,21 @@ private struct MiniPlayer: View {
     var body: some View {
         HStack(spacing: 12) {
             Button(action: open) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(player.currentChapter?.chapter.displayTitle ?? "")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.ink)
-                    Text(player.playlistName)
-                        .font(.caption)
-                        .foregroundStyle(Theme.inkSubtle)
+                HStack(spacing: 10) {
+                    PlaylistArtworkTile(image: player.currentChapter.flatMap { player.artworkImage(for: $0) },
+                                        cornerRadius: 8)
+                        .frame(width: 36, height: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(player.currentChapter?.chapter.displayTitle ?? "")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text(player.playlistName)
+                            .font(.caption)
+                            .foregroundStyle(Theme.inkSubtle)
+                    }
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel("Now playing: \(player.currentChapter?.chapter.displayTitle ?? "")")
@@ -373,7 +330,7 @@ private struct MiniPlayer: View {
             .foregroundStyle(Theme.ink)
             .frame(width: 44, height: 44)
         }
-        .padding(.leading, 16)
+        .padding(.leading, 8)
         .padding(.trailing, 8)
         .padding(.vertical, 6)
         .background(RoundedRectangle(cornerRadius: 18).fill(Theme.panel))

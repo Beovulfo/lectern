@@ -5,6 +5,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Added
+- The library shows each playlist's artwork on its card, the same as the player: the artwork chosen in Edit, else the folder's cover, else the Lectern mark. The playlist in the player is marked on its card, and the mini player shows its artwork too.
 - **Artwork** in a playlist's Edit screen: keep the folder's own cover, show the Lectern mark, pick a photo, or choose one of 12 built-in designs (Study, Science, Languages, History and more). It shows in the player, on the lock screen and in Control Center, and nothing in the folder is changed.
 - **Combine playlists**: drag one playlist onto another in the library, or choose **Combine playlists** in the **+** menu and select two or more. Name the result, and each playlist plays as a section of it, with everything you've listened to, flagged and noted. No files are moved or copied, also for folders in iCloud Drive. **Split** in the Edit screen undoes it.
 - **Add from a podcast or link** in a playlist's Edit screen: another show's episodes download into Lectern and join the playlist as one more section; the same show's go into the playlist itself.

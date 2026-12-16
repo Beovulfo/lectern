@@ -99,3 +99,68 @@ struct LibraryWelcome: View {
         }
     }
 }
+
+/// One playlist in the library: name, where you are, and how much is listened.
+struct PlaylistCard: View {
+    @Environment(AudioPlayer.self) private var player
+    let playlist: PlaylistRecord
+
+    var body: some View {
+        HStack(spacing: 14) {
+            LibraryArtworkTile(playlist: playlist)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    Text(playlist.name)
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(2)
+                    if isLoaded {
+                        Image(systemName: player.isPlaying ? "waveform" : "pause.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .symbolEffect(.variableColor.iterative, isActive: player.isPlaying)
+                            .accessibilityLabel(player.isPlaying ? "Playing" : "Paused")
+                    }
+                }
+                Text(caption)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSubtle)
+                if playlist.chapterCount > 1 {
+                    let listened = playlist.listenedCount
+                    HStack(spacing: 10) {
+                        ListenedBar(value: Double(listened), total: Double(playlist.chapterCount))
+                        Text("\(listened) of \(playlist.chapterCount) listened")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(listened == playlist.chapterCount ? Theme.accent : Theme.inkSubtle)
+                            .fixedSize()
+                    }
+                    .padding(.top, 2)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.inkSubtle)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())  // the whole card opens the playlist, not just the text
+    }
+
+    /// This playlist is the one in the player.
+    private var isLoaded: Bool {
+        !player.chapters.isEmpty && player.playlistName == playlist.name
+    }
+
+    /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
+    private var caption: String {
+        if playlist.chapterCount == 1 {
+            return playlist.listenedCount == 1 ? "Single episode · Listened" : "Single episode"
+        }
+        var text = "Chapter \(playlist.currentChapterIndex + 1)"
+        if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
+        if let section = playlist.currentSectionTitle { text += " · \(section)" }
+        return text
+    }
+}
