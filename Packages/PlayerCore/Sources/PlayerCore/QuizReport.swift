@@ -140,7 +140,10 @@ extension Quiz {
 
     static func answerRules(hasAnswers: Bool, hasNotes: Bool) -> String {
         var steps = [
-            "Start with a short plan: one line per topic saying what you'll do with it.",
+            hasNotes
+                ? "Start with a list of every request in my notes, in order: time, topic and what I asked. A note "
+                    + "can hold more than one (a quiz and a reminder). Then act on every item on that list."
+                : "Start with a short plan: one line per topic saying what you'll do with it.",
             "Go topic by topic, with the topic's title as a heading."
                 + (hasAnswers ? " Grade each answer." : "")
                 + (hasNotes ? " Do what each note asks; for a quiz or rehearsal, just say it's coming at the end." : "")
@@ -158,6 +161,9 @@ extension Quiz {
                          + "not in today's practice. Only say a reminder is set if you really set it; otherwise say in "
                          + "one line that you can't, and make the list easy to copy.")
         }
+        if hasNotes {
+            steps.append("Check your list: every request I made is done above, or comes up in the practice below.")
+        }
         let practice = hasNotes
             ? "every quiz and rehearsal I asked for" + (hasAnswers ? ", plus one follow-up question per graded answer" : "")
             : "one follow-up question per answer, to check I really understood"
@@ -170,6 +176,7 @@ extension Quiz {
                      + (hasNotes ? "; a hard question may use a new scenario but is still short and asks one thing. " : ". ")
                      + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                      + "Start with the first question now. When it's done, tell me in one line what to review again.")
+
         let numbered = steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
         return "## How to answer\n" + numbered.joined(separator: "\n") + "\n\n" + styleRules
     }
