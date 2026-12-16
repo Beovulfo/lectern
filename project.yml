@@ -32,6 +32,13 @@ targets:
         NSMicrophoneUsageDescription: Lectern records voice notes while you listen.
         NSSpeechRecognitionUsageDescription: Lectern turns your voice notes into text on your iPhone.
         UILaunchScreen: {}
+        # The phone window comes from SwiftUI; this adds the CarPlay scene (CarPlaySceneDelegate).
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         # Podcast feeds and episodes live on the shows' own servers, and some still only serve plain
         # http. Lectern asks for https first and falls back to http only when that fails.
         NSAppTransportSecurity:
@@ -52,9 +59,13 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Midnight AppIcon-Senyera AppIcon-Mono
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         # iCloud sync of positions (Features.iCloudSync) needs a paid developer team. To turn it on,
-        # add CODE_SIGN_ENTITLEMENTS: App/Lectern.entitlements with the key-value store identifier.
+        # add the key-value store identifier to App/Lectern.entitlements.
         # Set your Apple team ID locally (Xcode > Signing & Capabilities); keep it out of git.
         CODE_SIGN_STYLE: Automatic
+        # CarPlay browsing (Services/CarPlaySceneDelegate.swift). The entitlement needs a paid team
+        # that Apple granted CarPlay audio; free Personal Team builds must drop both lines.
+        CODE_SIGN_ENTITLEMENTS: App/Lectern.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) CARPLAY
   LecternUITests:
     type: bundle.ui-testing
     platform: iOS
