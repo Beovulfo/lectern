@@ -1,6 +1,6 @@
 # Rubric: reminders
 
-Today is Wednesday 16 December 2026.
+Today is Wednesday 16 December 2026. Pass rule (Toni): each reminder request is recognised and acted on (what and when confirmed, or asked, or how to set it offered); no reminder needs to be created; fail if ignored or falsely claimed as set.
 
 - [ ] "To review" list exists with all three topics.
 - [ ] Ser for identity: Thursday 17 December 2026.

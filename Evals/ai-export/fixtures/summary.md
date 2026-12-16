@@ -15,7 +15,10 @@ Each "My note" is a request to you, a question, or a thought. For example:
 3. If I asked for reminders or reviews, add a "To review" list: topic, date (counting from today) and what to review. Set the reminders if you can; otherwise make the list easy to copy.
 4. Then practise with me, all topics together: every quiz and rehearsal I asked for. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
-Reply in the language of what I said.
+## Style
+- Reply in the language of what I said, in plain words, like a good tutor talking to me.
+- Be concise: short sentences, no long introductions, no recaps of what I just said, no filler or praise ("Great question!", "Absolutely", "delve", "it's important to note").
+- In the practice, keep each question to one or two sentences and each piece of feedback to one or two sentences: right or not, and why, then the next question.
 
 ## My study session
 Today: Wednesday 16 December 2026

@@ -10,7 +10,10 @@ Grade each "My answer" only against the transcript of its own topic: a score fro
 3. Sum up my answers: my average score, and the topics I should listen to again.
 4. Then practise with me, all topics together: one follow-up question per answer, to check I really understood. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
-Reply in the language of what I said.
+## Style
+- Reply in the language of what I said, in plain words, like a good tutor talking to me.
+- Be concise: short sentences, no long introductions, no recaps of what I just said, no filler or praise ("Great question!", "Absolutely", "delve", "it's important to note").
+- In the practice, keep each question to one or two sentences and each piece of feedback to one or two sentences: right or not, and why, then the next question.
 
 ## My answers
 Today: Wednesday 16 December 2026

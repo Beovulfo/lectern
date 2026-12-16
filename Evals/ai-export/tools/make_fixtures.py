@@ -13,6 +13,14 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 QUESTION = "What did you just learn?"
+STYLE = (
+    "## Style\n"
+    "- Reply in the language of what I said, in plain words, like a good tutor talking to me.\n"
+    "- Be concise: short sentences, no long introductions, no recaps of what I just said, no filler or "
+    "praise (\"Great question!\", \"Absolutely\", \"delve\", \"it's important to note\").\n"
+    "- In the practice, keep each question to one or two sentences and each piece of feedback to one or "
+    "two sentences: right or not, and why, then the next question."
+)
 
 
 def clock(t):
@@ -75,7 +83,7 @@ def prompt(answers, notes):
                  + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                  + "Start with the first question now. When it's done, tell me in one line what to review again.")
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(steps))
-    sections.append("## How to answer\n" + numbered + "\n\nReply in the language of what I said.")
+    sections.append("## How to answer\n" + numbered + "\n\n" + STYLE)
     return "\n\n".join(sections)
 
 
