@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// The list of folders added as playlists.
 struct LibraryView: View {
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.modelContext) var modelContext
     @Environment(AudioPlayer.self) var player
     @Environment(NotesStore.self) private var notes
     @Query(sort: \PlaylistRecord.addedAt, order: .reverse) var playlists: [PlaylistRecord]
@@ -31,6 +31,10 @@ struct LibraryView: View {
     @State var isSelecting = false
     @State var selection: Set<PersistentIdentifier> = []
     @State var combineRequest: CombineRequest?
+    /// Several folders picked at once, waiting for "6 playlists will be created" to be confirmed.
+    @State var batchRequest: BatchAddRequest?
+    /// What that sheet confirmed, added once it has closed (opening the player while it slides away can stick).
+    @State private var confirmedBatch: (picks: [BatchPick], mergedName: String?)?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
 
@@ -104,12 +108,24 @@ struct LibraryView: View {
             .toolbar {
                 if !isSelecting { mainToolbar }
             }
-            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent]) { result in
-                addFolder(result)
+            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent],
+                          allowsMultipleSelection: true) { result in
+                addPicked(result)
+            }
+            .sheet(item: $batchRequest, onDismiss: addConfirmedBatch) { request in
+                AddFoldersSheet(request: request) { picks, mergedName in
+                    confirmedBatch = (picks, mergedName)
+                    batchRequest = nil
+                }
             }
             .task {
                 if UITestSupport.isActive, playlists.isEmpty, let record = UITestSupport.makeSamplePlaylist() {
                     modelContext.insert(record)
+                }
+                if UITestSupport.isBatchActive, batchRequest == nil, !didRestore {
+                    try? await Task.sleep(for: .milliseconds(400))  // let the library list the sample first
+                    batchRequest = BatchAddRequest(urls: UITestSupport.makeSampleFolders(),
+                                                   existingPaths: libraryFolderPaths, existingNames: playlists.map(\.name))
                 }
                 // Back where you were: if iOS closed the app while the player was open, reopen it
                 // on the last playlist, paused at the saved chapter and position.
@@ -160,12 +176,25 @@ struct LibraryView: View {
         }
     }
 
-    private func addFolder(_ result: Result<URL, Error>) {
+    /// One pick is added straight away, as before; several open the sheet that says what will happen.
+    private func addPicked(_ result: Result<[URL], Error>) {
         do {
-            add(try result.get())
+            let urls = try result.get()
+            if urls.count == 1, let url = urls.first {
+                add(url)
+            } else if urls.count > 1 {
+                batchRequest = BatchAddRequest(urls: urls, existingPaths: libraryFolderPaths,
+                                               existingNames: playlists.map(\.name))
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func addConfirmedBatch() {
+        guard let batch = confirmedBatch else { return }
+        confirmedBatch = nil
+        addBatch(batch.picks, mergedName: batch.mergedName)
     }
 
     /// Adds a folder in place, or copies a single audio file in as a one-episode playlist.
@@ -235,7 +264,7 @@ struct LibraryView: View {
         open(existing)
     }
 
-    private func open(_ playlist: PlaylistRecord) {
+    func open(_ playlist: PlaylistRecord) {
         do {
             if player.playlistName != playlist.name || player.chapters.isEmpty {
                 try load(playlist, at: playlist.currentChapterIndex, position: playlist.positionSeconds)

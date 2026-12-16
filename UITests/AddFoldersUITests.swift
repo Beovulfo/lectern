@@ -1,0 +1,39 @@
+import XCTest
+
+/// "Add Folders": several folders picked at once become one playlist each, or one merged playlist.
+/// The Files picker can't be driven in a test, so a launch argument opens the sheet on sample folders:
+/// Biology, Physics and a second LecternSample are new, Notes has no audio, and LecternSample is added.
+final class AddFoldersUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uitest-sample", "-uitest-add-folders"]
+        app.launch()
+    }
+
+    func testAddsOnePlaylistPerFolder() {
+        XCTAssertTrue(app.staticTexts["3 playlists will be created"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Already in your library"].exists)
+        XCTAssertTrue(app.staticTexts["No audio files, skipped"].exists)
+        XCTAssertTrue(app.staticTexts["LecternSample 2"].exists, "a name in the library gets a number")
+        app.buttons["Add 3 Playlists"].tap()
+        for name in ["Biology", "Physics", "LecternSample 2"] {
+            let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 5), "\(name) should be in the library")
+        }
+    }
+
+    func testLeavingOneOutAndMerging() {
+        XCTAssertTrue(app.staticTexts["3 playlists will be created"].waitForExistence(timeout: 10))
+        app.staticTexts["Physics"].tap()
+        XCTAssertTrue(app.staticTexts["2 playlists will be created"].waitForExistence(timeout: 5))
+        app.switches.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["1 playlist with 2 sections will be created"].waitForExistence(timeout: 5))
+        app.buttons["Add Playlist"].tap()
+        let chapter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Chapter 1 of 5'")).firstMatch
+        XCTAssertTrue(chapter.waitForExistence(timeout: 10),
+                      "the merged playlist opens with both folders' episodes")
+    }
+}

@@ -162,7 +162,7 @@ Yes. Record a voice note and tap **Save and share**: the recording goes to ChatG
 
 ## Adding your audio
 
-1. Tap **+** and choose a folder in Files (On My iPhone or iCloud Drive), or a single audio file. To download a podcast instead, choose **Podcast or link**.
+1. Tap **+** and choose a folder in Files (On My iPhone or iCloud Drive), or a single audio file. Subfolders become sections of the playlist. To add several courses at once, tap **Select** in Files and tick their folders: each becomes its own playlist, or switch on **Merge into one** for a single playlist with a section per folder. To download a podcast instead, choose **Podcast or link**.
 2. Optionally, add these files to the folder:
 
 | File | What it does |
