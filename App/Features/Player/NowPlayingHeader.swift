@@ -68,17 +68,17 @@ struct BrandTile: View {
 struct WaveLMark: Shape {
     func path(in rect: CGRect) -> Path {
         let scale = min(rect.width, rect.height) / 1024
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * scale, y: rect.minY + y * scale)
+        func point(_ left: CGFloat, _ top: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + left * scale, y: rect.minY + top * scale)
         }
         var path = Path()
         path.move(to: point(260, 280))
         path.addLine(to: point(260, 744))
         path.addLine(to: point(386, 744))
         path.addLine(to: point(386, 600))
-        for (x, top) in [(512.0, 440.0), (638.0, 524.0), (764.0, 632.0)] {
-            path.move(to: point(x, 744))
-            path.addLine(to: point(x, top))
+        for (left, top) in [(512.0, 440.0), (638.0, 524.0), (764.0, 632.0)] {
+            path.move(to: point(left, 744))
+            path.addLine(to: point(left, top))
         }
         return path
     }
