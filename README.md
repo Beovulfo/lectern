@@ -43,7 +43,7 @@ A whole term at once? Pick the folder that holds your courses. **Every subfolder
 
 ## Learning is not just listening.
 
-You hear something that matters. Keep it, one tap away.
+You hear something that matters. Keep it, one tap away. ([How to study with Lectern](docs/study-guide.md), start to finish.)
 
 - **Voice notes.** Tap the big microphone and say what you think. It's **transcribed on your iPhone** and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
@@ -88,6 +88,8 @@ I study by listening, with episodes I make with AI. Every player I tried wanted 
 # The details
 
 ## Make your own study podcasts with AI
+
+New to studying this way? **[How to study with Lectern](docs/study-guide.md)** walks you through it, from your sources to your AI's quiz.
 
 This is how I make my episodes. Any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. ChatGPT or Claude can help you shape the material and the prompt, and answer the voice questions you send back from Lectern. Give it your material and a prompt like this one:
 
