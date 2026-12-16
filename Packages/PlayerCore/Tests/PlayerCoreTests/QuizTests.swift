@@ -138,6 +138,24 @@ struct QuizTests {
         #expect(QuizMode.notesHandsFree.label == "Lectern mode, hands-free")
     }
 
+    @Test func ownVoiceNotesGoInTheTimelineAtTheirMoment() {
+        let cues = [TranscriptCue(start: 0, end: 60, text: "Cramming feels fluent."),
+                    TranscriptCue(start: 60, end: 100, text: "But it fades fast."),
+                    TranscriptCue(start: 100, end: 300, text: "Interleaving mixes types.")]
+        let episode = Quiz.Episode(title: "E", topics: topics, cues: cues, duration: 300, answers: [:],
+                                   ownNotes: [LearnerNote(moment: 70, text: "So fluency isn't learning."),
+                                              LearnerNote(moment: 290, text: "  ")])
+        let report = Quiz.report([episode])
+        #expect(Quiz.contents([episode]) == Quiz.Contents(answers: 0, notes: 1), "empty notes don't count")
+        #expect(report.contains("""
+        [1:00] Episode: But it fades fast.
+        [1:10] Learner's note: So fluency isn't learning.
+
+        [Topic 2: Blocked vs interleaved]
+        """), "a note recorded at 1:10 sits after what was heard by then, with no question before it")
+        #expect(report.contains("recorded on my own while listening"))
+    }
+
     @Test func transcriptComesInTimedParagraphs() {
         let cues = (0..<8).map { TranscriptCue(start: Double($0) * 10, end: Double($0) * 10 + 10, text: "c\($0).") }
         #expect(Quiz.timed(cues, from: 0, to: 80)

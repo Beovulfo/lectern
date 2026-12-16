@@ -116,9 +116,15 @@ struct QuizResultsCard: View {
 enum QuizExport {
     static func episodes(player: AudioPlayer, notes: NotesStore) -> [Quiz.Episode] {
         let byChapter = Dictionary(grouping: player.quiz.answers, by: \.chapterID)
+        let answerNotes = Set(player.quiz.answers.map(\.noteID))
         return player.chapters.compactMap { chapter -> Quiz.Episode? in
-            guard let answers = byChapter[chapter.id] else { return nil }
+            // Voice notes recorded on the learner's own, outside a pause: for this episode and the ones answered in.
+            let ownNotes = notes.notes.filter { note in
+                note.chapterID == chapter.id && !note.entry.isBookmark && !answerNotes.contains(note.id)
+            }.compactMap { note in note.entry.text.map { LearnerNote(moment: note.entry.position, text: $0) } }
+            let answers = byChapter[chapter.id] ?? []
             let isCurrent = chapter.id == player.currentChapter?.id
+            guard !answers.isEmpty || (isCurrent && !ownNotes.isEmpty) else { return nil }
             let topics = isCurrent
                 ? player.pauseMarkers
                 : pauseTopics(TopicFiles.topics(for: chapter.url), episode: chapter.chapter.displayTitle)
@@ -135,7 +141,8 @@ enum QuizExport {
             }
             let duration = isCurrent ? player.duration : length(of: chapter.url) ?? cues.last?.end ?? 0
             return Quiz.Episode(title: chapter.chapter.displayTitle, topics: topics, cues: cues,
-                                duration: duration, answers: texts, notes: noteTopics, saidAt: saidAt)
+                                duration: duration, answers: texts, notes: noteTopics, saidAt: saidAt,
+                                ownNotes: ownNotes)
         }
     }
 

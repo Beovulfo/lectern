@@ -1,5 +1,16 @@
 import Foundation
 
+/// A voice note recorded while listening, outside Recall and Lectern mode: when, and what was said.
+public struct LearnerNote: Equatable, Sendable {
+    public let moment: TimeInterval
+    public let text: String
+
+    public init(moment: TimeInterval, text: String) {
+        self.moment = moment
+        self.text = text
+    }
+}
+
 /// What "Evaluate My Answers with AI" and "Send my notes to AI" share: a prompt that tells any AI who is
 /// speaking, what the material is and what to do, then each topic's transcript with the answer or note.
 extension Quiz {
@@ -15,9 +26,12 @@ extension Quiz {
         public let notes: Set<Int>
         /// When each entry was said, as a position in the episode; the topic's end if not given.
         public let saidAt: [Int: TimeInterval]
+        /// Voice notes recorded with the dock's mic while listening, with no pause asking for them.
+        public let ownNotes: [LearnerNote]
 
         public init(title: String, topics: [EpisodeMarker], cues: [TranscriptCue], duration: TimeInterval,
-                    answers: [Int: String?], notes: Set<Int> = [], saidAt: [Int: TimeInterval] = [:]) {
+                    answers: [Int: String?], notes: Set<Int> = [], saidAt: [Int: TimeInterval] = [:],
+                    ownNotes: [LearnerNote] = []) {
             self.title = title
             self.topics = topics
             self.cues = cues
@@ -25,6 +39,8 @@ extension Quiz {
             self.answers = answers
             self.notes = notes
             self.saidAt = saidAt
+            self.ownNotes = ownNotes.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                .sorted { $0.moment < $1.moment }
         }
 
         func end(of index: Int) -> TimeInterval {
@@ -54,6 +70,7 @@ extension Quiz {
             for index in spokenTopics(episode) {
                 if episode.notes.contains(index) { contents.notes += 1 } else { contents.answers += 1 }
             }
+            contents.notes += episode.ownNotes.count
         }
         return contents
     }
@@ -102,7 +119,8 @@ extension Quiz {
     by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or \
     "Learner's note". \
     Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
-    this whole episode"): use the whole transcript for that, and only the transcript.
+    this whole episode"): use the whole transcript for that, and only the transcript. Some notes I \
+    recorded on my own while listening, with no question before them: treat them the same way.
     """
 
     static let gradingRules = """
@@ -203,9 +221,9 @@ extension Quiz {
         parts.append(about.joined(separator: "\n"))
         for episode in episodes {
             let spoken = spokenTopics(episode)
-            guard !spoken.isEmpty else { continue }
+            guard !spoken.isEmpty || !episode.ownNotes.isEmpty else { continue }
             parts.append("### Episode: \(episode.title)")
-            if episode.notes.isEmpty {
+            if episode.notes.isEmpty, episode.ownNotes.isEmpty {
                 parts.append(contentsOf: spoken.map { topicPart(episode, $0) })
             } else {
                 parts.append(wholeEpisode(episode, spoken: spoken))
@@ -235,10 +253,13 @@ extension Quiz {
             "\(index + 1). \(episode.topics[index].title) [\(span(episode.topics[index].start, episode.end(of: index)))]"
         }
         let transcript: [String] = episode.topics.isEmpty
-            ? [timed(episode.cues, from: 0, to: .infinity)]
+            ? [timed(episode.cues, from: 0, to: .infinity, notes: episode.ownNotes)]
             : episode.topics.indices.map { index in
+                let start = episode.topics[index].start, end = episode.end(of: index)
+                let isLast = index == episode.topics.count - 1
+                let own = episode.ownNotes.filter { ($0.moment > start || index == 0) && ($0.moment <= end || isLast) }
                 var part = "[Topic \(index + 1): \(episode.topics[index].title)]\n"
-                    + timed(episode.cues, from: episode.topics[index].start, to: episode.end(of: index))
+                    + timed(episode.cues, from: start, to: end, notes: own)
                 if spoken.contains(index) { part += "\n\n" + spokenLine(episode, index) }
                 return part
             }
@@ -266,7 +287,9 @@ extension Quiz {
     }
 
     /// The transcript between two moments, in timed paragraphs of about 30 seconds: "[1:05] Episode: …".
-    static func timed(_ cues: [TranscriptCue], from start: TimeInterval, to end: TimeInterval) -> String {
+    /// Notes recorded while listening go in at their moment: "[2:10] Learner's note: …".
+    static func timed(_ cues: [TranscriptCue], from start: TimeInterval, to end: TimeInterval,
+                      notes: [LearnerNote] = []) -> String {
         var paragraphs: [(start: TimeInterval, text: [String])] = []
         for cue in cues where cue.start < end && cue.end > start {
             if let last = paragraphs.last, cue.start - last.start < 30 {
@@ -275,9 +298,16 @@ extension Quiz {
                 paragraphs.append((max(cue.start, start), [cue.text]))
             }
         }
-        guard !paragraphs.isEmpty else { return "(no transcript for this part)" }
-        return paragraphs.map { "[\(TopicPrompt.clock($0.start))] Episode: " + $0.text.joined(separator: " ") }
-            .joined(separator: "\n")
+        var lines = paragraphs.map { paragraph in
+            let text = paragraph.text.joined(separator: " ")
+            return (at: paragraph.start, text: "[\(TopicPrompt.clock(paragraph.start))] Episode: \(text)")
+        }
+        if lines.isEmpty { lines.append((start, "(no transcript for this part)")) }
+        for note in notes {
+            let index = lines.firstIndex { $0.at > note.moment } ?? lines.count
+            lines.insert((note.moment, "[\(TopicPrompt.clock(note.moment))] Learner's note: \(note.text)"), at: index)
+        }
+        return lines.map(\.text).joined(separator: "\n")
     }
 
     private static func spokenTopics(_ episode: Episode) -> [Int] {
