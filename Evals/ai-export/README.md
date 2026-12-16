@@ -2,6 +2,21 @@
 
 Lectern is **AI-ready**: after a study session, **Evaluate My Answers with AI** (Recall) and **Send my notes to AI** (Lectern mode) export one text: a prompt, the transcript of what you heard, and what you said after each topic. You paste it into the AI you already use. These evals check that the major chat AIs do what the learner asked, every time.
 
+## Results (16 Dec 2026, prompt at 2d4f26b)
+
+Each export was pasted as the first message of a fresh chat: **13 cases × 3 runs per model**. **Right actions** means that code checks (`tools/check_actions.py`, no LLM) found every request handled: each note in the request list, Recall answers scored as whole numbers 0 to 5 on Completeness, Accuracy and Understanding, a reminder that names the day and isn't claimed as set, added examples marked "not from the episode", one question at the end, and no quiz nobody asked for.
+
+| Model | Right actions, all cases | Hard mixed case (merge gate) | Time to full reply, hard case | Est. API cost per export, hard case |
+|---|---|---|---|---|
+| Claude Opus 5.5 | **39/39** | **3/3** | not measured | ~$0.037 |
+| ChatGPT GPT-6.2 (chat, temporary) | **39/39** | **3/3** | 48 s avg, 55 s max | ~$0.018 |
+
+The hard mixed case (`mixed-quiz-notes`) puts Recall answers and Lectern-mode notes in one export: rehearse, more examples, a hard quiz, a Friday reminder, and a thought. In the chat apps the learner pays nothing per message. The cost column is only what the API would charge for the export and the reply. Per-run details: `runs/v5/actions.md`. Per-case time, reply length and cost: `runs/v5/results.md`.
+
+**Quality (optional LLM judge, stricter):** Opus 34/39 and GPT-6.2 20/26 graded. What's left is style, not actions: GPT's hard questions run long, some inline analogies aren't marked "not from the episode", and Opus sometimes skips writing out the final check. Details in `runs/v5/grades/`.
+
+**Later (issue #93):** rerun the isolated cases' quality, add Apple's on-device model (small context: report which exports don't fit), and add a case with voice notes recorded outside a pause.
+
 ## How it works
 
 ```
@@ -44,6 +59,7 @@ From [Evaluation best practices](https://developers.openai.com/api/docs/guides/e
 - **Objective first**: success = every request in the export is handled, per topic, grounded in the transcript, in the learner's language, ending with one question. Written down before running (`RUBRIC.md`).
 - **Eval-driven development**: every prompt change in `QuizReport.swift` regenerates the fixtures (enforced by a test) and gets a new round in `runs/`.
 - **Typical, edge and adversarial cases**: multilingual notes, speech-recognition typos, several intents in one note, a missing transcript, requests the prompt never names (summary, "made sense"), whole-episode scope.
+- **Code checks before model grading**: deterministic checks for the actions decide most runs for free; only runs the code can't decide go to the LLM judge.
 - **Pass/fail rubric judge, not open-ended scores**: the judge gives pass/fail per item with a short reason, which is more reliable than a 1–10 score.
 - **Calibration against a human**: the judge's verdicts are spot-checked by reading the replies; disagreements are fixed in the rubric. Known risk: the judge is a Claude model grading Claude and ChatGPT, so it may favour Claude's style. Spot checks focus on Claude passes and ChatGPT fails for that reason.
 - **Watch verbosity bias**: reply length is reported next to the verdict, and concision is its own rubric item.
