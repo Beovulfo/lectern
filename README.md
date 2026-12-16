@@ -50,7 +50,15 @@ Then unzip it into a folder in Files or iCloud Drive and add the folder in Lecte
 
 ## Learn from existing podcasts
 
-Lectern also works with the podcasts already out there. Tap **+**, choose **Podcast or link**, and type the show's name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. Tick the episodes you want to study and they download into a playlist, with the show's transcripts when it publishes them, ready for notes, bookmarks and **Play what's left**. Lecture series, language courses and free LibriVox audiobooks work well this way. Later, **Check for new episodes** in the playlist's Edit screen picks up what came out since, and **Remove listened episodes** frees the space again.
+Lectern also works with the podcasts already out there, so you can import your favourite shows and study them like your own episodes.
+
+1. **Find the show.** Tap **+**, choose **Podcast or link**, and type its name or paste its Apple Podcasts link, website or RSS feed. You don't need to know what a feed is: Lectern finds it. A link pasted in the library's search opens it too.
+2. **Pick episodes.** The newest 10 come first, with **Show more** and a search across every episode, so even shows with thousands of episodes stay quick. The download bar shows the size before you start.
+3. **Listen and study.** The episodes download into a playlist, with the show's transcripts and cover when it publishes them, ready for notes, bookmarks and **Play what's left**.
+
+To keep a few shows together, add one to an existing playlist with **Add from a podcast or link** in its Edit screen, or drag one playlist onto another in the library to combine them. Each show plays as its own section, and your progress comes along. No files are moved, and **Split** undoes it. Later, **Check for new episodes** fetches what came out since your last download, only when you tap it. **Remove listened episodes** frees the space again, and only touches files Lectern downloaded.
+
+Lecture series, language courses and free LibriVox audiobooks work well this way.
 
 <p align="center">
   <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
