@@ -26,6 +26,7 @@ struct PlaylistEditView: View {
     @State private var artwork: PlaylistArtwork = .automatic
     /// The cover in the playlist's folder, when it has one.
     @State private var folderCover: UIImage?
+    @State private var isPickingArtwork = false
     @State private var episodes: [Chapter] = []
     @State private var removed: [Chapter] = []
     @State private var folders: PlaylistFolders?
@@ -47,16 +48,7 @@ struct PlaylistEditView: View {
                     TextField("Playlist name", text: $name)
                         .foregroundStyle(Theme.ink)
                         .submitLabel(.done)
-                    NavigationLink {
-                        ArtworkPickerView(selection: $artwork, folderCover: folderCover)
-                    } label: {
-                        HStack(spacing: 12) {
-                            artworkTile
-                                .frame(width: 36, height: 36)
-                            Text("Artwork")
-                                .foregroundStyle(Theme.ink)
-                        }
-                    }
+                    artworkRow
                     Toggle("Keep downloaded", isOn: $keepDownloaded)
                         .foregroundStyle(Theme.ink)
                         .tint(Theme.accent)
@@ -118,6 +110,9 @@ struct PlaylistEditView: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
+            .navigationDestination(isPresented: $isPickingArtwork) {
+                ArtworkPickerView(selection: $artwork, folderCover: folderCover)
+            }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
             .navigationTitle("Edit playlist")
@@ -289,6 +284,27 @@ struct PlaylistEditView: View {
 }
 
 extension PlaylistEditView {
+    /// Opens the artwork picker. A button, not a NavigationLink: the list is always in edit mode,
+    /// which disables links.
+    private var artworkRow: some View {
+        Button {
+            isPickingArtwork = true
+        } label: {
+            HStack(spacing: 12) {
+                artworkTile
+                    .frame(width: 36, height: 36)
+                Text("Artwork")
+                    .foregroundStyle(Theme.ink)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.inkSubtle)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     /// A small preview of the chosen artwork.
     @ViewBuilder private var artworkTile: some View {
         switch artwork {
