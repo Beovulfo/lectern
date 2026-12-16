@@ -4,20 +4,16 @@ import SwiftData
 
 /// CarPlay browsing: playlists, then chapters; picking one plays it and shows Now Playing.
 ///
-/// Off until Apple grants the CarPlay audio entitlement. Without it, CarPlay already shows
-/// Lectern in its Now Playing screen with the lock screen controls. To turn this on:
-/// 1. Add `com.apple.developer.carplay-audio` to the app's entitlements.
-/// 2. Add `CARPLAY` to SWIFT_ACTIVE_COMPILATION_CONDITIONS in project.yml.
-/// 3. Add a `CPTemplateApplicationSceneSessionRoleApplication` scene to UIApplicationSceneManifest
-///    in Info.plist, with `$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate` as its delegate class.
+/// Needs the CarPlay audio entitlement (App/Lectern.entitlements), the CARPLAY compilation condition
+/// and the CarPlay scene in Info.plist, all set in project.yml.
 @MainActor
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     /// The app's player, set by LecternApp so the phone and the car control the same playback.
-    /// ponytail: set when the phone UI starts; move the player to a shared instance if CarPlay must cold-launch the app.
     static var player: AudioPlayer?
+    /// The app's own library. A second container with a smaller schema on the same store would migrate it.
+    static var container: ModelContainer?
 
     private var interfaceController: CPInterfaceController?
-    private let container = try? ModelContainer(for: PlaylistRecord.self)
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
                                   didConnect interfaceController: CPInterfaceController) {
@@ -31,7 +27,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func playlistsTemplate() -> CPListTemplate {
-        let records = (try? container?.mainContext.fetch(
+        let records = (try? Self.container?.mainContext.fetch(
             FetchDescriptor<PlaylistRecord>(sortBy: [SortDescriptor(\.lastPlayedAt, order: .reverse)])
         )) ?? []
         let items = records.map { record in

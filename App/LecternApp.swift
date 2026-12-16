@@ -21,6 +21,20 @@ struct LecternApp: App {
         }
     }()
 
+    /// Playback and its helpers start with the app, not the phone screen: CarPlay can launch Lectern
+    /// with no phone UI at all, and the car must control the same player.
+    init() {
+        let player = AudioPlayer()
+        _player = State(initialValue: player)
+        _nowPlaying = State(initialValue: NowPlayingController(player: player))
+        _tracker = State(initialValue: ListeningTracker(player: player, context: container.mainContext))
+        _progressKeeper = State(initialValue: ChapterProgressKeeper(player: player, context: container.mainContext))
+        #if CARPLAY
+        CarPlaySceneDelegate.player = player
+        CarPlaySceneDelegate.container = container
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             LibraryView()
@@ -31,18 +45,6 @@ struct LecternApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .task {
-                    if nowPlaying == nil {
-                        nowPlaying = NowPlayingController(player: player)
-                    }
-                    if tracker == nil {
-                        tracker = ListeningTracker(player: player, context: container.mainContext)
-                    }
-                    if progressKeeper == nil {
-                        progressKeeper = ChapterProgressKeeper(player: player, context: container.mainContext)
-                    }
-                    #if CARPLAY
-                    CarPlaySceneDelegate.player = player
-                    #endif
                     await extras.start()
                     if Features.iCloudSync, extras.has(.sync), sync == nil {
                         sync = PositionSync(context: container.mainContext)
