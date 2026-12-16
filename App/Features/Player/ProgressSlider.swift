@@ -10,8 +10,9 @@ struct ProgressSlider: View {
     }
 
     var marks: [Mark] = []
-    /// The episode's topics: the bar is split into one piece per topic. Tap a piece to jump to the
-    /// start of its topic; while dragging, the topic's name floats above the thumb.
+    /// The episode's topics: the bar is split into one piece per topic. Touch the bar and slide
+    /// along it to browse: the topic under the finger is named above it, with a tick at each topic.
+    /// Letting go starts that topic; sliding the finger well away from the bar cancels.
     var topics: [EpisodeMarker] = []
     @State private var scrubPosition: Double?
 
@@ -35,14 +36,15 @@ struct ProgressSlider: View {
                 total: max(player.duration, 1),
                 marks: marks,
                 topicStarts: topicStarts,
-                label: scrubbedTopic.map { "\($0 + 1) · \(topics[$0].title)" },
+                label: scrubbedTopic.map { index in
+                    let start = Duration.seconds(topics[index].start).formatted(.time(pattern: .minuteSecond))
+                    return "\(index + 1) · \(topics[index].title) · \(start)"
+                },
                 onScrub: { scrubPosition = $0 },
-                onEnd: { isTap in
-                    if var target = scrubPosition {
-                        // A tap on a topic's piece starts that topic; a drag goes exactly where it ends.
-                        if isTap, topicStarts.count > 1 {
-                            target = topicStarts.last { $0 <= target + 0.25 } ?? 0
-                        }
+                onEnd: { cancelled in
+                    if !cancelled, var target = scrubPosition {
+                        // With topics, letting go starts the topic under the finger.
+                        if topicStarts.count > 1 { target = topicStarts.last { $0 <= target + 0.25 } ?? 0 }
                         player.seek(to: target)
                     }
                     scrubPosition = nil
@@ -93,8 +95,8 @@ private struct ScrubBar: View {
     /// Shown above the thumb while dragging.
     var label: String?
     let onScrub: (Double) -> Void
-    /// Whether it was a tap rather than a drag.
-    let onEnd: (_ isTap: Bool) -> Void
+    /// Whether the finger was let go well away from the bar, which cancels.
+    let onEnd: (_ cancelled: Bool) -> Void
     @State private var isDragging = false
 
     var body: some View {
@@ -130,8 +132,8 @@ private struct ScrubBar: View {
                         .padding(.vertical, 5)
                         .background(Capsule().fill(Theme.accent))
                         .fixedSize()
-                        .frame(width: 220)
-                        .offset(x: min(max(width * fraction - 110, -40), width - 180), y: -32)
+                        .frame(width: 260)
+                        .offset(x: min(max(width * fraction - 130, -60), width - 200), y: -32)
                         .transition(.opacity)
                         .accessibilityHidden(true)
                 }
@@ -146,7 +148,7 @@ private struct ScrubBar: View {
                     }
                     .onEnded { drag in
                         isDragging = false
-                        onEnd(abs(drag.translation.width) < 4 && abs(drag.translation.height) < 4)
+                        onEnd(abs(drag.location.y - proxy.size.height / 2) > 70)
                     }
             )
             .animation(.easeOut(duration: 0.15), value: isDragging)
