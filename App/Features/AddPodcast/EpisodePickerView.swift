@@ -205,8 +205,8 @@ struct EpisodePickerView: View {
 
     func destinationFolder(create: Bool) -> URL? {
         switch destination {
-        case .lectern: try? AudioFileImport.podcastFolder(named: feed.title, create: create)
-        case .folder(let url): url
+        case .lectern: return try? AudioFileImport.podcastFolder(named: feed.title, create: create)
+        case .folder(let url): return url
         case .playlist(let playlist):
             // The show's folder when the playlist has it already, else a new one in Lectern's storage,
             // which the playlist then plays as one more section. Other folders are never written to.
