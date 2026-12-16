@@ -48,8 +48,10 @@ struct NowPlayingHeader: View {
 
 /// The Lectern mark on the palette's gradient: with Midnight, the app icon in miniature.
 struct BrandTile: View {
+    var cornerRadius: CGFloat = 14
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(LinearGradient(colors: [Theme.deep, Theme.deepEnd],
                                  startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay {
@@ -61,8 +63,8 @@ struct BrandTile: View {
                     }
                 }
             }
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
-            .shadow(color: Theme.deep.opacity(0.45), radius: 14, y: 6)
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(.white.opacity(0.08)))
+            .shadow(color: Theme.deep.opacity(0.45), radius: cornerRadius, y: cornerRadius * 0.4)
             .accessibilityHidden(true)
     }
 }

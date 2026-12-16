@@ -78,6 +78,7 @@ struct ArtworkPresetView: View {
 /// A playlist's artwork as a rounded tile: the picture when there is one, else the Lectern mark.
 struct PlaylistArtworkTile: View {
     let image: UIImage?
+    var cornerRadius: CGFloat = 14
 
     var body: some View {
         if let image {
@@ -88,11 +89,78 @@ struct PlaylistArtworkTile: View {
                         .resizable()
                         .scaledToFill()
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(.white.opacity(0.08)))
                 .accessibilityHidden(true)
         } else {
-            BrandTile()
+            BrandTile(cornerRadius: cornerRadius)
+        }
+    }
+}
+
+/// Small artwork for the library's cards, read once per playlist and kept while Lectern runs.
+/// The same source as the player: the chosen artwork, else the first cover in the playlist's
+/// folders, else the Lectern mark.
+@MainActor
+enum LibraryArtwork {
+    private static var thumbnails: [String: UIImage?] = [:]
+
+    /// What the card shows changes when the artwork, the folders or the episodes change.
+    static func key(for playlist: PlaylistRecord) -> String {
+        [playlist.artworkStyle, "\(playlist.artworkPhoto?.count ?? 0)", "\(playlist.sourceKeys.count)",
+         "\(playlist.chapterCount)", "\(playlist.bookmarkData.hashValue)"].joined(separator: "|")
+    }
+
+    static func cached(for playlist: PlaylistRecord) -> UIImage?? {
+        thumbnails[key(for: playlist)]
+    }
+
+    static func thumbnail(for playlist: PlaylistRecord) -> UIImage? {
+        let key = key(for: playlist)
+        if let cached = thumbnails[key] { return cached }
+        let image: UIImage?
+        if case .automatic = playlist.artwork {
+            if let folders = try? playlist.openFolders() {
+                image = folders.sources.lazy.compactMap { ArtworkImages.cover(in: $0.folder) }.first
+                folders.stopAccessing()
+            } else {
+                image = nil
+            }
+        } else {
+            image = ArtworkImages.image(for: playlist.artwork, folders: [])
+        }
+        let small = image.map { $0.preparingThumbnail(of: CGSize(width: 144, height: 144)) ?? $0 }
+        thumbnails[key] = small
+        return small
+    }
+}
+
+/// A playlist's artwork on its library card: drawn from the cache at once, read after the first frame.
+struct LibraryArtworkTile: View {
+    let playlist: PlaylistRecord
+    @State private var image: UIImage?
+    @State private var isLoaded = false
+
+    var body: some View {
+        Group {
+            if isLoaded {
+                PlaylistArtworkTile(image: image, cornerRadius: 10)
+            } else {
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.track)
+            }
+        }
+        .frame(width: 52, height: 52)
+        .accessibilityHidden(true)
+        .task(id: LibraryArtwork.key(for: playlist)) {
+            if let cached = LibraryArtwork.cached(for: playlist) {
+                image = cached
+            } else {
+                // Lets the list appear first; reading a folder in iCloud Drive can take a moment.
+                await Task.yield()
+                image = LibraryArtwork.thumbnail(for: playlist)
+            }
+            isLoaded = true
         }
     }
 }
