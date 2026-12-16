@@ -8,8 +8,10 @@ import PlayerCore
 @MainActor
 final class NowPlayingController {
     private let player: AudioPlayer
-    /// Artwork per folder, so the cover file is read once.
+    /// Artwork per folder, so the cover file is read once per playlist load. Emptied when a
+    /// playlist is loaded, so a cover added, changed or removed shows the next time it opens.
     private var artworkCache: [URL: MPMediaItemArtwork] = [:]
+    private var artworkCacheLoad = -1
 
     init(player: AudioPlayer) {
         self.player = player
@@ -97,15 +99,20 @@ final class NowPlayingController {
             MPNowPlayingInfoPropertyPlaybackQueueIndex: player.navigator.currentIndex,
             MPNowPlayingInfoPropertyPlaybackQueueCount: player.chapters.count
         ]
-        if let folder = player.folderURL {
+        if let folder = player.sourceFolder(of: chapter) {
             info[MPMediaItemPropertyArtwork] = artwork(for: folder, episodeFolder: chapter.url.deletingLastPathComponent())
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    /// The cover in the episode's own folder (a subfolder, or a combined playlist's show), else the
-    /// playlist folder's cover, else the Lectern artwork.
+    /// The cover in the episode's own folder (a subfolder), else the cover of the source folder it
+    /// belongs to, else the Lectern artwork. In a combined playlist that is the episode's own show,
+    /// never another source's cover, so removing a show's episodes also takes its artwork away.
     private func artwork(for folder: URL, episodeFolder: URL) -> MPMediaItemArtwork? {
+        if artworkCacheLoad != player.loadCount {
+            artworkCache = [:]
+            artworkCacheLoad = player.loadCount
+        }
         let folders = episodeFolder.standardizedFileURL == folder.standardizedFileURL ? [folder] : [episodeFolder, folder]
         if let cached = artworkCache[folders[0]] { return cached }
         let image = folders.lazy.compactMap(Self.coverImage(in:)).first ?? UIImage(named: "Artwork")

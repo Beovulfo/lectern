@@ -29,6 +29,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Lectern now goes online, but only while you search for or download a podcast. The Privacy section in the README says what is sent where.
 
 ### Fixed
+- In a combined playlist, the lock screen shows each show's own artwork, so removing the episodes of the show with a cover no longer leaves its artwork on the others. A changed or removed cover shows the next time the playlist opens.
 - A transcription no longer starts over after leaving Lectern and coming back: it keeps running instead of being thrown away. When the episode's folder can't be written, the transcript is kept in Lectern's own storage, so an episode is only transcribed once.
 
 ## [0.5.1] - 2026-12-15

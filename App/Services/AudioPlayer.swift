@@ -51,6 +51,8 @@ final class AudioPlayer {
     @ObservationIgnored private(set) var folderURL: URL?
     /// Every folder of the open playlist; access to them stays on while it is loaded.
     @ObservationIgnored private var openFolders: PlaylistFolders?
+    /// Goes up by one each time a playlist is loaded, so per-playlist caches know to start again.
+    @ObservationIgnored private(set) var loadCount = 0
 
     init() {
         Self.configurePlaybackSession()
@@ -81,6 +83,11 @@ final class AudioPlayer {
         }
     }
 
+    /// The source folder a chapter comes from: in a combined playlist, its own show's folder.
+    func sourceFolder(of chapter: LoadedChapter) -> URL? {
+        openFolders?.location(ofChapterID: chapter.id)?.folder ?? folderURL
+    }
+
     // MARK: Loading
 
     /// Loads a playlist's folders as the current playlist and seeks to the saved position, paused.
@@ -89,6 +96,7 @@ final class AudioPlayer {
         openFolders?.stopAccessing()
         openFolders = folders
         folderURL = folders.primary
+        loadCount += 1
         playlistName = name
         chapters = loaded.map { LoadedChapter(chapter: $0.chapter, url: $0.url) }
         navigator = PlaylistNavigator(count: chapters.count, currentIndex: startIndex)
