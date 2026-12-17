@@ -41,8 +41,8 @@ struct PlayerView: View {
                 ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
                              current: player.navigator.currentIndex) { player.playChapter(at: $0) }
                     // A taller touch area than the bar it draws; the layout keeps the old spacing.
-                    .padding(.top, 4)
-                    .padding(.bottom, -10)
+                    .padding(.top, 10)
+                    .padding(.bottom, -6)
             }
 
             // The transcript (or the waves) sits right on the background: no card around it.

@@ -106,7 +106,7 @@ struct ChapterStrip: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
-                bar(width: width).frame(height: touched == nil ? 3 : 5)
+                bar(width: width).frame(height: touched == nil ? 6 : 8)
                 if let touched {
                     Text("\(touched + 1) · \(titles[touched])")
                         .font(.caption.weight(.bold))
@@ -171,7 +171,7 @@ struct ChapterStrip: View {
                 }
             }
         } else {
-            HStack(spacing: 3) {
+            HStack(spacing: 5) {
                 ForEach(0..<count, id: \.self) { index in
                     Capsule().fill(color(for: index))
                 }
