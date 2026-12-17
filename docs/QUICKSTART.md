@@ -134,6 +134,7 @@ At the end, tap **Send My Notes to AI** or **Evaluate My Answers with AI** and p
 </tr>
 </table>
 
+<!-- shot (issue 100): the AI's reply after Send My Notes (quiz or rehearsal). -->
 Your notes become your AI's to-do list:
 
 - **Quiz me.** You get a quiz on that topic.

@@ -82,6 +82,7 @@ Any time, one tap. Say what you wonder, what you doubt, what you want. It's tran
 </td>
 </tr>
 <tr>
+<!-- shot (issue 100): Hands-free turn (chime, mic opening by itself) could replace or join pause-menu.png here. -->
 <td width="210" align="center"><img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free"></td>
 <td>
 
@@ -102,6 +103,9 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 </td>
 </tr>
 </table>
+
+<!-- shot (issue 100): the AI's reply after Send My Notes, e.g. a quiz in ChatGPT or Claude. Add as a row "Your AI answers." -->
+<!-- shot (issue 100): Send My Notes to AI end screen, to pair with send-to-ai.png in the Send row. -->
 
 **Your AI, not ours.** No account and no AI bill in Lectern. Your words stay yours until you send them. Every prompt is [tested with real AIs](#tested-with-real-ais).
 
@@ -227,6 +231,7 @@ Combine playlists into one, each kept as a section.
 </table>
 
 - **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
+<!-- shot (issue 100): lock screen or CarPlay showing the current topic. -->
 - **CarPlay.** Browse your playlists and pick a chapter from the car's screen.
 
 ## Light. Quiet. Yours.
