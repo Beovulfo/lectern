@@ -56,7 +56,7 @@ const cue = z.object({ start: z.number().min(0), end: z.number().min(0), text: z
 const chapter = z.object({ start: z.number().min(0), title: z.string().min(1).max(120) });
 const note = z.object({
   at: z.number().min(0),
-  kind: z.enum(["note", "answer"]),
+  kind: z.enum(["note", "answer", "bookmark"]),
   text: z.string().max(5_000),
   prompt: z.string().max(300).optional(),
 });

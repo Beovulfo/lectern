@@ -28,7 +28,7 @@ export interface TranscriptCue {
 export interface StudyNote {
   /** Seconds into the episode where it was said. */
   at: number;
-  kind: "note" | "answer";
+  kind: "note" | "answer" | "bookmark";
   text: string;
   /** For an answer: what Lectern asked in the pause. */
   prompt?: string;

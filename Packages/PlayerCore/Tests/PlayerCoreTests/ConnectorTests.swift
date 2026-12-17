@@ -18,7 +18,7 @@ struct ConnectorUploadTests {
         #expect(first != Connector.newPlaylistID())
     }
 
-    @Test func sendsTitleSectionTopicsTranscriptAndNoteTextOnly() throws {
+    @Test func sendsTitleSectionTopicsTranscriptNotesAndBookmarks() throws {
         let notes = [
             VoiceNoteEntry(id: "n1", position: 130, duration: 4, audioPath: "Lectern Notes/n1.m4a",
                            text: "Quiz me on stop conditions", isTranscribing: false),
@@ -39,10 +39,9 @@ struct ConnectorUploadTests {
         #expect(upload.chapters == [.init(start: 0, title: "Intro")])
         #expect(upload.chaptersVersion == 3)
         #expect(upload.transcriptStatus == "ready")
-        #expect(upload.notes.count == 2)
-        #expect(upload.notes[0].kind == "note")
-        #expect(upload.notes[1].kind == "answer")
-        #expect(upload.notes[1].prompt == Quiz.notesQuestion)
+        #expect(upload.notes.map(\.kind) == ["note", "bookmark", "answer"])
+        #expect(upload.notes[1].seconds == 300)
+        #expect(upload.notes[2].prompt == Quiz.notesQuestion)
 
         let json = String(bytes: try JSONEncoder().encode(upload), encoding: .utf8) ?? ""
         #expect(json.contains("\"chapters_version\":3"))

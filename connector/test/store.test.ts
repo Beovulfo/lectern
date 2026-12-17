@@ -21,7 +21,7 @@ describe("a shared playlist", () => {
     expect((await store.playlists()).map((p) => p.name)).toEqual(["4 – Putting it together the coding agent"]);
     const episode = await store.episode(EP);
     expect(episode?.transcript.length).toBe(14);
-    expect(episode?.notes?.length).toBe(2);
+    expect(episode?.notes?.length).toBe(3);
     expect((await store.episodes("pl_coding_agent")).length).toBe(3);
   });
 

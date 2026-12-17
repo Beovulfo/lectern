@@ -51,6 +51,7 @@ const detailsWeSkipped: Episode = {
   ),
   notes: [
     { at: 130, kind: "note", text: "Stop conditions: tests pass, asked a question, out of budget. Quiz me on this later." },
+    { at: 1045, kind: "bookmark", text: "" },
     { at: 600, kind: "answer", prompt: "Anything to note, ask or review later?", text: "Why a throwaway workspace and not just git? Give me an example." },
   ],
 };
