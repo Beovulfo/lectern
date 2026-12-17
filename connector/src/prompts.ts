@@ -69,7 +69,28 @@ export function sessionPrompt(tool: "evaluate_recall_answers" | "act_on_lectern_
   return `Work on ${what} for ${which}. Call ${tool} for it and do exactly what it says, one topic at a time.`;
 }
 
+/** Learn from any episode without listening: key points and a short study guide, one episode at a time. */
+export function keyPointsPrompt(what: string): string {
+  return `Make me key points and a short study guide for ${what} in Lectern, so I can learn it without listening.
+
+1. Find it with search_episodes (or list_playlists and list_episodes for a whole playlist). Work one episode at a time, in playing order; never merge episodes into one summary.
+2. For each episode, read the whole transcript with get_transcript, following next_from_seconds until the end. If it isn't transcribed yet, tell me to open Lectern and tap Transcribe Now, and go on with the others.
+3. For each episode give: its title; the 5 to 8 key points, each one sentence, with its time as [m:ss] so I can jump there in Lectern; the terms it uses, each explained in one line; and 3 questions to test myself, with short answers below a "Answers" line.
+
+Stay true to the transcript and don't invent facts. If the episode has no topic map yet, offer to save one with update_chapters.`;
+}
+
 export function registerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "key_points",
+    {
+      title: "Key points and study guide",
+      description: "Learn any episode without listening: its key points with times, the terms it uses and test questions. One episode or each episode of a playlist, including podcasts you added.",
+      argsSchema: { what: z.string().min(1).describe('An episode or a playlist, such as "episode 3" or "my History podcast".') },
+    },
+    ({ what }) => ({ messages: [{ role: "user", content: { type: "text", text: keyPointsPrompt(what) } }] }),
+  );
+
   server.registerPrompt(
     "evaluate_recall",
     {
