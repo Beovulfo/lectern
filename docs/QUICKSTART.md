@@ -2,7 +2,14 @@
 
 From install to your first lesson in five minutes.
 
-Most of Lectern explains itself. A few things don't, and they're the best part: how it works with your AI. They're all here, in steps 4 and 5.
+**Lectern isn't a player. It's how you learn with your AI, by voice.** You listen to an episode. You speak through the mic. Your AI quizzes you, rehearses with you, explains again, or just keeps your notes. No typing and no prompt to write.
+
+Most of it explains itself. One thing doesn't, and it's the whole point:
+
+> **The one thing to know: every note is a message to your AI.**
+> When you speak a note, talk as if your AI were already listening: *"quiz me on this"*, *"I don't get it, explain it with an example"*, *"rehearse this with me for Friday's interview"*. It isn't listening yet. It gets your notes when you send them, and then everything you asked for happens.
+
+Steps 4 and 5 show how.
 
 ## 1. Install the beta
 
@@ -15,40 +22,126 @@ You need an iPhone on iOS 26 or later.
 
 Tap **+** in the library.
 
-- **Folders or files.** Pick a folder in Files or iCloud Drive. It becomes a playlist, every file a chapter, in order.
-- **Podcast or link.** Type a show's name or paste its link, tick a few episodes.
+<table>
+<tr>
+<td width="210" align="center"><img src="screenshots/add-folders.png" width="190" alt="Adding a Courses folder: one playlist per subfolder"></td>
+<td>
 
-Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder, then add the folder.
+### Folders or files
+
+Pick a folder in Files or iCloud Drive. It becomes a playlist, every file a chapter, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="screenshots/podcast-search.png" width="190" alt="Searching podcasts by name"></td>
+<td>
+
+### Podcast or link
+
+Type a show's name or paste its link, and tick a few episodes.
+
+</td>
+</tr>
+</table>
 
 No episodes yet? **[Make your own with one prompt →](study-guide.md#2-ask-your-ai-for-a-podcast)**
 
 ## 3. Press play
 
-Lectern remembers where you stopped and keeps going. Skip back 15, ahead 30, from the lock screen, your AirPods or the car. The transcript follows the voice: tap a line to play from it.
+<table>
+<tr>
+<td width="210" align="center"><img src="screenshots/transcript.png" width="190" alt="The player with the transcript following the voice"></td>
+<td>
 
-## 4. Keep what matters
+### Just listen.
 
-The dock under the player, one tap each:
+Lectern remembers where you stopped. Skip back 15, ahead 30, from the lock screen, your AirPods or the car. The transcript follows the voice: tap a line to play from it.
 
-- **Mic.** Say what you think. Tap **Save and share** to ask your AI about it, with what was being said.
-- **Bookmark.** Mark the moment.
-- **Clip.** Share 30 seconds, with its transcript, to a friend or your AI.
+</td>
+</tr>
+</table>
 
-<p align="center">
-  <img src="screenshots/library.png" width="190" alt="The library: study playlists, each with its own artwork">
-  <img src="screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
-  <img src="screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
-</p>
+## 4. Talk to your AI
 
-## 5. Let Lectern pause for you
+<table>
+<tr>
+<td width="210" align="center"><img src="screenshots/share.png" width="190" alt="Recording a voice note, with Save and share"></td>
+<td>
 
-This is where listening turns into learning. When an episode has topics, tap the **sparkles** next to the speed:
+### The mic
 
-- **Recall.** After each topic: *"What did you just learn?"* Say it in your own words.
-- **Lectern mode.** After each topic: *"Any notes?"* Say a thought, or a request: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
-- **Hands-free.** Phone in your pocket. A chime, you speak, it moves on.
+The big one. Talk to your AI: a question, a doubt, a request. Tap **Save and share** to send it now, with what was being said, or just save it for later.
 
-At the end, tap **Evaluate My Answers with AI** or **Send My Notes to AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt. Your AI grades you, quizzes you, rehearses with you, and makes more content on what you missed.
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript"></td>
+<td>
+
+### Bookmark and clip
+
+One tap marks the moment. **Clip** shares 30 seconds, with its transcript, to a friend or your AI.
+
+</td>
+</tr>
+</table>
+
+## 5. Let it pause. Then send.
+
+This is where listening turns into learning.
+
+<table>
+<tr>
+<td width="210" align="center"><img src="screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free"></td>
+<td>
+
+### Tap the sparkles
+
+Next to the speed, when an episode has topics. Pick a mode, and turn on **Hands-free** to keep your phone in your pocket: a chime, you speak, it moves on.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes?"></td>
+<td>
+
+### Lectern mode
+
+After each topic: *"Any notes?"* Talk to your AI: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="screenshots/recall-turn.png" width="190" alt="Recall: the pause after a topic asks what you just learned"></td>
+<td>
+
+### Recall
+
+After each topic: *"What did you just learn?"* Say it in your own words.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI"></td>
+<td>
+
+### Send
+
+At the end, tap **Send My Notes to AI** or **Evaluate My Answers with AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt.
+
+</td>
+</tr>
+</table>
+
+<!-- shot (issue 100): the AI's reply after Send My Notes (quiz or rehearsal). -->
+Your notes become your AI's to-do list:
+
+- **Quiz me.** You get a quiz on that topic.
+- **Rehearse.** You get a rehearsal, one question at a time.
+- **Explain again.** You get new examples, a new angle.
+- **Remind me.** You get a review list with real dates.
+- **Your answers.** You get them graded against what you heard.
 
 No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
 
