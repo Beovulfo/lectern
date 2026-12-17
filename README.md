@@ -371,6 +371,18 @@ No. It plays audio, but the point is what happens next. While you listen you tal
 **Why not just talk to ChatGPT directly?**
 Because you're on a walk, and the moment passes. In Lectern you speak one sentence and keep listening. Your AI later gets every note tied to the exact moment and transcript it was about, with a prompt that makes it act on each one. You never type, never explain the context, never write a prompt.
 
+**Does Lectern replace NotebookLM or my AI?**
+No, it works with both. Three parts, one loop: **Gemini Notebook (NotebookLM)** or any AI tool **makes the audio**. **Lectern** is where you **listen and speak**. **Your AI** (ChatGPT, Claude, Gemini) **does the thinking**: it quizzes you, rehearses with you, explains again. Lectern is the bridge between them.
+
+**Does Lectern make the podcasts?**
+No. Your AI tool makes them from your sources ([here's the prompt](docs/study-guide.md#2-ask-your-ai-for-a-podcast)), or you add any public podcast. Lectern plays them and captures what you say.
+
+**Does Lectern have its own AI?**
+No chatbot inside, no AI account to create. You use the AI you already have, through the share sheet. Transcribing your voice notes happens on your iPhone.
+
+**Does my AI hear me while I listen?**
+No. Nothing leaves your iPhone until you tap send. Your notes wait next to the episode, and your AI reads them all at once, later. That's why you talk to it as if it were listening: when you send, it does what you asked.
+
 **Can I take notes while listening to a podcast?**
 Yes. Tap the microphone and speak: Lectern transcribes the note on the iPhone and saves it next to the episode, with the time it belongs to. Bookmarks take one tap.
 
