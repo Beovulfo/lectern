@@ -32,7 +32,7 @@ struct ConnectorUploadTests {
             playlistID: "pl_abc", chapter: chapter, chapterID: chapter.id, duration: 1092,
             topics: [EpisodeMarker(title: "Intro", start: 0), EpisodeMarker(title: "After the end", start: 2000)],
             version: 3, cues: [TranscriptCue(start: 0, end: 41, text: "Welcome back.")],
-            notes: notes, answers: answers)
+            notes: notes, answers: answers, playlist: "Agents course")
 
         #expect(upload.title == "Coding agent the details we skipped")
         #expect(upload.section == "Week 1")
@@ -46,6 +46,7 @@ struct ConnectorUploadTests {
         #expect(upload.recallSession == nil) // n2 is a Lectern-mode note, not a Recall answer
         let session = try #require(upload.notesSession)
         #expect(session.contains("## My study session"))
+        #expect(session.contains("Playlist: Agents course"))
         #expect(session.contains("Why a throwaway workspace?"))
         #expect(session.contains("Quiz me on stop conditions"))
 

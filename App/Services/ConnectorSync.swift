@@ -190,7 +190,7 @@ final class ConnectorSync {
                 playlistID: record.connectorID, chapter: item.chapter, chapterID: item.chapter.id,
                 duration: duration, topics: topics, version: versions.version(for: id, topics: topics),
                 cues: cues, notes: notes(for: item.chapter.id, in: folders),
-                answers: answers.filter { $0.chapterID == item.chapter.id }))
+                answers: answers.filter { $0.chapterID == item.chapter.id }, playlist: record.name))
         }
         saveVersions()
         let playlist = ConnectorPlaylistUpload(name: record.name, episodes: episodes)

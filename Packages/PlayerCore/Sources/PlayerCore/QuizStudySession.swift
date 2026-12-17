@@ -12,8 +12,10 @@ extension Quiz {
     /// `.notes`: what "Send My Notes to AI" sends, Lectern-mode notes and the episode's own voice
     /// notes. nil when there is nothing of that kind.
     /// `episode` gives the title, topics, transcript and length; its answers are ignored.
+    /// `playlist` names the playlist, as the in-app button does.
     public static func studySession(_ kind: QuizMode.Kind, of episode: Episode, notes: [VoiceNoteEntry],
-                                    answers allAnswers: [QuizSession.Answer], date: Date = .now) -> String? {
+                                    answers allAnswers: [QuizSession.Answer], playlist: String? = nil,
+                                    date: Date = .now) -> String? {
         let answerIDs = Set(allAnswers.map(\.noteID))
         let answers = allAnswers.filter { $0.kind == kind }
         let ownNotes = kind != .notes ? [] : notes.filter { !$0.isBookmark && !answerIDs.contains($0.id) }.compactMap { entry in
@@ -32,6 +34,6 @@ extension Quiz {
                               cues: episode.cues, duration: episode.duration, answers: texts, notes: noteTopics,
                               saidAt: saidAt, ownNotes: ownNotes)
         guard answerCount([session]) > 0 else { return nil }
-        return report([session], date: date)
+        return report([session], playlist: playlist, date: date)
     }
 }

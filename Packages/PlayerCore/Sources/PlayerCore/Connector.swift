@@ -100,17 +100,18 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
     /// - Parameters:
     ///   - notes: the episode's notes file entries; bookmarks go as "bookmark"; untranscribed recordings are left out.
     ///   - answers: Recall and Lectern-mode answers, to label which notes answered a pause.
+    ///   - playlist: the playlist's name, for the study-session text (same as the in-app export).
     public init(playlistID: String, chapter: Chapter, chapterID: String, duration: TimeInterval,
                 topics: [EpisodeMarker], version: Int, cues: [TranscriptCue],
-                notes: [VoiceNoteEntry], answers: [QuizSession.Answer]) {
+                notes: [VoiceNoteEntry], answers: [QuizSession.Answer], playlist: String? = nil) {
         id = Connector.episodeID(playlistID: playlistID, chapterID: chapterID)
         title = String(chapter.displayTitle.prefix(300))
         section = String((chapter.sectionTitle ?? "").prefix(300))
         self.duration = max(duration, 1)
         chapters = ConnectorEpisodeUpload.topics(topics, duration: duration)
         let episode = Quiz.Episode(title: chapter.displayTitle, topics: topics, cues: cues, duration: duration, answers: [:])
-        recallSession = Quiz.studySession(.quiz, of: episode, notes: notes, answers: answers)
-        notesSession = Quiz.studySession(.notes, of: episode, notes: notes, answers: answers)
+        recallSession = Quiz.studySession(.quiz, of: episode, notes: notes, answers: answers, playlist: playlist)
+        notesSession = Quiz.studySession(.notes, of: episode, notes: notes, answers: answers, playlist: playlist)
         chaptersVersion = version
         transcript = cues.map {
             ConnectorCue(start: max($0.start, 0), end: max($0.end, $0.start, 0), text: String($0.text.prefix(5_000)))
