@@ -44,6 +44,12 @@ describe("Lectern MCP tools", () => {
     expect(text).toContain("https://example.com/paper.pdf");
     expect(text).toContain(".chapters.vtt");
     expect(text).toContain("cover.png");
+    // Toni's rules: one chapter per ~5-minute episode, all three files each, a natural tone.
+    expect(text).toContain("One chapter of the material per episode");
+    expect(text).toContain("(4 to 6 minutes");
+    expect(text).toContain("every episode needs all three");
+    expect(text).toMatch(/natural, warm conversation/);
+    expect(text).toContain("`01 Short title.vtt`");
     const recipe = await call(client, "create_podcast_from_recipe", { source: "photosynthesis", language: "Spanish" });
     expect(recipe.content[0]!.text).toContain("Write and speak it in Spanish");
   });

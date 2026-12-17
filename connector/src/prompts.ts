@@ -10,14 +10,35 @@ import { z } from "zod";
  * create_podcast_from_recipe, that the AI can fetch when the person asks for a study podcast.
  */
 
+/** Spoken length of one episode. Toni's rule: short episodes, one chapter each, about 5 minutes. */
+export const EPISODE_MINUTES = { target: 5, min: 4, max: 6 } as const;
+
 export function createPodcastFromPrompt(source: string, language?: string): string {
   const lang = language ? ` Write and speak it in ${language}.` : " Use the language of the source.";
-  // The README's study-podcast prompt (Toni's, proven in Claude), plus the cover and the download.
-  return `Digest everything at ${source} and turn it into a short podcast series for me to study.${lang} Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
+  const { target, min, max } = EPISODE_MINUTES;
+  // Grew from the README's study-podcast prompt (proven in Claude). Every rule here is checked by
+  // Evals/create-podcast: code checks for files, lengths and timings, a judge for the tone.
+  return `Create a study podcast series from ${source}, for me to learn it by listening.${lang}
 
-Deliver everything as one zip file for me to download: each chapter as an audio file numbered in order (\`01 Basics.m4a\`, \`02 …\`), with a timed transcript next to it as a \`.vtt\` file with the same name (\`01 Basics.vtt\`). For each chapter, also give a list of its topics with their start times as a WebVTT file named like the audio with \`.chapters.vtt\` (\`01 Basics.chapters.vtt\`): one cue per topic, with a short title. Add a square cover image for the series as \`cover.png\` (1024 × 1024): simple, bold, readable as a small icon, no small text.
+**Episodes**
+- One chapter of the material per episode, in a good learning order. Each episode about ${target} minutes (${min} to ${max} minutes, about 650 to 850 spoken words). Prefer more short episodes over fewer long ones.
+- Make them one at a time: write the episode, make its audio, its transcript and its topics, check them, then start the next.
 
-I'll unzip it into a folder and add the folder in Lectern.`;
+**How it sounds**
+- A natural, warm conversation that is easy to follow while walking or driving: short sentences, everyday words, one idea at a time. Explain each term the first time it comes up.
+- Make it appealing: open with a hook (a question, a surprising fact or a concrete situation), use concrete examples and analogies, and say why each idea matters.
+- Start each episode by saying in one or two sentences what it covers. End with a short recap of the key points and, except in the last episode, one line on what comes next.
+- It must sound like people talking, not reading: never read out lists, links, headings or references, no "in this section", no filler, no repeating yourself. Stay true to the source and don't invent facts.
+
+**Files: every episode needs all three, named alike**
+- \`01 Short title.m4a\` (or .mp3): the audio.
+- \`01 Short title.vtt\`: a WebVTT transcript of exactly what is said, one or two sentences per cue, with times that match the audio from start to end.
+- \`01 Short title.chapters.vtt\`: the episode's topic map as WebVTT: 3 to 6 topics, one cue each, the first at 00:00.000, each with a short title (2 to 6 words) and the time the topic starts in the audio.
+- Number the episodes 01, 02, … in order. Add one square cover for the series, \`cover.png\` (1024 × 1024): simple, bold, readable as a small icon, no small text.
+
+**Before you deliver**, check every episode: the audio plays and lasts ${min} to ${max} minutes, the transcript and topic times fall inside the audio, and none of the three files is missing. Fix anything that fails.
+
+Then give me everything as one zip file to download, with one folder named after the series. I'll unzip it and add the folder in Lectern.`;
 }
 
 const source = z.string().min(1).describe("What to learn from: a web link, an attached PDF or file, or a topic.");

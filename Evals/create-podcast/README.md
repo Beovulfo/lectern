@@ -17,13 +17,27 @@ model, each in a fresh chat with the connector's prompt and nothing else.
 | Check | Why |
 |---|---|
 | One folder, 2+ audio files numbered `01 …`, `02 …` in order | Lectern plays a folder in file order |
-| Each audio file plays, 3 to 12 minutes (ffprobe) | Real episodes, the length the prompt asks for |
-| `NN Title.vtt` next to each: WebVTT, 5+ cues in order, covering at least 80% of the audio and ending inside it | The player's transcript and Recall pauses |
-| `NN Title.chapters.vtt`: 2+ topics, the first at 0, rising, inside the audio, short titles | The topic map |
+| Every episode has all three files: audio, `NN Title.vtt`, `NN Title.chapters.vtt` | Nothing missing in Lectern |
+| Each audio file plays and lasts about 5 minutes (4 to 6, with 15 s slack) | One chapter per short episode, as the prompt asks |
+| Transcript: WebVTT, 5+ cues in order, covering at least 80% of the audio and ending inside it | The player's transcript and Recall pauses |
+| Natural pace: 110 to 200 spoken words a minute | Not rushed, not padded with silence |
+| Sounds spoken: 25 words or fewer per sentence on average, no links or list items read out | Written text read aloud is hard to follow |
+| Topics: 3 to 6, the first at 0, rising, inside the audio, short titles | The topic map |
 | `cover.png`, square, at least 512 px | The playlist artwork |
 
 Then the zip is unzipped into a folder and added in Lectern on the simulator, once per model, to
 confirm it opens with transcript, topics and cover.
+
+## Tone judge (LLM, only for what code can't check)
+
+`tools/judge_prompt.py run.zip [--language Spanish]` prints the transcripts with the rubric in
+[`judge.md`](judge.md). Paste it into a fresh chat with a different model from the one that made
+the zip. It scores the series 1 to 5 on **natural**, **easy to follow**, **appealing** and **right
+language**, and says for each episode whether it opens with what it covers, ends with a recap,
+and points to the next one. A run passes the tone check when every score is 4 or 5 and every
+episode has all three.
+
+A run passes the eval when it passes both the code checks and the tone check.
 
 ## Models
 
