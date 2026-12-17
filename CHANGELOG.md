@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
 ### Added
 - **Topics**: episodes can be split into the ideas they cover. The scrub bar becomes a map of the topics: touch and slide along it to browse the topics by name, and let go to start one. The lock screen and CarPlay show the topic you're in, and Chapters lists the topics on top.
 - **Recall** (the **sparkles** by the speed): playback stops after each topic with a short chime and a haptic, and the dock's mic glows for your answer. **Hands-free** opens the mic by itself and saves when you stop talking, or with a press on the AirPods; Skip (or Play/Next on headphones) moves on. After the last topic, **Evaluate My Answers with AI** shares each answered topic's transcript, the question and your answer with a grading prompt.
@@ -162,7 +164,9 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Beovulfo/lectern/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/Beovulfo/lectern/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Beovulfo/lectern/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Beovulfo/lectern/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/Beovulfo/lectern/compare/v0.4.1...v0.4.2
