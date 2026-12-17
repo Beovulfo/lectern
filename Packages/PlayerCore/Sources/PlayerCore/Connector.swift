@@ -44,35 +44,45 @@ public struct ConnectorPlaylistUpload: Encodable, Equatable, Sendable {
     }
 }
 
+public struct ConnectorTopic: Codable, Equatable, Sendable {
+    public let start: Double
+    public let title: String
+
+    public init(start: Double, title: String) {
+        self.start = start
+        self.title = title
+    }
+}
+
+public struct ConnectorCue: Encodable, Equatable, Sendable {
+    public let start: Double
+    public let end: Double
+    public let text: String
+}
+
+public struct ConnectorNote: Encodable, Equatable, Sendable {
+    public let seconds: Double
+    public let kind: String
+    public let text: String
+    public let prompt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case kind, text, prompt
+        case seconds = "at"
+    }
+}
+
 public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
-    public struct Topic: Codable, Equatable, Sendable {
-        public let start: Double
-        public let title: String
-    }
-
-    public struct Cue: Encodable, Equatable, Sendable {
-        public let start: Double
-        public let end: Double
-        public let text: String
-    }
-
-    public struct Note: Encodable, Equatable, Sendable {
-        public let at: Double
-        public let kind: String
-        public let text: String
-        public let prompt: String?
-    }
-
     public let id: String
     public let title: String
     public let section: String
     public let duration: Double
-    public let chapters: [Topic]
+    public let chapters: [ConnectorTopic]
     public let chaptersVersion: Int
-    public let transcript: [Cue]
+    public let transcript: [ConnectorCue]
     /// "missing": no transcript yet, so the AI is told to open Lectern to finish one.
     public let transcriptStatus: String
-    public let notes: [Note]
+    public let notes: [ConnectorNote]
 
     enum CodingKeys: String, CodingKey {
         case id, title, section, duration, chapters, transcript, notes
@@ -93,33 +103,36 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
         self.duration = max(duration, 1)
         chapters = ConnectorEpisodeUpload.topics(topics, duration: duration)
         chaptersVersion = version
-        transcript = cues.map { Cue(start: max($0.start, 0), end: max($0.end, $0.start, 0), text: String($0.text.prefix(5_000))) }
+        transcript = cues.map {
+            ConnectorCue(start: max($0.start, 0), end: max($0.end, $0.start, 0), text: String($0.text.prefix(5_000)))
+        }
         transcriptStatus = cues.isEmpty ? "missing" : "ready"
         let answerKinds = Dictionary(answers.map { ($0.noteID, $0.kind) }, uniquingKeysWith: { first, _ in first })
         self.notes = notes
             .filter { !$0.isBookmark }
-            .compactMap { entry -> Note? in
+            .compactMap { entry -> ConnectorNote? in
                 guard let text = entry.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
                 let prompt: String? = switch answerKinds[entry.id] {
                 case .quiz: Quiz.question
                 case .notes: Quiz.notesQuestion
                 case .off, nil: nil
                 }
-                return Note(at: max(entry.position, 0), kind: prompt == nil ? "note" : "answer",
+                return ConnectorNote(seconds: max(entry.position, 0), kind: prompt == nil ? "note" : "answer",
                             text: String(text.prefix(5_000)), prompt: prompt)
             }
-            .sorted { $0.at < $1.at }
+            .sorted { $0.seconds < $1.seconds }
             .prefix(Connector.maxNotes)
             .map { $0 }
     }
 
     /// Topics as the server accepts them: inside the episode, titled, at most 200, titles cut to 120.
-    static func topics(_ topics: [EpisodeMarker], duration: TimeInterval) -> [Topic] {
+    static func topics(_ topics: [EpisodeMarker], duration: TimeInterval) -> [ConnectorTopic] {
         topics
             .filter { $0.start >= 0 && (duration <= 0 || $0.start < duration) }
             .compactMap { marker in
                 let title = marker.title.trimmingCharacters(in: .whitespacesAndNewlines)
-                return title.isEmpty ? nil : Topic(start: marker.start, title: String(title.prefix(Connector.maxTopicTitle)))
+                guard !title.isEmpty else { return nil }
+                return ConnectorTopic(start: marker.start, title: String(title.prefix(Connector.maxTopicTitle)))
             }
             .prefix(Connector.maxTopics)
             .map { $0 }
@@ -133,7 +146,7 @@ public struct ConnectorChange: Decodable, Equatable, Sendable {
     /// The version Lectern had when the AI read it. Applied only if Lectern still has that one.
     public let baseVersion: Int
     public let version: Int
-    public let chapters: [ConnectorEpisodeUpload.Topic]
+    public let chapters: [ConnectorTopic]
 
     enum CodingKeys: String, CodingKey {
         case chapters, version
@@ -143,7 +156,7 @@ public struct ConnectorChange: Decodable, Equatable, Sendable {
     }
 
     public init(episodeID: String, playlistID: String, baseVersion: Int, version: Int,
-                chapters: [ConnectorEpisodeUpload.Topic]) {
+                chapters: [ConnectorTopic]) {
         self.episodeID = episodeID
         self.playlistID = playlistID
         self.baseVersion = baseVersion

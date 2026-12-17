@@ -89,7 +89,6 @@ struct ConnectorClient: Sendable {
 
     // MARK: Requests
 
-
     private static func pathComponent(_ id: String) -> String {
         id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? id
     }

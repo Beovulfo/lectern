@@ -3,11 +3,11 @@ import Testing
 @testable import PlayerCore
 
 struct ConnectorUploadTests {
-    let chapter = Chapter(relativePath: "Week 1/04c Coding agent the details we skipped.mp3")
+    let chapter = Chapter(relativePath: "Week 1/04 Coding agent the details we skipped.mp3")
 
     @Test func episodeIDsStartWithTheirPlaylist() {
         let id = Connector.episodeID(playlistID: "pl_abc", chapterID: chapter.id)
-        #expect(id == "pl_abc:Week 1/04c Coding agent the details we skipped.mp3")
+        #expect(id == "pl_abc:Week 1/04 Coding agent the details we skipped.mp3")
         #expect(Connector.chapterID(fromEpisodeID: id, playlistID: "pl_abc") == chapter.id)
         #expect(Connector.chapterID(fromEpisodeID: id, playlistID: "pl_other") == nil)
     }
@@ -44,7 +44,7 @@ struct ConnectorUploadTests {
         #expect(upload.notes[1].kind == "answer")
         #expect(upload.notes[1].prompt == Quiz.notesQuestion)
 
-        let json = String(decoding: try JSONEncoder().encode(upload), as: UTF8.self)
+        let json = String(bytes: try JSONEncoder().encode(upload), encoding: .utf8) ?? ""
         #expect(json.contains("\"chapters_version\":3"))
         #expect(json.contains("\"transcript_status\":\"ready\""))
         #expect(!json.contains("m4a"))
