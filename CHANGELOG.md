@@ -16,7 +16,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Notes that couldn't be turned into text still go to the AI, as a line saying to listen to them in Lectern.
 
 ### Fixed
-- In the library, the stats and **+** buttons at the top right are now separate buttons, so tapping one no longer highlights both.
+- In the library and the player, the buttons at the top right (stats and **+**; AirPlay, sleep timer, study menu and speed) are now separate buttons, so they no longer look like one.
 - **Play** on the end card of Recall or Lectern mode, at the end of a playlist, plays the last episode again. It played the last second and stopped, so it seemed to do nothing.
 - The end card no longer follows you into another playlist or a chapter picked from the list, and with nothing said it reads "All done" instead of "0 answers · Your notes are ready".
 - Where you are is saved however playback was started: from the library's mini player, the lock screen or CarPlay. With the player screen closed, closing the app lost it, and the playlist reopened on an earlier chapter or moment.
