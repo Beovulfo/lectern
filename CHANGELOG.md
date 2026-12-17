@@ -6,7 +6,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ### Fixed
 - **Lectern mode** now shows **Send My Notes to AI** when listening ends after a **Play what's left** or **Play flagged** run, or with the sleep timer set to the end of the episode. It only showed after the playlist's very last episode.
-- Answers and notes from Recall and Lectern mode are kept for a week, so the sparkles menu can still send them after iOS closes the app (for example when an episode ends with the phone in your pocket). They were lost on every relaunch.
+- Answers and notes from Recall and Lectern mode are kept with no time limit, so the sparkles menu can still send them after iOS closes the app or days later (for example when an episode ends with the phone in your pocket). They were lost on every relaunch.
 - Skipping the last pause where listening ends still shows the results card, and the card no longer spins forever when a note couldn't be transcribed.
 
 ## [0.7.0] - 2026-12-17

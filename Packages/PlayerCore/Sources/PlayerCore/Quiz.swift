@@ -102,13 +102,11 @@ public struct QuizSession: Equatable, Sendable {
         self.answers = answers
     }
 
-    /// How long answers and notes stay ready to send after they were said, across launches.
-    public static let keepAnswers: TimeInterval = 7 * 24 * 3600
-
-    /// The answers saved between launches, without those older than `keepAnswers`.
-    public static func savedAnswers(from data: Data?, now: Date = .now) -> [Answer] {
+    /// The answers saved between launches. They never expire, so a missed moment to send them can
+    /// come later; answering a topic again replaces its answer, and a deleted note drops out.
+    public static func savedAnswers(from data: Data?) -> [Answer] {
         guard let data, let answers = try? JSONDecoder().decode([Answer].self, from: data) else { return [] }
-        return answers.filter { now.timeIntervalSince($0.date) < keepAnswers }
+        return answers
     }
 
     public static let answersStorageKey = "quizAnswers"

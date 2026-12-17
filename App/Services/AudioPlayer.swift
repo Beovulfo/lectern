@@ -22,7 +22,7 @@ final class AudioPlayer {
     /// lock screen can show it without following the time.
     private(set) var currentTopic: Int?
     /// Recall: the mode, remembered between launches, and the question waiting and answers given.
-    /// Answers are kept between launches too (for `QuizSession.keepAnswers`), so they can still be
+    /// Answers are kept between launches too, with no time limit, so they can still be
     /// sent to an AI after iOS has closed the app, for example once an episode ended in the pocket.
     var quiz = AudioPlayer.savedQuiz() { didSet { saveAnswers(changedFrom: oldValue) } }
     /// Playback speed, remembered between launches.
