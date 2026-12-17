@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-17
+
 ### Fixed
 - **Lectern mode** now shows **Send My Notes to AI** when listening ends after a **Play what's left** or **Play flagged** run, or with the sleep timer set to the end of the episode. It only showed after the playlist's very last episode.
 - Answers and notes from Recall and Lectern mode are kept with no time limit, so the sparkles menu can still send them after iOS closes the app or days later (for example when an episode ends with the phone in your pocket). They were lost on every relaunch.
@@ -170,7 +172,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/Beovulfo/lectern/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Beovulfo/lectern/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Beovulfo/lectern/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Beovulfo/lectern/compare/v0.5.0...v0.5.1
