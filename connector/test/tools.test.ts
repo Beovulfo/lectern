@@ -37,8 +37,8 @@ describe("Lectern MCP tools", () => {
 
   it("offers Create podcast from… as a prompt, and as a tool for apps without prompts", async () => {
     const { prompts } = await client.listPrompts();
-    expect(prompts.map((p) => p.name)).toEqual(["create_podcast_from"]);
-    expect(prompts[0]!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
+    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "study_recap"]);
+    expect(prompts.find((p) => p.name === "create_podcast_from")!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
     const prompt = await client.getPrompt({ name: "create_podcast_from", arguments: { source: "https://example.com/paper.pdf" } });
     const text = (prompt.messages[0]!.content as { text: string }).text;
     expect(text).toContain("https://example.com/paper.pdf");
@@ -52,6 +52,14 @@ describe("Lectern MCP tools", () => {
     expect(text).toContain("`01 Short title.vtt`");
     const recipe = await call(client, "create_podcast_from_recipe", { source: "photosynthesis", language: "Spanish" });
     expect(recipe.content[0]!.text).toContain("Write and speak it in Spanish");
+  });
+
+  it("offers a study recap of one episode's notes and bookmarks", async () => {
+    const prompt = await client.getPrompt({ name: "study_recap", arguments: { episode: "The agent loop" } });
+    const text = (prompt.messages[0]!.content as { text: string }).text;
+    expect(text).toContain('"The agent loop"');
+    expect(text).toContain("get_notes");
+    expect(text).toContain("bookmark");
   });
 
   it("tells the AI the workflow when it connects", () => {
