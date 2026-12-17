@@ -1,0 +1,97 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+/**
+ * Lesson 5: MCP prompts. A prompt is a ready-made request the person picks from a menu in their AI
+ * app (in Claude: the + button, then Lectern). Instead of copying a prompt from the README, they
+ * pick "Create podcast from…" and give a source.
+ *
+ * Not every app shows MCP prompts (ChatGPT doesn't), so the same text is also a read-only tool,
+ * create_podcast_from_recipe, that the AI can fetch when the person asks for a study podcast.
+ */
+
+/** Spoken length of one episode. Toni's rule: short episodes, one chapter each, about 5 minutes. */
+export const EPISODE_MINUTES = { target: 5, min: 4, max: 6 } as const;
+
+export function createPodcastFromPrompt(source: string, language?: string): string {
+  const lang = language ? ` Write and speak it in ${language}.` : " Use the language of the source.";
+  const { target, min, max } = EPISODE_MINUTES;
+  // Grew from the README's study-podcast prompt (proven in Claude). Every rule here is checked by
+  // Evals/create-podcast: code checks for files, lengths and timings, a judge for the tone.
+  return `Create a study podcast series from ${source}, for me to learn it by listening.${lang}
+
+**Episodes**
+- One chapter of the material per episode, in a good learning order. Each episode about ${target} minutes (${min} to ${max} minutes, about 650 to 850 spoken words). Prefer more short episodes over fewer long ones.
+- Make them one at a time: write the episode, make its audio, its transcript and its topics, check them, then start the next.
+
+**How it sounds**
+- A natural, warm conversation that is easy to follow while walking or driving: short sentences, everyday words, one idea at a time. Explain each term the first time it comes up.
+- Make it appealing: open with a hook (a question, a surprising fact or a concrete situation), use concrete examples and analogies, and say why each idea matters.
+- Start each episode by saying in one or two sentences what it covers. End with a short recap of the key points and, except in the last episode, one line on what comes next.
+- It must sound like people talking, not reading: never read out lists, links, headings or references, no "in this section", no filler, no repeating yourself. Stay true to the source and don't invent facts.
+
+**Files: every episode needs all three, named alike**
+- \`01 Short title.m4a\` (or .mp3): the audio.
+- \`01 Short title.vtt\`: a WebVTT transcript of exactly what is said, one or two sentences per cue, with times that match the audio from start to end.
+- \`01 Short title.chapters.vtt\`: the episode's topic map as WebVTT: 3 to 6 topics, one cue each, the first at 00:00.000, each with a short title (2 to 6 words) and the time the topic starts in the audio.
+- Number the episodes 01, 02, … in order. Add one square cover for the series, \`cover.png\` (1024 × 1024): simple, bold, readable as a small icon, no small text.
+
+**Before you deliver**, check every episode: the audio plays and lasts ${min} to ${max} minutes, the transcript and topic times fall inside the audio, and none of the three files is missing. Fix anything that fails.
+
+Then give me everything as one zip file to download, with one folder named after the series. I'll unzip it and add the folder in Lectern.`;
+}
+
+const source = z.string().min(1).describe("What to learn from: a web link, an attached PDF or file, or a topic.");
+const language = z.string().optional().describe('Language for the episodes, such as "Spanish". Default: the source\'s.');
+
+/** Lesson 5b: a second prompt that only uses the read tools. Episode level, like every study request. */
+export function studyRecapPrompt(episode?: string): string {
+  const which = episode
+    ? `the Lectern episode "${episode}" (find it with search_episodes)`
+    : "the Lectern episode I listened to most recently that has notes or bookmarks (use list_playlists and list_episodes; ask me if it isn't clear)";
+  return `Give me a study recap of ${which}.
+
+1. Call get_notes for it, then get_transcript.
+2. For each note, answer and bookmark, in time order: read the transcript around that moment and say in one or two sentences what caught my interest there and the key idea. Use the episode's words, don't invent facts.
+3. If a note asks for something (quiz me, explain, more examples, remind me), do it right there.
+4. End with the 3 ideas most worth reviewing and one question to test myself on each.
+
+Keep it short and plain, with times as [m:ss] so I can jump back in Lectern.`;
+}
+
+export function registerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "study_recap",
+    {
+      title: "Study recap",
+      description: "Sums up what caught your interest in an episode: your notes, answers and bookmarks, each with the transcript around it.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest episode with notes.") },
+    },
+    ({ episode }) => ({ messages: [{ role: "user", content: { type: "text", text: studyRecapPrompt(episode) } }] }),
+  );
+
+  server.registerPrompt(
+    "create_podcast_from",
+    {
+      title: "Create podcast from…",
+      description: "Turns a link, a PDF or any source into a study podcast series for Lectern, with transcripts, topics and a cover.",
+      argsSchema: { source, language },
+    },
+    ({ source, language }) => ({
+      messages: [{ role: "user", content: { type: "text", text: createPodcastFromPrompt(source, language) } }],
+    }),
+  );
+
+  server.registerTool(
+    "create_podcast_from_recipe",
+    {
+      title: "How to make a study podcast for Lectern",
+      description:
+        "Use this when the user asks to make a study podcast, course or episodes for Lectern from a link, PDF or topic. " +
+        "Returns the exact instructions and file layout Lectern expects (audio, .vtt transcripts, .chapters.vtt topics, cover.png). Follow them.",
+      inputSchema: { source, language },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ source, language }) => ({ content: [{ type: "text", text: createPodcastFromPrompt(source, language) }] }),
+  );
+}

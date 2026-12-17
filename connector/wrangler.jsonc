@@ -1,0 +1,17 @@
+// Cloudflare's config for the Worker. `npm run dev` serves it on http://localhost:8787.
+{
+  "name": "lectern-connector",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Tokens, OAuth clients, accounts and pairing codes. With no "id", `wrangler deploy` creates
+  // the namespace in your account the first time; `wrangler dev` simulates it locally.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // Lesson 4: one small private database per account (SQLite-backed Durable Objects are on the
+  // free plan). The phone's shared playlists live here, encrypted with ENCRYPTION_KEY, a secret
+  // set once with `openssl rand -base64 32 | npx wrangler secret put ENCRYPTION_KEY`.
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "AccountObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AccountObject"] }],
+  // Free-tier limits per account; change here, no app update needed.
+  "vars": { "SHARE_QUOTA_BYTES": "1048576", "SHARE_TTL_HOURS": "24" }
+}

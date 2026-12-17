@@ -1,0 +1,305 @@
+import PlayerCore
+import SwiftData
+import SwiftUI
+import UIKit
+
+/// Library › sparkles: connect Claude or ChatGPT to Lectern, and choose which playlists it can read.
+/// Off, it explains what it does in three lines and one button. On, it is three short steps and a
+/// switch per playlist.
+struct AIConnectorView: View {
+    @Environment(ConnectorSync.self) private var sync
+    @Environment(EpisodeTranscriber.self) private var transcriber
+    @Environment(AudioPlayer.self) private var player
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \PlaylistRecord.addedAt) private var playlists: [PlaylistRecord]
+    @State private var confirmsDelete = false
+    @State private var copied = false
+
+    var body: some View {
+        List {
+            if sync.isOn {
+                connectSection
+                playlistsSection
+                syncSection
+                deleteSection
+            } else {
+                introSection
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background { Theme.background }
+        .navigationTitle("AI Connector")
+        .navigationBarTitleDisplayMode(.inline)
+        .modifier(MissingTranscriptsPrompt())
+        .confirmationDialog("Turn off the AI connector?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button("Turn Off and Delete", role: .destructive) {
+                Task { await sync.turnOffAndDelete(context: modelContext) }
+            }
+        } message: {
+            Text("Everything Lectern shared is deleted from the connector, and Claude or ChatGPT can't reach Lectern any more. "
+                + "Your playlists, topics and notes on this iPhone stay as they are.")
+        }
+        .task {
+            if sync.isOn, sync.pairingCode == nil { await sync.newPairingCode() }
+        }
+        .sensoryFeedback(.success, trigger: sync.isOn)
+    }
+
+    // MARK: Off
+
+    private var introSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 16) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                Text("Study with Claude or ChatGPT")
+                    .font(.title2.bold())
+                    .foregroundStyle(Theme.ink)
+                VStack(alignment: .leading, spacing: 10) {
+                    benefit("text.magnifyingglass", "Ask about any episode you share: it reads the transcript and your notes.")
+                    benefit("list.bullet.rectangle", "Ask for a topic map, and it appears in the player.")
+                    benefit("wand.and.stars", "Make a new study podcast from a link or a PDF.")
+                }
+                Button {
+                    Task { await sync.turnOn() }
+                } label: {
+                    Group {
+                        if sync.isWorking { ProgressView().tint(.black) } else { Text("Turn On").font(.headline) }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(.black)
+                .disabled(sync.isWorking)
+                errorLine
+            }
+            .padding(.vertical, 10)
+        } footer: {
+            Text("Nothing leaves this iPhone until you share a playlist. Then only its text goes: titles, transcripts, "
+                + "topics and your notes. It is encrypted, and deleted 24 hours after Lectern last synced. Audio never leaves. "
+                + "No account, no email.")
+        }
+        .listRowBackground(Theme.panel)
+    }
+
+    private func benefit(_ symbol: String, _ text: String) -> some View {
+        Label {
+            Text(text).foregroundStyle(Theme.inkMuted)
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(Theme.accent)
+        }
+        .font(.subheadline)
+    }
+
+    private var playlistsSection: some View {
+        Section {
+            if playlists.isEmpty {
+                Text("Add a playlist to Lectern first.").foregroundStyle(Theme.inkSubtle)
+            }
+            ForEach(playlists) { playlist in
+                Toggle(isOn: Binding(
+                    get: { playlist.sharedWithAI },
+                    set: { shared in
+                        Task {
+                            if shared {
+                                await sync.share(playlist, context: modelContext)
+                            } else {
+                                await sync.unshare(playlist, context: modelContext)
+                            }
+                        }
+                    }
+                )) {
+                    Text(playlist.name).foregroundStyle(Theme.ink).lineLimit(2)
+                }
+                .tint(Theme.accent)
+                .disabled(sync.isWorking)
+            }
+        } header: {
+            Text("Share with AI")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                usageBar
+                Text("Your AI sees only the playlists switched on here, or with Share with AI in a playlist's menu.")
+            }
+        }
+        .listRowBackground(Theme.panel)
+    }
+
+    private var usageBar: some View {
+        let fraction = min(Double(sync.usedBytes) / Double(max(sync.quotaBytes, 1)), 1)
+        return VStack(alignment: .leading, spacing: 4) {
+            ProgressView(value: fraction).tint(fraction > 0.9 ? .orange : Theme.accent)
+            Text("\(Self.megabytes(sync.usedBytes)) of \(Self.megabytes(sync.quotaBytes)) used")
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func megabytes(_ bytes: Int) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+    }
+
+    private var syncSection: some View {
+        Section {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    if case .working(let label) = sync.phase {
+                        Text(label).foregroundStyle(Theme.ink)
+                    } else if let last = sync.lastSynced {
+                        Text("Synced \(last, format: .relative(presentation: .named))").foregroundStyle(Theme.ink)
+                    } else {
+                        Text("Not synced yet").foregroundStyle(Theme.ink)
+                    }
+                    Text("Lectern syncs each time you open it. Topics your AI makes appear in the player.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.inkSubtle)
+                }
+                Spacer()
+                if sync.isWorking {
+                    ProgressView()
+                } else {
+                    Button("Sync Now") { Task { await sync.syncAll(context: modelContext, player: player) } }
+                        .buttonStyle(.bordered)
+                }
+            }
+            if let notice = sync.notice {
+                Label(notice, systemImage: "sparkles")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkMuted)
+            }
+            errorLine
+        }
+        .listRowBackground(Theme.panel)
+    }
+
+    @ViewBuilder private var errorLine: some View {
+        if let error = sync.errorMessage {
+            Label(error, systemImage: "exclamationmark.triangle")
+                .font(.subheadline)
+                .foregroundStyle(.orange)
+        }
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button("Turn Off and Delete", role: .destructive) { confirmsDelete = true }
+                .disabled(sync.isWorking)
+        }
+        .listRowBackground(Theme.panel)
+    }
+}
+
+/// Connecting an AI app: three short steps with the address and the pairing code.
+extension AIConnectorView {
+    var connectSection: some View {
+        Section {
+            step(1, "In Claude, open Settings › Connectors and tap **Add custom connector**. In ChatGPT, open Plugins.")
+            VStack(alignment: .leading, spacing: 8) {
+                step(2, "Paste this address:")
+                HStack {
+                    Text(sync.mcpURL.absoluteString)
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(Theme.inkMuted)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
+                    Spacer(minLength: 8)
+                    Button(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
+                        UIPasteboard.general.string = sync.mcpURL.absoluteString
+                        copied = true
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .sensoryFeedback(.success, trigger: copied)
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                step(3, "When the Lectern page opens, type this code:")
+                codeRow
+            }
+        } header: {
+            Text("Connect your AI")
+        } footer: {
+            Text("Do this once. Your AI stays connected; make a new code only to connect another app.")
+        }
+        .listRowBackground(Theme.panel)
+    }
+
+    private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("\(number)")
+                .font(.footnote.bold())
+                .foregroundStyle(.black)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Theme.accent))
+            Text(text).foregroundStyle(Theme.ink)
+        }
+    }
+
+    private var codeRow: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let left = sync.pairingCodeExpiry.map { $0.timeIntervalSince(context.date) } ?? 0
+            HStack {
+                if let code = sync.pairingCode, left > 0 {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(code.spaced)
+                            .font(.system(size: 34, weight: .bold, design: .monospaced))
+                            .foregroundStyle(Theme.ink)
+                            .textSelection(.enabled)
+                            .accessibilityLabel("Code \(code.code.map(String.init).joined(separator: " "))")
+                        Text("Works once, for \(Self.minutes(left))")
+                            .font(.caption)
+                            .foregroundStyle(Theme.inkSubtle)
+                            .monospacedDigit()
+                    }
+                } else {
+                    Text(sync.pairingCode == nil ? "No code yet" : "This code has expired")
+                        .foregroundStyle(Theme.inkSubtle)
+                }
+                Spacer()
+                Button("New Code") { Task { await sync.newPairingCode() } }
+                    .buttonStyle(.bordered)
+                    .disabled(sync.isWorking)
+            }
+        }
+    }
+
+    private static func minutes(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds.rounded(.up))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+/// After sharing a playlist with episodes that have no transcript: offer to transcribe them, so
+/// the AI can read every episode. Used on the AI Connector screen and in the library.
+struct MissingTranscriptsPrompt: ViewModifier {
+    @Environment(ConnectorSync.self) private var sync
+    @Environment(EpisodeTranscriber.self) private var transcriber
+
+    func body(content: Content) -> some View {
+        // An alert, not a confirmation dialog: opened from a context menu, a dialog becomes a
+        // popover on iOS 26 and hides its Not Now button.
+        content.alert(
+            title,
+            isPresented: Binding(get: { sync.missingTranscripts != nil }, set: { if !$0 { sync.missingTranscripts = nil } })
+        ) {
+            Button("Transcribe Now") {
+                guard let request = sync.missingTranscripts else { return }
+                sync.missingTranscripts = nil
+                Task { await sync.transcribeMissing(request.episodes, of: request.playlist, transcriber: transcriber) }
+            }
+            Button("Not Now", role: .cancel) { sync.missingTranscripts = nil }
+        } message: {
+            Text("Your AI can only read episodes with a transcript. Lectern transcribes them on this iPhone, one at a time; "
+                + "long episodes take a while and use battery.")
+        }
+    }
+
+    private var title: String {
+        let count = sync.missingTranscripts?.episodes.count ?? 0
+        return count == 1 ? "1 episode has no transcript yet" : "\(count) episodes have no transcript yet"
+    }
+}

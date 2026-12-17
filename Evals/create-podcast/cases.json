@@ -1,0 +1,23 @@
+{
+  "prompt_source": "connector/src/prompts.ts (createPodcastFromPrompt), the same text the MCP prompt create_podcast_from sends",
+  "cases": [
+    {
+      "name": "web-article",
+      "source": "https://en.wikipedia.org/wiki/Spaced_repetition",
+      "language": null,
+      "why": "A public web page: the most common source."
+    },
+    {
+      "name": "pdf-paper",
+      "source": "the attached PDF (download https://arxiv.org/pdf/1706.03762 and attach it; not stored in the repo)",
+      "language": null,
+      "why": "An attached PDF: dense, technical, with figures."
+    },
+    {
+      "name": "topic-spanish",
+      "source": "how vaccines train the immune system",
+      "language": "Spanish",
+      "why": "Only a topic, no source, and a language other than English."
+    }
+  ]
+}

@@ -4,9 +4,9 @@ on:
   # Text and image changes don't need CI.
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'Design/**']
+    paths-ignore: ['**.md', 'docs/**', 'Design/**', 'connector/**']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'Design/**']
+    paths-ignore: ['**.md', 'docs/**', 'Design/**', 'connector/**']
   workflow_dispatch:
 
 concurrency:

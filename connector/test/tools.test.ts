@@ -1,0 +1,257 @@
+import { describe, expect, it, beforeEach } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createServer, TRANSCRIPT_PAGE_CHARS } from "../src/server";
+import { MemoryLibrary } from "../src/library";
+import { sampleLibrary } from "../src/sample-data";
+
+/** Connects a real MCP client to the server in memory: the same messages as over HTTP. */
+async function connect() {
+  const server = createServer(sampleLibrary());
+  const client = new Client({ name: "test", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+  return client;
+}
+
+type Result = { structuredContent?: any; isError?: boolean; content: { type: string; text: string }[] };
+const call = (client: Client, name: string, args: Record<string, unknown> = {}) =>
+  client.callTool({ name, arguments: args }) as Promise<Result>;
+
+describe("Lectern MCP tools", () => {
+  let client: Client;
+  beforeEach(async () => {
+    client = await connect();
+  });
+
+  it("advertises the tools; only update_chapters can write", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(
+      [
+        "create_podcast_from_recipe", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
+        "search_episodes", "update_chapters",
+      ],
+    );
+    for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(tool.name !== "update_chapters");
+  });
+
+  it("offers Create podcast from… as a prompt, and as a tool for apps without prompts", async () => {
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "study_recap"]);
+    expect(prompts.find((p) => p.name === "create_podcast_from")!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
+    const prompt = await client.getPrompt({ name: "create_podcast_from", arguments: { source: "https://example.com/paper.pdf" } });
+    const text = (prompt.messages[0]!.content as { text: string }).text;
+    expect(text).toContain("https://example.com/paper.pdf");
+    expect(text).toContain(".chapters.vtt");
+    expect(text).toContain("cover.png");
+    // Toni's rules: one chapter per ~5-minute episode, all three files each, a natural tone.
+    expect(text).toContain("One chapter of the material per episode");
+    expect(text).toContain("(4 to 6 minutes");
+    expect(text).toContain("every episode needs all three");
+    expect(text).toMatch(/natural, warm conversation/);
+    expect(text).toContain("`01 Short title.vtt`");
+    const recipe = await call(client, "create_podcast_from_recipe", { source: "photosynthesis", language: "Spanish" });
+    expect(recipe.content[0]!.text).toContain("Write and speak it in Spanish");
+  });
+
+  it("offers a study recap of one episode's notes and bookmarks", async () => {
+    const prompt = await client.getPrompt({ name: "study_recap", arguments: { episode: "The agent loop" } });
+    const text = (prompt.messages[0]!.content as { text: string }).text;
+    expect(text).toContain('"The agent loop"');
+    expect(text).toContain("get_notes");
+    expect(text).toContain("bookmark");
+  });
+
+  it("tells the AI the workflow when it connects", () => {
+    expect(client.getInstructions()).toMatch(/search_episodes/);
+  });
+
+  it("lists playlists with episode counts", async () => {
+    const result = await call(client, "list_playlists");
+    expect(result.structuredContent.playlists).toContainEqual({
+      id: "pl_coding_agent",
+      name: "4 – Putting it together the coding agent",
+      episode_count: 3,
+    });
+  });
+
+  it("finds the acceptance episode however the title is typed", async () => {
+    for (const query of [
+      "4c – Coding agent the details we skipped",
+      "4c - coding agent the details we skipped",
+      "details we skipped",
+    ]) {
+      const result = await call(client, "search_episodes", { query });
+      expect(result.structuredContent.results[0].title).toBe("4c – Coding agent the details we skipped");
+    }
+  });
+
+  it("searches by playlist name too, and inside one playlist", async () => {
+    const all = await call(client, "search_episodes", { query: "putting it together" });
+    expect(all.structuredContent.results).toHaveLength(3);
+    const inSpanish = await call(client, "search_episodes", { query: "coding", playlist_id: "pl_spanish_b2" });
+    expect(inSpanish.structuredContent.results).toHaveLength(0);
+  });
+
+  it("returns a timestamped transcript, whole or in part, as text only", async () => {
+    const id = "pl_coding_agent:4c - Coding agent the details we skipped.mp3";
+    const body = (r: Result) => r.content[0]!.text.split("\n\n").slice(1).join("\n\n");
+    const whole = await call(client, "get_transcript", { episode_id: id });
+    expect(body(whole).split("\n")[0]).toMatch(/^\[0:00\] Welcome back/);
+    expect(whole.structuredContent.transcript).toBeUndefined(); // not sent twice
+    expect(whole.structuredContent.next_from_seconds).toBeUndefined();
+    const part = await call(client, "get_transcript", { episode_id: id, from_seconds: 600, to_seconds: 690 });
+    expect(body(part)).toBe(
+      "[8:50] Safety next. Anything that writes files or runs commands should be visible to the person and easy to undo.\n" +
+        "[10:14] We sandbox the agent in a throwaway workspace, and we review the diff before anything is merged.",
+    );
+    const vtt = await call(client, "get_transcript", { episode_id: id, format: "vtt", to_seconds: 30 });
+    expect(body(vtt)).toMatch(/^WEBVTT\n\n00:00:00.000 --> 00:00:41.000\nWelcome back/);
+  });
+
+  it("pages long transcripts and long playlists", async () => {
+    const long = Array.from({ length: 400 }, (_, i) => ({ start: i * 10, end: i * 10 + 10, text: "word ".repeat(30) }));
+    const episodes = Array.from({ length: 120 }, (_, i) => ({
+      id: `p:${i}`, playlistId: "p", title: `Ep ${i}`, section: "", duration: 4000,
+      chapters: [], chaptersVersion: 0, transcript: i === 0 ? long : [],
+    }));
+    const server = createServer(new MemoryLibrary([{ id: "p", name: "Big" }], episodes));
+    const big = new Client({ name: "test", version: "1.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(b), big.connect(a)]);
+
+    const first = await call(big, "get_transcript", { episode_id: "p:0" });
+    expect(first.content[0]!.text.length).toBeLessThan(TRANSCRIPT_PAGE_CHARS + 6000);
+    const next = first.structuredContent.next_from_seconds;
+    expect(next).toBeGreaterThan(0);
+    expect(first.content[0]!.text).toContain(`call again with from_seconds ${next}`);
+    const second = await call(big, "get_transcript", { episode_id: "p:0", from_seconds: next });
+    expect(second.content[0]!.text).toContain(`[${Math.floor(next / 60)}:${String(next % 60).padStart(2, "0")}]`);
+
+    const page1 = await call(big, "list_episodes", { playlist_id: "p" });
+    expect(page1.structuredContent.episodes).toHaveLength(50);
+    expect(page1.structuredContent).toMatchObject({ total: 120, next_cursor: "50" });
+    const page3 = await call(big, "list_episodes", { playlist_id: "p", cursor: "100" });
+    expect(page3.structuredContent.episodes).toHaveLength(20);
+    expect(page3.structuredContent.next_cursor).toBeUndefined();
+  });
+
+  it("returns chapters with a version, as Podcasting 2.0 JSON or WebVTT", async () => {
+    const id = "pl_coding_agent:4a - The agent loop.mp3";
+    const json = await call(client, "get_chapters", { episode_id: id });
+    expect(json.structuredContent.version).toBe(1);
+    expect(json.structuredContent.chapters).toEqual({
+      version: "1.2.0",
+      chapters: [
+        { startTime: 0, title: "What an agent is" },
+        { startTime: 312, title: "The read, act, observe loop" },
+        { startTime: 640, title: "When to stop" },
+      ],
+    });
+    const vtt = await call(client, "get_chapters", { episode_id: id, format: "vtt" });
+    expect(vtt.structuredContent.chapters).toContain("00:10:40.000 --> 00:14:05.000\nWhen to stop");
+  });
+
+  it("explains unknown IDs and missing transcripts instead of failing silently", async () => {
+    const missing = await call(client, "get_transcript", { episode_id: "nope" });
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]!.text).toMatch(/search_episodes/);
+    const noTranscript = await call(client, "get_transcript", { episode_id: "pl_coding_agent:4b - Giving the agent tools.mp3" });
+    expect(noTranscript.isError).toBe(true);
+    expect(noTranscript.content[0]!.text).toMatch(/no transcript yet/);
+  });
+});
+
+describe("update_chapters", () => {
+  const id = "pl_coding_agent:4c - Coding agent the details we skipped.mp3";
+  let client: Client;
+  beforeEach(async () => {
+    client = await connect();
+  });
+
+  it("saves chapters, bumps the version, and get_chapters returns them", async () => {
+    const saved = await call(client, "update_chapters", {
+      episode_id: id,
+      expected_version: 0,
+      idempotency_key: "key-0001",
+      chapters: [
+        { start: 0, title: "Why we come back" },
+        { start: "1:58", title: "When to stop" },
+        { start: 365, title: "Tools and errors" },
+      ],
+    });
+    expect(saved.isError).toBeFalsy();
+    expect(saved.structuredContent).toMatchObject({ version: 1, status: "saved", chapter_count: 3 });
+    expect(saved.content[0]!.text).toContain("1:58 When to stop");
+
+    const read = await call(client, "get_chapters", { episode_id: id });
+    expect(read.structuredContent.version).toBe(1);
+    expect(read.structuredContent.chapters.chapters[1]).toEqual({ startTime: 118, title: "When to stop" });
+  });
+
+  it("accepts WebVTT and Podcasting 2.0 JSON", async () => {
+    const vtt = await call(client, "update_chapters", {
+      episode_id: id,
+      expected_version: 0,
+      idempotency_key: "key-vtt-1",
+      webvtt: "WEBVTT\n\n00:00:00.000 --> 00:05:00.000\nPart one\n\n00:05:00.000 --> 00:18:12.000\nPart two\n",
+    });
+    expect(vtt.structuredContent.version).toBe(1);
+    const json = await call(client, "update_chapters", {
+      episode_id: id,
+      expected_version: 1,
+      idempotency_key: "key-json-1",
+      podcasting_json: { version: "1.2.0", chapters: [{ startTime: 0, title: "Only one" }] },
+    });
+    expect(json.structuredContent).toMatchObject({ version: 2, chapter_count: 1 });
+  });
+
+  it("refuses a stale version instead of overwriting newer chapters", async () => {
+    const stale = await call(client, "update_chapters", {
+      episode_id: "pl_coding_agent:4a - The agent loop.mp3",
+      expected_version: 0,
+      idempotency_key: "key-stale",
+      chapters: [{ start: 0, title: "Mine" }],
+    });
+    expect(stale.isError).toBe(true);
+    expect(stale.content[0]!.text).toMatch(/Nothing was saved: Chapters changed since you read them: they are at version 1/);
+    const still = await call(client, "get_chapters", { episode_id: "pl_coding_agent:4a - The agent loop.mp3" });
+    expect(still.structuredContent.chapters.chapters).toHaveLength(3);
+  });
+
+  it("applies a retried call only once", async () => {
+    const args = {
+      episode_id: id,
+      expected_version: 0,
+      idempotency_key: "key-retry",
+      chapters: [{ start: 0, title: "Once" }],
+    };
+    const first = await call(client, "update_chapters", args);
+    const retry = await call(client, "update_chapters", args);
+    expect(retry.structuredContent).toEqual(first.structuredContent);
+    expect((await call(client, "get_chapters", { episode_id: id })).structuredContent.version).toBe(1);
+  });
+
+  it("saves nothing when chapters are invalid, and says why", async () => {
+    const bad = await call(client, "update_chapters", {
+      episode_id: id,
+      expected_version: 0,
+      idempotency_key: "key-invalid",
+      chapters: [{ start: 0, title: "Intro" }, { start: 1200, title: "After the end" }],
+    });
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0]!.text).toContain("starts at 1200s, but the episode is only 1092s long");
+    expect((await call(client, "get_chapters", { episode_id: id })).structuredContent.version).toBe(0);
+  });
+
+  it("needs exactly one chapter format", async () => {
+    const both = await call(client, "update_chapters", {
+      episode_id: id,
+      expected_version: 0,
+      idempotency_key: "key-both",
+      chapters: [{ start: 0, title: "A" }],
+      webvtt: "WEBVTT",
+    });
+    expect(both.isError).toBe(true);
+  });
+});
