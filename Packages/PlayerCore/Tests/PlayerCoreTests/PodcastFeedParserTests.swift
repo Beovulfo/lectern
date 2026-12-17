@@ -22,6 +22,7 @@ struct PodcastFeedParserTests {
           <podcast:transcript url="https://cdn.example.com/ep2.html" type="text/html"/>
           <podcast:transcript url="https://cdn.example.com/ep2.srt" type="application/x-subrip"/>
           <podcast:transcript url="https://cdn.example.com/ep2.vtt" type="text/vtt"/>
+          <podcast:chapters url="https://cdn.example.com/ep2.json" type="application/json+chapters"/>
         </item>
         <item>
           <title>Trailer</title>
@@ -33,6 +34,14 @@ struct PodcastFeedParserTests {
       </channel>
     </rss>
     """
+
+    @Test func readsChapterLinks() throws {
+        let parsed = try PodcastFeedParser.parse(Data(Self.feed.utf8), feedURL: URL(string: "https://feeds.example.com/rss"))
+        #expect(parsed.episodes[0].chaptersURL == URL(string: "https://cdn.example.com/ep2.json"))
+        #expect(parsed.episodes[0].chaptersFileName?.hasSuffix(".chapters.vtt") == true)
+        #expect(parsed.episodes[1].chaptersURL == nil)
+        #expect(parsed.episodes[1].chaptersFileName == nil)
+    }
 
     @Test func readsShowAndEpisodes() throws {
         let parsed = try PodcastFeedParser.parse(Data(Self.feed.utf8), feedURL: URL(string: "https://feeds.example.com/rss"))

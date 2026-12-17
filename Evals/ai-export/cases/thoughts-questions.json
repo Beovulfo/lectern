@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Climate science",
+ "episodes": [
+  {
+   "title": "The greenhouse effect explained",
+   "duration": 480,
+   "topics": [
+    {
+     "title": "The greenhouse effect",
+     "start": 0,
+     "transcript": "Sunlight passes through the atmosphere and warms the ground. The ground gives off infrared heat. Greenhouse gases such as carbon dioxide, methane and water vapour absorb some of that infrared and send part of it back down, keeping the surface about 33 degrees warmer than it would be otherwise.",
+     "said": "so basically the greenhouse gases block the sunlight from coming in, that's what warms us",
+     "kind": "note"
+    },
+    {
+     "title": "Carbon dioxide levels",
+     "start": 170,
+     "transcript": "Before the industrial revolution carbon dioxide was about 280 parts per million. It passed 420 parts per million in the early 2020s, mostly from burning coal, oil and gas.",
+     "said": "why did it take so long for people to notice this",
+     "kind": "note"
+    },
+    {
+     "title": "Feedback loops",
+     "start": 320,
+     "transcript": "Warming triggers feedbacks. Melting ice exposes darker ocean that absorbs more sunlight. A warmer atmosphere holds more water vapour, itself a greenhouse gas. Both amplify the initial warming.",
+     "said": "so it's like a snowball, warming makes more warming",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

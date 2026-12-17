@@ -11,12 +11,18 @@ final class AudioPlayer {
     private(set) var chapters: [LoadedChapter] = []
     private(set) var navigator = PlaylistNavigator(count: 0)
     private(set) var isPlaying = false
-    private(set) var currentTime: TimeInterval = 0
+    private(set) var currentTime: TimeInterval = 0 { didSet { updateCurrentTopic() } }
     /// Goes up on every seek, so the lock screen can follow jumps without watching the time.
     private(set) var seekCount = 0
     private(set) var duration: TimeInterval = 0
-    /// Chapters embedded in the current file (common in .m4b audiobooks); empty when it has none.
-    private(set) var markers: [EpisodeMarker] = []
+    /// The current episode's topics: from "Episode.chapters.vtt" (see `TopicFiles`), or else the
+    /// chapters embedded in the file (common in .m4b audiobooks); empty when it has none.
+    private(set) var markers: [EpisodeMarker] = [] { didSet { updateCurrentTopic() } }
+    /// The index in `markers` of the topic playing now. Changes only when the topic does, so the
+    /// lock screen can show it without following the time.
+    private(set) var currentTopic: Int?
+    /// Recall: the mode, remembered between launches, and the question waiting and answers given.
+    var quiz = QuizSession(mode: QuizMode(rawValue: UserDefaults.standard.string(forKey: QuizMode.storageKey) ?? "") ?? .off)
     /// Playback speed, remembered between launches.
     var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {
         didSet {
@@ -128,11 +134,7 @@ final class AudioPlayer {
                   let self, player.currentItem === item, duration == 0 else { return }
             duration = length.seconds
         }
-        Task { [weak self] in
-            let found = await Self.embeddedMarkers(in: item.asset)
-            guard let self, player.currentItem === item else { return }
-            markers = found
-        }
+        loadTopics(of: item, audio: current.url)
     }
 
     private func observeEnd(of item: AVPlayerItem) {
@@ -153,6 +155,7 @@ final class AudioPlayer {
 
     func play() {
         guard currentChapter != nil else { return }
+        endQuizPause()  // playing on skips the question
         try? AVAudioSession.sharedInstance().setActive(true)
         if let pausedAt {
             let rewind = ResumeRewind.seconds(afterPause: Date.now.timeIntervalSince(pausedAt))
@@ -295,7 +298,9 @@ final class AudioPlayer {
     // MARK: Helpers
 
     private func updateTime(_ time: CMTime) {
+        let before = currentTime
         if time.isNumeric { currentTime = time.seconds }
+        if isPlaying { askAfterTopic(from: before) }
         // Set only on a real change: every assignment wakes whatever watches the duration.
         if let itemDuration = player.currentItem?.duration, itemDuration.isNumeric, duration != itemDuration.seconds {
             duration = itemDuration.seconds
@@ -360,18 +365,26 @@ extension AudioPlayer {
     }
 }
 
-/// The open playlist's artwork, with its pictures drawn or read once.
-@MainActor
-final class ArtworkCache {
-    private(set) var artwork: PlaylistArtwork = .automatic
-    /// The chosen artwork's picture; nil for the Lectern mark or automatic artwork.
-    private(set) var chosenImage: UIImage?
-    /// Folder covers by episode folder, for automatic artwork; nil where a folder has none.
-    var covers: [URL: UIImage?] = [:]
+extension AudioPlayer {
+    /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
+    fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
+        if quiz.prompt != nil { quiz.prompt = nil }  // a question belongs to the episode it was asked in
+        Task { [weak self] in
+            let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
+            let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile
+            guard let self, player.currentItem === item else { return }
+            markers = found
+        }
+    }
 
-    func reset(for artwork: PlaylistArtwork) {
-        self.artwork = artwork
-        chosenImage = ArtworkImages.image(for: artwork, folders: [])
-        covers = [:]
+    fileprivate func updateCurrentTopic() {
+        let index = EpisodeMarkers.current(in: markers, at: currentTime)
+        if index != currentTopic { currentTopic = index }
+    }
+
+    /// Shows topics just saved for the current episode (for example pasted from an AI app).
+    func showTopics(_ topics: [EpisodeMarker], for audio: URL) {
+        guard currentChapter?.url == audio else { return }
+        markers = topics
     }
 }

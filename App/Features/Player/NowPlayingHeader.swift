@@ -123,3 +123,15 @@ struct ChapterStrip: View {
         return index < current ? Theme.accent.opacity(0.35) : Theme.track
     }
 }
+
+/// The transcript card: a panel washed with the palette's brand colour from the top, with a hairline edge.
+struct StageCardBackground: View {
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        shape
+            .fill(LinearGradient(colors: [Theme.deep.opacity(0.30), Theme.panel.opacity(0.85)],
+                                 startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [Theme.deep.opacity(0.7), Theme.hairline],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1))
+    }
+}

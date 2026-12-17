@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Spanish grammar",
+ "episodes": [
+  {
+   "title": "Ser or estar",
+   "duration": 470,
+   "topics": [
+    {
+     "title": "Ser for identity",
+     "start": 0,
+     "transcript": "In Spanish there are two verbs for to be. Ser is used for what something is: identity, origin, profession, and time. Soy ingeniera, I am an engineer. Somos de Valencia, we are from Valencia. Son las tres, it's three o'clock.",
+     "said": "remind me to review this tomorrow",
+     "kind": "note"
+    },
+    {
+     "title": "Estar for states and places",
+     "start": 160,
+     "transcript": "Estar is used for states and location. Estoy cansado, I'm tired. El libro está en la mesa, the book is on the table. Even permanent locations use estar: Madrid está en España.",
+     "said": "remind me next week",
+     "kind": "note"
+    },
+    {
+     "title": "Adjectives that change meaning",
+     "start": 320,
+     "transcript": "Some adjectives change meaning with the verb. Ser listo means to be clever; estar listo means to be ready. Ser aburrido means to be boring; estar aburrido means to be bored.",
+     "said": "review this on monday and quiz me then",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

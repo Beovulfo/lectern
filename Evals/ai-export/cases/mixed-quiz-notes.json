@@ -1,0 +1,74 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Learning science",
+ "episodes": [
+  {
+   "title": "Why we forget",
+   "duration": 600,
+   "topics": [
+    {
+     "title": "Why cramming feels good",
+     "start": 0,
+     "transcript": "Cramming feels productive because everything is fresh. You reread your notes and they look familiar, and familiarity feels like knowing. Psychologists call this an illusion of competence: fluency while reading is not the same as being able to recall the idea a week later without the page in front of you.",
+     "said": "that feeling familiar when rereading is not the same as being able to recall it, it's an illusion of competence",
+     "kind": "answer"
+    },
+    {
+     "title": "The forgetting curve",
+     "start": 140,
+     "transcript": "In the 1880s Hermann Ebbinghaus memorised lists of nonsense syllables and tested himself at different delays. He lost more than half within a day. That drop is the forgetting curve. The key finding is not how fast we forget, but that each time we successfully review, the curve becomes flatter, so the memory lasts longer.",
+     "said": "Ebbinghaus showed we forget most things within an hour, and that reviewing doesn't really change that",
+     "kind": "answer"
+    },
+    {
+     "title": "Spacing",
+     "start": 300,
+     "transcript": "Spacing your reviews out works better than massing them together.",
+     "said": null,
+     "kind": "answer"
+    },
+    {
+     "title": "A simple schedule",
+     "start": 470,
+     "transcript": "A simple schedule: review new material after one day, then three days, then a week, then a month. If you fail to recall something, shorten the gap again. Flashcard apps automate this, but a paper calendar works too.",
+     "said": "review after a day then three days then a week then a month",
+     "kind": "answer"
+    }
+   ]
+  },
+  {
+   "title": "Mix it up",
+   "duration": 540,
+   "topics": [
+    {
+     "title": "Blocked practice",
+     "start": 0,
+     "transcript": "Blocked practice means doing many problems of the same type in a row, like twenty area-of-a-circle questions. Performance during practice looks great, because you already know which method to use.",
+     "said": "ok add this one to my rehearsal",
+     "kind": "note"
+    },
+    {
+     "title": "What interleaving is",
+     "start": 120,
+     "transcript": "Interleaving mixes different problem types in one session, so each new problem makes you first decide which method applies. It feels slower and more frustrating, and learners usually rate it as worse, but they remember and transfer more.",
+     "said": "I don't really get why it helps if it feels worse, can you give me more examples like outside of maths",
+     "kind": "note"
+    },
+    {
+     "title": "The maths study",
+     "start": 260,
+     "transcript": "In a well known study, Rohrer and Taylor had students practise calculating volumes of different solids. The blocked group did better during practice, but a week later the interleaved group scored about 63 percent on the test against 20 percent for the blocked group.",
+     "said": "quiz me hard on this one, and remind me to review it on friday",
+     "kind": "note"
+    },
+    {
+     "title": "Retrieval practice",
+     "start": 400,
+     "transcript": "Retrieval practice means testing yourself instead of rereading. Closing the book and writing down what you remember, or answering practice questions, produces much better long-term retention than another pass through the text. This is called the testing effect.",
+     "said": "this is basically what I'm doing with the quiz me mode right",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

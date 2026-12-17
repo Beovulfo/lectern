@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Quantum for beginners",
+ "episodes": [
+  {
+   "title": "Qubits without the maths",
+   "duration": 450,
+   "topics": [
+    {
+     "title": "Superposition",
+     "start": 0,
+     "transcript": "A classical bit is either 0 or 1. A qubit can be in a superposition of both, described by two amplitudes. When you measure it, you get 0 or 1 with probabilities given by the squares of those amplitudes, and the superposition is gone.",
+     "said": "I don't get this at all, explain it like I'm twelve",
+     "kind": "note"
+    },
+    {
+     "title": "Entanglement",
+     "start": 150,
+     "transcript": "Two qubits can be entangled, which means their joint state cannot be described as two separate states. Measure one and you instantly know the result of measuring the other, however far apart they are. This does not let you send a message faster than light, because each result on its own looks random.",
+     "said": "wait so how is it not faster than light, give me more examples",
+     "kind": "note"
+    },
+    {
+     "title": "Decoherence",
+     "start": 300,
+     "transcript": "Qubits are fragile. Any interaction with the environment, heat, stray fields, vibration, leaks information about the state and destroys the superposition. This is decoherence, and it is the main reason quantum computers need to be cooled close to absolute zero and need error correction.",
+     "said": "ok that one made sense",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

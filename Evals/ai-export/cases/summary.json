@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-16",
+ "playlist": "Health",
+ "episodes": [
+  {
+   "title": "Why we sleep",
+   "duration": 520,
+   "topics": [
+    {
+     "title": "Sleep stages",
+     "start": 0,
+     "transcript": "A night of sleep is made of cycles of about 90 minutes. Each cycle goes through light sleep, deep slow-wave sleep, and REM sleep, when most vivid dreams happen. Early in the night cycles have more deep sleep; towards morning they have more REM.",
+     "said": "can you summarize this part in three bullet points for my notes",
+     "kind": "note"
+    },
+    {
+     "title": "Sleep and memory",
+     "start": 180,
+     "transcript": "During deep sleep the hippocampus replays what you learned that day and the brain moves it into long-term storage in the cortex. Students who sleep after learning remember more than students who stay awake the same number of hours.",
+     "said": "summary please",
+     "kind": "note"
+    },
+    {
+     "title": "Caffeine",
+     "start": 360,
+     "transcript": "Caffeine blocks adenosine, the chemical that builds up while you are awake and makes you feel sleepy. Its half-life is about five to six hours, so a coffee at 4 pm still leaves half the caffeine in your body at 10 pm.",
+     "said": "just give me the key number from this one",
+     "kind": "note"
+    }
+   ]
+  }
+ ]
+}

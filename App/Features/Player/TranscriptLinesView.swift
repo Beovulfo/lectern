@@ -7,6 +7,8 @@ import SwiftUI
 struct TranscriptLinesView: View {
     let cues: [TranscriptCue]
     let time: TimeInterval
+    /// Opens "Topics with your AI"; offered in the header while the episode has no topics.
+    var onMakeTopics: (() -> Void)?
     @Environment(AudioPlayer.self) private var player
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Off while the person scrolls the transcript themselves, so it doesn't pull away from what they read.
@@ -23,6 +25,14 @@ struct TranscriptLinesView: View {
                     .foregroundStyle(Theme.accent)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                if player.markers.isEmpty, following, let onMakeTopics {
+                    Button("Add topics", systemImage: "sparkles", action: onMakeTopics)
+                        .foregroundStyle(Theme.inkMuted)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Capsule().strokeBorder(Theme.hairline))
+                        .accessibilityHint("Split this episode into topics with your AI")
+                }
                 if !following {
                     Button("Now", systemImage: "arrow.uturn.down") { following = true }
                         .foregroundStyle(Theme.ink)

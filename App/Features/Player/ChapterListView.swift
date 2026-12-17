@@ -25,7 +25,7 @@ struct ChapterListView: View {
             ScrollViewReader { proxy in
                 List {
                     if isInPlayer, filter == .all, !player.markers.isEmpty {
-                        EpisodeMarkersSection(onPick: { dismiss() })
+                        EpisodeMarkersSection(playlist: playlist, onPick: { dismiss() })
                     }
                     ForEach(visibleSections, id: \.indices.lowerBound) { section in
                         Section {

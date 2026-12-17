@@ -1,0 +1,162 @@
+import Foundation
+
+/// After each topic, playback stops so the person can speak: an answer to "What did you just learn?"
+/// (Recall, graded by their AI at the end) or a free note on the topic (Notes, no grading). Either
+/// can open the mic by itself (hands-free), for listening with AirPods.
+public enum QuizMode: String, CaseIterable, Sendable {
+    case off
+    /// Recall, waiting for a tap on the mic.
+    case afterTopic
+    /// Recall, opening the mic by itself.
+    case handsFree
+    /// Lectern mode (a free note after each topic), waiting for a tap on the mic.
+    case notes
+    /// Lectern mode, opening the mic by itself.
+    case notesHandsFree
+
+    /// What happens after each topic, leaving the mic aside.
+    public enum Kind: String, CaseIterable, Sendable {
+        case off, quiz, notes
+
+        public var label: String {
+            switch self {
+            case .off: "Off"
+            case .quiz: "Recall"
+            case .notes: "Lectern mode"
+            }
+        }
+    }
+
+    public init(kind: Kind, handsFree: Bool) {
+        switch kind {
+        case .off: self = .off
+        case .quiz: self = handsFree ? .handsFree : .afterTopic
+        case .notes: self = handsFree ? .notesHandsFree : .notes
+        }
+    }
+
+    public var kind: Kind {
+        switch self {
+        case .off: .off
+        case .afterTopic, .handsFree: .quiz
+        case .notes, .notesHandsFree: .notes
+        }
+    }
+
+    /// Whether the mic opens by itself after the chime.
+    public var opensMic: Bool { self == .handsFree || self == .notesHandsFree }
+
+    public var label: String {
+        kind == .off ? kind.label : kind.label + (opensMic ? ", hands-free" : "")
+    }
+
+    public static let storageKey = "quizMode"
+}
+
+/// Recall while listening: the question waiting for an answer, and the answers given so far.
+public struct QuizSession: Equatable, Sendable {
+    public struct Prompt: Equatable, Sendable, Identifiable {
+        public let chapterID: String
+        public let topicIndex: Int
+        public let title: String
+        /// The last topic of the episode: after its answer, the results.
+        public let isLast: Bool
+        public var id: String { "\(chapterID)#\(topicIndex)" }
+
+        public init(chapterID: String, topicIndex: Int, title: String, isLast: Bool) {
+            self.chapterID = chapterID
+            self.topicIndex = topicIndex
+            self.title = title
+            self.isLast = isLast
+        }
+    }
+
+    public struct Answer: Equatable, Sendable {
+        public let chapterID: String
+        public let topicIndex: Int
+        /// The voice note holding the answer; its text comes from the notes.
+        public let noteID: String
+        /// An answer to the question (Recall) or a free note (Lectern mode).
+        public let kind: QuizMode.Kind
+
+        public init(chapterID: String, topicIndex: Int, noteID: String, kind: QuizMode.Kind = .quiz) {
+            self.chapterID = chapterID
+            self.topicIndex = topicIndex
+            self.noteID = noteID
+            self.kind = kind
+        }
+    }
+
+    public var mode: QuizMode
+    public var prompt: Prompt?
+    public var answers: [Answer] = []
+    /// Shows "Evaluate My Answers with AI" after the last topic's answer, until playback goes on.
+    public var showsResults = false
+
+    public init(mode: QuizMode = .off) {
+        self.mode = mode
+    }
+
+    /// Keeps an answer to the prompt, and moves on: to the results after the last topic.
+    public mutating func answer(noteID: String) {
+        guard let prompt else { return }
+        answers.removeAll { $0.chapterID == prompt.chapterID && $0.topicIndex == prompt.topicIndex }
+        answers.append(Answer(chapterID: prompt.chapterID, topicIndex: prompt.topicIndex, noteID: noteID,
+                              kind: mode.kind == .notes ? .notes : .quiz))
+        showsResults = prompt.isLast
+        self.prompt = nil
+    }
+}
+
+public enum Quiz {
+    /// The question asked after each topic.
+    public static let question = "What did you just learn?"
+    /// What Lectern mode asks after each topic.
+    public static let notesQuestion = "Anything to note, ask or review later?"
+
+    /// The topic whose end playback just reached, playing on from `before` to `after`; the last topic
+    /// ends a second before the episode does, so the pause comes before the next episode starts.
+    /// A jump (a seek, or more than 3 s at once) reaches no end.
+    public static func topicEnded(from before: TimeInterval, to after: TimeInterval,
+                                  in topics: [EpisodeMarker], duration: TimeInterval) -> Int? {
+        guard !topics.isEmpty, after > before, after - before <= 3 else { return nil }
+        return topics.indices.last { index in
+            let end = index + 1 < topics.count ? topics[index + 1].start : duration - 1
+            return end > topics[index].start && before < end && after >= end
+        }
+    }
+
+    /// Whether a short spoken answer is really "skip" or "next" (English or Spanish): that answer is
+    /// dropped and the topic counts as skipped.
+    public static func isSkip(_ text: String?) -> Bool {
+        let words = (text ?? "").lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+        let skipWords: Set = ["skip", "next", "pass", "siguiente", "saltar", "salta", "paso", "pasa"]
+        return (1...3).contains(words.count) && words.contains(where: skipWords.contains)
+    }
+
+    /// A soft two-note chime as a WAV file (16-bit mono), made in code so the app carries no sound file.
+    public static func chimeWAV(sampleRate: Int = 22_050) -> Data {
+        let notes: [(frequency: Double, start: Double)] = [(880, 0), (1318.5, 0.12)]
+        let length = 0.55
+        let count = Int(length * Double(sampleRate))
+        var samples = [Int16](repeating: 0, count: count)
+        for index in 0..<count {
+            let time = Double(index) / Double(sampleRate)
+            var value = 0.0
+            for note in notes where time >= note.start {
+                let age = time - note.start
+                value += sin(2 * .pi * note.frequency * age) * exp(-age * 7) * min(age / 0.01, 1)
+            }
+            samples[index] = Int16(max(min(value * 0.3, 1), -1) * Double(Int16.max))
+        }
+        var data = Data()
+        func append<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        let bytes = count * 2
+        data.append(contentsOf: Array("RIFF".utf8)); append(UInt32(36 + bytes))
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); append(UInt32(16)); append(UInt16(1)); append(UInt16(1))
+        append(UInt32(sampleRate)); append(UInt32(sampleRate * 2)); append(UInt16(2)); append(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); append(UInt32(bytes))
+        samples.forEach { append($0) }
+        return data
+    }
+}
