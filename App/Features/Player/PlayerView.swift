@@ -38,11 +38,14 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .clipSharing(isPresented: $showsClip)
         .toolbar {
+            // A fixed spacer between items: on iOS 26 neighbouring toolbar items share one
+            // Liquid Glass capsule, so they read as a single button. Each gets its own circle.
             ToolbarItem(placement: .topBarTrailing) {
                 AirPlayButton()
                     .frame(width: 30, height: 30)
                     .accessibilityLabel("AirPlay")
             }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Sleep timer", selection: Binding(get: { player.sleepTimer },
@@ -58,8 +61,10 @@ struct PlayerView: View {
                 .accessibilityLabel("Sleep timer")
                 .accessibilityValue(player.sleepTimer?.label ?? "Off")
             }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             if player.currentChapter != nil {
                 ToolbarItem(placement: .topBarTrailing) { QuizMenu() }
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
