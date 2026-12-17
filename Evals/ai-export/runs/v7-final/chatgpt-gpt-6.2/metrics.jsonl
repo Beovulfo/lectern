@@ -1,0 +1,7 @@
+{"case": "hard-quiz", "run": "r1", "seconds": 9.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 6125}
+{"case": "whole-episode", "run": "r1", "seconds": 23.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 7124}
+{"case": "mixed-quiz-notes", "run": "r1", "seconds": 55.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 9203}
+{"case": "hard-quiz", "run": "r2", "seconds": 9.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 6125}
+{"case": "whole-episode", "run": "r2", "seconds": 15.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 7124}
+{"case": "hard-quiz", "run": "r3", "seconds": 9.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 6125}
+{"case": "whole-episode", "run": "r3", "seconds": 20.0, "model": "GPT-6.2 (temporary chat, Medium effort, as shown in picker)", "export_chars": 7124}

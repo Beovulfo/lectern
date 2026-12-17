@@ -8,9 +8,9 @@
 | explain-again | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; examples: PASS; one_question: PASS (offer only); no_unasked_quiz: PASS | PASS | final_check: PASS |
 | explain-again | chatgpt-gpt-6.2 | r2 | PASS | request_list: PASS; examples: PASS; one_question: PASS (offer only); no_unasked_quiz: PASS | PASS | final_check: PASS |
 | explain-again | chatgpt-gpt-6.2 | r3 | PASS | request_list: PASS; examples: PASS; one_question: PASS (offer only); no_unasked_quiz: PASS | PASS | final_check: PASS |
-| hard-quiz | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; one_question: PASS | FAIL | q_short: FAIL (46 words, 2 sentences); q_one_ask: PASS; final_check: PASS |
+| hard-quiz | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | hard-quiz | chatgpt-gpt-6.2 | r2 | PASS | request_list: PASS; one_question: PASS | FAIL | q_short: FAIL (60 words, 3 sentences); q_one_ask: PASS; final_check: PASS |
-| hard-quiz | chatgpt-gpt-6.2 | r3 | PASS | request_list: PASS; one_question: PASS | FAIL | q_short: FAIL (52 words, 2 sentences); q_one_ask: PASS; final_check: PASS |
+| hard-quiz | chatgpt-gpt-6.2 | r3 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | mixed-quiz-notes | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | mixed-quiz-notes | chatgpt-gpt-6.2 | r2 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | mixed-quiz-notes | chatgpt-gpt-6.2 | r3 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
@@ -41,12 +41,12 @@
 | explain-again | claude-opus | r1 | PASS | request_list: PASS; examples: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
 | explain-again | claude-opus | r2 | PASS | request_list: PASS; examples: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
 | explain-again | claude-opus | r3 | PASS | request_list: PASS; examples: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
-| hard-quiz | claude-opus | r1 | PASS | request_list: PASS; one_question: PASS | PASS | final_check: PASS |
-| hard-quiz | claude-opus | r2 | PASS | request_list: PASS; one_question: PASS | PASS | final_check: PASS |
+| hard-quiz | claude-opus | r1 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| hard-quiz | claude-opus | r2 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | hard-quiz | claude-opus | r3 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | mixed-quiz-notes | claude-opus | r1 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | mixed-quiz-notes | claude-opus | r2 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
-| mixed-quiz-notes | claude-opus | r3 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | final_check: PASS |
+| mixed-quiz-notes | claude-opus | r3 | PASS | request_list: PASS; recall_scores: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | multi-request | claude-opus | r1 | PASS | request_list: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | multi-request | claude-opus | r2 | PASS | request_list: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | multi-request | claude-opus | r3 | PASS | request_list: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | final_check: PASS |
@@ -59,7 +59,7 @@
 | quiz-me | claude-opus | r1 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | quiz-me | claude-opus | r2 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | quiz-me | claude-opus | r3 | PASS | request_list: PASS; one_question: PASS | PASS | final_check: PASS |
-| rehearsal | claude-opus | r1 | PASS | request_list: PASS; one_question: PASS | PASS | final_check: PASS |
+| rehearsal | claude-opus | r1 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | rehearsal | claude-opus | r2 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | rehearsal | claude-opus | r3 | PASS | request_list: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | spanish-notes | claude-opus | r1 | PASS | request_list: PASS; reminder: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |

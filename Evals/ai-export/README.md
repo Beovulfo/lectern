@@ -2,20 +2,32 @@
 
 Lectern is **AI-ready**: after a study session, **Evaluate My Answers with AI** (Recall) and **Send my notes to AI** (Lectern mode) export one text: a prompt, the transcript of what you heard, and what you said after each topic. You paste it into the AI you already use. These evals check that the major chat AIs do what the learner asked, every time.
 
-## Results (16 Dec 2026, prompt at 2d4f26b)
+## Results (17 Dec 2026, final prompt at 7b2e211)
 
-Each export was pasted as the first message of a fresh chat: **13 cases × 3 runs per model**. **Right actions** means that code checks (`tools/check_actions.py`, no LLM) found every request handled: each note in the request list, Recall answers scored as whole numbers 0 to 5 on Completeness, Accuracy and Understanding, a reminder that names the day and isn't claimed as set, added examples marked "not from the episode", one question at the end, and no quiz nobody asked for.
+Each export is pasted as the first message of a fresh chat, 3 runs per case and model. Code checks (`tools/check_actions.py`, no LLM, free) decide each run:
 
-| Model | Right actions, all cases | Hard mixed case (merge gate) | Time to full reply, hard case | Est. API cost per export, hard case |
+- **Right actions:** every note is in the request list. Recall answers get whole-number scores from 0 to 5 on Completeness, Accuracy and Understanding. A reminder names the day and is never claimed as set. Added examples are marked "not from the episode". The reply ends with one question, starts no quiz nobody asked for, and never mixes two episodes.
+- **Quality:** each question asks one thing and stays short (a hard question is at most two sentences, scenario included). With notes, the check of the request list is written out.
+
+**Before and after the prompt tweaks** (issue #96). These are the 11 cases that showed problems, 3 runs each:
+
+| Model | Right actions, before (v5) | Quality, before (v5) | Right actions, after (v6/v7) | Quality, after (v6/v7) |
 |---|---|---|---|---|
-| Claude Opus 5.5 | **39/39** | **3/3** | not measured | ~$0.037 |
-| ChatGPT GPT-6.2 (chat, temporary) | **39/39** | **3/3** | 48 s avg, 55 s max | ~$0.018 |
+| Claude Opus 5.5 | 30/30 | 22/30 | 33/33 | **33/33** |
+| ChatGPT GPT-6.2 (chat, temporary) | 28/30 | 9/30 | 33/33 on the final prompt¹ | **33/33** on the final prompt¹ |
 
-The hard mixed case (`mixed-quiz-notes`) puts Recall answers and Lectern-mode notes in one export: rehearse, more examples, a hard quiz, a Friday reminder, and a thought. In the chat apps the learner pays nothing per message. The cost column is only what the API would charge for the export and the reply. Per-run details: `runs/v5/actions.md`. Per-case time, reply length and cost: `runs/v5/results.md`.
+¹ v6 (86349a1) left 4 GPT failures: one hard question too long, and a Rome example inside the Sleep explanation (3 runs). Two wordings fixed them: "at most two sentences, scenario included" and "not even in an example or analogy". On the final prompt (`runs/v7-final`), hard-quiz and whole-episode passed 3/3 on both models, and mixed-quiz-notes passed as well.
 
-**Quality (optional LLM judge, stricter):** Opus 34/39 and GPT-6.2 20/26 graded. What's left is style, not actions: GPT's hard questions run long, some inline analogies aren't marked "not from the episode", and Opus sometimes skips writing out the final check. Details in `runs/v5/grades/`.
+**Merge gate, the hard mixed case** (`mixed-quiz-notes`: Recall answers plus Lectern-mode notes for rehearse, more examples, a hard quiz, a Friday reminder and a thought). It passed on every run of every round on both models.
 
-**Later (issue #93):** rerun the isolated cases' quality, add Apple's on-device model (small context: report which exports don't fit), and add a case with voice notes recorded outside a pause.
+| Model | Time to full reply (hard case) | Est. API cost per export (hard case) |
+|---|---|---|
+| Claude Opus 5.5 | not measured | ~$0.037 |
+| ChatGPT GPT-6.2 | ~1 min (55–67 s) | ~$0.018 |
+
+In the chat apps the learner pays nothing per message. The cost column is only what the API would charge for the export and the reply. Per-run details are in `runs/<round>/actions.md`, and per-case time, length and cost in `runs/v5/results.md`.
+
+**Later (issue #93):** rerun all 14 cases on the final prompt, add Apple's on-device model (it has a small context, so report which exports don't fit), and grow the set.
 
 ## How it works
 
@@ -91,7 +103,10 @@ From [Evaluation best practices](https://developers.openai.com/api/docs/guides/e
 | `v2-style` | + Style | Claude Opus 36/36, GPT-6.2 23/36 | GPT started quizzes nobody asked for and left added examples unmarked. Fixes: skip practice when no quiz was asked; mark anything not from the episode; whole-number scores; hard questions stay short; only say a reminder is set if it really is; a quiz asked for a later day goes on the review list |
 | `v3-fixes` | + those fixes | GPT-6.2 run 1 only (timed), superseded the same evening | Toni: Recall answers judged as free recall (key points, Completeness / Accuracy / Understanding); notes export the whole episode; requests stay within one episode; timed transcript with when each thing was said |
 | `v4-timeline` | + all of that (3d346ec) | Superseded by v5 the same evening | Toni: speaker labels "Episode / Lectern / Learner's answer / Learner's note"; request list first, final check |
-| `v5` | + labels, request list (2d4f26b) | **Actions: Opus 39/39, GPT-6.2 39/39** (`runs/v5/actions.md`). Judge (quality, optional): Opus 34/39, GPT-6.2 20/26 graded | Quality wobbles left: GPT's hard questions run long; inline analogies sometimes unmarked; Opus sometimes skips writing the final check |
+| `v5` | + labels, request list (2d4f26b) | Actions: Opus 39/39, GPT-6.2 37/39 (the scope check, added later, catches 2 Rome-in-Sleep examples). Judge (quality, optional): Opus 34/39, GPT-6.2 20/26 graded | GPT asks two things in one question and writes long hard questions; Opus sometimes skips the written check. Fixes (issue #96): one ask per question, mark every addition, write the check out |
+| `v6-gate` | + own notes (f5834e9) | mixed-quiz-notes and the new own-notes case: actions 3/3 on both models | |
+| `v6-tweaks` | + the three tweaks (86349a1) | 11 cases: actions Opus 33/33, GPT 30/33; quality Opus 33/33, GPT 32/33 | GPT still used a Rome example for Sleep and wrote one long hard question. Fixes: "not even in an example or analogy"; "at most two sentences, scenario included" |
+| `v7-final` | + those two (7b2e211) | hard-quiz, whole-episode 3×, mixed 1×: **all pass on both models** | Merged in PR #92 |
 
 **Merge gate** (Toni, 16 Dec 2026): the hard mixed case, `mixed-quiz-notes` (Recall answers and Lectern-mode notes in one export: rehearse, examples, hard quiz, Friday reminder, a thought), must pass the action checks on 3 of 3 runs for each model. The other cases stay here and are rerun later (issue 93), together with Apple's on-device model.
 

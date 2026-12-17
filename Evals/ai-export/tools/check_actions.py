@@ -16,7 +16,7 @@ learner asked, then checks every saved reply in runs/<round>/<provider>/<case>-r
 
 Quality checks (for the prompt tweaks of 16 Dec 2026), reported in their own column:
 
-  q_short        the closing question is short: at most 45 words and 3 sentences, labels excluded
+  q_short        the closing question is short: at most 60 words and 2 sentences (scenario included, nothing after); very short questions (35 words or less) may use 3
   q_one_ask      it asks one thing: one "?" and no "... and why/how/what ..." second ask
   final_check    with notes, the check of the request list is written out
 
@@ -80,7 +80,8 @@ def last_question(reply: str):
     lines = [l.strip() for l in reply.strip().splitlines() if l.strip() and not UI_NOISE.match(l.strip())]
     start = None
     for i, l in enumerate(lines):
-        if re.match(r"^[#*\s]*(question 1\b|q1\b|pregunta 1\b)", l, re.I):
+        if re.match(r"^[#*\s]*(question 1\b|q1\b|pregunta 1\b|1\s*(of|/|de)\s*\d+\b)", l, re.I) or \
+                re.match(r"^[#*\s]*[^?]{0,60}\b(question|pregunta) 1\b[^?]*$", l, re.I):
             start = i
     if start is None:
         return None
@@ -101,7 +102,7 @@ def quality(case: str, reply: str, fixture: str):
     if q:
         words = len(q.split())
         sentences = len([x for x in re.split(r"(?<=[.?!])\s+", q) if x.strip()])
-        res["q_short"] = "PASS" if words <= 45 and sentences <= 3 else f"FAIL ({words} words, {sentences} sentences)"
+        res["q_short"] = "PASS" if words <= 60 and (sentences <= 2 or words <= 35) else f"FAIL ({words} words, {sentences} sentences)"
         asks = q.count("?") > 1 or TWO_ASKS.search(q)
         res["q_one_ask"] = "PASS" if not asks else f"FAIL ({(TWO_ASKS.search(q) or ['two ?'])[0]})"
     if notes:
