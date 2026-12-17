@@ -20,9 +20,7 @@ Deliver everything as one zip file I can unzip into a folder and add to Lectern:
 - Each chapter as an audio file numbered in order: "01 Basics.m4a", "02 ...".
 - Next to each, its timed transcript as WebVTT with the same name: "01 Basics.vtt".
 - Next to each, its topics as WebVTT named like the audio with ".chapters.vtt" ("01 Basics.chapters.vtt"): one cue per topic, each starting where the topic starts, with a short title (2 to 6 words).
-- A square cover image for the series, "cover.png", about 1024 x 1024: simple, bold, readable as a small icon, no small text.
-
-If you can't make audio yourself, say so first, then give me everything else in the zip (transcripts written as the script of each chapter, topics and cover), so I can make the audio with a voice tool and keep the same file names.`;
+- A square cover image for the series, "cover.png", about 1024 x 1024: simple, bold, readable as a small icon, no small text.`;
 }
 
 const source = z.string().min(1).describe("What to learn from: a web link, an attached PDF or file, or a topic.");
