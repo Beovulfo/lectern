@@ -34,11 +34,11 @@ Made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio
 >
 > Your AI isn't listening yet when you speak, but it will be. So talk to it as if it were.
 
-**What you can do with Lectern:**
+**Lectern makes your AI a better study partner.** Your AI explains anything. Lectern is where you actually learn it: by ear, at your pace, out loud.
 
-1. **[Digest podcasts you don't have time to hear.](docs/use-cases/digest-podcasts.md)** Lectern transcribes them on your iPhone; Claude gives you the key points.
-2. **[Turn anything you want to learn into a podcast.](docs/use-cases/learn-anything.md)** A link, a PDF or a topic becomes short episodes for your walks.
-3. **[Study by voice, with your AI as tutor.](docs/use-cases/study-with-ai.md)** Speak while you listen; your AI quizzes you, explains again and grades what you said.
+1. **[Study by voice, with your AI as tutor.](docs/use-cases/study-with-ai.md)** Speak while you listen; your AI quizzes you, explains again and grades what you said.
+2. **[Learn anything, start to finish.](docs/use-cases/learn-anything.md)** Your AI turns a link, a PDF or a topic into short episodes. You work through them in Lectern at your pace, with bookmarks, notes and Recall. Your AI acts on everything you captured.
+3. **[Digest podcasts you don't have time to hear.](docs/use-cases/digest-podcasts.md)** Lectern transcribes them on your iPhone; your AI gives you the key points.
 
 [All features, step by step →](docs/use-cases/README.md)
 
