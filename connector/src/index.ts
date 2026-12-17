@@ -14,12 +14,19 @@ import { sampleLibrary } from "./sample-data";
  * Lesson 1 has no sign-in and serves sample data only. Never point it at real data before
  * lesson 3 adds OAuth.
  */
+/**
+ * The sample library lives as long as this Worker instance, so a chapter update is visible to
+ * the next request. Cloudflare may restart instances at any time, which resets it: fine for
+ * sample data. Lesson 4 replaces it with real per-user storage (a Durable Object).
+ */
+const library = sampleLibrary();
+
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === "/mcp") {
-      const server = createServer(sampleLibrary());
+      const server = createServer(library);
       const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined, // stateless mode: no sessions to remember
         enableJsonResponse: true, // answer with plain JSON instead of an event stream

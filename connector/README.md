@@ -8,7 +8,7 @@ It speaks the **Model Context Protocol (MCP)**, the open standard those apps use
 It runs as a **Cloudflare Worker** on Cloudflare's free plan. Audio never leaves your iPhone;
 only titles, transcripts and chapters of playlists you choose to share are sent.
 
-> **Status: lesson 1.** The server answers with built-in **sample data** and has **no sign-in**.
+> **Status: lesson 2.** The server answers with built-in **sample data** and has **no sign-in**.
 > Don't connect it to real data until sign-in (lesson 3) is in place.
 
 ## How MCP works, in one minute
@@ -39,8 +39,24 @@ each request builds a fresh server, so any Cloudflare machine can answer any req
 | `get_transcript` | Timestamped transcript (`[m:ss] text` or WebVTT), whole or a time range |
 | `get_chapters` | Current chapters (Podcasting 2.0 JSON or WebVTT) and their `version` |
 
-All of them are marked `readOnlyHint: true`, so apps know they change nothing.
-`update_chapters` arrives in lesson 2.
+| `update_chapters` | Replaces an episode's chapters (list, WebVTT or Podcasting 2.0 JSON), after checking them |
+
+The first five are marked `readOnlyHint: true`, so apps know they change nothing.
+`update_chapters` is a write tool, so Claude and ChatGPT ask you before running it.
+
+## Lesson 2: writing safely
+
+A write tool has to cope with an AI that makes mistakes, retries, and works from old data:
+
+- **Validation** (`src/chapters.ts`). Every format becomes the same `{ start, title }` list,
+  then gets checked: the first chapter starts at 0, times go up, every chapter starts before
+  the episode ends, titles are 1–120 characters, at most 200 chapters. If anything is wrong,
+  nothing is saved, and the error lists each problem so the AI can fix it and try again.
+- **Versions** (optimistic concurrency). `get_chapters` returns a `version`, and
+  `update_chapters` must send it back as `expected_version`. If someone changed the chapters
+  in between, for example you in Lectern, the update is refused instead of overwriting them.
+- **Idempotency keys**. Networks drop answers and AIs retry. Each update carries a key; a
+  second call with the same key returns the first result and saves nothing new.
 
 ## Where things are
 
@@ -50,6 +66,7 @@ All of them are marked `readOnlyHint: true`, so apps know they change nothing.
 | `src/server.ts` | The tools: names, descriptions, input schemas, and what each returns |
 | `src/library.ts` | The data shapes (playlist, episode, chapter, transcript) and the `Library` interface |
 | `src/sample-data.ts` | A made-up library with the acceptance episode "4c – Coding agent the details we skipped" |
+| `src/chapters.ts` | Reading WebVTT and Podcasting 2.0 chapters, and checking them before saving |
 | `src/search.ts` | Title matching that ignores case, accents and dash styles |
 | `src/formats.ts` | Timestamps, WebVTT and Podcasting 2.0 JSON |
 | `test/` | Tests that talk to the server with a real MCP client, in memory and over HTTP |
@@ -100,7 +117,9 @@ online.
 3. Quit Claude Desktop completely (⌘Q) and open it again. "lectern-sample" appears under the
    **+** menu › Connectors, with its five tools.
 4. Ask: *"Find '4c – Coding agent the details we skipped' in '4 – Putting it together the
-   coding agent', read its transcript and suggest chapters with timestamps."*
+   coding agent', read its transcript, make chapters with timestamps and save them."*
+   Claude asks before running `update_chapters`. The sample data resets when the server
+   restarts.
 
 Local servers work only in the desktop app on that Mac. Claude on the web and the iPhone
 reach servers from Anthropic's cloud, which is why the next step puts it online.

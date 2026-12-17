@@ -42,16 +42,44 @@ export interface Playlist {
   name: string;
 }
 
+/** What a successful chapter update returns, and what a retry with the same key gets back. */
+export interface ChapterUpdate {
+  episodeId: string;
+  version: number;
+  chapters: ChapterMarker[];
+  /** "pending_sync" until the iPhone has applied it (lesson 4); the sample library saves at once. */
+  status: "saved" | "pending_sync";
+}
+
+export class VersionConflict extends Error {
+  constructor(readonly current: Episode) {
+    super(`Chapters changed since you read them: they are at version ${current.chaptersVersion}.`);
+  }
+}
+
 export interface Library {
   playlists(): Promise<Playlist[]>;
   playlist(id: string): Promise<Playlist | undefined>;
   episodes(playlistId: string): Promise<Episode[]>;
   episode(id: string): Promise<Episode | undefined>;
   allEpisodes(): Promise<Episode[]>;
+  /**
+   * Replaces an episode's chapters if they are still at `expectedVersion` (else throws
+   * VersionConflict). The same `idempotencyKey` always returns the first result, so a retried
+   * call never applies twice.
+   */
+  updateChapters(
+    episodeId: string,
+    chapters: ChapterMarker[],
+    expectedVersion: number,
+    idempotencyKey: string,
+  ): Promise<ChapterUpdate>;
 }
 
 /** A library held in memory: the sample data now, and the shape the real store returns later. */
 export class MemoryLibrary implements Library {
+  private readonly done = new Map<string, ChapterUpdate>();
+
   constructor(
     private readonly lists: Playlist[],
     private readonly items: Episode[],
@@ -75,5 +103,18 @@ export class MemoryLibrary implements Library {
 
   async allEpisodes() {
     return this.items;
+  }
+
+  async updateChapters(episodeId: string, chapters: ChapterMarker[], expectedVersion: number, idempotencyKey: string) {
+    const earlier = this.done.get(idempotencyKey);
+    if (earlier) return earlier;
+    const episode = this.items.find((e) => e.id === episodeId);
+    if (!episode) throw new Error(`No episode with ID "${episodeId}".`);
+    if (episode.chaptersVersion !== expectedVersion) throw new VersionConflict(episode);
+    episode.chapters = chapters;
+    episode.chaptersVersion += 1;
+    const result: ChapterUpdate = { episodeId, version: episode.chaptersVersion, chapters, status: "saved" };
+    this.done.set(idempotencyKey, result);
+    return result;
   }
 }

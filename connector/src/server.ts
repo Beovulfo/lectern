@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { Library } from "./library";
+import { VersionConflict, type ChapterMarker, type Library } from "./library";
+import { fromPodcastingJSON, fromWebVTT, parseTimestamp, validateChapters } from "./chapters";
 import { searchEpisodes } from "./search";
 import {
   chaptersPodcastingJSON,
@@ -14,7 +15,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /** A tool result with readable text for the model and the same data as structured JSON. */
 function reply(data: Record<string, unknown>, text?: string) {
@@ -163,6 +164,76 @@ export function createServer(library: Library): McpServer {
         format,
         chapters,
       });
+    },
+  );
+
+  server.registerTool(
+    "update_chapters",
+    {
+      title: "Update chapters",
+      description:
+        "Use this to save new chapters for an episode in Lectern, replacing its current chapters. " +
+        "First call get_chapters and pass its version as expected_version. Send the chapters in exactly one of: " +
+        "chapters (a list of {start, title}), webvtt, or podcasting_json. The first chapter starts at 0, times go up, " +
+        "every chapter starts before the episode ends. Make up a new idempotency_key for each new set of chapters and " +
+        "reuse it only when retrying the same call.",
+      inputSchema: {
+        episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
+        expected_version: z.number().int().min(0).describe("The version get_chapters returned. Protects newer chapters from being overwritten."),
+        idempotency_key: z.string().min(8).max(100).describe("A unique string for this update, such as a random UUID. Retrying with the same key never saves twice."),
+        chapters: z
+          .array(
+            z.object({
+              start: z.union([z.number(), z.string()]).describe('Seconds from the start (75), or a timestamp ("1:15").'),
+              title: z.string(),
+            }),
+          )
+          .optional(),
+        webvtt: z.string().optional().describe("Chapters as a WebVTT file: one cue per chapter, the cue text is its title."),
+        podcasting_json: z
+          .object({ chapters: z.array(z.object({ startTime: z.number(), title: z.string() }).passthrough()) })
+          .passthrough()
+          .optional()
+          .describe('Podcasting 2.0 chapters: {"version":"1.2.0","chapters":[{"startTime":0,"title":"Intro"}]}.'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ episode_id, expected_version, idempotency_key, chapters, webvtt, podcasting_json }) => {
+      const given = [chapters, webvtt, podcasting_json].filter((x) => x !== undefined).length;
+      if (given !== 1) return failure("Send the chapters in exactly one of: chapters, webvtt or podcasting_json.");
+
+      const episode = await library.episode(episode_id);
+      if (!episode) return failure(`No episode with ID "${episode_id}". Call search_episodes to find it.`);
+
+      const parsed: ChapterMarker[] = chapters
+        ? chapters.map((c) => ({ start: typeof c.start === "number" ? c.start : parseTimestamp(c.start), title: c.title }))
+        : webvtt !== undefined
+          ? fromWebVTT(webvtt)
+          : fromPodcastingJSON(podcasting_json);
+
+      const checked = validateChapters(parsed, episode.duration);
+      if (!checked.ok) {
+        return failure(`Nothing was saved. Fix these and call update_chapters again:\n- ${checked.problems.join("\n- ")}`);
+      }
+
+      try {
+        const result = await library.updateChapters(episode_id, checked.chapters, expected_version, idempotency_key);
+        const summary = result.chapters.map((c) => `${clock(c.start)} ${c.title}`).join("\n");
+        const where =
+          result.status === "saved" ? "Saved." : "Saved. They appear in Lectern the next time the app syncs.";
+        return reply(
+          { episode_id, version: result.version, status: result.status, chapter_count: result.chapters.length },
+          `${where} "${episode.title}" now has ${result.chapters.length} chapters (version ${result.version}):\n${summary}`,
+        );
+      } catch (error) {
+        if (error instanceof VersionConflict) {
+          return failure(
+            `Nothing was saved: ${error.message} Call get_chapters, look at the newer chapters, ` +
+              `and only replace them if the user still wants to.`,
+          );
+        }
+        throw error;
+      }
     },
   );
 
