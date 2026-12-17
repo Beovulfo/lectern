@@ -152,7 +152,7 @@ extension Quiz {
     - "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
     Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, \
     or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix \
-    episodes in one answer.
+    episodes in one answer, not even in an example or analogy.
     Do only what each note asks.
     """
 
