@@ -3,6 +3,7 @@ import { z } from "zod";
 import { VersionConflict, type ChapterMarker, type Library } from "./library";
 import { fromPodcastingJSON, fromWebVTT, parseTimestamp, validateChapters } from "./chapters";
 import { searchEpisodes } from "./search";
+import { registerPrompts } from "./prompts";
 import {
   chaptersPodcastingJSON,
   chaptersWebVTT,
@@ -54,6 +55,8 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     { name: "lectern", title: "Lectern", version: "0.1.0" },
     { instructions: INSTRUCTIONS },
   );
+
+  registerPrompts(server);
 
   server.registerTool(
     "list_playlists",
