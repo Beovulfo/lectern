@@ -35,16 +35,16 @@ struct PlayerView: View {
             )
             .padding(.top, 4)
 
-            // Chapters at the top, the Chapters list at the bar's end; topics split the scrub bar
-            // at the bottom, so the two bars never mix.
+            // Chapters at the top, the Chapters list just before the bar; topics split the scrub
+            // bar at the bottom, so the two bars never mix.
             HStack(spacing: 12) {
+                iconButton("Chapters", systemImage: "list.bullet", size: 44) { showsChapters = true }
                 if player.chapters.count > 1 {
                     ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
                                  current: player.navigator.currentIndex) { player.playChapter(at: $0) }
                 } else {
                     Spacer()
                 }
-                iconButton("Chapters", systemImage: "list.bullet", size: 44) { showsChapters = true }
             }
             // A taller touch area than the bar it draws; the layout keeps the old spacing.
             .padding(.top, 4)
