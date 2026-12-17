@@ -38,8 +38,11 @@ struct PlayerView: View {
             // With topics the scrub bar is the episode's map, so the chapter strip steps aside:
             // one bar on screen, and "Chapter 3 of 5" above still says where you are.
             if player.chapters.count > 1, player.markers.count < 2 {
-                ChapterStrip(count: player.chapters.count, current: player.navigator.currentIndex)
-                    .padding(.top, 14)
+                ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
+                             current: player.navigator.currentIndex) { player.playChapter(at: $0) }
+                    // A taller touch area than the bar it draws; the layout keeps the old spacing.
+                    .padding(.top, 4)
+                    .padding(.bottom, -10)
             }
 
             // The transcript (or the waves) gets its own card, so it never runs into the title.
