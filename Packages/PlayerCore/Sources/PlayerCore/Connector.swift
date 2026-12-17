@@ -92,7 +92,7 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
 
     /// Builds an episode from what Lectern has on the iPhone.
     /// - Parameters:
-    ///   - notes: the episode's notes file entries; bookmarks and untranscribed recordings are left out.
+    ///   - notes: the episode's notes file entries; bookmarks go as "bookmark"; untranscribed recordings are left out.
     ///   - answers: Recall and Lectern-mode answers, to label which notes answered a pause.
     public init(playlistID: String, chapter: Chapter, chapterID: String, duration: TimeInterval,
                 topics: [EpisodeMarker], version: Int, cues: [TranscriptCue],
@@ -109,8 +109,10 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
         transcriptStatus = cues.isEmpty ? "missing" : "ready"
         let answerKinds = Dictionary(answers.map { ($0.noteID, $0.kind) }, uniquingKeysWith: { first, _ in first })
         self.notes = notes
-            .filter { !$0.isBookmark }
             .compactMap { entry -> ConnectorNote? in
+                if entry.isBookmark {
+                    return ConnectorNote(seconds: max(entry.position, 0), kind: "bookmark", text: "", prompt: nil)
+                }
                 guard let text = entry.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
                 let prompt: String? = switch answerKinds[entry.id] {
                 case .quiz: Quiz.question

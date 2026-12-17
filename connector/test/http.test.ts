@@ -298,6 +298,8 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     expect(text).toContain("[2:10] Learner's note: Stop conditions");
     expect(text).toContain("[10:00] Lectern: Anything to note, ask or review later?");
     expect(text).toContain("[10:00] Learner's answer: Why a throwaway workspace");
+    expect(text).toContain(`[17:25] Learner's bookmark (episode at that moment: "Next time we turn all of this`);
+    expect(text.indexOf("[10:00]")).toBeLessThan(text.indexOf("[17:25]"));
   });
 
   it("says when a transcript is still being made on the phone", async () => {

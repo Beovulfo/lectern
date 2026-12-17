@@ -44,7 +44,32 @@ Then give me everything as one zip file to download, with one folder named after
 const source = z.string().min(1).describe("What to learn from: a web link, an attached PDF or file, or a topic.");
 const language = z.string().optional().describe('Language for the episodes, such as "Spanish". Default: the source\'s.');
 
+/** Lesson 5b: a second prompt that only uses the read tools. Episode level, like every study request. */
+export function studyRecapPrompt(episode?: string): string {
+  const which = episode
+    ? `the Lectern episode "${episode}" (find it with search_episodes)`
+    : "the Lectern episode I listened to most recently that has notes or bookmarks (use list_playlists and list_episodes; ask me if it isn't clear)";
+  return `Give me a study recap of ${which}.
+
+1. Call get_notes for it, then get_transcript.
+2. For each note, answer and bookmark, in time order: read the transcript around that moment and say in one or two sentences what caught my interest there and the key idea. Use the episode's words, don't invent facts.
+3. If a note asks for something (quiz me, explain, more examples, remind me), do it right there.
+4. End with the 3 ideas most worth reviewing and one question to test myself on each.
+
+Keep it short and plain, with times as [m:ss] so I can jump back in Lectern.`;
+}
+
 export function registerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "study_recap",
+    {
+      title: "Study recap",
+      description: "Sums up what caught your interest in an episode: your notes, answers and bookmarks, each with the transcript around it.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest episode with notes.") },
+    },
+    ({ episode }) => ({ messages: [{ role: "user", content: { type: "text", text: studyRecapPrompt(episode) } }] }),
+  );
+
   server.registerPrompt(
     "create_podcast_from",
     {

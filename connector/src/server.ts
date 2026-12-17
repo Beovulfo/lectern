@@ -16,7 +16,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said while listening (notes, and answers in study pauses), to quiz them or go deeper. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses), to quiz them or go deeper. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -219,7 +219,8 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     {
       title: "Get notes",
       description:
-        "Use this to read what the learner said while listening to an episode: voice notes, and answers they gave when Lectern paused to ask. " +
+        "Use this to read what the learner said or marked while listening to an episode: voice notes, bookmarks (moments they marked to come back to), " +
+        "and answers they gave when Lectern paused to ask. " +
         "Each line has its time, so you can match it to get_transcript. Use it to quiz them, explain what they asked about, or go deeper.",
       inputSchema: {
         episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
@@ -233,11 +234,18 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
       if (notes.length === 0) {
         return reply({ episode_id, title: episode.title, note_count: 0 }, `"${episode.title}" has no notes yet.`);
       }
-      const lines = notes.flatMap((n) =>
-        n.kind === "answer"
-          ? [...(n.prompt ? [`[${clock(n.at)}] Lectern: ${n.prompt}`] : []), `[${clock(n.at)}] Learner's answer: ${n.text}`]
-          : [`[${clock(n.at)}] Learner's note: ${n.text}`],
-      );
+      // A bookmark has no words of its own, so it carries what was being said at that moment.
+      const said = (at: number) => episode.transcript?.find((c) => c.start <= at && at < c.end)?.text;
+      const lines = notes.flatMap((n) => {
+        if (n.kind === "answer") {
+          return [...(n.prompt ? [`[${clock(n.at)}] Lectern: ${n.prompt}`] : []), `[${clock(n.at)}] Learner's answer: ${n.text}`];
+        }
+        if (n.kind === "bookmark") {
+          const context = said(n.at);
+          return [`[${clock(n.at)}] Learner's bookmark${n.text ? `: ${n.text}` : ""}${context ? ` (episode at that moment: "${context}")` : ""}`];
+        }
+        return [`[${clock(n.at)}] Learner's note: ${n.text}`];
+      });
       return reply({ episode_id, title: episode.title, note_count: notes.length }, `${episode.title}\n\n${lines.join("\n")}`);
     },
   );
