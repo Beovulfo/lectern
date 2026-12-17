@@ -4,7 +4,7 @@
 
 <h3 align="center">Your walk is now a lecture hall.</h3>
 
-<p align="center"><strong>AI-ready.</strong> A lightweight, ad-free iPhone player for study podcasts,<br>that pauses after each idea and hands what you said to your own AI.</p>
+<p align="center"><strong>Learn anything with your AI, by voice.</strong><br>You listen. You speak. Your AI quizzes you, rehearses with you and explains again.</p>
 
 <p align="center">
   <img alt="iOS 26+" src="https://img.shields.io/badge/iOS-26%2B-0B4FB8?logo=apple&logoColor=white">
@@ -23,7 +23,12 @@
 
 **Lectern is an AI-ready, ad-free podcast player for iPhone, made for learning by listening.** It plays folders of audio as playlists, shows transcripts that follow the voice, and lets you take voice notes, bookmarks and clips while you listen. After each topic it can pause for you to recall what you learned or leave a note, then send it all, with the timed transcript, to ChatGPT, Claude or any AI, with a prompt ready. It is built for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too.
 
-> **Study with your AI, on the go.** Every note you speak is a message to your AI, delivered later. Talk to it as if it were already listening: *"quiz me on this"*, *"explain that again"*, *"rehearse this with me"*. Send your notes, and it does all of it.
+> **How it works**
+> 1. **Listen** to an episode on any topic, on a walk or in the car.
+> 2. **Speak to your AI** through the mic: *"quiz me on this"*, *"explain that again"*, *"rehearse this with me"*, or just a note.
+> 3. **Send.** Your AI gets every word, with what you were hearing, and does all of it.
+>
+> Your AI isn't listening yet when you speak, but it will be. So talk to it as if it were.
 
 ---
 

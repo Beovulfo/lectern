@@ -2,7 +2,9 @@
 
 From install to your first lesson in five minutes.
 
-Lectern is how you **study with your AI**, on the go. Most of it explains itself. One thing doesn't, and it's the whole point:
+**Lectern is how you learn with your AI, by voice.** You listen to an episode. You speak through the mic. Your AI quizzes you, rehearses with you, explains again, or just keeps your notes. No typing, no screen, no prompt to write.
+
+Most of it explains itself. One thing doesn't, and it's the whole point:
 
 > **The one thing to know: every note is a message to your AI.**
 > When you speak a note, talk as if your AI were already listening: *"quiz me on this"*, *"I don't get it, explain it with an example"*, *"rehearse this with me for Friday's interview"*. It isn't listening yet. It gets your notes when you send them, and then everything you asked for happens.
