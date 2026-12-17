@@ -8,13 +8,14 @@ It speaks the **Model Context Protocol (MCP)**, the open standard those apps use
 It runs as a **Cloudflare Worker** on Cloudflare's free plan. Audio never leaves your iPhone;
 only titles, transcripts and chapters of playlists you choose to share are sent.
 
-> **Status: lesson 3.** Everything is behind a sign-in with a pairing code. The data is still
-> built-in **sample data**, one copy per account; lesson 4 brings your real, synced library.
+> **Status: live.** Sign-in with a pairing code from the app; each account keeps the playlists its
+> iPhone shares (encrypted, deleted 24 hours after the last sync). Merging to `main` deploys it
+> through Cloudflare Workers Builds. How to use it: [README › The AI connector](../README.md#the-ai-connector).
 
 ## How MCP works, in one minute
 
 ```
- Claude / ChatGPT  ──HTTPS POST /mcp──▶  this Worker  ──▶  your library (sample data for now)
+ Claude / ChatGPT  ──HTTPS POST /mcp──▶  this Worker  ──▶  your shared playlists
    (MCP client)       JSON-RPC messages     (MCP server)
 ```
 
@@ -38,10 +39,12 @@ each request builds a fresh server, so any Cloudflare machine can answer any req
 | `search_episodes` | Finds episodes by title, section or playlist; case, accents and dashes don't matter |
 | `get_transcript` | Timestamped transcript (`[m:ss] text` or WebVTT), whole or a time range |
 | `get_chapters` | Current chapters (Podcasting 2.0 JSON or WebVTT) and their `version` |
+| `get_notes` | The learner's notes, answers and bookmarks, timed; a bookmark quotes what was said at that moment |
+| `create_podcast_from_recipe` | The "Create podcast from…" instructions, for apps that don't show MCP prompts |
 
 | `update_chapters` | Replaces an episode's chapters (list, WebVTT or Podcasting 2.0 JSON), after checking them |
 
-The first five are marked `readOnlyHint: true`, so apps know they change nothing.
+The read tools are marked `readOnlyHint: true`, so apps know they change nothing.
 `update_chapters` is a write tool, so Claude and ChatGPT ask you before running it.
 
 ## Lesson 2: writing safely

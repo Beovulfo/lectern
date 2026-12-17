@@ -145,6 +145,20 @@ Your notes become your AI's to-do list:
 
 No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
 
+## 6. Or connect your AI
+
+Skip the sending. With the **AI connector**, Claude opens the playlists you share whenever you ask: transcripts, notes, bookmarks, answers.
+
+1. In the library, tap the **sparkles** at the top, then **Turn On**. Note the 6-digit code.
+2. In Claude: **Settings › Connectors › Add custom connector**, name it Lectern, paste `https://lectern-connector.lectern-connector.workers.dev/mcp`, tap **Connect** and type the code.
+3. In Lectern, touch and hold a playlist and switch on **Share with AI**.
+4. In a new Claude chat, ask:
+   - *"Make a topic map for every episode in my playlist that doesn't have one."*
+   - *"What did I bookmark in episode 3, and why does it matter?"*
+   - Or pick **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
+
+New topics appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
+
 ## Go further
 
 - **[How to study with Lectern](study-guide.md):** the full loop, from your sources to knowing it cold.
