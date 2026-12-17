@@ -115,7 +115,10 @@ struct QuizResultsCard: View {
 @MainActor
 enum QuizExport {
     static func episodes(player: AudioPlayer, notes: NotesStore) -> [Quiz.Episode] {
-        let byChapter = Dictionary(grouping: player.quiz.answers, by: \.chapterID)
+        // Only answers whose voice note is in this playlist: kept answers can belong to another one.
+        let noteIDs = Set(notes.notes.map(\.id))
+        let byChapter = Dictionary(grouping: player.quiz.answers.filter { noteIDs.contains($0.noteID) },
+                                   by: \.chapterID)
         let answerNotes = Set(player.quiz.answers.map(\.noteID))
         return player.chapters.compactMap { chapter -> Quiz.Episode? in
             // Voice notes recorded on the learner's own, outside a pause: for this episode and the ones answered in.
@@ -157,10 +160,11 @@ enum QuizExport {
         return Double(file.length) / file.fileFormat.sampleRate
     }
 
-    /// Whether an answer or note is still being turned into text.
+    /// Whether an answer or note is still being turned into text. A note whose transcription failed
+    /// (no text, not transcribing) is not waited for, or the card would spin forever.
     static func isTranscribing(player: AudioPlayer, notes: NotesStore) -> Bool {
         player.quiz.answers.contains { answer in
-            notes.notes.contains { $0.id == answer.noteID && $0.entry.text == nil }
+            notes.notes.contains { $0.id == answer.noteID && $0.entry.text == nil && $0.entry.isTranscribing }
         }
     }
 }

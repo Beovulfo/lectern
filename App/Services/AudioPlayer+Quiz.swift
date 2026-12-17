@@ -15,6 +15,19 @@ extension AudioPlayer {
         }
     }
 
+    /// The mode and the answers kept from earlier launches.
+    nonisolated static func savedQuiz() -> QuizSession {
+        let defaults = UserDefaults.standard
+        return QuizSession(mode: QuizMode(rawValue: defaults.string(forKey: QuizMode.storageKey) ?? "") ?? .off,
+                           answers: QuizSession.savedAnswers(from: defaults.data(forKey: QuizSession.answersStorageKey)))
+    }
+
+    /// Saves the answers whenever they change.
+    func saveAnswers(changedFrom old: QuizSession) {
+        guard quiz.answers != old.answers else { return }
+        UserDefaults.standard.set(QuizSession.data(for: quiz.answers), forKey: QuizSession.answersStorageKey)
+    }
+
     /// Where Recall and Lectern mode pause: after each topic, or once at the end of an episode without
     /// topics, which then counts as one topic named after the episode.
     var pauseMarkers: [EpisodeMarker] {
@@ -33,11 +46,17 @@ extension AudioPlayer {
         pause()
         seek(to: end)  // resumes exactly at the next topic, with no rewind into this one
         quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: points[index].title,
-                            isLast: index == points.count - 1 && (quizMode.kind == .quiz || current.id == chapters.last?.id))
+                            isLast: index == points.count - 1 && (quizMode.kind == .quiz || listeningEndsHere))
         quiz.showsResults = false
         QuizChime.shared.play()
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
     }
+
+    /// Whether playback stops after this episode: the last one of the playlist, the last one of
+    /// "Play what's left" or "Play flagged", or the sleep timer is set to the end of the episode.
+    /// Lectern mode shows its results there. (Checking only the playlist's last episode missed the
+    /// end of a "Play what's left" run, so the send button never came.)
+    var listeningEndsHere: Bool { !navigator.hasNext || sleepTimer == .endOfChapter }
 
     /// Leaves the question or the results without an answer.
     func endQuizPause() {
@@ -45,9 +64,12 @@ extension AudioPlayer {
         if quiz.showsResults { quiz.showsResults = false }
     }
 
-    /// Plays on without an answer; after the last topic, shows the results if anything was said before.
+    /// Plays on without an answer; after the last topic, shows the results if anything was said in
+    /// this episode, and always where listening ends, so what was said can still be sent.
     func skipQuizQuestion() {
-        guard let prompt = quiz.prompt, prompt.isLast, !quiz.answers.isEmpty else { return play() }
+        guard let prompt = quiz.prompt, prompt.isLast,
+              listeningEndsHere || quiz.answers.contains(where: { $0.chapterID == prompt.chapterID })
+        else { return play() }
         quiz.prompt = nil
         quiz.showsResults = true
     }
