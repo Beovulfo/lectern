@@ -38,7 +38,7 @@ Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the 
 | Element | Spec |
 | --- | --- |
 | Artwork | max 260 pt, 16 pt corners, hairline border, shadow 50% black, radius 20, y 16 |
-| Skip buttons | `gobackward.10` / `goforward.10` glyphs, 30 pt, `ink`, no shape. Taps add up; a run shows its total ("−30 s") in `accent` above the arrow |
+| Skip buttons | `gobackward.10` / `goforward.10` glyphs, 30 pt, `ink`, no shape. Taps add up and holding repeats (`buttonRepeatBehavior`); a run shows its total ("−30 s") in `accent` above the arrow |
 | Player controls | One bottom row: Chapters · −10 · Play · +10 · Record. Bookmark, Clip, Notes as small icons above the scrub bar (bookmark jumps on the left). Icons only, no labels (name on hover via `.help`, and for VoiceOver); light weight |
 | Play / pause | 72 pt circle, `ink` fill, `canvas` glyph, scales to 94% when pressed |
 | Record | `mic` line glyph, 28 pt, `accent`, no shape; `mic.fill` in red while recording; glows in Recall / Lectern mode |

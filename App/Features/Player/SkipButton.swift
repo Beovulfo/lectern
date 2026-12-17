@@ -1,8 +1,8 @@
 import PlayerCore
 import SwiftUI
 
-/// The circular 10-second arrow, no shape around it. Taps add up: a quick run of taps shows
-/// the total ("−30 s") above the arrow, cleared a moment after the last tap.
+/// The circular 10-second arrow, no shape around it. Taps add up, and holding it keeps skipping:
+/// the running total ("−30 s") shows above the arrow, cleared a moment after the last skip.
 struct SkipButton: View {
     let interval: SkipInterval
 
@@ -22,6 +22,8 @@ struct SkipButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // Held down, the button keeps skipping: 10, 20, 30 s and on, with the total above it.
+        .buttonRepeatBehavior(.enabled)
         .overlay(alignment: .top) {
             if abs(total) > abs(interval.seconds) {
                 Text(total < 0 ? "−\(Int(-total)) s" : "+\(Int(total)) s")
