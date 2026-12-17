@@ -79,7 +79,7 @@ Claude                          Worker                                   You
 
 - **No accounts to manage.** Lectern creates a random account ID and a device secret on the
   iPhone, stored in the Keychain. There's no email or password anywhere.
-- **Pairing code.** Lectern shows a 6-digit code that works once and lasts 5 minutes. Typing
+- **Pairing code.** Lectern shows a 6-digit code that works once and lasts 15 minutes. Typing
   it on the sign-in page proves you hold the iPhone. Ten wrong codes from one address lock it
   for ten minutes.
 - **Two permissions** (OAuth scopes): `lectern.read` always, `lectern.write` only if you tick

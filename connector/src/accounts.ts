@@ -3,7 +3,7 @@
  * person turns the connector on: a random ID and a random device secret, kept in the iPhone's
  * Keychain. There is no email, name or password anywhere.
  *
- * To connect an AI app, Lectern asks for a 6-digit pairing code that lasts 5 minutes and works
+ * To connect an AI app, Lectern asks for a 6-digit pairing code that lasts 15 minutes and works
  * once. The person types it on the sign-in page the AI app opens. That proves the person holds
  * the iPhone, and the AI app gets a token for that account only.
  *
@@ -11,7 +11,7 @@
  * only as SHA-256 hashes, so a copy of the store can't be used to sign in.
  */
 
-export const PAIRING_TTL_SECONDS = 300;
+export const PAIRING_TTL_SECONDS = 900;
 /** Wrong codes allowed per address in ten minutes, so a 6-digit code can't be guessed. */
 export const MAX_PAIRING_TRIES = 10;
 

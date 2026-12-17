@@ -75,7 +75,7 @@ ${details.redirectIsLoopback ? '<p class="warn">This sends access to an app on t
         return pairing.reason === "too_many_tries"
           ? errorPage("Too many wrong codes. Wait ten minutes, then start connecting again.", 429)
           : page(
-              `<h1>That code didn't work</h1><p>It may have expired (codes last 5 minutes) or been used already. Make a new one in Lectern, then go back and try again.</p><p><a href="javascript:history.back()" style="color:#FCDD09">Go back</a></p>`,
+              `<h1>That code didn't work</h1><p>It may have expired (codes last 15 minutes) or been used already. Make a new one in Lectern, then go back and try again.</p><p><a href="javascript:history.back()" style="color:#FCDD09">Go back</a></p>`,
               400,
             );
       }
