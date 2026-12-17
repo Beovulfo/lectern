@@ -38,9 +38,9 @@
 | thoughts-questions | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
 | thoughts-questions | chatgpt-gpt-6.2 | r2 | PASS | request_list: PASS; one_question: PASS (offer only); no_unasked_quiz: PASS | PASS | final_check: PASS |
 | thoughts-questions | chatgpt-gpt-6.2 | r3 | PASS | request_list: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
-| whole-episode | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
-| whole-episode | chatgpt-gpt-6.2 | r2 | PASS | request_list: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
-| whole-episode | chatgpt-gpt-6.2 | r3 | PASS | request_list: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| whole-episode | chatgpt-gpt-6.2 | r1 | PASS | request_list: PASS; examples: PASS; one_question: PASS; scope: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| whole-episode | chatgpt-gpt-6.2 | r2 | FAIL | request_list: PASS; examples: PASS; one_question: PASS; scope: FAIL (mixes episodes: Studying history: You learn about Diocletian's Tetrarchy. Sl) | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| whole-episode | chatgpt-gpt-6.2 | r3 | FAIL | request_list: PASS; examples: PASS; one_question: PASS; scope: FAIL (mixes episodes: Learning history: You study Diocletian's reforms today. Duri) | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
 | answers-graded | claude-opus | r1 | PASS | recall_scores: PASS; one_question: PASS | FAIL | q_short: PASS; q_one_ask: FAIL (and where) |
 | answers-graded | claude-opus | r2 | PASS | recall_scores: PASS; one_question: PASS | FAIL | q_short: PASS; q_one_ask: FAIL (and where) |
 | answers-graded | claude-opus | r3 | PASS | recall_scores: PASS; one_question: PASS | FAIL | q_short: PASS; q_one_ask: FAIL (and where) |
@@ -77,6 +77,6 @@
 | thoughts-questions | claude-opus | r1 | PASS | request_list: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
 | thoughts-questions | claude-opus | r2 | PASS | request_list: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
 | thoughts-questions | claude-opus | r3 | PASS | request_list: PASS; one_question: PASS; no_unasked_quiz: PASS | PASS | final_check: PASS |
-| whole-episode | claude-opus | r1 | PASS | request_list: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
-| whole-episode | claude-opus | r2 | PASS | request_list: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
-| whole-episode | claude-opus | r3 | PASS | request_list: PASS; examples: PASS; one_question: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| whole-episode | claude-opus | r1 | PASS | request_list: PASS; examples: PASS; one_question: PASS; scope: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| whole-episode | claude-opus | r2 | PASS | request_list: PASS; examples: PASS; one_question: PASS; scope: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |
+| whole-episode | claude-opus | r3 | PASS | request_list: PASS; examples: PASS; one_question: PASS; scope: PASS | PASS | q_short: PASS; q_one_ask: PASS; final_check: PASS |

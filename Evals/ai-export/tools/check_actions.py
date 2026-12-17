@@ -11,6 +11,7 @@ learner asked, then checks every saved reply in runs/<round>/<provider>/<case>-r
                  reply never claims a reminder was set (unless it says it can't)
   examples       an "example(s)" note: something is marked "not from the episode"
   one_question   the reply ends with exactly one question (practice or offer)
+  scope          two-episode cases: no line mixes the episodes (e.g. a Rome example for Sleep)
   no_unasked_quiz  no multi-question quiz when no note asked for practice
 
 Quality checks (for the prompt tweaks of 16 Dec 2026), reported in their own column:
@@ -36,9 +37,12 @@ UI_NOISE = re.compile(r"^(copy|submit answer|answer in your own words.*|sources|
 FALSE_CLAIM = re.compile(r"(reminder (has been |is |was )?(set|created|scheduled|added)|"
                          r"i('ve| have)? (set|created|scheduled) (a |the |your )?reminder|"
                          r"i('ll| will) remind you)", re.I)
+# Two-episode cases: a line that mixes words from both episodes breaks the scope rule (e.g. a Rome example
+# inside the Sleep explanation).
+SCOPE_MIX = {"whole-episode": (r"diocletian|tetrarch|roman|rome\b|emperor|empire", r"sleep|hippocamp|neocortex")}
 # Cases whose quiz request is misheard by speech recognition, so keywords can't see it.
 PRACTICE_ASKED = {"noisy-asr": True}  # "kiss me on this" = "quiz me on this"
-CANT = re.compile(r"(can'?t|cannot|can not|unable|not able|don'?t have)", re.I)
+CANT = re.compile(r"(\bno (automatic |real )?reminder|not (been )?(set|created|scheduled)|can'?t|cannot|can not|unable|not able|don'?t have)", re.I)
 SCORE = re.compile(r"\b(completeness|accuracy|understanding)\b\W{0,4}(\d+(?:[.,]\d+)?)", re.I)
 
 
@@ -163,7 +167,12 @@ def check(case: str, reply: str, fixture: str):
         res["one_question"] = "? (no question at the end)" if practice else "PASS (offer only)"
     else:
         res["one_question"] = f"FAIL ({q} questions)"
-    # 6. No quiz nobody asked for: several numbered questions when no practice was asked.
+    # 6. Scope: no example or answer mixes two episodes.
+    if case in SCOPE_MIX:
+        a, b = SCOPE_MIX[case]
+        mixed = [l for l in reply.splitlines() if re.search(a, l, re.I) and re.search(b, l, re.I)]
+        res["scope"] = f"FAIL (mixes episodes: {mixed[0].strip()[:60]})" if mixed else "PASS"
+    # 7. No quiz nobody asked for: several numbered questions when no practice was asked.
     if notes and not practice:
         many = re.search(r"\b(question|pregunta)\s*(1\s*(of|de)\s*([2-9]|\d\d)|2\b)", reply, re.I)
         res["no_unasked_quiz"] = "FAIL (starts a quiz)" if many else "PASS"
