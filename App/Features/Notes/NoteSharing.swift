@@ -70,12 +70,8 @@ private struct NoteSharing: ViewModifier {
         return ClipTranscript.text(of: cues, in: ClipRange(endingAt: share.position, episodeLength: share.episodeLength))
     }
 
-    /// The system share sheet, presented from UIKit at full height so share extensions behave.
+    /// The system share sheet; see `ShareSheet`.
     private func present(_ items: [Any]) {
-        let scene = UIApplication.shared.connectedScenes
-            .first { $0.activationState == .foregroundActive } as? UIWindowScene
-        guard var top = scene?.keyWindow?.rootViewController else { return }
-        while let next = top.presentedViewController { top = next }
-        top.present(UIActivityViewController(activityItems: items, applicationActivities: nil), animated: true)
+        _ = ShareSheet.present(items)
     }
 }

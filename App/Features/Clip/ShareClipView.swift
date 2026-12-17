@@ -164,12 +164,7 @@ struct ShareClipView: View {
     /// The system share sheet, full height from UIKit: share extensions such as WhatsApp's
     /// misbehaved inside a half-height SwiftUI sheet.
     private func presentShareSheet(_ items: [Any]) {
-        let scene = UIApplication.shared.connectedScenes
-            .first { $0.activationState == .foregroundActive } as? UIWindowScene
-        guard var top = scene?.keyWindow?.rootViewController else { shareItems = nil; return }
-        while let next = top.presentedViewController { top = next }
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        controller.completionWithItemsHandler = { activity, completed, _, _ in
+        let presented = ShareSheet.present(items) { activity, completed, _, _ in
             shareItems = nil
             guard completed else { return }
             // Some chat apps keep only the file, so the text goes on the clipboard, once shared:
@@ -185,7 +180,7 @@ struct ShareClipView: View {
                 dismiss()
             }
         }
-        top.present(controller, animated: true)
+        if !presented { shareItems = nil }
     }
 
     private func share() {

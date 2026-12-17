@@ -6,7 +6,7 @@ struct PlayerView: View {
     let playlist: PlaylistRecord
 
     @Environment(AudioPlayer.self) var player
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) var scenePhase
     @Environment(\.modelContext) private var modelContext
     @Environment(NotesStore.self) var notes
     @State private var showsChapters = false
@@ -20,85 +20,46 @@ struct PlayerView: View {
     @AppStorage("playerWasOpen") private var playerWasOpen = false
     @State private var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
+    /// True in a wide, short window (iPad on its side, a resized Mac window).
+    @State private var isWide = false
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
     var body: some View {
         @Bindable var player = player
 
-        VStack(spacing: 0) {
-            NowPlayingHeader(
-                caption: chapterCaption,
-                title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder",
-                playlistName: playlist.name,
-                artwork: player.currentChapter.flatMap { player.artworkImage(for: $0) }
-            )
-            .padding(.top, 4)
-
-            // With topics the scrub bar is the episode's map, so the chapter strip steps aside:
-            // one bar on screen, and "Chapter 3 of 5" above still says where you are.
-            if player.chapters.count > 1, player.markers.count < 2 {
-                ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
-                             current: player.navigator.currentIndex) { player.playChapter(at: $0) }
-                    // A taller touch area than the bar it draws; the layout keeps the old spacing.
-                    .padding(.top, 4)
-                    .padding(.bottom, -10)
-            }
-
-            // The transcript (or the waves) gets its own card, so it never runs into the title.
-            // Waves and the scrub bar follow the time twice a second; with the screen locked or
-            // the app in the background nobody sees them, so they stop to save battery.
-            Group {
-                if scenePhase != .background { WaveformView(player: player) } else { Color.clear }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
-            .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
-            .background { StageCardBackground() }
-            .padding(.top, 16)
-
-            Group {
-                if scenePhase != .background {
-                    ProgressSlider(player: player, marks: chapterMarks, topics: player.markers)
-                } else {
-                    Color.clear
+        Group {
+            if isWide {
+                // A wide, short window (iPad on its side, a Mac window): the transcript on the left,
+                // the controls and dock on the right, so nothing gets squeezed.
+                HStack(alignment: .top, spacing: 28) {
+                    VStack(spacing: 0) {
+                        header
+                        chapterStrip
+                        stage
+                    }
+                    .padding(.bottom, 8)
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        controls
+                    }
+                    .frame(width: 400)
                 }
-            }
-                .padding(.top, 18)
-
-            HStack {
-                Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
-                    .disabled(player.chapters.isEmpty)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
-                Spacer(minLength: 4)
-                skipButton(.back30)
-                skipButton(.back15)
-                Spacer(minLength: 4)
-                Button(player.isPlaying ? "Pause" : "Play",
-                       systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
-                    player.togglePlayPause()
+            } else {
+                VStack(spacing: 0) {
+                    header
+                    chapterStrip
+                    stage
+                    controls
                 }
-                .labelStyle(.iconOnly)
-                .buttonStyle(PlayButtonStyle())
-                Spacer(minLength: 4)
-                skipButton(.forward15)
-                skipButton(.forward30)
-                Spacer(minLength: 4)
-                Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
-                    .disabled(!player.navigator.hasNext)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
+                // Wide but tall (iPad upright): a comfortable column in the middle.
+                .frame(maxWidth: 680)
             }
-            // Fixed-size controls: past this size the skip labels truncate. VoiceOver still reads them in full.
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(.top, 14)
-
-            if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 14) }
-
-            actionDock
-                .padding(.top, 16)
         }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: Bool.self) { size in
+            size.width >= 760 && size.width > size.height * 1.15
+        } action: { isWide = $0 }
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
         .background { Theme.background }
@@ -205,7 +166,7 @@ struct PlayerView: View {
 
     /// The study actions, always one tap away: chapters, bookmark, a voice note in the middle,
     /// a clip to share and the notes. Five equal columns so the record button sits in the centre.
-    private var actionDock: some View {
+    var actionDock: some View {
         HStack(alignment: .center, spacing: 0) {
             dockButton("Chapters", systemImage: "list.bullet") { showsChapters = true }
             dockButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
@@ -260,19 +221,9 @@ struct PlayerView: View {
         .accessibilityLabel(spoken ?? title)
     }
 
-    private func skipButton(_ interval: SkipInterval) -> some View {
-        Button {
-            player.skip(interval)
-        } label: {
-            Text(interval.seconds < 0 ? "−\(Int(-interval.seconds))" : "+\(Int(interval.seconds))")
-        }
-        .buttonStyle(PanelButtonStyle())
-        .accessibilityLabel(interval.label)
-    }
-
     /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one, and
     /// "3 left" while playing only what's left or what's flagged.
-    private var chapterCaption: String {
+    var chapterCaption: String {
         var caption = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
         if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
