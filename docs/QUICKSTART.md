@@ -163,6 +163,7 @@ Later, touch and hold a playlist to switch **Share with AI** on or off for it al
 
 ## Go further
 
+- **[What you can do with Lectern](use-cases/README.md):** each use case, step by step.
 - **[How to study with Lectern](study-guide.md):** the full loop, from your sources to knowing it cold.
 - **[Everything Lectern does](../README.md)**
 - **Feedback:** in TestFlight, open Lectern and tap **Send Beta Feedback**, or take a screenshot in the app and share it.

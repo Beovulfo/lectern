@@ -1,0 +1,15 @@
+# Add topic maps to your episodes
+
+A topic map splits an episode into its ideas: tap a piece of the scrub bar to jump to it, and Recall and Lectern mode pause after each one.
+
+## With the AI connector
+
+**Once:** connect Claude. In Lectern, touch and hold a playlist › **Share with AI…** › **Share All Playlists**, then add the connector in Claude with the code. [Set-up steps](../../README.md#the-ai-connector).
+
+1. In Claude, ask: *"Make a topic map for every episode in my [playlist] that doesn't have one."*
+2. Claude reads each transcript and saves the topics. It asks before it saves.
+3. Open Lectern. It says *"Your AI added topics to N episodes"*, and saves them as `.chapters.vtt` files next to the audio.
+
+## Without the connector
+
+In the player, tap **Add topics** on the transcript and choose **Make topics with your AI**. Lectern shares the transcript with a ready prompt; paste the answer back.

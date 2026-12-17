@@ -34,6 +34,16 @@ Made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio
 >
 > Your AI isn't listening yet when you speak, but it will be. So talk to it as if it were.
 
+**What you can do with Lectern**, step by step:
+
+- [Learn a podcast without listening to it](docs/use-cases/key-points.md)
+- [Turn a link, a PDF or a topic into a study podcast](docs/use-cases/create-podcast.md)
+- [Add topic maps to your episodes](docs/use-cases/topic-maps.md)
+- [Study by voice, and have your AI do what you asked](docs/use-cases/lectern-mode.md)
+- [Check what you really understood](docs/use-cases/recall.md)
+- [Review what caught your attention](docs/use-cases/study-recap.md)
+- [Bring in your files or a real podcast](docs/use-cases/add-audio.md)
+
 ---
 
 ## Your day has hidden hours.
