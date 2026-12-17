@@ -36,6 +36,50 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Play"].exists, "and playback waits")
     }
 
+    /// Lectern mode at 2x: the pause at the end of an episode holds it there. The next episode used
+    /// to start over the pause when the episode reached its end first.
+    func testLecternModeHoldsTheEpisodeEndUntilThePauseIsDone() {
+        openChapter("Retrieval", lectern: true)
+        app.buttons["Playback speed"].tap()
+        app.buttons["2x"].tap()
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 20), "pauses at the episode's end")
+        sleep(3)
+        XCTAssertTrue(app.staticTexts["Any notes?"].exists, "the pause stays")
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].exists, "and the next episode waits")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5), "Skip moves on")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "and plays")
+    }
+
+    /// Lectern mode, last episode: a note at its end pause brings Send My Notes to AI.
+    func testLecternModeNoteAtTheLastEpisodesEndOffersSendToAI() {
+        openChapter("Review", lectern: true)
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
+        app.buttons["Record a note"].tap()
+        let save = app.buttons["Save note"]
+        XCTAssertTrue(waitAllowingMicrophone(for: save), "records the note")
+        save.tap()
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the end card can send")
+        app.buttons["Pause after topics"].tap()
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 5), "and so can the menu")
+    }
+
+    private func openChapter(_ title: String, lectern: Bool) {
+        let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 10))
+        playlist.tap()
+        app.buttons["Pause after topics"].tap()
+        app.buttons[lectern ? "Lectern mode" : "Recall"].tap()
+        app.buttons["Chapters"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5) || app.buttons["Play"].exists)
+        if app.buttons["Pause"].exists { app.buttons["Pause"].tap() }
+    }
+
     /// Waits for an element, allowing the microphone whenever the system asks. On a slow runner the
     /// permission alert can come several seconds after the tap, so it's checked until the element shows.
     private func waitAllowingMicrophone(for element: XCUIElement, timeout: TimeInterval = 20) -> Bool {

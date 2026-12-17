@@ -157,6 +157,7 @@ final class AudioPlayer {
 
     func play() {
         guard currentChapter != nil else { return }
+        if quiz.waitsAtEnd { return finishHeldEpisode() }
         endQuizPause()  // playing on skips the question
         try? AVAudioSession.sharedInstance().setActive(true)
         if let pausedAt {
@@ -207,6 +208,7 @@ final class AudioPlayer {
 
     func seek(to seconds: TimeInterval) {
         pausedAt = nil  // a moment picked by hand plays from exactly there
+        if quiz.waitsAtEnd { quiz.waitsAtEnd = false }  // no longer at the end of the episode
         currentTime = seconds
         seekCount += 1
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
@@ -279,24 +281,6 @@ final class AudioPlayer {
         if wasPlaying { play() }
     }
 
-    private func chapterDidFinish() {
-        // Normally reported at 95% already; this covers files whose length was never known.
-        reportListened()
-        if sleepTimer == .endOfChapter {
-            // Stop here, with the next chapter ready to resume from its start.
-            sleepTimerFinished()
-            if navigator.chapterDidFinish() != nil { loadCurrentChapter() } else { seek(to: 0) }
-            return
-        }
-        if navigator.chapterDidFinish() != nil {
-            loadCurrentChapter()
-            play()
-        } else {
-            pause()
-            seek(to: 0)
-        }
-    }
-
     // MARK: Helpers
 
     private func updateTime(_ time: CMTime) {
@@ -328,6 +312,35 @@ final class AudioPlayer {
     static func configurePlaybackSession() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
+    }
+}
+
+extension AudioPlayer {
+    /// The episode played to its end. Recall and Lectern mode hold here while their last pause waits
+    /// (see `holdsForPauseAtEnd`); otherwise the next episode starts.
+    fileprivate func chapterDidFinish() {
+        // Normally reported at 95% already; this covers files whose length was never known.
+        reportListened()
+        if holdsForPauseAtEnd() { return }
+        advanceAfterEnd()
+    }
+
+    /// Moves on from an episode that played to its end: stops for the sleep timer, plays the next
+    /// episode, or stops at the start of this one when it was the last.
+    func advanceAfterEnd() {
+        if sleepTimer == .endOfChapter {
+            // Stop here, with the next chapter ready to resume from its start.
+            sleepTimerFinished()
+            if navigator.chapterDidFinish() != nil { loadCurrentChapter() } else { seek(to: 0) }
+            return
+        }
+        if navigator.chapterDidFinish() != nil {
+            loadCurrentChapter()
+            play()
+        } else {
+            pause()
+            seek(to: 0)
+        }
     }
 }
 
@@ -371,6 +384,7 @@ extension AudioPlayer {
     /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
     fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
         if quiz.prompt != nil { quiz.prompt = nil }  // a question belongs to the episode it was asked in
+        if quiz.askedEndOf != nil { quiz.askedEndOf = nil }
         Task { [weak self] in
             let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
             let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile

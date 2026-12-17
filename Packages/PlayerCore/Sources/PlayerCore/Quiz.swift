@@ -96,6 +96,10 @@ public struct QuizSession: Equatable, Sendable {
     public var answers: [Answer] = []
     /// Shows "Evaluate My Answers with AI" after the last topic's answer, until playback goes on.
     public var showsResults = false
+    /// The episode whose last pause has been asked, so its end doesn't ask again.
+    public var askedEndOf: String?
+    /// The episode reached its end during (or instead of) its last pause: the next one waits for it.
+    public var waitsAtEnd = false
 
     public init(mode: QuizMode = .off, answers: [Answer] = []) {
         self.mode = mode

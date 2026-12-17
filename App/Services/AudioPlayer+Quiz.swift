@@ -38,18 +38,51 @@ extension AudioPlayer {
     /// each episode; Notes keeps going through the playlist, for listening hands-free, and gathers the
     /// notes until the end (they can be sent from the menu at any time).
     func askAfterTopic(from before: TimeInterval) {
-        guard quizMode != .off, quiz.prompt == nil, let current = currentChapter,
+        guard quizMode != .off, quiz.prompt == nil, currentChapter != nil,
               case let points = pauseMarkers,
               let index = Quiz.topicEnded(from: before, to: currentTime, in: points, duration: duration)
         else { return }
-        let end = index + 1 < points.count ? points[index + 1].start : currentTime
         pause()
-        seek(to: end)  // resumes exactly at the next topic, with no rewind into this one
+        seek(to: index + 1 < points.count ? points[index + 1].start : currentTime)  // no rewind into this topic
+        ask(index, of: points)
+    }
+
+    /// Asks after a topic: the card, the chime and a haptic. Playback is already paused.
+    private func ask(_ index: Int, of points: [EpisodeMarker]) {
+        guard let current = currentChapter else { return }
+        let isLastTopic = index == points.count - 1
+        if isLastTopic { quiz.askedEndOf = current.id }
         quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: points[index].title,
-                            isLast: index == points.count - 1 && (quizMode.kind == .quiz || listeningEndsHere))
+                            isLast: isLastTopic && (quizMode.kind == .quiz || listeningEndsHere))
         quiz.showsResults = false
         QuizChime.shared.play()
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
+    }
+
+    /// Called when the episode plays to its end. The last pause comes a second before the end, but
+    /// the time is checked only twice a second, so at 1.5x or 2x it can land a few milliseconds before
+    /// the end, or be missed: the episode ended and the next one started over the pause, the note
+    /// being recorded and the Send card. Now the end waits while a pause is open, and asks the last
+    /// pause itself if it was missed. The next episode starts when the pause is done (see `play`).
+    func holdsForPauseAtEnd() -> Bool {
+        guard quizMode != .off, let current = currentChapter else { return false }
+        if quiz.prompt == nil {
+            guard quiz.askedEndOf != current.id else { return false }
+            let points = pauseMarkers
+            pause()
+            ask(points.count - 1, of: points)
+        } else {
+            pause()
+        }
+        quiz.waitsAtEnd = true
+        return true
+    }
+
+    /// Playing on from an episode held at its end: the next episode, or the end of listening.
+    func finishHeldEpisode() {
+        quiz.waitsAtEnd = false
+        endQuizPause()
+        advanceAfterEnd()
     }
 
     /// Whether playback stops after this episode: the last one of the playlist, the last one of
