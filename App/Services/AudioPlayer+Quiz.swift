@@ -15,6 +15,19 @@ extension AudioPlayer {
         }
     }
 
+    /// The mode and the answers kept from earlier launches.
+    nonisolated static func savedQuiz() -> QuizSession {
+        let defaults = UserDefaults.standard
+        return QuizSession(mode: QuizMode(rawValue: defaults.string(forKey: QuizMode.storageKey) ?? "") ?? .off,
+                           answers: QuizSession.savedAnswers(from: defaults.data(forKey: QuizSession.answersStorageKey)))
+    }
+
+    /// Saves the answers whenever they change.
+    func saveAnswers(changedFrom old: QuizSession) {
+        guard quiz.answers != old.answers else { return }
+        UserDefaults.standard.set(QuizSession.data(for: quiz.answers), forKey: QuizSession.answersStorageKey)
+    }
+
     /// Where Recall and Lectern mode pause: after each topic, or once at the end of an episode without
     /// topics, which then counts as one topic named after the episode.
     var pauseMarkers: [EpisodeMarker] {
