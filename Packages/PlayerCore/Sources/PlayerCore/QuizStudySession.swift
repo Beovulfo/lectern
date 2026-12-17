@@ -11,8 +11,8 @@ extension Quiz {
     /// eval-tested prompt. `.quiz`: what "Evaluate My Answers with AI" sends, Recall answers only.
     /// `.notes`: what "Send My Notes to AI" sends, Lectern-mode notes and the episode's own voice
     /// notes. nil when there is nothing of that kind.
-    public static func studySession(_ kind: QuizMode.Kind, title: String, topics: [EpisodeMarker],
-                                    cues: [TranscriptCue], duration: TimeInterval, notes: [VoiceNoteEntry],
+    /// `episode` gives the title, topics, transcript and length; its answers are ignored.
+    public static func studySession(_ kind: QuizMode.Kind, of episode: Episode, notes: [VoiceNoteEntry],
                                     answers allAnswers: [QuizSession.Answer], date: Date = .now) -> String? {
         let answerIDs = Set(allAnswers.map(\.noteID))
         let answers = allAnswers.filter { $0.kind == kind }
@@ -28,10 +28,10 @@ extension Quiz {
             saidAt[answer.topicIndex] = entry.position
             if answer.kind == .notes { noteTopics.insert(answer.topicIndex) }
         }
-        let episode = Episode(title: title, topics: pauseTopics(topics, episode: title), cues: cues,
-                              duration: duration, answers: texts, notes: noteTopics, saidAt: saidAt,
-                              ownNotes: ownNotes)
-        guard answerCount([episode]) > 0 else { return nil }
-        return report([episode], date: date)
+        let session = Episode(title: episode.title, topics: pauseTopics(episode.topics, episode: episode.title),
+                              cues: episode.cues, duration: episode.duration, answers: texts, notes: noteTopics,
+                              saidAt: saidAt, ownNotes: ownNotes)
+        guard answerCount([session]) > 0 else { return nil }
+        return report([session], date: date)
     }
 }

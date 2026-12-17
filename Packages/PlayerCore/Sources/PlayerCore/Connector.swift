@@ -108,10 +108,9 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
         section = String((chapter.sectionTitle ?? "").prefix(300))
         self.duration = max(duration, 1)
         chapters = ConnectorEpisodeUpload.topics(topics, duration: duration)
-        recallSession = Quiz.studySession(.quiz, title: chapter.displayTitle, topics: topics, cues: cues,
-                                          duration: duration, notes: notes, answers: answers)
-        notesSession = Quiz.studySession(.notes, title: chapter.displayTitle, topics: topics, cues: cues,
-                                         duration: duration, notes: notes, answers: answers)
+        let episode = Quiz.Episode(title: chapter.displayTitle, topics: topics, cues: cues, duration: duration, answers: [:])
+        recallSession = Quiz.studySession(.quiz, of: episode, notes: notes, answers: answers)
+        notesSession = Quiz.studySession(.notes, of: episode, notes: notes, answers: answers)
         chaptersVersion = version
         transcript = cues.map {
             ConnectorCue(start: max($0.start, 0), end: max($0.end, $0.start, 0), text: String($0.text.prefix(5_000)))
