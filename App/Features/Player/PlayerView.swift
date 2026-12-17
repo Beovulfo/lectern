@@ -35,15 +35,20 @@ struct PlayerView: View {
             )
             .padding(.top, 4)
 
-            // With topics the scrub bar is the episode's map, so the chapter strip steps aside:
-            // one bar on screen, and "Chapter 3 of 5" above still says where you are.
-            if player.chapters.count > 1, player.markers.count < 2 {
-                ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
-                             current: player.navigator.currentIndex) { player.playChapter(at: $0) }
-                    // A taller touch area than the bar it draws; the layout keeps the old spacing.
-                    .padding(.top, 10)
-                    .padding(.bottom, -6)
+            // Chapters at the top, the Chapters list at the bar's end; topics split the scrub bar
+            // at the bottom, so the two bars never mix.
+            HStack(spacing: 12) {
+                if player.chapters.count > 1 {
+                    ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
+                                 current: player.navigator.currentIndex) { player.playChapter(at: $0) }
+                } else {
+                    Spacer()
+                }
+                iconButton("Chapters", systemImage: "list.bullet", size: 44) { showsChapters = true }
             }
+            // A taller touch area than the bar it draws; the layout keeps the old spacing.
+            .padding(.top, 4)
+            .padding(.bottom, -12)
 
             // The transcript (or the waves) sits right on the background: no card around it.
             // Waves and the scrub bar follow the time twice a second; with the screen locked or
@@ -55,7 +60,7 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
             .padding(.top, 12)
 
-            // Bookmark, clip and notes sit small above the bar; bookmark jumps on the left.
+            // Clip and notes sit small above the bar; bookmark jumps on the left.
             HStack(spacing: 0) {
                 if !bookmarkSpots.isEmpty { bookmarkJumps }
                 Spacer(minLength: 0)
@@ -72,10 +77,14 @@ struct PlayerView: View {
             }
                 .padding(.top, 6)
 
-            // One row at the bottom, where the thumb rests: Chapters, the skips around Play, Record.
-            // Play is the only round shape. Chapters also change from the strip under the title.
+            // One row at the bottom, where the thumb rests: Bookmark, the skips around Play, Record.
+            // Play is the only round shape.
             HStack {
-                iconButton("Chapters", systemImage: "list.bullet") { showsChapters = true }
+                iconButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
+                           tint: Theme.accent) { _ = addBookmark() }
+                    .symbolEffect(.bounce, value: bookmarkCount)
+                    .sensoryFeedback(.success, trigger: bookmarkCount)
+                    .disabled(player.currentChapter == nil)
                 Spacer(minLength: 4)
                 SkipButton(interval: .back10)
                 Spacer(minLength: 4)
@@ -203,14 +212,9 @@ struct PlayerView: View {
         }
     }
 
-    /// Bookmark, clip and notes: small icons above the bar, the bookmark and clip in the accent.
+    /// Clip and notes: small icons above the bar, the clip in the accent.
     private var studyActions: some View {
         HStack(spacing: 6) {
-            iconButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
-                       tint: Theme.accent, size: 44) { _ = addBookmark() }
-                .symbolEffect(.bounce, value: bookmarkCount)
-                .sensoryFeedback(.success, trigger: bookmarkCount)
-                .disabled(player.currentChapter == nil)
             iconButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
                        tint: Theme.accent, size: 44) { showsClip = true }
                 .disabled(player.currentChapter == nil)

@@ -44,7 +44,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testChapterStripTapJumps() {
         openSamplePlaylist()
-        // Chapter 1 of the sample has topics, so the strip hides there; start from chapter 2.
+        // Start from chapter 2, so taps on both sides of the current one can be checked.
         pickChapter("Retrieval")
         let strip = app.descendants(matching: .any)["chapterStrip"]
         XCTAssertTrue(strip.waitForExistence(timeout: 5))

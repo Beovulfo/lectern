@@ -24,6 +24,12 @@ struct ProgressSlider: View {
         return (first.start > 0.5 ? [0] : []) + topics.map(\.start)
     }
 
+    /// The topic playing, with topics; hidden while browsing (the label above the bar names it).
+    private var playingTopic: Int? {
+        guard topics.count > 1, scrubPosition == nil else { return nil }
+        return EpisodeMarkers.current(in: topics, at: player.currentTime)
+    }
+
     /// The topic under the thumb while dragging.
     private var scrubbedTopic: Int? {
         guard topics.count > 1, let scrubPosition else { return nil }
@@ -77,6 +83,13 @@ struct ProgressSlider: View {
                     .foregroundStyle(Theme.accent)
                     .accessibilityLabel("Sleep timer")
                     Spacer()
+                } else if let topic = playingTopic {
+                    // The topic playing, so the split bar reads as topics.
+                    Text("Topic \(topic + 1) · \(topics[topic].title)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(1)
+                    Spacer()
                 }
                 HStack(spacing: 0) {
                     Text(verbatim: "-")
@@ -113,8 +126,8 @@ private struct ScrubBar: View {
                 if topicStarts.count > 1 {
                     TopicTrack(value: value, total: total, starts: topicStarts, width: width)
                 } else {
-                    Capsule().fill(Theme.track).frame(height: 4)
-                    Capsule().fill(Theme.accent).frame(width: width * fraction, height: 4)
+                    Capsule().fill(Theme.track).frame(height: 6)
+                    Capsule().fill(Theme.accent).frame(width: width * fraction, height: 6)
                 }
                 // Notes are quiet grey ticks; bookmarks stand out in the accent colour.
                 ForEach(marks.sorted { !$0.isBookmark && $1.isBookmark }, id: \.self) { mark in
@@ -172,7 +185,7 @@ private struct TopicTrack: View {
     let starts: [TimeInterval]
     let width: CGFloat
 
-    private static let gap: CGFloat = 3
+    private static let gap: CGFloat = 4
 
     var body: some View {
         ZStack(alignment: .leading) {
@@ -184,7 +197,7 @@ private struct TopicTrack: View {
                 let pieceWidth = max(right - left - (index + 1 < starts.count ? Self.gap : 0), 1)
                 let filled = pieceWidth * min(max((value - start) / max(end - start, 0.001), 0), 1)
                 let isCurrent = value >= start && value < end
-                let height: CGFloat = isCurrent ? 6 : 4
+                let height: CGFloat = isCurrent ? 9 : 7
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.track)
                     Capsule().fill(Theme.accent.opacity(isCurrent ? 1 : 0.75)).frame(width: filled)
