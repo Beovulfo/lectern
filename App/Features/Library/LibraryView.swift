@@ -26,6 +26,8 @@ struct LibraryView: View {
     @State var showsAppearance = false
     @State var didRestore = false
     @State var errorMessage: String?
+    /// The alert's title when it isn't an error, such as a folder without audio.
+    @State var errorTitle: String?
     @State private var pendingDelete: PlaylistRecord?
     /// Select mode, for combining playlists.
     @State var isSelecting = false
@@ -163,8 +165,8 @@ struct LibraryView: View {
             .navigationDestination(item: $openPlaylist) { playlist in
                 PlayerView(playlist: playlist)
             }
-            .alert("Something went wrong", isPresented: .constant(errorMessage != nil)) {
-                Button("OK") { errorMessage = nil }
+            .alert(errorTitle ?? "Something went wrong", isPresented: .constant(errorMessage != nil)) {
+                Button("OK") { errorMessage = nil; errorTitle = nil }
             } message: {
                 Text(errorMessage ?? "")
             }

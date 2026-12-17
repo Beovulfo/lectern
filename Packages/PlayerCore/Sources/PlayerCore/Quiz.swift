@@ -147,6 +147,12 @@ public enum Quiz {
         }
     }
 
+    /// The text sent for a voice note: its transcript, or, once transcribing has failed, a line that
+    /// says so (it was left out, and the end card said "No notes this time"). Nil while transcribing.
+    public static func noteText(_ text: String?, isTranscribing: Bool) -> String? {
+        text ?? (isTranscribing ? nil : "(A voice note that couldn't be turned into text: listen to it in Lectern.)")
+    }
+
     /// Whether a short spoken answer is really "skip" or "next" (English or Spanish): that answer is
     /// dropped and the topic counts as skipped.
     public static func isSkip(_ text: String?) -> Bool {

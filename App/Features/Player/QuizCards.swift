@@ -128,7 +128,10 @@ enum QuizExport {
             // Voice notes recorded on the learner's own, outside a pause: for this episode and the ones answered in.
             let ownNotes = notes.notes.filter { note in
                 note.chapterID == chapter.id && !note.entry.isBookmark && !answerNotes.contains(note.id)
-            }.compactMap { note in note.entry.text.map { LearnerNote(moment: note.entry.position, text: $0) } }
+            }.compactMap { note in
+                Quiz.noteText(note.entry.text, isTranscribing: note.entry.isTranscribing)
+                    .map { LearnerNote(moment: note.entry.position, text: $0) }
+            }
             let answers = byChapter[chapter.id] ?? []
             let isCurrent = chapter.id == player.currentChapter?.id
             guard !answers.isEmpty || (isCurrent && !ownNotes.isEmpty) else { return nil }
@@ -142,7 +145,7 @@ enum QuizExport {
             // A note dropped since (a spoken "skip") leaves nothing to send.
             for answer in answers {
                 guard let note = notes.notes.first(where: { $0.id == answer.noteID }) else { continue }
-                texts[answer.topicIndex] = note.entry.text
+                texts[answer.topicIndex] = Quiz.noteText(note.entry.text, isTranscribing: note.entry.isTranscribing)
                 saidAt[answer.topicIndex] = note.entry.position
                 if answer.kind == .notes { noteTopics.insert(answer.topicIndex) }
             }

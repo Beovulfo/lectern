@@ -4,6 +4,13 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+- Turning on Recall or Lectern mode asks for the microphone right away, not at the first pause. With the mic denied, Hands-free plays on instead of stopping, and the alert has an **Open Settings** button.
+- The sleep timer's moon is lit only while a timer is set, and the library marks the playing playlist with a waveform that dims when paused.
+- Picking a folder with no audio shows "No audio here" instead of "Something went wrong".
+- Sharing a clip copies your note and transcript only when you actually share it, so cancelling leaves your clipboard alone.
+- Notes that couldn't be turned into text still go to the AI, as a line saying to listen to them in Lectern.
+
 ### Fixed
 - **Play** on the end card of Recall or Lectern mode, at the end of a playlist, plays the last episode again. It played the last second and stopped, so it seemed to do nothing.
 - The end card no longer follows you into another playlist or a chapter picked from the list, and with nothing said it reads "All done" instead of "0 answers · Your notes are ready".

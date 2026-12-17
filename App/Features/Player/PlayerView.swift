@@ -15,6 +15,8 @@ struct PlayerView: View {
     @State private var recorder = VoiceNoteRecorder()
     @State private var wasPlayingBeforeNote = false
     @State private var errorMessage: String?
+    /// The error is the mic being off for Lectern: the alert offers Settings.
+    @State private var micDenied = false
     @AppStorage("playerWasOpen") private var playerWasOpen = false
     @State private var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
@@ -116,7 +118,9 @@ struct PlayerView: View {
                         ForEach(SleepTimer.presets, id: \.self) { Text($0.label).tag(SleepTimer?.some($0)) }
                     }
                 } label: {
+                    // Muted when off, accent when set, like the sparkles.
                     Image(systemName: player.sleepTimer == nil ? "moon.zzz" : "moon.zzz.fill")
+                        .foregroundStyle(player.sleepTimer == nil ? Theme.inkMuted : Theme.accent)
                 }
                 .accessibilityLabel("Sleep timer")
                 .accessibilityValue(player.sleepTimer?.label ?? "Off")
@@ -155,7 +159,13 @@ struct PlayerView: View {
         }
         .noteSharing($noteToShare)
         .alert("Voice note", isPresented: .constant(errorMessage != nil)) {
-            Button("OK") { errorMessage = nil }
+            if micDenied {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    errorMessage = nil
+                }
+            }
+            Button("OK", role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
         }
@@ -285,8 +295,10 @@ extension PlayerView {
                 try await recorder.start(onSilence: handsFree ? { spoke in spoke ? saveNote() : skipQuestion() } : nil,
                                          handsFree: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
+                micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription
-                if wasPlayingBeforeNote { player.play() }
+                // Hands-free (the phone may be in a pocket): play on rather than stop at every topic.
+                if handsFree { skipQuestion() } else if wasPlayingBeforeNote { player.play() }
             }
         }
     }
