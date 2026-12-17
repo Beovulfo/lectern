@@ -1,0 +1,7 @@
+// Cloudflare's config for the Worker. `npm run dev` serves it on http://localhost:8787.
+{
+  "name": "lectern-connector",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"]
+}

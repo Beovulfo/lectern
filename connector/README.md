@@ -1,0 +1,89 @@
+# Lectern connector (MCP server)
+
+This folder is a small web service that lets AI chat apps (Claude, ChatGPT, and later Gemini)
+work with your Lectern library: find an episode, read its transcript and chapters, and, in a
+later step, write new chapters back to Lectern.
+
+It speaks the **Model Context Protocol (MCP)**, the open standard those apps use to call tools.
+It runs as a **Cloudflare Worker** on Cloudflare's free plan. Audio never leaves your iPhone;
+only titles, transcripts and chapters of playlists you choose to share are sent.
+
+> **Status: lesson 1.** The server answers with built-in **sample data** and has **no sign-in**.
+> Don't connect it to real data until sign-in (lesson 3) is in place.
+
+## How MCP works, in one minute
+
+```
+ Claude / ChatGPT  ──HTTPS POST /mcp──▶  this Worker  ──▶  your library (sample data for now)
+   (MCP client)       JSON-RPC messages     (MCP server)
+```
+
+1. **Handshake.** The app sends `initialize`. The server answers with its name, what it can do
+   (`tools`), and `instructions`: a short note telling the AI how to use it.
+2. **Discovery.** The app sends `tools/list`. Each tool has a name, a description that says
+   *when* to use it, and a JSON Schema for its inputs. The AI reads these to decide what to call.
+3. **Calls.** When you ask "find episode 4c", the AI sends `tools/call` with
+   `search_episodes` and `{ "query": "4c" }`. The server answers with text for the AI to read
+   plus the same data as JSON (`structuredContent`).
+
+The transport is **Streamable HTTP**: plain HTTPS POSTs to one URL. We run it **stateless**:
+each request builds a fresh server, so any Cloudflare machine can answer any request.
+
+## The tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_playlists` | Playlists you shared, with episode counts |
+| `list_episodes` | Episodes of one playlist, in playing order |
+| `search_episodes` | Finds episodes by title, section or playlist; case, accents and dashes don't matter |
+| `get_transcript` | Timestamped transcript (`[m:ss] text` or WebVTT), whole or a time range |
+| `get_chapters` | Current chapters (Podcasting 2.0 JSON or WebVTT) and their `version` |
+
+All of them are marked `readOnlyHint: true`, so apps know they change nothing.
+`update_chapters` arrives in lesson 2.
+
+## Where things are
+
+| File | What's in it |
+| --- | --- |
+| `src/index.ts` | The Worker: routes `/mcp` to the MCP server, `/` is a health check |
+| `src/server.ts` | The tools: names, descriptions, input schemas, and what each returns |
+| `src/library.ts` | The data shapes (playlist, episode, chapter, transcript) and the `Library` interface |
+| `src/sample-data.ts` | A made-up library with the acceptance episode "4c – Coding agent the details we skipped" |
+| `src/search.ts` | Title matching that ignores case, accents and dash styles |
+| `src/formats.ts` | Timestamps, WebVTT and Podcasting 2.0 JSON |
+| `test/` | Tests that talk to the server with a real MCP client, in memory and over HTTP |
+| `scripts/smoke.mjs` | Talks to a running server like an AI app would |
+
+## Try it on your computer
+
+You need Node.js 22 or later.
+
+```sh
+cd connector
+npm install
+npm test            # runs the tests
+npm run dev         # serves the Worker on http://localhost:8787
+npm run smoke       # in a second terminal: handshake, list tools, run the acceptance search
+npm run inspector   # optional: MCP Inspector, a web page to call tools by hand
+```
+
+In MCP Inspector, choose **Streamable HTTP**, enter `http://localhost:8787/mcp` and press
+**Connect**, then open **Tools**.
+
+## Put it online and connect Claude
+
+Claude connects from Anthropic's servers, not from your computer, so the server needs a public
+HTTPS address. A free Cloudflare account gives you one at `https://lectern-connector.<you>.workers.dev`.
+
+1. Create a free account at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
+2. In `connector/`, run `npx wrangler login` (opens the browser), then `npm run deploy`.
+   Wrangler prints the address.
+3. Check it: `npm run smoke -- https://lectern-connector.<you>.workers.dev/mcp`
+4. In Claude: **Settings › Connectors › Add custom connector**. Name it "Lectern (sample)",
+   paste the address ending in `/mcp`, choose **No sign-in**, and add it.
+5. In a new chat, turn on the connector from the **+** menu and ask:
+   *"Find the episode '4c – Coding agent the details we skipped' in the playlist
+   '4 – Putting it together the coding agent' and summarise its transcript."*
+
+The sample server holds only made-up data, which is why it can run without sign-in for now.

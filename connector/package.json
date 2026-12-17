@@ -1,0 +1,25 @@
+{
+  "name": "lectern-connector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lectern's MCP server: lets AI chat apps read your shared playlists and update chapters.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "wrangler deploy",
+    "inspector": "npx @modelcontextprotocol/inspector@latest"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  }
+}

@@ -1,0 +1,28 @@
+name: Connector
+
+# The MCP server in connector/ is TypeScript, so it tests on Linux in seconds
+# and never waits for a macOS runner.
+on:
+  push:
+    branches: [main]
+    paths: ['connector/**', '.github/workflows/connector.yml']
+  pull_request:
+    paths: ['connector/**', '.github/workflows/connector.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: connector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: connector/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
