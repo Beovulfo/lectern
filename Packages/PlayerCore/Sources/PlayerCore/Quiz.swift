@@ -15,7 +15,7 @@ public enum QuizMode: String, CaseIterable, Sendable {
     case notesHandsFree
 
     /// What happens after each topic, leaving the mic aside.
-    public enum Kind: String, CaseIterable, Sendable {
+    public enum Kind: String, CaseIterable, Sendable, Codable {
         case off, quiz, notes
 
         public var label: String {
@@ -71,19 +71,23 @@ public struct QuizSession: Equatable, Sendable {
         }
     }
 
-    public struct Answer: Equatable, Sendable {
+    public struct Answer: Equatable, Sendable, Codable {
         public let chapterID: String
         public let topicIndex: Int
         /// The voice note holding the answer; its text comes from the notes.
         public let noteID: String
         /// An answer to the question (Recall) or a free note (Lectern mode).
         public let kind: QuizMode.Kind
+        /// When it was said, so answers kept between launches can expire.
+        public let date: Date
 
-        public init(chapterID: String, topicIndex: Int, noteID: String, kind: QuizMode.Kind = .quiz) {
+        public init(chapterID: String, topicIndex: Int, noteID: String, kind: QuizMode.Kind = .quiz,
+                    date: Date = .now) {
             self.chapterID = chapterID
             self.topicIndex = topicIndex
             self.noteID = noteID
             self.kind = kind
+            self.date = date
         }
     }
 
@@ -93,9 +97,24 @@ public struct QuizSession: Equatable, Sendable {
     /// Shows "Evaluate My Answers with AI" after the last topic's answer, until playback goes on.
     public var showsResults = false
 
-    public init(mode: QuizMode = .off) {
+    public init(mode: QuizMode = .off, answers: [Answer] = []) {
         self.mode = mode
+        self.answers = answers
     }
+
+    /// How long answers and notes stay ready to send after they were said, across launches.
+    public static let keepAnswers: TimeInterval = 7 * 24 * 3600
+
+    /// The answers saved between launches, without those older than `keepAnswers`.
+    public static func savedAnswers(from data: Data?, now: Date = .now) -> [Answer] {
+        guard let data, let answers = try? JSONDecoder().decode([Answer].self, from: data) else { return [] }
+        return answers.filter { now.timeIntervalSince($0.date) < keepAnswers }
+    }
+
+    public static let answersStorageKey = "quizAnswers"
+
+    /// The answers as saved between launches.
+    public static func data(for answers: [Answer]) -> Data? { try? JSONEncoder().encode(answers) }
 
     /// Keeps an answer to the prompt, and moves on: to the results after the last topic.
     public mutating func answer(noteID: String) {

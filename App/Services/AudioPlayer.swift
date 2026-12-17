@@ -22,7 +22,17 @@ final class AudioPlayer {
     /// lock screen can show it without following the time.
     private(set) var currentTopic: Int?
     /// Recall: the mode, remembered between launches, and the question waiting and answers given.
-    var quiz = QuizSession(mode: QuizMode(rawValue: UserDefaults.standard.string(forKey: QuizMode.storageKey) ?? "") ?? .off)
+    /// Answers are kept between launches too (for `QuizSession.keepAnswers`), so they can still be
+    /// sent to an AI after iOS has closed the app, for example once an episode ended in the pocket.
+    var quiz = QuizSession(
+        mode: QuizMode(rawValue: UserDefaults.standard.string(forKey: QuizMode.storageKey) ?? "") ?? .off,
+        answers: QuizSession.savedAnswers(from: UserDefaults.standard.data(forKey: QuizSession.answersStorageKey))
+    ) {
+        didSet {
+            guard quiz.answers != oldValue.answers else { return }
+            UserDefaults.standard.set(QuizSession.data(for: quiz.answers), forKey: QuizSession.answersStorageKey)
+        }
+    }
     /// Playback speed, remembered between launches.
     var rate: Float = UserDefaults.standard.object(forKey: "playbackRate") as? Float ?? 1.0 {
         didSet {

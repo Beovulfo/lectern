@@ -36,6 +36,21 @@ struct QuizTests {
         #expect(session.answers.map(\.noteID) == ["n1", "n3"], "answering again replaces the answer")
     }
 
+    @Test func answersAreKeptBetweenLaunchesForAWeek() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let answers = [
+            QuizSession.Answer(chapterID: "a.mp3", topicIndex: 0, noteID: "old", kind: .notes,
+                               date: now.addingTimeInterval(-8 * 24 * 3600)),
+            QuizSession.Answer(chapterID: "a.mp3", topicIndex: 1, noteID: "new", kind: .notes,
+                               date: now.addingTimeInterval(-3600)),
+        ]
+        let kept = QuizSession.savedAnswers(from: QuizSession.data(for: answers), now: now)
+        #expect(kept == [answers[1]], "what was said in the last week can still be sent after a relaunch")
+        #expect(QuizSession.savedAnswers(from: nil).isEmpty)
+        #expect(QuizSession.savedAnswers(from: Data("nonsense".utf8)).isEmpty)
+        #expect(QuizSession(mode: .notesHandsFree, answers: kept).answers.first?.kind == .notes)
+    }
+
     @Test func reportHasEachAnsweredTopicsTranscriptQuestionAndAnswer() {
         let cues = [
             TranscriptCue(start: 0, end: 50, text: "Cramming feels fluent."),
