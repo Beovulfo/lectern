@@ -8,13 +8,21 @@ extension LibraryView {
         ToolbarItem(placement: .topBarLeading) {
             Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            // Plain buttons and navigationDestination: a NavigationLink in the toolbar
-            // sometimes ignores taps next to navigationDestination(item:).
-            if Features.aiConnector {
+        // Plain buttons and navigationDestination: a NavigationLink in the toolbar
+        // sometimes ignores taps next to navigationDestination(item:).
+        // Separate items with spacers, not one ToolbarItemGroup: on iOS 26 a group shares one
+        // Liquid Glass capsule, so tapping either button lit up both.
+        if Features.aiConnector {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("AI connector", systemImage: "sparkles") { showsConnector = true }
             }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
             Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
+        }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        ToolbarItem(placement: .topBarTrailing) {
             Menu("Add", systemImage: "plus") {
                 Button("Folders or files", systemImage: "folder.badge.plus") { isPickingFolder = true }
                 Button("Podcast or link", systemImage: "antenna.radiowaves.left.and.right") { findPodcast("") }
