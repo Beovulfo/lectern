@@ -59,7 +59,25 @@ export function studyRecapPrompt(episode?: string): string {
 Keep it short and plain, with times as [m:ss] so I can jump back in Lectern.`;
 }
 
+/** The in-app "Send to AI" export, from the chat: the prompt is the app's own, fetched with the episode. */
+export function studySessionPrompt(episode?: string): string {
+  const which = episode
+    ? `the Lectern episode "${episode}" (find it with search_episodes)`
+    : "my most recent Lectern episode with answers or notes (list_episodes shows has_study_session; ask me if it isn't clear)";
+  return `Let's work on what I said while listening to ${which}. Call get_study_session for it and do exactly what it says, one topic at a time.`;
+}
+
 export function registerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "study_session",
+    {
+      title: "Study with my notes",
+      description: "The same as Send to AI in Lectern: evaluates your Recall answers and acts on your notes (quiz, rehearse, explain, remind), topic by topic.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest one with answers or notes.") },
+    },
+    ({ episode }) => ({ messages: [{ role: "user", content: { type: "text", text: studySessionPrompt(episode) } }] }),
+  );
+
   server.registerPrompt(
     "study_recap",
     {

@@ -42,6 +42,11 @@ struct ConnectorUploadTests {
         #expect(upload.notes.map(\.kind) == ["note", "bookmark", "answer"])
         #expect(upload.notes[1].seconds == 300)
         #expect(upload.notes[2].prompt == Quiz.notesQuestion)
+        // The same text as the in-app "Send to AI", for the connector's study session.
+        let session = try #require(upload.studySession)
+        #expect(session.contains("## My study session"))
+        #expect(session.contains("Why a throwaway workspace?"))
+        #expect(session.contains("Quiz me on stop conditions"))
 
         let json = String(bytes: try JSONEncoder().encode(upload), encoding: .utf8) ?? ""
         #expect(json.contains("\"chapters_version\":3"))

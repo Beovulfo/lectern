@@ -16,7 +16,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses), to quiz them or go deeper. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). get_study_session returns Lectern's own study prompt for an episode, with its answers and notes: use it to evaluate answers or act on notes, and follow it exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -108,6 +108,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
           duration_seconds: e.duration,
           has_transcript: e.transcript.length > 0,
           has_notes: (e.notes?.length ?? 0) > 0 || undefined,
+        has_study_session: e.studySession ? true : undefined,
           chapter_count: e.chapters.length,
         })),
         total: episodes.length,
@@ -247,6 +248,33 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
         return [`[${clock(n.at)}] Learner's note: ${n.text}`];
       });
       return reply({ episode_id, title: episode.title, note_count: notes.length }, `${episode.title}\n\n${lines.join("\n")}`);
+    },
+  );
+
+  server.registerTool(
+    "get_study_session",
+    {
+      title: "Get study session",
+      description:
+        "Use this when the learner wants to work on what they said in Lectern: evaluate their Recall answers, or act on their notes " +
+        "(quiz me, rehearse, explain again, remind me). Returns Lectern's own study prompt with the episode's timed transcript and every " +
+        "answer and note in place. Follow its instructions exactly, one episode at a time.",
+      inputSchema: {
+        episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
+      },
+      annotations: readOnly,
+    },
+    async ({ episode_id }) => {
+      const episode = await library.episode(episode_id);
+      if (!episode) return failure(`No episode with ID "${episode_id}". Call search_episodes to find it.`);
+      if (!episode.studySession) {
+        return reply(
+          { episode_id, title: episode.title, ready: false },
+          `"${episode.title}" has no answers or notes to work on yet. Tell the user: listen with Recall or Lectern mode in Lectern ` +
+            "(the sparkles next to the speed), then open Lectern so it syncs.",
+        );
+      }
+      return reply({ episode_id, title: episode.title, ready: true }, episode.studySession);
     },
   );
 

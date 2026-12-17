@@ -40,6 +40,7 @@ each request builds a fresh server, so any Cloudflare machine can answer any req
 | `get_transcript` | Timestamped transcript (`[m:ss] text` or WebVTT), whole or a time range |
 | `get_chapters` | Current chapters (Podcasting 2.0 JSON or WebVTT) and their `version` |
 | `get_notes` | The learner's notes, answers and bookmarks, timed; a bookmark quotes what was said at that moment |
+| `get_study_session` | The app's own "Send to AI" text for one episode (same prompt, built on the iPhone): transcript, answers and notes in place |
 | `create_podcast_from_recipe` | The "Create podcast from…" instructions, for apps that don't show MCP prompts |
 
 | `update_chapters` | Replaces an episode's chapters (list, WebVTT or Podcasting 2.0 JSON), after checking them |

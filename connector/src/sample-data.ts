@@ -54,6 +54,11 @@ const detailsWeSkipped: Episode = {
     { at: 1045, kind: "bookmark", text: "" },
     { at: 600, kind: "answer", prompt: "Anything to note, ask or review later?", text: "Why a throwaway workspace and not just git? Give me an example." },
   ],
+  // Shortened: the app builds this with the same prompt as its "Send to AI" (QuizReport.swift).
+  studySession:
+    "You are helping me study. Below is the transcript of an episode I listened to, with my notes in place. " +
+    "Act on every request in my notes, topic by topic.\n\n## My study session\n\n### Episode: 4c – Coding agent the details we skipped\n\n" +
+    "[2:10] Learner's note: Stop conditions: tests pass, asked a question, out of budget. Quiz me on this later.\n",
 };
 
 const episodes: Episode[] = [

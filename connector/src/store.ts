@@ -76,6 +76,7 @@ export const sharedPlaylistSchema = z.object({
         transcript: z.array(cue).default([]),
         transcript_status: z.enum(["ready", "missing"]).default("ready"),
         notes: z.array(note).max(500).default([]),
+        study_session: z.string().max(500_000).optional(),
       }),
     )
     .max(MAX_EPISODES_PER_PLAYLIST),
@@ -241,6 +242,7 @@ export class Store {
         transcript: e.transcript,
         transcriptStatus: e.transcript.length > 0 ? "ready" : e.transcript_status,
         notes: e.notes,
+        studySession: e.study_session,
       };
     });
     const item: StoredPlaylist = {

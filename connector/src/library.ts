@@ -52,6 +52,11 @@ export interface Episode {
   transcriptStatus?: "ready" | "missing";
   /** The learner's notes and answers for this episode, oldest first. */
   notes?: StudyNote[];
+  /**
+   * The app's own "Send to AI" text for this episode: its eval-tested prompt, the timed transcript
+   * and every answer and note in place. Built on the iPhone, so the app and the AI share one prompt.
+   */
+  studySession?: string;
 }
 
 export interface Playlist {
