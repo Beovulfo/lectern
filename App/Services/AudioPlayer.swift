@@ -157,7 +157,13 @@ final class AudioPlayer {
 
     func play() {
         guard currentChapter != nil else { return }
-        if quiz.waitsAtEnd { return finishHeldEpisode() }
+        // At the episode's last pause (a second before its end) or its held end, finish it, then play:
+        // the next episode, or the last one again. Playing the last second seemed to do nothing.
+        let atLastPause = quiz.showsResults && quiz.askedEndOf == currentChapter?.id && duration - currentTime < 1.5
+        if quiz.waitsAtEnd || atLastPause {
+            finishHeldEpisode()
+            if isPlaying { return }
+        }
         endQuizPause()  // playing on skips the question
         try? AVAudioSession.sharedInstance().setActive(true)
         if let pausedAt {
@@ -209,6 +215,8 @@ final class AudioPlayer {
     func seek(to seconds: TimeInterval) {
         pausedAt = nil  // a moment picked by hand plays from exactly there
         if quiz.waitsAtEnd { quiz.waitsAtEnd = false }  // no longer at the end of the episode
+        // Back before the last pause (a replay): its end asks again if the pause is missed.
+        if quiz.askedEndOf != nil, seconds < duration - 1.5 { quiz.askedEndOf = nil }
         currentTime = seconds
         seekCount += 1
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
@@ -341,18 +349,6 @@ extension AudioPlayer {
 
     /// The position, read without observing it: for code that must not re-run twice a second.
     var untrackedTime: TimeInterval { player.currentTime().seconds.isFinite ? player.currentTime().seconds : 0 }
-
-    func togglePlayPause() {
-        if isPlaying {
-            pause()
-        } else {
-            play()
-        }
-    }
-
-    func skip(_ interval: SkipInterval) {
-        seek(to: interval.target(from: currentTime, duration: duration))
-    }
 }
 
 extension AudioPlayer {
@@ -377,8 +373,11 @@ extension AudioPlayer {
 extension AudioPlayer {
     /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
     fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
-        if quiz.prompt != nil { quiz.prompt = nil }  // a question belongs to the episode it was asked in
+        // A question, the results and a held end belong to their episode, not the next one picked.
+        if quiz.prompt != nil { quiz.prompt = nil }
         if quiz.askedEndOf != nil { quiz.askedEndOf = nil }
+        if quiz.showsResults { quiz.showsResults = false }
+        if quiz.waitsAtEnd { quiz.waitsAtEnd = false }
         Task { [weak self] in
             let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
             let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile

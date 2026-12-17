@@ -267,14 +267,7 @@ struct PlayerView: View {
     }
 
     private func savePosition() {
-        playlist.currentChapterIndex = player.navigator.currentIndex
-        playlist.positionSeconds = player.currentTime
-        playlist.lastPlayedAt = .now
-        playlist.chapterCount = player.chapters.count
-        playlist.currentSectionTitle = player.currentChapter?.chapter.sectionTitle
-        if let current = player.currentChapter {
-            playlist.recordStop(chapterID: current.id, position: player.currentTime, duration: player.duration)
-        }
+        playlist.savePosition(of: player)
         // Write now: when iOS closes the app in the background there is no later chance to save.
         try? modelContext.save()
     }

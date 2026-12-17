@@ -66,12 +66,42 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 5), "and so can the menu")
     }
 
-    private func openChapter(_ title: String, lectern: Bool) {
-        let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
-        XCTAssertTrue(playlist.waitForExistence(timeout: 10))
-        playlist.tap()
-        app.buttons["Pause after topics"].tap()
-        app.buttons[lectern ? "Lectern mode" : "Recall"].tap()
+    /// Lectern mode, last episode, nothing said: the end card, then Play plays (it used to play the
+    /// last second and stop), and a chapter picked from the list leaves the card behind.
+    func testPlayAndChaptersAfterTheEndOfThePlaylist() {
+        openChapter("Review", lectern: true)
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 10), "the end card, nothing said")
+        app.buttons["Play"].tap()
+        sleep(3)
+        XCTAssertTrue(app.buttons["Pause"].exists, "Play plays the last episode again")
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].exists)
+        app.buttons["Pause"].tap()
+
+        openChapter("Review", lectern: true, keepMode: true)
+        app.buttons["Forward 15 seconds"].tap()
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "pauses at the end again")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 10), "the end card again")
+        app.buttons["Chapters"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Welcome'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5), "the picked chapter plays")
+        XCTAssertFalse(app.staticTexts["All done"].exists, "without the last playlist's end card")
+    }
+
+    private func openChapter(_ title: String, lectern: Bool, keepMode: Bool = false) {
+        if !keepMode {
+            let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
+            XCTAssertTrue(playlist.waitForExistence(timeout: 10))
+            playlist.tap()
+            app.buttons["Pause after topics"].tap()
+            app.buttons[lectern ? "Lectern mode" : "Recall"].tap()
+        }
         app.buttons["Chapters"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))

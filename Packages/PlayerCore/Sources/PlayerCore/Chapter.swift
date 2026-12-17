@@ -78,7 +78,8 @@ public enum ChapterList {
     /// - Paths use "/" between folders, as `FileManager.subpathsOfDirectory` returns them.
     /// - iCloud placeholders (".Name.mp3.icloud") count as the file they stand for.
     /// - Hidden files and anything inside hidden folders are dropped, as are non-audio files
-    ///   and the voice-note recordings in `NotesDocument.audioFolder`.
+    ///   and the voice-note recordings in `NotesDocument.audioFolder`, at any depth: a parent of a
+    ///   playlist folder has them a level down.
     /// - Order: within each folder, its files first, then its subfolders; names sort
     ///   naturally (2 before 10). Playback runs straight through in this order.
     public static func make(fromRelativePaths paths: [String]) -> [Chapter] {
@@ -87,7 +88,7 @@ public enum ChapterList {
             .filter { path in
                 let parts = path.split(separator: "/")
                 guard let last = parts.last else { return false }
-                return parts.first != Substring(NotesDocument.audioFolder)
+                return !parts.dropLast().contains(Substring(NotesDocument.audioFolder))
                     && !parts.contains { $0.hasPrefix(".") }
                     && isAudioFile(String(last))
             }

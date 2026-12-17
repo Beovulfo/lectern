@@ -67,13 +67,17 @@ struct QuizResultsCard: View {
         let contents = Quiz.contents(episodes)
         let count = contents.total
         let isNotes = contents.notes > 0 || (count == 0 && player.quizMode.kind == .notes)
+        let isTranscribing = count == 0 && QuizExport.isTranscribing(player: player, notes: notes)
         VStack(spacing: 10) {
-            Text(Self.countLabel(contents))
+            Text(Self.countLabel(contents, isNotes: isNotes))
                 .font(.caption.weight(.bold))
                 .textCase(.uppercase)
                 .tracking(1.2)
                 .foregroundStyle(Theme.accent)
-            Text(contents.answers > 0 ? "How did you do?" : "Your notes are ready")
+            // With nothing said there is nothing ready: Lectern mode said "0 answers" and "Your notes
+            // are ready" over "No notes this time."
+            Text(contents.answers > 0 ? "How did you do?"
+                 : count > 0 || isTranscribing ? "Your notes are ready" : "All done")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Theme.ink)
                 .padding(.bottom, 14)
@@ -88,7 +92,7 @@ struct QuizResultsCard: View {
                 }
                 .accessibilityHint(isNotes ? "Shares the transcript and your notes, so your AI can act on them"
                                    : "Shares the transcript and your answers with a grading prompt")
-            } else if QuizExport.isTranscribing(player: player, notes: notes) {
+            } else if isTranscribing {
                 // Answers are transcribed on the iPhone; it takes a few seconds.
                 ProgressView().tint(Theme.accent)
             } else {
@@ -100,12 +104,12 @@ struct QuizResultsCard: View {
         .sensoryFeedback(.success, trigger: count > 0)
     }
 
-    private static func countLabel(_ contents: Quiz.Contents) -> String {
+    private static func countLabel(_ contents: Quiz.Contents, isNotes: Bool) -> String {
         func plural(_ count: Int, _ noun: String) -> String { count == 1 ? "1 \(noun)" : "\(count) \(noun)s" }
         switch (contents.answers > 0, contents.notes > 0) {
         case (true, true): return plural(contents.answers, "answer") + " · " + plural(contents.notes, "note")
         case (false, true): return plural(contents.notes, "note")
-        default: return plural(contents.answers, "answer")
+        default: return plural(contents.answers, isNotes ? "note" : "answer")
         }
     }
 }

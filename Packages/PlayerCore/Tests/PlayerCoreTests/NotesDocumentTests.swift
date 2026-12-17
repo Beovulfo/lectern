@@ -77,6 +77,12 @@ struct NotesDocumentTests {
         #expect(chapters.map(\.id) == ["01.mp3"])
     }
 
+    /// A parent folder added later: each course's own "Lectern Notes" is a level down.
+    @Test func recordingsInASubfolderAreNotChapters() {
+        let chapters = ChapterList.make(fromRelativePaths: ["Biology/01.mp3", "Biology/Lectern Notes/x.m4a"])
+        #expect(chapters.map(\.id) == ["Biology/01.mp3"])
+    }
+
     @Test func bookmarksRoundTripWithoutARecording() {
         let mark = VoiceNoteEntry.bookmark(at: 90, createdAt: date)
         let file = NotesDocument.appending(mark, to: nil, chapterTitle: "01 Intro")
