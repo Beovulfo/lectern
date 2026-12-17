@@ -73,7 +73,11 @@ struct ShareClipView: View {
                         .background(RoundedRectangle(cornerRadius: Theme.Radius.control).fill(Theme.panel))
                         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
                 }
+                // Never wider than the sheet (iPad form sheets): long transcript lines wrap.
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(22)
+                // Room under the note field, so the Share clip button never covers it.
+                .padding(.bottom, 16)
             }
             .scrollDismissesKeyboard(.interactively)
             .onAppear { player.pause() }
@@ -244,9 +248,11 @@ struct ShareClipView: View {
                         .font(.callout)
                         .foregroundStyle(Theme.inkMuted)
                         .lineLimit(6)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .animation(.default, value: text)
                 } else {
-                    Text("Transcribed on your iPhone when you share.")
+                    Text("Transcribed on your device when you share.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkSubtle)
                 }

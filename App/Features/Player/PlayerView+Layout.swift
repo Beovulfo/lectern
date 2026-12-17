@@ -15,17 +15,17 @@ extension PlayerView {
     /// Side by side in a wide, short window; one column otherwise.
     @ViewBuilder private var layout: some View {
         if isWide {
-            // A wide, short window (iPad on its side, a Mac window): the transcript on the left,
-            // the controls and dock on the right, so nothing gets squeezed.
+            // A wide, short window (iPad on its side, a Mac window): the transcript fills the left;
+            // the title sits over the controls and dock on the right, so neither column is half empty.
             HStack(alignment: .top, spacing: 28) {
                 VStack(spacing: 0) {
-                    header
                     chapterStrip
                     stage
                 }
                 .padding(.bottom, 8)
                 VStack(spacing: 0) {
-                    Spacer(minLength: 0)
+                    header
+                    Spacer(minLength: 16)
                     controls
                 }
                 .frame(width: 400)
