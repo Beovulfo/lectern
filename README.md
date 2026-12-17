@@ -467,6 +467,10 @@ Lectern is also an experiment in building a real app with AI. The spec, code, te
 
 </details>
 
+## Privacy
+
+Lectern collects no personal data: no account, no analytics, no ads. See the [privacy policy](docs/PRIVACY.md).
+
 ## License
 
 No license yet. All rights reserved.
