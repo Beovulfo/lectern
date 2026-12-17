@@ -31,7 +31,7 @@ Give your sources to an AI that can make audio, such as NotebookLM's Audio Overv
 
 One prompt, three things per episode: the **audio**, its **transcript**, and its **topics**. You bring all three into Lectern together.
 
-No transcript or topics from your tool? Lectern transcribes on your iPhone. Then, from the transcript card, **Add topics** gets them from your AI in a minute.
+No transcript or topics from your tool? Lectern transcribes on your iPhone. Then touch and hold the transcript › **Make Topics with Your AI** gets them from your AI in a minute.
 
 ## 3. Make it a playlist
 

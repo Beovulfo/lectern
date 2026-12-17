@@ -81,6 +81,7 @@ struct TopicMakerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task { cues = TranscriptFiles.cues(for: audio) }
             .sensoryFeedback(trigger: result) { _, new in

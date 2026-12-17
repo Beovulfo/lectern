@@ -143,7 +143,7 @@ Your notes become your AI's to-do list:
 - **Remind me.** You get a review list with real dates.
 - **Your answers.** You get them graded against what you heard.
 
-No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
+No topics yet? Touch and hold the transcript › **Make Topics with Your AI**, and your AI makes them in a minute (or let the AI connector add them).
 
 ## 6. Or connect your AI
 

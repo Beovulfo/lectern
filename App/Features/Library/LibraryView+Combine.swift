@@ -8,13 +8,15 @@ extension LibraryView {
         ToolbarItem(placement: .topBarLeading) {
             Button("Appearance", systemImage: "paintpalette") { showsAppearance = true }
         }
+        .sharedBackgroundVisibility(.hidden)
         // Plain buttons and navigationDestination: a NavigationLink in the toolbar
         // sometimes ignores taps next to navigationDestination(item:).
-        // Two items with a spacer, not one ToolbarItemGroup: on iOS 26 a group shares one
-        // Liquid Glass capsule, so tapping either button lit up both.
+        // Plain glyphs with no Liquid Glass, like every toolbar in the app, and two items with a
+        // spacer, not one ToolbarItemGroup: a group lights up as one when either is tapped.
         ToolbarItem(placement: .topBarTrailing) {
             Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
         }
+        .sharedBackgroundVisibility(.hidden)
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
         ToolbarItem(placement: .topBarTrailing) {
             Menu("Add", systemImage: "plus") {
@@ -26,6 +28,7 @@ extension LibraryView {
                 }
             }
         }
+        .sharedBackgroundVisibility(.hidden)
     }
 
     /// A playlist dropped on another, or "Combine with…": the target first. From the menu, with no

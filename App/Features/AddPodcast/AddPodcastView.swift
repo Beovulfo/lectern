@@ -115,6 +115,7 @@ struct AddPodcastView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .navigationDestination(item: $openFeed) { loaded in
                 EpisodePickerView(feed: loaded.feed, target: target, onAdded: onAdded)

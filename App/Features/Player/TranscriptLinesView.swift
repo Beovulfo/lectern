@@ -7,8 +7,6 @@ import SwiftUI
 struct TranscriptLinesView: View {
     let cues: [TranscriptCue]
     let time: TimeInterval
-    /// Opens "Topics with your AI"; offered in the header while the episode has no topics.
-    var onMakeTopics: (() -> Void)?
     @Environment(AudioPlayer.self) private var player
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Off while the person scrolls the transcript themselves, so it doesn't pull away from what they read.
@@ -19,33 +17,8 @@ struct TranscriptLinesView: View {
 
     var body: some View {
         let index = TranscriptBuilder.index(in: cues, at: time)
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label("Transcript", systemImage: "captions.bubble.fill")
-                    .foregroundStyle(Theme.accent)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                if player.markers.isEmpty, following, let onMakeTopics {
-                    Button("Add topics", systemImage: "sparkles", action: onMakeTopics)
-                        .foregroundStyle(Theme.inkMuted)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().strokeBorder(Theme.hairline))
-                        .accessibilityHint("Split this episode into topics with your AI")
-                }
-                if !following {
-                    Button("Now", systemImage: "arrow.uturn.down") { following = true }
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(Theme.hairline))
-                        .accessibilityLabel("Back to what's playing")
-                        .transition(.opacity)
-                }
-            }
-            .font(.caption.weight(.semibold))
-            .frame(height: 26)
-
+        // No card, no title: the lines sit on the background. "Now" shows only while scrolled away.
+        ZStack(alignment: .topTrailing) {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
@@ -56,7 +29,7 @@ struct TranscriptLinesView: View {
                     .padding(.vertical, 60)
                 }
                 .scrollIndicators(.hidden)
-                // The lines fade out at the card's edges instead of being cut.
+                // The lines fade out at the top and bottom instead of being cut.
                 .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
                                              .init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
@@ -71,6 +44,14 @@ struct TranscriptLinesView: View {
                     guard following, let index else { return }
                     scroll(proxy, to: index)
                 }
+            }
+            if !following {
+                Button("Now", systemImage: "arrow.uturn.down") { following = true }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .padding(.vertical, 4)
+                    .accessibilityLabel("Back to what's playing")
+                    .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.2), value: following)

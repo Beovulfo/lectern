@@ -9,6 +9,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - The chapter strip under the player's title works like the topic map: touch or slide to see each chapter with a haptic tick, let go on another chapter to play it. VoiceOver can step through chapters.
 
 ### Changed
+- A cleaner player, and one button style across the app: no glass circles or boxes around buttons, only Play and Record keep their circle. The transcript sits right on the background with no card or title, the skip buttons are the 15-second arrows (tap twice for 30 s), and the bottom dock has no panel. **Add topics** moved off the transcript: touch and hold the transcript › **Make Topics with Your AI**, or let the AI connector add them.
 - Turning on Recall or Lectern mode asks for the microphone right away, not at the first pause. With the mic denied, Hands-free plays on instead of stopping, and the alert has an **Open Settings** button.
 - The sleep timer's moon is lit only while a timer is set, and the library marks the playing playlist with a waveform that dims when paused.
 - Picking a folder with no audio shows "No audio here" instead of "Something went wrong".
@@ -16,7 +17,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Notes that couldn't be turned into text still go to the AI, as a line saying to listen to them in Lectern.
 
 ### Fixed
-- In the library and the player, the buttons at the top right (stats and **+**; AirPlay, sleep timer, study menu and speed) are now separate buttons, so they no longer look like one.
+- In the library and the player, the buttons at the top right (stats and **+**; AirPlay, sleep timer, study menu and speed) are now separate plain icons, so they no longer look like one button.
 - **Play** on the end card of Recall or Lectern mode, at the end of a playlist, plays the last episode again. It played the last second and stopped, so it seemed to do nothing.
 - The end card no longer follows you into another playlist or a chapter picked from the list, and with nothing said it reads "All done" instead of "0 answers · Your notes are ready".
 - Where you are is saved however playback was started: from the library's mini player, the lock screen or CarPlay. With the player screen closed, closing the app lost it, and the playlist reopened on an earlier chapter or moment.

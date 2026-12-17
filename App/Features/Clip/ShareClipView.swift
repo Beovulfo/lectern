@@ -95,6 +95,7 @@ struct ShareClipView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .onChange(of: shareItems != nil) { _, ready in
                 if ready, let items = shareItems { presentShareSheet(items) }

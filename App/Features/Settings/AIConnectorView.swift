@@ -35,6 +35,7 @@ struct AIConnectorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            .sharedBackgroundVisibility(.hidden)
         }
         .modifier(MissingTranscriptsPrompt())
         .confirmationDialog("Turn off the AI connector?", isPresented: $confirmsDelete, titleVisibility: .visible) {

@@ -45,17 +45,15 @@ struct PlayerView: View {
                     .padding(.bottom, -10)
             }
 
-            // The transcript (or the waves) gets its own card, so it never runs into the title.
+            // The transcript (or the waves) sits right on the background: no card around it.
             // Waves and the scrub bar follow the time twice a second; with the screen locked or
             // the app in the background nobody sees them, so they stop to save battery.
             Group {
                 if scenePhase != .background { WaveformView(player: player) } else { Color.clear }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
-            .background { StageCardBackground() }
-            .padding(.top, 16)
+            .padding(.top, 12)
 
             Group {
                 if scenePhase != .background {
@@ -72,7 +70,6 @@ struct PlayerView: View {
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.inkMuted)
                 Spacer(minLength: 4)
-                skipButton(.back30)
                 skipButton(.back15)
                 Spacer(minLength: 4)
                 Button(player.isPlaying ? "Pause" : "Play",
@@ -83,21 +80,19 @@ struct PlayerView: View {
                 .buttonStyle(PlayButtonStyle())
                 Spacer(minLength: 4)
                 skipButton(.forward15)
-                skipButton(.forward30)
                 Spacer(minLength: 4)
                 Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
                     .disabled(!player.navigator.hasNext)
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.inkMuted)
             }
-            // Fixed-size controls: past this size the skip labels truncate. VoiceOver still reads them in full.
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(.top, 14)
+            .padding(.horizontal, 4)
+            .padding(.top, 10)
 
             if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 14) }
 
             actionDock
-                .padding(.top, 16)
+                .padding(.top, 10)
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
@@ -108,14 +103,14 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .clipSharing(isPresented: $showsClip)
         .toolbar {
-            // A fixed spacer between items: on iOS 26 neighbouring toolbar items share one
-            // Liquid Glass capsule, so they read as a single button. Each gets its own circle.
+            // Plain glyphs, no Liquid Glass: on iOS 26 neighbouring toolbar items otherwise share
+            // one capsule and read as a single button. Same rule everywhere in the app.
             ToolbarItem(placement: .topBarTrailing) {
                 AirPlayButton()
                     .frame(width: 30, height: 30)
                     .accessibilityLabel("AirPlay")
             }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Sleep timer", selection: Binding(get: { player.sleepTimer },
@@ -131,10 +126,10 @@ struct PlayerView: View {
                 .accessibilityLabel("Sleep timer")
                 .accessibilityValue(player.sleepTimer?.label ?? "Off")
             }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            .sharedBackgroundVisibility(.hidden)
             if player.currentChapter != nil {
                 ToolbarItem(placement: .topBarTrailing) { QuizMenu() }
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -146,6 +141,7 @@ struct PlayerView: View {
                 }
                 .accessibilityLabel("Playback speed")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist) { player.play($0, in: playlist) }
@@ -236,12 +232,7 @@ struct PlayerView: View {
                 .disabled(player.currentChapter == nil)
             dockButton("Notes", systemImage: "text.bubble") { showsNotes = true }
         }
-        .padding(.vertical, 8)
-        .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(Theme.panel)
-                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Theme.hairline))
-        }
+        // No panel behind the dock: each item stands on its own, like the rest of the app's buttons.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
@@ -265,13 +256,18 @@ struct PlayerView: View {
         .accessibilityLabel(spoken ?? title)
     }
 
+    /// The circular 15-second arrow, no shape around it. Tap twice for 30 seconds.
     private func skipButton(_ interval: SkipInterval) -> some View {
         Button {
             player.skip(interval)
         } label: {
-            Text(interval.seconds < 0 ? "−\(Int(-interval.seconds))" : "+\(Int(interval.seconds))")
+            Image(systemName: interval.seconds < 0 ? "gobackward.15" : "goforward.15")
+                .font(.system(size: 30, weight: .regular))
+                .foregroundStyle(Theme.ink)
+                .frame(width: 56, height: 56)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(PanelButtonStyle())
+        .buttonStyle(.plain)
         .accessibilityLabel(interval.label)
     }
 

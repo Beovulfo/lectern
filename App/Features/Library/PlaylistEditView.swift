@@ -121,10 +121,12 @@ struct PlaylistEditView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", action: cancel)
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || episodes.isEmpty)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .fileImporter(isPresented: $isPickingFiles, allowedContentTypes: [.audio, .audiovisualContent],
                           allowsMultipleSelection: true) { result in

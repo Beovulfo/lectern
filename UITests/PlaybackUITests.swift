@@ -111,7 +111,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testSkipButtonsExist() {
         openSamplePlaylist()
-        for label in ["Back 30 seconds", "Back 15 seconds", "Forward 15 seconds", "Forward 30 seconds"] {
+        for label in ["Back 15 seconds", "Forward 15 seconds"] {
             XCTAssertTrue(app.buttons[label].exists, "\(label) button should exist")
         }
     }

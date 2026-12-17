@@ -58,9 +58,11 @@ struct ChapterListView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { moreMenu }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .confirmationDialog("Start a fresh pass?", isPresented: $confirmsFreshPass, titleVisibility: .visible) {
                 Button("Mark all unlistened", role: .destructive, action: markAllUnlistened)

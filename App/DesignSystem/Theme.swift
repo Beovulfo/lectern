@@ -55,24 +55,6 @@ extension Color {
     }
 }
 
-/// A square hairline-outlined panel button, used for the skip controls.
-struct PanelButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.semibold).monospacedDigit())
-            .foregroundStyle(Theme.inkMuted)
-            .frame(width: 46, height: 46)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.control)
-                    .fill(configuration.isPressed ? Theme.hairline : Theme.panel)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.Radius.control)
-                    .strokeBorder(Theme.hairline, lineWidth: 1)
-            )
-    }
-}
-
 /// The big round play/pause button: light ink circle, dark glyph.
 struct PlayButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

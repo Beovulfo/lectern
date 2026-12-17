@@ -21,14 +21,14 @@ Defined in `App/DesignSystem/Theme.swift`. Change both together.
 | --- | --- | --- |
 | `canvas` | `#05070D` | Screen background |
 | `glow` | `#0D1A3A` | Radial navy glow at the top of the screen |
-| `panel` | `#0C111C` | Buttons, list rows |
+| `panel` | `#0C111C` | List rows, sheets |
 | `hairline` | `#232B3D` | 1 pt borders, pressed panel |
 | `track` | `#1A2132` | Progress track, dividers |
 | `ink` | `#F3F5F9` | Titles, play button fill |
 | `inkMuted` | `#D0D6E0` | Control labels, list text |
 | `inkSubtle` | `#8A93A6` | Meta text, times, footer |
-| `accent` | `#FCDD09` | Progress fill, tint, finished marks, transcript label and line marker |
-| `deep` → `deepEnd` | `#0B4FB8` → `#002560` | Player tile gradient; `deep` also washes the top of the transcript card |
+| `accent` | `#FCDD09` | Progress fill, tint, finished marks, transcript line marker |
+| `deep` → `deepEnd` | `#0B4FB8` → `#002560` | Player tile gradient |
 | `signal` | `#E4232B` | Bars of the Lectern mark in the player tile (outlined in `accent`) |
 
 Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the player follows the chosen look. The values above are Midnight's.
@@ -38,12 +38,15 @@ Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the 
 | Element | Spec |
 | --- | --- |
 | Artwork | max 260 pt, 16 pt corners, hairline border, shadow 50% black, radius 20, y 16 |
-| Skip buttons | 46 x 46 pt panel, 10 pt corners, labels −30 / −15 / +15 / +30 |
+| Skip buttons | `gobackward.15` / `goforward.15` glyphs, 30 pt, `ink`, no shape (tap twice for 30 s) |
 | Play / pause | 72 pt circle, `ink` fill, `canvas` glyph, scales to 94% when pressed |
+| Record | 60 pt circle, `accent` fill, `signal` ring |
 | Screen padding | 22 pt horizontal |
 
 ## Don'ts
 
 - No warm cream or amber tones.
 - No second accent colour in controls. Red (`signal`) stays in the Lectern mark.
-- No gradients on controls. Gradients: the background glow, the player tile and the transcript card's wash.
+- No gradients on controls. Gradients: the background glow and the player tile.
+- No shapes around buttons. Toolbar items, skips, the player dock and text buttons are plain glyphs or text (toolbar items hide their Liquid Glass with `.sharedBackgroundVisibility(.hidden)`). Only Play and Record are filled circles. The system back button keeps its iOS glass.
+- No cards or boxes around content on the player: the transcript and the dock sit on the background.
