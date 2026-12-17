@@ -8,4 +8,4 @@ A paper you never read, a course you keep postponing, a topic you're curious abo
 4. **Say it back.** Turn on **Lectern mode** or **Recall** in the sparkles menu: Lectern pauses after each topic and keeps what you say. [Lectern mode](lectern-mode.md) · [Recall](recall.md)
 5. **Your AI closes the loop.** In Claude, **Act on my Lectern notes** or **Evaluate my Recall answers**: it quizzes you, explains again, grades your answers. Then ask it for the next topic. [Study by voice](study-with-ai.md)
 
-**See it in action:** [Prepare for a job interview](job-interview.md) · [Learn a language](learn-a-language.md).
+**See it in action:** [Prepare for a job interview](job-interview.md).
