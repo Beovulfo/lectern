@@ -34,6 +34,22 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5))
     }
 
+    func testChapterStripTapJumps() {
+        openSamplePlaylist()
+        // Chapter 1 of the sample has topics, so the strip hides there; start from chapter 2.
+        app.buttons["Next chapter"].tap()
+        let strip = app.descendants(matching: .any)["chapterStrip"]
+        XCTAssertTrue(strip.waitForExistence(timeout: 5))
+        strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].waitForExistence(timeout: 2),
+                      "Tapping the current chapter changes nothing")
+        strip.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5),
+                      "Tapping the last segment should play the last chapter")
+        strip.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5))
+    }
+
     func testChapterListShowsSectionsAndJumps() {
         openSamplePlaylist()
         app.buttons["Chapters"].tap()

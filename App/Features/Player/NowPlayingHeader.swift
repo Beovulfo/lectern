@@ -91,35 +91,96 @@ struct WaveLMark: Shape {
 
 /// Where this chapter sits in the playlist: one segment per chapter, the ones before it lit softly,
 /// this one in full. Past 40 chapters the segments get too thin, so it becomes one bar.
+/// Like the topic map on the scrub bar: touch it and the chapter under the finger is named above,
+/// with a tick at each chapter as you slide. Letting go on another chapter plays it; letting go on
+/// the one playing, or well away from the strip, changes nothing. A tap on a segment plays it.
 struct ChapterStrip: View {
-    let count: Int
+    let titles: [String]
     let current: Int
+    let onPick: (Int) -> Void
+    @State private var touched: Int?
+
+    private var count: Int { titles.count }
 
     var body: some View {
-        Group {
-            if count > 40 {
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Theme.track)
-                        Capsule().fill(Theme.accent.opacity(0.6))
-                            .frame(width: proxy.size.width * CGFloat(current + 1) / CGFloat(max(count, 1)))
-                    }
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            ZStack(alignment: .leading) {
+                bar(width: width).frame(height: touched == nil ? 3 : 5)
+                if let touched {
+                    Text("\(touched + 1) · \(titles[touched])")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Theme.canvas)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(Theme.accent))
+                        .frame(maxWidth: width - 20)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .offset(y: -30)
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
                 }
-            } else {
-                HStack(spacing: 3) {
-                    ForEach(0..<count, id: \.self) { index in
-                        Capsule().fill(color(for: index))
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                // ponytail: no 8 pt threshold here (unlike the topic map): a tap must pick a chapter.
+                DragGesture(minimumDistance: 0)
+                    .onChanged { drag in touched = index(at: drag.location.x, width: width) }
+                    .onEnded { drag in
+                        let farOff = abs(drag.location.y - proxy.size.height / 2) > 70
+                        if let touched, touched != current, !farOff { onPick(touched) }
+                        touched = nil
                     }
+            )
+        }
+        .frame(height: 24)
+        .sensoryFeedback(.selection, trigger: touched)
+        .animation(.easeOut(duration: 0.3), value: current)
+        .animation(.easeOut(duration: 0.15), value: touched)
+        .accessibilityElement()
+        .accessibilityLabel("Playlist chapters")
+        .accessibilityIdentifier("chapterStrip")
+        .accessibilityValue(titles.indices.contains(current) ? "\(current + 1) of \(count), \(titles[current])" : "")
+        .accessibilityHint("Swipe up or down to play the next or previous chapter.")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment where current + 1 < count: onPick(current + 1)
+            case .decrement where current > 0: onPick(current - 1)
+            default: break
+            }
+        }
+    }
+
+    private func index(at left: CGFloat, width: CGFloat) -> Int {
+        min(max(Int(left / max(width, 1) * CGFloat(count)), 0), count - 1)
+    }
+
+    @ViewBuilder private func bar(width: CGFloat) -> some View {
+        if count > 40 {
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.track)
+                Capsule().fill(Theme.accent.opacity(0.6))
+                    .frame(width: width * CGFloat(current + 1) / CGFloat(max(count, 1)))
+                if let touched {
+                    Capsule().fill(Theme.accent)
+                        .frame(width: max(width / CGFloat(count), 4))
+                        .offset(x: width * CGFloat(touched) / CGFloat(count))
+                }
+            }
+        } else {
+            HStack(spacing: 3) {
+                ForEach(0..<count, id: \.self) { index in
+                    Capsule().fill(color(for: index))
                 }
             }
         }
-        .frame(height: 3)
-        .animation(.easeOut(duration: 0.3), value: current)
-        .accessibilityHidden(true)
     }
 
     private func color(for index: Int) -> Color {
-        if index == current { return Theme.accent }
+        if index == current || index == touched { return Theme.accent }
         return index < current ? Theme.accent.opacity(0.35) : Theme.track
     }
 }
