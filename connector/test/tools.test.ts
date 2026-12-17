@@ -1,7 +1,8 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer } from "../src/server";
+import { createServer, TRANSCRIPT_PAGE_CHARS } from "../src/server";
+import { MemoryLibrary } from "../src/library";
 import { sampleLibrary } from "../src/sample-data";
 
 /** Connects a real MCP client to the server in memory: the same messages as over HTTP. */
@@ -62,17 +63,47 @@ describe("Lectern MCP tools", () => {
     expect(inSpanish.structuredContent.results).toHaveLength(0);
   });
 
-  it("returns a timestamped transcript, whole or in part", async () => {
+  it("returns a timestamped transcript, whole or in part, as text only", async () => {
     const id = "pl_coding_agent:4c - Coding agent the details we skipped.mp3";
+    const body = (r: Result) => r.content[0]!.text.split("\n\n").slice(1).join("\n\n");
     const whole = await call(client, "get_transcript", { episode_id: id });
-    expect(whole.structuredContent.transcript.split("\n")[0]).toMatch(/^\[0:00\] Welcome back/);
+    expect(body(whole).split("\n")[0]).toMatch(/^\[0:00\] Welcome back/);
+    expect(whole.structuredContent.transcript).toBeUndefined(); // not sent twice
+    expect(whole.structuredContent.next_from_seconds).toBeUndefined();
     const part = await call(client, "get_transcript", { episode_id: id, from_seconds: 600, to_seconds: 690 });
-    expect(part.structuredContent.transcript).toBe(
+    expect(body(part)).toBe(
       "[8:50] Safety next. Anything that writes files or runs commands should be visible to the person and easy to undo.\n" +
         "[10:14] We sandbox the agent in a throwaway workspace, and we review the diff before anything is merged.",
     );
     const vtt = await call(client, "get_transcript", { episode_id: id, format: "vtt", to_seconds: 30 });
-    expect(vtt.structuredContent.transcript).toMatch(/^WEBVTT\n\n00:00:00.000 --> 00:00:41.000\nWelcome back/);
+    expect(body(vtt)).toMatch(/^WEBVTT\n\n00:00:00.000 --> 00:00:41.000\nWelcome back/);
+  });
+
+  it("pages long transcripts and long playlists", async () => {
+    const long = Array.from({ length: 400 }, (_, i) => ({ start: i * 10, end: i * 10 + 10, text: "word ".repeat(30) }));
+    const episodes = Array.from({ length: 120 }, (_, i) => ({
+      id: `p:${i}`, playlistId: "p", title: `Ep ${i}`, section: "", duration: 4000,
+      chapters: [], chaptersVersion: 0, transcript: i === 0 ? long : [],
+    }));
+    const server = createServer(new MemoryLibrary([{ id: "p", name: "Big" }], episodes));
+    const big = new Client({ name: "test", version: "1.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(b), big.connect(a)]);
+
+    const first = await call(big, "get_transcript", { episode_id: "p:0" });
+    expect(first.content[0]!.text.length).toBeLessThan(TRANSCRIPT_PAGE_CHARS + 6000);
+    const next = first.structuredContent.next_from_seconds;
+    expect(next).toBeGreaterThan(0);
+    expect(first.content[0]!.text).toContain(`call again with from_seconds ${next}`);
+    const second = await call(big, "get_transcript", { episode_id: "p:0", from_seconds: next });
+    expect(second.content[0]!.text).toContain(`[${Math.floor(next / 60)}:${String(next % 60).padStart(2, "0")}]`);
+
+    const page1 = await call(big, "list_episodes", { playlist_id: "p" });
+    expect(page1.structuredContent.episodes).toHaveLength(50);
+    expect(page1.structuredContent).toMatchObject({ total: 120, next_cursor: "50" });
+    const page3 = await call(big, "list_episodes", { playlist_id: "p", cursor: "100" });
+    expect(page3.structuredContent.episodes).toHaveLength(20);
+    expect(page3.structuredContent.next_cursor).toBeUndefined();
   });
 
   it("returns chapters with a version, as Podcasting 2.0 JSON or WebVTT", async () => {

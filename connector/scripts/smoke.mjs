@@ -18,5 +18,5 @@ const hit = search.structuredContent.results[0];
 console.log("Found:", hit.title, "in", hit.playlist);
 
 const transcript = await client.callTool({ name: "get_transcript", arguments: { episode_id: hit.episode_id } });
-console.log("Transcript starts:", transcript.structuredContent.transcript.split("\n")[0]);
+console.log("Transcript starts:", transcript.content[0].text.split("\n")[2]);
 await client.close();

@@ -58,6 +58,23 @@ A write tool has to cope with an AI that makes mistakes, retries, and works from
 - **Idempotency keys**. Networks drop answers and AIs retry. Each update carries a key; a
   second call with the same key returns the first result and saves nothing new.
 
+## Keeping the AI's context small
+
+Everything a tool says, its description and every result, goes into the AI's context window,
+which is limited and shared with your conversation. So:
+
+- **Few tools, each with one clear job.** Six tools is small enough that apps load them all
+  up front; Claude and ChatGPT only defer loading when a connection has many tools.
+- **Descriptions say *when* to use a tool**, and the server `instructions` give the order
+  (search, read, then write), so the AI doesn't explore by trial and error.
+- **Short answers.** Results are compact JSON, and the transcript is sent once as text, not
+  twice (text plus a JSON copy).
+- **Pages, not dumps.** `list_episodes` returns 50 at a time with `next_cursor`.
+  `get_transcript` returns about 5,000 tokens per page with `next_from_seconds`, and
+  `from_seconds`/`to_seconds` read just a part. Search returns the best 10.
+- **Errors that point the way**, such as "call search_episodes", so a mistake costs one more
+  call, not a confused conversation.
+
 ## Where things are
 
 | File | What's in it |

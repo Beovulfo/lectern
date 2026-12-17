@@ -17,10 +17,14 @@ import {
  */
 export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
-/** A tool result with readable text for the model and the same data as structured JSON. */
+/**
+ * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
+ * tool returns lands in the AI's context window, so the text is compact JSON (no indentation)
+ * or a short summary, never both copies of a long text.
+ */
 function reply(data: Record<string, unknown>, text?: string) {
   return {
-    content: [{ type: "text" as const, text: text ?? JSON.stringify(data, null, 2) }],
+    content: [{ type: "text" as const, text: text ?? JSON.stringify(data) }],
     structuredContent: data,
   };
 }
@@ -29,6 +33,10 @@ function reply(data: Record<string, unknown>, text?: string) {
 function failure(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
+
+/** About 5,000 tokens: one page of transcript. Longer episodes are read in pages. */
+export const TRANSCRIPT_PAGE_CHARS = 20_000;
+export const EPISODE_PAGE = 50;
 
 const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
@@ -60,25 +68,32 @@ export function createServer(library: Library): McpServer {
     "list_episodes",
     {
       title: "List episodes",
-      description: "Use this to list the episodes of one playlist, in playing order. Needs a playlist_id from list_playlists.",
-      inputSchema: { playlist_id: z.string().describe("A playlist ID returned by list_playlists.") },
+      description: `Use this to list the episodes of one playlist, in playing order, ${EPISODE_PAGE} at a time. Needs a playlist_id from list_playlists. To find one episode by name, search_episodes is quicker.`,
+      inputSchema: {
+        playlist_id: z.string().describe("A playlist ID returned by list_playlists."),
+        cursor: z.string().optional().describe("next_cursor from the previous page, to read on."),
+      },
       annotations: readOnly,
     },
-    async ({ playlist_id }) => {
+    async ({ playlist_id, cursor }) => {
       const playlist = await library.playlist(playlist_id);
       if (!playlist) return failure(`No playlist with ID "${playlist_id}". Call list_playlists to get valid IDs.`);
       const episodes = await library.episodes(playlist_id);
+      const start = Number(cursor ?? 0) || 0;
+      const page = episodes.slice(start, start + EPISODE_PAGE);
+      const next = start + EPISODE_PAGE < episodes.length ? String(start + EPISODE_PAGE) : undefined;
       return reply({
         playlist: { id: playlist.id, name: playlist.name },
-        episodes: episodes.map((e) => ({
+        episodes: page.map((e) => ({
           id: e.id,
           title: e.title,
           section: e.section || undefined,
           duration_seconds: e.duration,
-          duration: clock(e.duration),
           has_transcript: e.transcript.length > 0,
           chapter_count: e.chapters.length,
         })),
+        total: episodes.length,
+        next_cursor: next,
       });
     },
   );
@@ -114,7 +129,7 @@ export function createServer(library: Library): McpServer {
     "get_transcript",
     {
       title: "Get transcript",
-      description: "Use this to read an episode's timestamped transcript. Each line starts with its time, such as [1:15]. Use from_seconds and to_seconds to read part of a long episode.",
+      description: "Use this to read an episode's timestamped transcript. Each line starts with its time, such as [1:15]. Long episodes come in pages: when next_from_seconds is returned, call again with it as from_seconds to read on. Use from_seconds and to_seconds to read only the part you need.",
       inputSchema: {
         episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
         format: z.enum(["text", "vtt"]).default("text").describe('"text": one "[m:ss] words" line per cue. "vtt": WebVTT.'),
@@ -131,11 +146,22 @@ export function createServer(library: Library): McpServer {
       }
       const from = from_seconds ?? 0;
       const to = to_seconds ?? Infinity;
-      const cues = episode.transcript.filter((c) => c.end > from && c.start < to);
+      const wanted = episode.transcript.filter((c) => c.end > from && c.start < to);
+      // Fill one page, always at least one cue, and say where the next page starts.
+      const cues: typeof wanted = [];
+      let size = 0;
+      for (const cue of wanted) {
+        if (cues.length > 0 && size + cue.text.length > TRANSCRIPT_PAGE_CHARS) break;
+        cues.push(cue);
+        size += cue.text.length + 10;
+      }
+      const nextFrom = cues.length < wanted.length ? wanted[cues.length]!.start : undefined;
       const text = format === "vtt" ? transcriptWebVTT(cues) : transcriptText(cues);
+      const more = nextFrom === undefined ? "" : `\n\n[More: call again with from_seconds ${nextFrom}]`;
+      // The transcript goes to the model once, as text; the structured part carries only where we are.
       return reply(
-        { episode_id, title: episode.title, duration_seconds: episode.duration, format, transcript: text },
-        `${episode.title} (${clock(episode.duration)})\n\n${text}`,
+        { episode_id, title: episode.title, duration_seconds: episode.duration, format, from_seconds: from, next_from_seconds: nextFrom },
+        `${episode.title} (${clock(episode.duration)})\n\n${text}${more}`,
       );
     },
   );
