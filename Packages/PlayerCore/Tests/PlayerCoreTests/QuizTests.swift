@@ -8,6 +8,13 @@ struct QuizTests {
         EpisodeMarker(title: "Blocked vs interleaved", start: 100),
     ]
 
+    /// A note that couldn't be transcribed is still sent, as a line saying so; one being transcribed waits.
+    @Test func untranscribedNotesStillCount() {
+        #expect(Quiz.noteText("Hello", isTranscribing: false) == "Hello")
+        #expect(Quiz.noteText(nil, isTranscribing: true) == nil)
+        #expect(Quiz.noteText(nil, isTranscribing: false)?.contains("couldn't be turned into text") == true)
+    }
+
     @Test func stopsWhenPlaybackReachesATopicsEnd() {
         #expect(Quiz.topicEnded(from: 99.6, to: 100.1, in: topics, duration: 300) == 0)
         #expect(Quiz.topicEnded(from: 298.8, to: 299.2, in: topics, duration: 300) == 1, "a second before the end")

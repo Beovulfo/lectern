@@ -83,6 +83,7 @@ extension LibraryView {
                 defer { if didStart { picked.stopAccessingSecurityScopedResource() } }
                 let chapterPaths = try FolderAccess.chapters(in: picked).map(\.chapter.relativePath)
                 if chapterPaths.isEmpty {
+                    errorTitle = "No audio here"
                     errorMessage = "“\(picked.lastPathComponent)” has no audio files. Pick a folder with MP3, M4A or other audio."
                     return
                 }

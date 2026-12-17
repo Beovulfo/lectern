@@ -172,6 +172,12 @@ struct ShareClipView: View {
         controller.completionWithItemsHandler = { activity, completed, _, _ in
             shareItems = nil
             guard completed else { return }
+            // Some chat apps keep only the file, so the text goes on the clipboard, once shared:
+            // a cancelled share leaves the clipboard alone.
+            if !message.isEmpty {
+                UIPasteboard.general.string = message
+                copiedText = true
+            }
             if activity?.rawValue.localizedCaseInsensitiveContains("whatsapp") == true,
                !message.isEmpty {
                 textForWhatsApp = message
@@ -205,9 +211,6 @@ struct ShareClipView: View {
                     note: note, transcript: transcript,
                     episodeTitle: chapter.chapter.displayTitle, range: range
                 )
-                // Some chat apps keep only the file, so the text also goes on the clipboard.
-                UIPasteboard.general.string = message
-                copiedText = true
                 shareItems = [url]
             } catch {
                 errorMessage = error.localizedDescription
