@@ -83,25 +83,35 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
     /// "missing": no transcript yet, so the AI is told to open Lectern to finish one.
     public let transcriptStatus: String
     public let notes: [ConnectorNote]
+    /// What "Evaluate My Answers with AI" would send for this episode (same prompt), if it has Recall answers.
+    public let recallSession: String?
+    /// What "Send My Notes to AI" would send for this episode (same prompt), if it has notes.
+    public let notesSession: String?
 
     enum CodingKeys: String, CodingKey {
         case id, title, section, duration, chapters, transcript, notes
         case chaptersVersion = "chapters_version"
         case transcriptStatus = "transcript_status"
+        case recallSession = "recall_session"
+        case notesSession = "notes_session"
     }
 
     /// Builds an episode from what Lectern has on the iPhone.
     /// - Parameters:
     ///   - notes: the episode's notes file entries; bookmarks go as "bookmark"; untranscribed recordings are left out.
     ///   - answers: Recall and Lectern-mode answers, to label which notes answered a pause.
+    ///   - playlist: the playlist's name, for the study-session text (same as the in-app export).
     public init(playlistID: String, chapter: Chapter, chapterID: String, duration: TimeInterval,
                 topics: [EpisodeMarker], version: Int, cues: [TranscriptCue],
-                notes: [VoiceNoteEntry], answers: [QuizSession.Answer]) {
+                notes: [VoiceNoteEntry], answers: [QuizSession.Answer], playlist: String? = nil) {
         id = Connector.episodeID(playlistID: playlistID, chapterID: chapterID)
         title = String(chapter.displayTitle.prefix(300))
         section = String((chapter.sectionTitle ?? "").prefix(300))
         self.duration = max(duration, 1)
         chapters = ConnectorEpisodeUpload.topics(topics, duration: duration)
+        let episode = Quiz.Episode(title: chapter.displayTitle, topics: topics, cues: cues, duration: duration, answers: [:])
+        recallSession = Quiz.studySession(.quiz, of: episode, notes: notes, answers: answers, playlist: playlist)
+        notesSession = Quiz.studySession(.notes, of: episode, notes: notes, answers: answers, playlist: playlist)
         chaptersVersion = version
         transcript = cues.map {
             ConnectorCue(start: max($0.start, 0), end: max($0.end, $0.start, 0), text: String($0.text.prefix(5_000)))

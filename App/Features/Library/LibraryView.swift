@@ -19,12 +19,13 @@ struct LibraryView: View {
     @State private var openPlaylist: PlaylistRecord?
     @State private var editingPlaylist: PlaylistRecord?
     @State private var previewingPlaylist: PlaylistRecord?
+    /// "Share with AI…" from a playlist's menu: the AI connector, opened for that playlist.
+    @State private var sharingPlaylist: PlaylistRecord?
     /// A chapter picked in a preview, played once the preview has closed.
     @State private var pendingPick: (playlist: PlaylistRecord, pick: ChapterPick)?
     @State private var searchText = ""
     @State var showsStats = false
     @State var showsAppearance = false
-    @State var showsConnector = false
     @State var didRestore = false
     @State var errorMessage: String?
     /// The alert's title when it isn't an error, such as a folder without audio.
@@ -50,6 +51,7 @@ struct LibraryView: View {
                     ForEach(playlists) { playlist in
                         PlaylistRow(playlist: playlist, open: { open(playlist) },
                                     edit: { editingPlaylist = playlist }, preview: { previewingPlaylist = playlist },
+                                    share: { sharingPlaylist = playlist },
                                     combineWith: { combine(playlist, with: $0) })
                     }
                     .onDelete(perform: delete)
@@ -151,8 +153,10 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showsStats) { ExtrasGate(extra: .stats) { StatsView() } }
             .navigationDestination(isPresented: $showsAppearance) { ExtrasGate(extra: .themes) { AppearanceView() } }
-            .navigationDestination(isPresented: $showsConnector) { AIConnectorView() }
-            .modifier(MissingTranscriptsPrompt())
+            .sheet(item: $sharingPlaylist) { playlist in
+                NavigationStack { AIConnectorView(from: playlist) }
+            }
+            .modifier(MissingTranscriptsPrompt(isActive: sharingPlaylist == nil))
             .sheet(isPresented: $isAddingPodcast, onDismiss: addDownloadedFolder) {
                 AddPodcastView(initialQuery: podcastQuery) { folder in
                     downloadedFolder = folder

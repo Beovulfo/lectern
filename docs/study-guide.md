@@ -62,11 +62,13 @@ Use it every time, or only when you want to check yourself.
 
 Turn on **Hands-free** and keep your phone in your pocket. After a short chime, the mic opens by itself and stops when you stop talking. Say *"skip"*, or stay quiet, to move on. A press on your AirPods saves what you said.
 
-## 6. Send it to your AI
+## 6. Send it to your AI, or let it come to you
 
 <p align="center"><img src="screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI"></p>
 
-At the end of the episode, or any time from the **sparkles** menu, tap **Evaluate My Answers with AI** or **Send My Notes to AI**, and choose ChatGPT, Claude, Gemini or any app.
+**With the AI connector, skip this step.** Your notes and answers are already shared. Open Claude, pick **Act on my Lectern notes** or **Evaluate my Recall answers** from the **+** menu › Lectern, and it gets the same prompt and the same material as the buttons below. Set it up once: [The AI connector](../README.md#the-ai-connector).
+
+**Without it,** at the end of the episode, or any time from the **sparkles** menu, tap **Evaluate My Answers with AI** or **Send My Notes to AI**, and choose ChatGPT, Claude, Gemini or any app.
 
 Lectern sends your AI everything it needs, with clear instructions:
 

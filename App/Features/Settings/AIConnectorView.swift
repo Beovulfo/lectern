@@ -3,17 +3,20 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Library › sparkles: connect Claude or ChatGPT to Lectern, and choose which playlists it can read.
-/// Off, it explains what it does in three lines and one button. On, it is three short steps and a
-/// switch per playlist.
+/// A playlist's menu › Share with AI…: connect Claude or ChatGPT to Lectern, and choose which
+/// playlists it can read. Off, it explains what it does in three lines: Share All Playlists, or only
+/// the one it was opened from. On, it is three short steps and a switch per playlist.
 struct AIConnectorView: View {
+    /// The playlist whose menu opened this screen.
+    var from: PlaylistRecord?
+
     @Environment(ConnectorSync.self) private var sync
-    @Environment(EpisodeTranscriber.self) private var transcriber
     @Environment(AudioPlayer.self) private var player
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \PlaylistRecord.addedAt) private var playlists: [PlaylistRecord]
     @State private var confirmsDelete = false
     @State private var copied = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         List {
@@ -28,8 +31,11 @@ struct AIConnectorView: View {
         }
         .scrollContentBackground(.hidden)
         .background { Theme.background }
-        .navigationTitle("AI Connector")
+        .navigationTitle("Share with AI")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+        }
         .modifier(MissingTranscriptsPrompt())
         .confirmationDialog("Turn off the AI connector?", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Turn Off and Delete", role: .destructive) {
@@ -63,23 +69,31 @@ struct AIConnectorView: View {
                     benefit("wand.and.stars", "Make a new study podcast from a link or a PDF.")
                 }
                 Button {
-                    Task { await sync.turnOn() }
+                    Task { await sync.turnOn(sharing: playlists, context: modelContext) }
                 } label: {
                     Group {
-                        if sync.isWorking { ProgressView().tint(.black) } else { Text("Turn On").font(.headline) }
+                        if sync.isWorking { ProgressView().tint(.black) } else { Text("Share All Playlists").font(.headline) }
                     }
                     .frame(maxWidth: .infinity, minHeight: 50)
                 }
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(.black)
-                .disabled(sync.isWorking)
+                .disabled(sync.isWorking || playlists.isEmpty)
+                if let from, playlists.count > 1 {
+                    Button("Only “\(from.name)”") {
+                        Task { await sync.turnOn(sharing: [from], context: modelContext) }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(Theme.accent)
+                    .disabled(sync.isWorking)
+                }
                 errorLine
             }
             .padding(.vertical, 10)
         } footer: {
-            Text("Nothing leaves this iPhone until you share a playlist. Then only its text goes: titles, transcripts, "
-                + "topics and your notes. It is encrypted, and deleted 24 hours after Lectern last synced. Audio never leaves. "
-                + "No account, no email.")
+            Text("Only text goes: titles, transcripts, topics, your notes and bookmarks. It is encrypted, and deleted "
+                + "24 hours after Lectern last synced. Audio never leaves. No account, no email. "
+                + "You can turn any playlist off later.")
         }
         .listRowBackground(Theme.panel)
     }
@@ -121,7 +135,7 @@ struct AIConnectorView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 usageBar
-                Text("Your AI sees only the playlists switched on here, or with Share with AI in a playlist's menu.")
+                Text("Your AI sees only the playlists switched on here.")
             }
         }
         .listRowBackground(Theme.panel)
@@ -131,14 +145,10 @@ struct AIConnectorView: View {
         let fraction = min(Double(sync.usedBytes) / Double(max(sync.quotaBytes, 1)), 1)
         return VStack(alignment: .leading, spacing: 4) {
             ProgressView(value: fraction).tint(fraction > 0.9 ? .orange : Theme.accent)
-            Text("\(Self.megabytes(sync.usedBytes)) of \(Self.megabytes(sync.quotaBytes)) used")
+            Text("\(ConnectorSync.megabytes(sync.usedBytes)) of \(ConnectorSync.megabytes(sync.quotaBytes)) used")
                 .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private static func megabytes(_ bytes: Int) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 
     private var syncSection: some View {
@@ -274,22 +284,27 @@ extension AIConnectorView {
 }
 
 /// After sharing a playlist with episodes that have no transcript: offer to transcribe them, so
-/// the AI can read every episode. Used on the AI Connector screen and in the library.
+/// the AI can read every episode. Used on the Share with AI screen and in the library.
 struct MissingTranscriptsPrompt: ViewModifier {
     @Environment(ConnectorSync.self) private var sync
     @Environment(EpisodeTranscriber.self) private var transcriber
+    /// false while a sheet with its own prompt is open: two alerts on one state close that sheet.
+    var isActive = true
 
     func body(content: Content) -> some View {
         // An alert, not a confirmation dialog: opened from a context menu, a dialog becomes a
         // popover on iOS 26 and hides its Not Now button.
         content.alert(
             title,
-            isPresented: Binding(get: { sync.missingTranscripts != nil }, set: { if !$0 { sync.missingTranscripts = nil } })
+            isPresented: Binding(
+                get: { isActive && sync.missingTranscripts != nil },
+                set: { if !$0 { sync.missingTranscripts = nil } }
+            )
         ) {
             Button("Transcribe Now") {
                 guard let request = sync.missingTranscripts else { return }
                 sync.missingTranscripts = nil
-                Task { await sync.transcribeMissing(request.episodes, of: request.playlist, transcriber: transcriber) }
+                Task { await sync.transcribeMissing(request, transcriber: transcriber) }
             }
             Button("Not Now", role: .cancel) { sync.missingTranscripts = nil }
         } message: {
@@ -299,7 +314,7 @@ struct MissingTranscriptsPrompt: ViewModifier {
     }
 
     private var title: String {
-        let count = sync.missingTranscripts?.episodes.count ?? 0
+        let count = sync.missingTranscripts?.episodeCount ?? 0
         return count == 1 ? "1 episode has no transcript yet" : "\(count) episodes have no transcript yet"
     }
 }

@@ -145,8 +145,25 @@ Your notes become your AI's to-do list:
 
 No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
 
+## 6. Or connect your AI
+
+Skip the sending. With the **AI connector**, Claude opens the playlists you share whenever you ask: transcripts, notes, bookmarks, answers.
+
+1. In the library, touch and hold a playlist, tap **Share with AI…**, then **Share All Playlists**. Note the 6-digit code.
+2. In Claude: **Settings › Connectors › Add custom connector**, name it Lectern, paste `https://lectern-connector.lectern-connector.workers.dev/mcp`, tap **Connect** and type the code.
+3. In a new Claude chat, ask:
+   - *"Make a topic map for every episode in my playlist that doesn't have one."*
+   - *"What did I bookmark in episode 3, and why does it matter?"*
+   - *"Key points of every episode in my podcast playlist."* Learn a whole show without listening.
+   - Or pick **Act on my Lectern notes**, **Evaluate my Recall answers**, **Key points and study guide**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
+
+With the connector you don't need to send anything after Lectern mode: your notes and answers are already there. **Act on my Lectern notes** and **Evaluate my Recall answers** do exactly what the Send and Evaluate buttons do, from the chat.
+
+Later, touch and hold a playlist to switch **Share with AI** on or off for it alone. New topics appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
+
 ## Go further
 
+- **[What you can do with Lectern](use-cases/README.md):** each use case, step by step.
 - **[How to study with Lectern](study-guide.md):** the full loop, from your sources to knowing it cold.
 - **[Everything Lectern does](../README.md)**
 - **Feedback:** in TestFlight, open Lectern and tap **Send Beta Feedback**, or take a screenshot in the app and share it.

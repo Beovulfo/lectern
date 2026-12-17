@@ -21,7 +21,7 @@ import {
  * - Everything is encrypted (crypto.ts), and storage keys are hashes.
  * - A shared playlist lives 24 hours after the iPhone last uploaded it, then is deleted.
  * - Chapters the AI saves wait here only until the iPhone picks them up.
- * - Each account has a size cap (1 MB on the free tier), so one person can't fill the server.
+ * - Each account has a size cap (5 MB), so one person can't fill the server.
  */
 
 /** The subset of Durable Object storage we use. Map-backed in tests. */
@@ -45,7 +45,7 @@ export interface StoreLimits {
 }
 
 export const DEFAULT_LIMITS: StoreLimits = {
-  quotaBytes: 1024 * 1024,
+  quotaBytes: 5 * 1024 * 1024,
   ttlMs: 24 * 3600 * 1000,
   requestsPerMinute: 60,
 };
@@ -76,6 +76,8 @@ export const sharedPlaylistSchema = z.object({
         transcript: z.array(cue).default([]),
         transcript_status: z.enum(["ready", "missing"]).default("ready"),
         notes: z.array(note).max(500).default([]),
+        recall_session: z.string().max(500_000).optional(),
+        notes_session: z.string().max(500_000).optional(),
       }),
     )
     .max(MAX_EPISODES_PER_PLAYLIST),
@@ -241,6 +243,8 @@ export class Store {
         transcript: e.transcript,
         transcriptStatus: e.transcript.length > 0 ? "ready" : e.transcript_status,
         notes: e.notes,
+        recallSession: e.recall_session,
+        notesSession: e.notes_session,
       };
     });
     const item: StoredPlaylist = {

@@ -34,6 +34,14 @@ Made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio
 >
 > Your AI isn't listening yet when you speak, but it will be. So talk to it as if it were.
 
+**Lectern makes your AI a better study partner.** Your AI explains anything. Lectern is where you actually learn it: by ear, at your pace, out loud.
+
+1. **[Study by voice, with your AI as tutor.](docs/use-cases/study-with-ai.md)** Speak while you listen; your AI quizzes you, explains again and grades what you said.
+2. **[Learn anything, start to finish.](docs/use-cases/learn-anything.md)** Your AI turns a link, a PDF or a topic into short episodes. You work through them in Lectern at your pace, with bookmarks, notes and Recall. Your AI acts on everything you captured. For example: [prepare for a job interview](docs/use-cases/job-interview.md).
+3. **[Digest podcasts you don't have time to hear.](docs/use-cases/digest-podcasts.md)** Lectern transcribes them on your iPhone; your AI gives you the key points.
+
+[All features, step by step →](docs/use-cases/README.md)
+
 ---
 
 ## Your day has hidden hours.
@@ -114,6 +122,21 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 **Your AI, not ours.** No account and no AI bill in Lectern. Your words stay yours until you send them. Every prompt is [tested with real AIs](#tested-with-real-ais).
 
 **[How to study with Lectern →](docs/study-guide.md)** The whole loop, from your sources to knowing it cold.
+
+## Or let your AI in.
+
+**Now your AI comes to Lectern.** Listen in Lectern mode, speak your notes, and keep walking. No export. Later, open Claude and say *"let's study"*: it already has every answer and every note, in place, with the same prompt Lectern's Send button uses.
+
+Sending works with any AI. Connecting goes further. Touch and hold a playlist, tap **Share with AI…**, and Claude can open it whenever you ask: every transcript, every note, every bookmark, every answer. **Nothing to export, nothing to paste.**
+
+- *"Make a topic map for every episode in my Biology playlist that doesn't have one."* It writes the topics, and they're in Lectern the next time you open it.
+- *"What did I bookmark in episode 3, and why does it matter?"* It reads what you were hearing at that second.
+- **Act on my Lectern notes** and **Evaluate my Recall answers.** One click each: the same as **Send My Notes to AI** and **Evaluate My Answers with AI**, from the chat, with the same prompts. Your requests done and your answers graded, topic by topic.
+- **Learn any podcast without listening.** Add a real podcast with **Add a podcast**, transcribe it, then **Key points and study guide**: every episode's key points with times, its terms, and questions to test yourself. Episode by episode.
+- **Study recap.** One click: everything that caught your attention in an episode, explained, with a question to test yourself on each.
+- **Create podcast from…** a link, a PDF or a topic. Claude makes the episodes, about five minutes each, with audio, transcripts, topics and a cover, in one zip. Unzip it and add the folder.
+
+**You choose what it sees.** One switch per playlist. Audio never leaves your iPhone. In the TestFlight beta. **[Set it up →](#the-ai-connector)**
 
 ### Tested with real AIs.
 
@@ -258,9 +281,11 @@ Just installed Lectern? Start with the **[Quick start](docs/QUICKSTART.md)**.
 
 New to studying this way? **[How to study with Lectern](docs/study-guide.md)** walks you through it, from your sources to your AI's quiz.
 
-This is how I make my episodes. Any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. ChatGPT or Claude can help you shape the material and the prompt, and answer the voice questions you send back from Lectern. Give it your material and a prompt like this one:
+**The easy way: Create podcast from…** With the [AI connector](#the-ai-connector) added in Claude, open the **+** menu › Lectern › **Create podcast from…** and give it a link, a PDF or a topic. Claude makes a series of short episodes, one chapter each, about five minutes long, with audio, a transcript and topics for every episode, plus a cover, in one zip. Its checks are in [Evals/create-podcast](Evals/create-podcast/README.md).
 
-> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`). For each chapter, also give a list of its topics with their start times as a WebVTT file named like the audio with `.chapters.vtt` (`01 Basics.chapters.vtt`): one cue per topic, with a short title.
+**Without the connector,** any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. Give it your material and a prompt like this one:
+
+> Digest everything at [your link, or the attached files] and turn it into a short podcast series for me to study. Make one episode per chapter, about 5 minutes each, in order. Make it a natural, engaging conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap. Deliver everything as one zip file: each chapter as an audio file numbered in order (`01 Basics.m4a`, `02 …`), with a timed transcript next to it as a `.vtt` file with the same name (`01 Basics.vtt`). For each chapter, also give a list of its topics with their start times as a WebVTT file named like the audio with `.chapters.vtt` (`01 Basics.chapters.vtt`): one cue per topic, with a short title.
 
 The last sentence gives you [topics](#topics): the map on the scrub bar, and the pauses for Recall and Lectern mode.
 
@@ -310,6 +335,21 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 </p>
 
 </details>
+
+## The AI connector
+
+Lectern's connector lets Claude read the playlists you share, and add topics to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
+
+**Set it up (once)**
+
+1. In Lectern, touch and hold any playlist and tap **Share with AI…**, then **Share All Playlists** (or only that one). A 6-digit pairing code appears, valid for 15 minutes. If an episode has no transcript yet, Lectern offers to transcribe it on your iPhone and saves it as a `.vtt` file next to the audio.
+2. In Claude, open **Settings › Connectors › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
+
+After that, the same menu has a **Share with AI** switch for that playlist alone, and **AI Connector…** for a new code or a switch for every playlist. Each account can share up to 5 MB of text. If it no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
+
+**Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save topics. The **+** menu › Lectern has ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Topics Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
+
+**What's shared, and for how long.** Only playlists switched on: their names, episode titles, lengths, transcripts, topics, notes, answers and bookmarks, as text. Never audio. It's stored encrypted, refreshed each time you open Lectern, and deleted 24 hours after your iPhone last synced. Switch off Share with AI to delete a playlist now; **Turn Off and Delete** removes everything. How it's built: [connector/README.md](connector/README.md).
 
 ## How Lectern is organised
 
@@ -469,7 +509,7 @@ Lectern is also an experiment in building a real app with AI. The spec, code, te
 
 ## Privacy
 
-Lectern collects no personal data: no account, no analytics, no ads. See the [privacy policy](docs/PRIVACY.md).
+Lectern collects no personal data: no account, no analytics, no ads. The optional [AI connector](#the-ai-connector) stores only the playlists you share, as encrypted text, for up to 24 hours. See the [privacy policy](docs/PRIVACY.md).
 
 ## License
 

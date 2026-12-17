@@ -158,7 +158,7 @@ enum QuizExport {
 
     /// The topics to pause after; an episode with none is one topic, named after the episode.
     static func pauseTopics(_ topics: [EpisodeMarker], episode: String) -> [EpisodeMarker] {
-        topics.count > 1 ? topics : [EpisodeMarker(title: episode, start: 0)]
+        Quiz.pauseTopics(topics, episode: episode)
     }
 
     /// An episode's length from its file, for an episode that isn't playing now.

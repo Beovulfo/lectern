@@ -4,6 +4,10 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- **The AI connector** (optional, off by default): touch and hold a playlist › **Share with AI…** › **Share All Playlists** (or only that one), then add Lectern as a custom connector in Claude with the 6-digit code. Claude can read the shared playlists' transcripts, topics, notes, answers and bookmarks as text (never audio), and save topic maps that come back as `.chapters.vtt` files next to the audio. Ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the same prompts as the in-app buttons), **Key points and study guide**, **Study recap** and **Create podcast from…**. Up to 5 MB of text per account, encrypted, deleted 24 hours after the last sync. Episodes without a transcript can be transcribed on the iPhone first (**Transcribe Now** or **Not Now**). See the privacy policy's new AI connector section.
+- The chapter strip under the player's title works like the topic map: touch or slide to see each chapter with a haptic tick, let go on another chapter to play it. VoiceOver can step through chapters.
+
 ### Changed
 - Turning on Recall or Lectern mode asks for the microphone right away, not at the first pause. With the mic denied, Hands-free plays on instead of stopping, and the alert has an **Open Settings** button.
 - The sleep timer's moon is lit only while a timer is set, and the library marks the playing playlist with a waveform that dims when paused.

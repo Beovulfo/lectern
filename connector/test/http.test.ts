@@ -259,7 +259,7 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     const { auth } = await signedIn();
     const status: any = await (await send("/app/status", { headers: auth })).json();
     expect(status.playlists[0]).toMatchObject({ id: "pl_coding_agent", episodes: 3 });
-    expect(status.quota_bytes).toBe(1024 * 1024);
+    expect(status.quota_bytes).toBe(5 * 1024 * 1024);
     expect(status.used_bytes).toBeGreaterThan(0);
   });
 
@@ -302,6 +302,16 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     expect(text.indexOf("[10:00]")).toBeLessThan(text.indexOf("[17:25]"));
   });
 
+  it("gives the AI the app's own exports: Lectern notes ready, no Recall answers yet", async () => {
+    const { tokens } = await signedIn();
+    const notes = await callTool(tokens.access_token, "act_on_lectern_notes", { episode_id: EP });
+    expect(notes.result.structuredContent.ready).toBe(true);
+    expect(notes.result.content[0].text).toContain("## My study session");
+    const recall = await callTool(tokens.access_token, "evaluate_recall_answers", { episode_id: EP });
+    expect(recall.result.structuredContent.ready).toBe(false);
+    expect(recall.result.content[0].text).toContain("has no Recall answers yet");
+  });
+
   it("says when a transcript is still being made on the phone", async () => {
     const { tokens } = await signedIn();
     const missing = await callTool(tokens.access_token, "get_transcript", {
@@ -322,7 +332,7 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     const { auth } = await newAccountAndCode();
     const response = await send("/app/playlists/pl_coding_agent", {
       method: "PUT",
-      headers: { ...auth, "content-type": "application/json", "content-length": String(3 * 1024 * 1024) },
+      headers: { ...auth, "content-type": "application/json", "content-length": String(6 * 1024 * 1024) },
       body: "{}",
     });
     expect(response.status).toBe(413);

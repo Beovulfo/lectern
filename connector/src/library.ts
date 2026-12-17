@@ -52,6 +52,13 @@ export interface Episode {
   transcriptStatus?: "ready" | "missing";
   /** The learner's notes and answers for this episode, oldest first. */
   notes?: StudyNote[];
+  /**
+   * The app's own export texts for this episode, built on the iPhone with the same eval-tested
+   * prompts as its buttons: "Evaluate My Answers with AI" (Recall) and "Send My Notes to AI"
+   * (Lectern mode). One source of truth: the server never rewrites them.
+   */
+  recallSession?: string;
+  notesSession?: string;
 }
 
 export interface Playlist {

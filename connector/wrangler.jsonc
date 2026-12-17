@@ -13,5 +13,5 @@
   "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "AccountObject" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AccountObject"] }],
   // Free-tier limits per account; change here, no app update needed.
-  "vars": { "SHARE_QUOTA_BYTES": "1048576", "SHARE_TTL_HOURS": "24" }
+  "vars": { "SHARE_QUOTA_BYTES": "5242880", "SHARE_TTL_HOURS": "24" }
 }

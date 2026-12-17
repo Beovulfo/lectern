@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { VersionConflict, type ChapterMarker, type Library } from "./library";
+import { VersionConflict, type ChapterMarker, type Episode, type Library } from "./library";
 import { fromPodcastingJSON, fromWebVTT, parseTimestamp, validateChapters } from "./chapters";
 import { searchEpisodes } from "./search";
 import { registerPrompts } from "./prompts";
@@ -16,7 +16,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses), to quiz them or go deeper. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -108,6 +108,8 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
           duration_seconds: e.duration,
           has_transcript: e.transcript.length > 0,
           has_notes: (e.notes?.length ?? 0) > 0 || undefined,
+          has_recall_answers: e.recallSession ? true : undefined,
+          has_lectern_notes: e.notesSession ? true : undefined,
           chapter_count: e.chapters.length,
         })),
         total: episodes.length,
@@ -248,6 +250,48 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
       });
       return reply({ episode_id, title: episode.title, note_count: notes.length }, `${episode.title}\n\n${lines.join("\n")}`);
     },
+  );
+
+  const session = (
+    name: string,
+    title: string,
+    description: string,
+    pick: (e: Episode) => string | undefined,
+    nothing: string,
+  ) =>
+    server.registerTool(
+      name,
+      {
+        title,
+        description,
+        inputSchema: { episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes.") },
+        annotations: readOnly,
+      },
+      async ({ episode_id }) => {
+        const episode = await library.episode(episode_id);
+        if (!episode) return failure(`No episode with ID "${episode_id}". Call search_episodes to find it.`);
+        const text = pick(episode);
+        if (!text) return reply({ episode_id, title: episode.title, ready: false }, `"${episode.title}" ${nothing}`);
+        return reply({ episode_id, title: episode.title, ready: true }, text);
+      },
+    );
+
+  session(
+    "evaluate_recall_answers",
+    "Evaluate Recall answers",
+    "Use this when the learner wants their Recall answers checked: what Lectern's \"Evaluate My Answers with AI\" does. " +
+      "Returns Lectern's own grading prompt with each topic's transcript and the learner's spoken answer. Follow it exactly.",
+    (e) => e.recallSession,
+    "has no Recall answers yet. Tell the user: choose Recall in the sparkles menu next to the speed in Lectern, answer after each topic, then open Lectern so it syncs.",
+  );
+
+  session(
+    "act_on_lectern_notes",
+    "Act on Lectern notes",
+    "Use this when the learner wants you to do what they asked in their notes (quiz me, rehearse, explain again, make a page, remind me): " +
+      "what Lectern's \"Send My Notes to AI\" does. Returns Lectern's own prompt with the timed transcript and every note in place. Follow it exactly.",
+    (e) => e.notesSession,
+    "has no notes yet. Tell the user: choose Lectern mode in the sparkles menu next to the speed in Lectern, or tap the mic while listening, then open Lectern so it syncs.",
   );
 
   if (!canWrite) return server;

@@ -28,7 +28,7 @@ describe("Lectern MCP tools", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
       [
-        "create_podcast_from_recipe", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
+        "act_on_lectern_notes", "create_podcast_from_recipe", "evaluate_recall_answers", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
         "search_episodes", "update_chapters",
       ],
     );
@@ -37,7 +37,7 @@ describe("Lectern MCP tools", () => {
 
   it("offers Create podcast from… as a prompt, and as a tool for apps without prompts", async () => {
     const { prompts } = await client.listPrompts();
-    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "study_recap"]);
+    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "evaluate_recall", "key_points", "lectern_notes", "study_recap"]);
     expect(prompts.find((p) => p.name === "create_podcast_from")!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
     const prompt = await client.getPrompt({ name: "create_podcast_from", arguments: { source: "https://example.com/paper.pdf" } });
     const text = (prompt.messages[0]!.content as { text: string }).text;

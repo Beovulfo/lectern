@@ -59,7 +59,62 @@ export function studyRecapPrompt(episode?: string): string {
 Keep it short and plain, with times as [m:ss] so I can jump back in Lectern.`;
 }
 
+/** The in-app exports, from the chat: the prompt is the app's own, fetched with the episode. */
+export function sessionPrompt(tool: "evaluate_recall_answers" | "act_on_lectern_notes", episode?: string): string {
+  const what = tool === "evaluate_recall_answers" ? "my Recall answers" : "my Lectern notes";
+  const flag = tool === "evaluate_recall_answers" ? "has_recall_answers" : "has_lectern_notes";
+  const which = episode
+    ? `the Lectern episode "${episode}" (find it with search_episodes)`
+    : `my most recent Lectern episode with ${what} (list_episodes shows ${flag}; ask me if it isn't clear)`;
+  return `Work on ${what} for ${which}. Call ${tool} for it and do exactly what it says, one topic at a time.`;
+}
+
+/** Learn from any episode without listening: key points and a short study guide, one episode at a time. */
+export function keyPointsPrompt(what: string): string {
+  return `Make me key points and a short study guide for ${what} in Lectern, so I can learn it without listening.
+
+1. Find it with search_episodes (or list_playlists and list_episodes for a whole playlist). Work one episode at a time, in playing order; never merge episodes into one summary.
+2. For each episode, read the whole transcript with get_transcript, following next_from_seconds until the end. If it isn't transcribed yet, tell me to open Lectern and tap Transcribe Now, and go on with the others.
+3. For each episode give: its title; the 5 to 8 key points, each one sentence, with its time as [m:ss] so I can jump there in Lectern; the terms it uses, each explained in one line; and 3 questions to test myself, with short answers below a "Answers" line.
+
+Stay true to the transcript and don't invent facts. If the episode has no topic map yet, offer to save one with update_chapters.`;
+}
+
 export function registerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "key_points",
+    {
+      title: "Key points and study guide",
+      description: "Learn any episode without listening: its key points with times, the terms it uses and test questions. One episode or each episode of a playlist, including podcasts you added.",
+      argsSchema: { what: z.string().min(1).describe('An episode or a playlist, such as "episode 3" or "my History podcast".') },
+    },
+    ({ what }) => ({ messages: [{ role: "user", content: { type: "text", text: keyPointsPrompt(what) } }] }),
+  );
+
+  server.registerPrompt(
+    "evaluate_recall",
+    {
+      title: "Evaluate my Recall answers",
+      description: "The same as Evaluate My Answers with AI in Lectern: grades what you said after each topic against the episode.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest one.") },
+    },
+    ({ episode }) => ({
+      messages: [{ role: "user", content: { type: "text", text: sessionPrompt("evaluate_recall_answers", episode) } }],
+    }),
+  );
+
+  server.registerPrompt(
+    "lectern_notes",
+    {
+      title: "Act on my Lectern notes",
+      description: "The same as Send My Notes to AI in Lectern: does what you asked in your notes (quiz, rehearse, explain, remind), topic by topic.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest one.") },
+    },
+    ({ episode }) => ({
+      messages: [{ role: "user", content: { type: "text", text: sessionPrompt("act_on_lectern_notes", episode) } }],
+    }),
+  );
+
   server.registerPrompt(
     "study_recap",
     {

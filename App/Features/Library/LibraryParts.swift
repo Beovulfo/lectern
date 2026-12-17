@@ -8,6 +8,8 @@ struct PlaylistRow: View {
     let open: () -> Void
     let edit: () -> Void
     let preview: () -> Void
+    /// "Share with AI…": opens the AI connector for this playlist.
+    let share: () -> Void
     /// Another playlist was dropped on this one.
     let combineWith: (PersistentIdentifier) -> Void
 
@@ -45,21 +47,28 @@ struct PlaylistRow: View {
             Button("Preview chapters", systemImage: "checklist", action: preview)
             Button("Edit playlist", systemImage: "list.bullet.indent", action: edit)
             Button("Combine with…", systemImage: "rectangle.stack.badge.plus") { combineWith(playlist.persistentModelID) }
-            if Features.aiConnector, connector.isOn {
+            if Features.aiConnector {
                 Divider()
-                Toggle(isOn: Binding(
-                    get: { playlist.sharedWithAI },
-                    set: { shared in
-                        Task {
-                            if shared {
-                                await connector.share(playlist, context: modelContext)
-                            } else {
-                                await connector.unshare(playlist, context: modelContext)
+                if connector.isOn {
+                    // Once connected, the menu shares or stops sharing just this playlist.
+                    Toggle(isOn: Binding(
+                        get: { playlist.sharedWithAI },
+                        set: { shared in
+                            Task {
+                                if shared {
+                                    await connector.share(playlist, context: modelContext)
+                                } else {
+                                    await connector.unshare(playlist, context: modelContext)
+                                }
                             }
                         }
+                    )) {
+                        Label("Share with AI", systemImage: "sparkles")
                     }
-                )) {
-                    Label("Share with AI", systemImage: "sparkles")
+                    Button("AI Connector…", systemImage: "key", action: share)
+                } else {
+                    // The first time: the connector, with Share All Playlists and the pairing code.
+                    Button("Share with AI…", systemImage: "sparkles", action: share)
                 }
             }
         }

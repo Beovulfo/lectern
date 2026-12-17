@@ -5,7 +5,7 @@ import { DEFAULT_LIMITS, Store, type StoreLimits } from "./store";
 export interface AccountEnv {
   /** 32 random bytes, base64. Set with `npx wrangler secret put ENCRYPTION_KEY`. */
   ENCRYPTION_KEY?: string;
-  /** Free-tier size cap per account in bytes (default 1 MB). */
+  /** Size cap per account in bytes (default 5 MB). */
   SHARE_QUOTA_BYTES?: string;
   /** How long a shared playlist lives after the last upload (default 24). */
   SHARE_TTL_HOURS?: string;
