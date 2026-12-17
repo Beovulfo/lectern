@@ -1,13 +1,17 @@
 # What you can do with Lectern
 
-Each page is one thing you can do, end to end. Most have two routes: **with the AI connector** (Claude reads Lectern directly) and **without it** (Lectern hands your AI a ready prompt).
+**Three things people do with it:**
 
-| I want to… | How |
-|---|---|
-| Learn a podcast without listening to it | [Key points and study guide](key-points.md) |
-| Turn a link, a PDF or a topic into a study podcast | [Create a podcast](create-podcast.md) |
-| Jump between the ideas in an episode | [Add topic maps](topic-maps.md) |
-| Study by voice and have my AI do what I asked | [Lectern mode](lectern-mode.md) |
-| Check what I really understood | [Recall](recall.md) |
-| Review what caught my attention | [Study recap](study-recap.md) |
-| Bring in my files or a real podcast | [Add your audio](add-audio.md) |
+1. [Digest podcasts you don't have time to hear](digest-podcasts.md)
+2. [Turn anything you want to learn into a podcast](learn-anything.md)
+3. [Study by voice, with your AI as tutor](study-with-ai.md)
+
+**Features, step by step.** Each page shows the way with the AI connector and the way without it.
+
+- [Key points and study guide](key-points.md)
+- [Create a podcast from a link, a PDF or a topic](create-podcast.md)
+- [Topic maps](topic-maps.md)
+- [Lectern mode](lectern-mode.md)
+- [Recall](recall.md)
+- [Study recap](study-recap.md)
+- [Add your files or a real podcast](add-audio.md)
