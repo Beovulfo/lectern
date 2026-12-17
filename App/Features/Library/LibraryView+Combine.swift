@@ -10,14 +10,8 @@ extension LibraryView {
         }
         // Plain buttons and navigationDestination: a NavigationLink in the toolbar
         // sometimes ignores taps next to navigationDestination(item:).
-        // Separate items with spacers, not one ToolbarItemGroup: on iOS 26 a group shares one
+        // Two items with a spacer, not one ToolbarItemGroup: on iOS 26 a group shares one
         // Liquid Glass capsule, so tapping either button lit up both.
-        if Features.aiConnector {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("AI connector", systemImage: "sparkles") { showsConnector = true }
-            }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        }
         ToolbarItem(placement: .topBarTrailing) {
             Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
         }

@@ -117,7 +117,7 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 
 ## Or let your AI in.
 
-Sending works with any AI. Connecting goes further. Turn on the **AI connector**, share a playlist, and Claude can open it whenever you ask: every transcript, every note, every bookmark, every answer. **Nothing to export, nothing to paste.**
+Sending works with any AI. Connecting goes further. Touch and hold a playlist, tap **Share with AI…**, and Claude can open it whenever you ask: every transcript, every note, every bookmark, every answer. **Nothing to export, nothing to paste.**
 
 - *"Make a topic map for every episode in my Biology playlist that doesn't have one."* It writes the topics, and they're in Lectern the next time you open it.
 - *"What did I bookmark in episode 3, and why does it matter?"* It reads what you were hearing at that second.
@@ -330,13 +330,14 @@ Lectern's connector lets Claude read the playlists you share, and add topics to 
 
 **Set it up (once)**
 
-1. In Lectern, tap the **sparkles** at the top of the library, then **Turn On**. A 6-digit pairing code appears, valid for 15 minutes.
+1. In Lectern, touch and hold any playlist and tap **Share with AI…**, then **Share All Playlists** (or only that one). A 6-digit pairing code appears, valid for 15 minutes. If an episode has no transcript yet, Lectern offers to transcribe it on your iPhone and saves it as a `.vtt` file next to the audio.
 2. In Claude, open **Settings › Connectors › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
-3. Touch and hold a playlist in Lectern and switch on **Share with AI**. Episodes without a transcript are transcribed on your iPhone first; Lectern asks before it starts and saves each transcript as a `.vtt` file next to the audio.
+
+Change what's shared any time: **Share with AI…** shows a switch for every playlist. If your shared text no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
 
 **Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save topics. The **+** menu › Lectern has two ready prompts: **Study recap** and **Create podcast from…**. Topics Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
 
-**What's shared, and for how long.** Only playlists you switch on: their names, episode titles, lengths, transcripts, topics, notes, answers and bookmarks, as text. Never audio. It's stored encrypted, refreshed each time you open Lectern, and deleted 24 hours after your iPhone last synced. Switch off Share with AI to delete a playlist now; **Turn Off and Delete** removes everything. How it's built: [connector/README.md](connector/README.md).
+**What's shared, and for how long.** Only playlists switched on: their names, episode titles, lengths, transcripts, topics, notes, answers and bookmarks, as text. Never audio. It's stored encrypted, refreshed each time you open Lectern, and deleted 24 hours after your iPhone last synced. Switch off Share with AI to delete a playlist now; **Turn Off and Delete** removes everything. How it's built: [connector/README.md](connector/README.md).
 
 ## How Lectern is organised
 
