@@ -152,7 +152,7 @@ extension Quiz {
     - "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
     Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, \
     or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix \
-    episodes in one answer.
+    episodes in one answer, not even in an example or analogy.
     Do only what each note asks.
     """
 
@@ -193,7 +193,8 @@ extension Quiz {
                         : "")
                      + (hasNotes ? "Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). " : "")
                      + "Base every question on the transcript. Every question asks one thing, never two joined by \"and\""
-                     + (hasNotes ? "; a hard question may use a new scenario but stays short. " : ". ")
+                     + (hasNotes ? "; a hard question may use a new scenario, but the whole question, "
+                        + "scenario included, is at most two sentences, with nothing after it. " : ". ")
                      + "Ask one question at a time, wait for my answer, give short feedback, then ask the next. "
                      + "Start with the first question now. When it's done, tell me in one line what to review again.")
 

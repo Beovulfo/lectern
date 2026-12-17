@@ -10,7 +10,7 @@ Each "Learner's note" is a request to you, a question, or a thought. For example
 - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
 - "OK, that made sense": nothing to do; say so in one line.
 - "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
-Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix episodes in one answer.
+Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix episodes in one answer, not even in an example or analogy.
 Do only what each note asks.
 
 ## How to answer
@@ -18,7 +18,7 @@ Do only what each note asks.
 2. Go topic by topic, with the topic's title as a heading. Do what each note asks; for a quiz or rehearsal, just say it's coming at the end. Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example, an analogy, even a short comparison inside a sentence) gets "(not from the episode)" right after it, in the practice too. If something I said is unclear, make your best guess and say what you assumed.
 3. If I asked for reminders or reviews, add a "To review" list (in my language): topic, date (counting from today) and what to review. A quiz I asked for on a later day goes on this list, not in today's practice. Only say a reminder is set if you really set it; otherwise say in one line that you can't, and make the list easy to copy.
 4. Check your list, and write the check out: one line per request, marked done above or coming up in the practice below.
-5. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript. Every question asks one thing, never two joined by "and"; a hard question may use a new scenario but stays short. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
+5. Then practise with me, one episode at a time, each question about one topic or one episode: every quiz and rehearsal I asked for. If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). Base every question on the transcript. Every question asks one thing, never two joined by "and"; a hard question may use a new scenario, but the whole question, scenario included, is at most two sentences, with nothing after it. Ask one question at a time, wait for my answer, give short feedback, then ask the next. Start with the first question now. When it's done, tell me in one line what to review again.
 
 ## Style
 - Reply in the language of what I said, in plain words, like a good tutor talking to me.
