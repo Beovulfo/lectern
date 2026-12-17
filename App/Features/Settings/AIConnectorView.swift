@@ -11,7 +11,6 @@ struct AIConnectorView: View {
     var from: PlaylistRecord?
 
     @Environment(ConnectorSync.self) private var sync
-    @Environment(EpisodeTranscriber.self) private var transcriber
     @Environment(AudioPlayer.self) private var player
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \PlaylistRecord.addedAt) private var playlists: [PlaylistRecord]
@@ -146,14 +145,10 @@ struct AIConnectorView: View {
         let fraction = min(Double(sync.usedBytes) / Double(max(sync.quotaBytes, 1)), 1)
         return VStack(alignment: .leading, spacing: 4) {
             ProgressView(value: fraction).tint(fraction > 0.9 ? .orange : Theme.accent)
-            Text("\(Self.megabytes(sync.usedBytes)) of \(Self.megabytes(sync.quotaBytes)) used")
+            Text("\(ConnectorSync.megabytes(sync.usedBytes)) of \(ConnectorSync.megabytes(sync.quotaBytes)) used")
                 .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private static func megabytes(_ bytes: Int) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 
     private var syncSection: some View {
