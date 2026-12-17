@@ -83,7 +83,11 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(topic.exists)
         topic.swipeLeft()
         app.buttons["Flag"].tap()
-        XCTAssertTrue(app.images["Flagged"].waitForExistence(timeout: 5), "the topic shows its flag")
+        let flagged = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Remove flag from Next steps'")).firstMatch
+        XCTAssertTrue(flagged.waitForExistence(timeout: 5), "the topic shows its flag")
+        flagged.tap()
+        let unflagged = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Flag Next steps'")).firstMatch
+        XCTAssertTrue(unflagged.waitForExistence(timeout: 5), "the visible flag unflags it again")
     }
 
     func testQuizMeStopsAfterATopicAndSkipPlaysOn() {

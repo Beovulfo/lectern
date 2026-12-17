@@ -1,8 +1,8 @@
 import PlayerCore
 import SwiftUI
 
-/// One chapter in the chapter list: tap the circle to mark it, tap the title to play it,
-/// swipe right to mark, swipe left to flag for review.
+/// One chapter in the chapter list: tap the circle to mark it, tap the title to play it, tap the
+/// flag to flag it for review (also: swipe right to mark, swipe left to flag, or touch and hold).
 struct ChapterRow: View {
     let title: String
     let status: ChapterStatus
@@ -47,6 +47,8 @@ struct ChapterRow: View {
             }
             .buttonStyle(.borderless)
             .accessibilityValue(statusDescription)
+
+            FlagButton(title: title, isFlagged: isFlagged, action: onToggleFlag)
         }
         .listRowBackground(Theme.panel)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -68,12 +70,6 @@ struct ChapterRow: View {
     }
 
     @ViewBuilder private var trailingDetails: some View {
-        if isFlagged {
-            Image(systemName: "flag.fill")
-                .font(.caption)
-                .foregroundStyle(Theme.accent)
-                .accessibilityLabel("Flagged")
-        }
         if isCurrent {
             Image(systemName: player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
                 .font(.caption)
@@ -149,5 +145,26 @@ struct ListenedBar: View {
             }
         }
         .frame(height: 3)
+    }
+}
+
+/// The flag at the end of a chapter or topic row: outlined until flagged, then filled.
+/// Visible, because a swipe is hidden and can't be done with a mouse on a Mac.
+struct FlagButton: View {
+    let title: String
+    let isFlagged: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isFlagged ? "flag.fill" : "flag")
+                .font(.footnote)
+                .foregroundStyle(isFlagged ? Theme.accent : Theme.inkSubtle.opacity(0.6))
+                .frame(width: 30, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(isFlagged ? "Remove flag from \(title)" : "Flag \(title) for review")
+        .sensoryFeedback(.selection, trigger: isFlagged)
     }
 }
