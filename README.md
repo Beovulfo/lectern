@@ -23,6 +23,8 @@
 
 **Lectern is an AI-ready, ad-free podcast player for iPhone, made for learning by listening.** It plays folders of audio as playlists, shows transcripts that follow the voice, and lets you take voice notes, bookmarks and clips while you listen. After each topic it can pause for you to recall what you learned or leave a note, then send it all, with the timed transcript, to ChatGPT, Claude or any AI, with a prompt ready. It is built for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too.
 
+> **Study with your AI, on the go.** Every note you speak is a message to your AI, delivered later. Talk to it as if it were already listening: *"quiz me on this"*, *"explain that again"*, *"rehearse this with me"*. Send your notes, and it does all of it.
+
 ---
 
 ## Your day has hidden hours.
@@ -62,6 +64,8 @@ You hear something that matters. Keep it, one tap away. ([How to study with Lect
 ## AI-ready.
 
 Your AI knows everything. It doesn't know what **you** understood, what you got wrong, or where you're stuck. Lectern does.
+
+**Talk to your AI. It answers later.** Every note is a message to it, delivered when you send them. So don't just note things: ask. Whatever you ask for, it does.
 
 - **Recall.** After each topic, Lectern pauses and asks what you just learned. Say it in your own words. **Evaluate My Answers with AI** grades every answer on completeness, accuracy and understanding, against what you actually heard.
 - **Lectern mode.** After each topic: *"Any notes?"* Say a thought, a question, or a request: *"quiz me hard on this"*, *"give me more examples"*, *"remind me on Friday"*. **Send My Notes to AI** hands your AI the episode, timed, with your notes in place and a prompt that makes it act on every one.

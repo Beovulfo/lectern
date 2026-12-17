@@ -2,7 +2,12 @@
 
 From install to your first lesson in five minutes.
 
-Most of Lectern explains itself. A few things don't, and they're the best part: how it works with your AI. They're all here, in steps 4 and 5.
+Lectern is how you **study with your AI**, on the go. Most of it explains itself. One thing doesn't, and it's the whole point:
+
+> **The one thing to know: every note is a message to your AI.**
+> When you speak a note, talk as if your AI were already listening: *"quiz me on this"*, *"I don't get it, explain it with an example"*, *"rehearse this with me for Friday's interview"*. It isn't listening yet. It gets your notes when you send them, and then everything you asked for happens.
+
+Steps 4 and 5 show how.
 
 ## 1. Install the beta
 
@@ -30,7 +35,7 @@ Lectern remembers where you stopped and keeps going. Skip back 15, ahead 30, fro
 
 The dock under the player, one tap each:
 
-- **Mic.** Say what you think. Tap **Save and share** to ask your AI about it, with what was being said.
+- **Mic.** Talk to your AI: a question, a doubt, a request. Tap **Save and share** to send it now, with what was being said, or keep it for the end of the episode.
 - **Bookmark.** Mark the moment.
 - **Clip.** Share 30 seconds, with its transcript, to a friend or your AI.
 
@@ -45,10 +50,10 @@ The dock under the player, one tap each:
 This is where listening turns into learning. When an episode has topics, tap the **sparkles** next to the speed:
 
 - **Recall.** After each topic: *"What did you just learn?"* Say it in your own words.
-- **Lectern mode.** After each topic: *"Any notes?"* Say a thought, or a request: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
+- **Lectern mode.** After each topic: *"Any notes?"* Talk to your AI: a thought, a question, or a request: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
 - **Hands-free.** Phone in your pocket. A chime, you speak, it moves on.
 
-At the end, tap **Evaluate My Answers with AI** or **Send My Notes to AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt. Your AI grades you, quizzes you, rehearses with you, and makes more content on what you missed.
+At the end, tap **Evaluate My Answers with AI** or **Send My Notes to AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt. Your notes become its to-do list: it grades you, quizzes you, rehearses with you, and makes more content on what you missed.
 
 No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
 
