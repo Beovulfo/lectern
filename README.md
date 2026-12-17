@@ -216,7 +216,7 @@ The scrub bar becomes **a map of the episode's topics**. Slide to browse, let go
 
 ### Everything one tap away.
 
-The study dock: chapters, **bookmarks** (or ask Siri), the mic, clips and your notes. Skip 10 seconds back or ahead.
+At the bottom: chapters, skip 10 seconds back or ahead, play and the mic. Above the bar: **bookmarks** (or ask Siri), clips and your notes.
 
 </td>
 </tr>

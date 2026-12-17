@@ -55,6 +55,14 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
             .padding(.top, 12)
 
+            // Bookmark, clip and notes sit small above the bar; bookmark jumps on the left.
+            HStack(spacing: 0) {
+                if !bookmarkSpots.isEmpty { bookmarkJumps }
+                Spacer(minLength: 0)
+                studyActions
+            }
+            .padding(.top, 10)
+
             Group {
                 if scenePhase != .background {
                     ProgressSlider(player: player, marks: chapterMarks, topics: player.markers)
@@ -62,13 +70,12 @@ struct PlayerView: View {
                     Color.clear
                 }
             }
-                .padding(.top, 18)
+                .padding(.top, 6)
 
+            // One row at the bottom, where the thumb rests: Chapters, the skips around Play, Record.
+            // Play is the only round shape. Chapters also change from the strip under the title.
             HStack {
-                Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
-                    .disabled(player.chapters.isEmpty)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
+                iconButton("Chapters", systemImage: "list.bullet") { showsChapters = true }
                 Spacer(minLength: 4)
                 SkipButton(interval: .back10)
                 Spacer(minLength: 4)
@@ -81,18 +88,10 @@ struct PlayerView: View {
                 Spacer(minLength: 4)
                 SkipButton(interval: .forward10)
                 Spacer(minLength: 4)
-                Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
-                    .disabled(!player.navigator.hasNext)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
+                recordButton
             }
-            .padding(.horizontal, 4)
-            .padding(.top, 10)
-
-            if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 14) }
-
-            actionDock
-                .padding(.top, 10)
+            .padding(.top, 12)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
@@ -204,50 +203,51 @@ struct PlayerView: View {
         }
     }
 
-    /// The study actions, always one tap away: chapters, bookmark, a voice note in the middle,
-    /// a clip to share and the notes. Five equal columns so the record button sits in the centre.
-    private var actionDock: some View {
-        HStack(alignment: .center, spacing: 0) {
-            dockButton("Chapters", systemImage: "list.bullet") { showsChapters = true }
-            dockButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
-                       tint: Theme.accent) { _ = addBookmark() }
+    /// Bookmark, clip and notes: small icons above the bar, the bookmark and clip in the accent.
+    private var studyActions: some View {
+        HStack(spacing: 6) {
+            iconButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
+                       tint: Theme.accent, size: 44) { _ = addBookmark() }
                 .symbolEffect(.bounce, value: bookmarkCount)
                 .sensoryFeedback(.success, trigger: bookmarkCount)
                 .disabled(player.currentChapter == nil)
-            Button { startNote() } label: {
-                Image(systemName: "mic.fill")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Theme.canvas)
-                    .frame(width: 60, height: 60)
-                    .background(Circle().fill(Theme.accent))
-                    .overlay(Circle().strokeBorder(Theme.signal.opacity(0.9), lineWidth: 2).padding(-4))
-                    .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 4)
-                    .background { QuizMicGlow(isOn: player.quiz.prompt != nil) }
-            }
-            .help("Record a note")
-            .accessibilityLabel("Record a note")
-            .frame(maxWidth: .infinity)
-            .disabled(player.currentChapter == nil)
-            dockButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
-                       tint: Theme.accent) { showsClip = true }
+            iconButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
+                       tint: Theme.accent, size: 44) { showsClip = true }
                 .disabled(player.currentChapter == nil)
-            dockButton("Notes", systemImage: "text.bubble") { showsNotes = true }
+            iconButton("Notes", systemImage: "text.bubble", size: 44) { showsNotes = true }
         }
-        // No panel behind the dock: each item stands on its own, like the rest of the app's buttons.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// An icon alone, no label under it: the name shows on hover (Mac, iPad pointer) and is what
+    /// A line mic in the accent, no circle: Play stays the only round shape. It turns red while
+    /// recording and glows when Recall or Lectern mode waits for an answer.
+    private var recordButton: some View {
+        Button { startNote() } label: {
+            Image(systemName: recorder.isRecording ? "mic.fill" : "mic")
+                .font(.system(size: 28, weight: .medium))
+                .foregroundStyle(recorder.isRecording ? Color.red : Theme.accent)
+                .frame(width: 56, height: 56)
+                .contentShape(Rectangle())
+                .background { QuizMicGlow(isOn: player.quiz.prompt != nil) }
+        }
+        .buttonStyle(.plain)
+        .help("Record a note")
+        .accessibilityLabel("Record a note")
+        .disabled(player.currentChapter == nil)
+    }
+
+    /// An icon alone, no label and no shape: the name shows on hover (Mac, iPad pointer) and is what
     /// VoiceOver reads. `spoken` is the longer name VoiceOver and the UI tests use.
-    private func dockButton(_ title: String, spoken: String? = nil, systemImage: String,
-                            tint: Color? = nil, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ title: String, spoken: String? = nil, systemImage: String,
+                            tint: Color? = nil, size: CGFloat = 56, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.title3)
+                .font(.system(size: size > 50 ? 22 : 19, weight: .light))
                 .foregroundStyle(tint ?? Theme.inkMuted)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(width: size, height: size)
                 .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .help(title)
         .accessibilityLabel(spoken ?? title)
     }

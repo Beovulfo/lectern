@@ -39,9 +39,10 @@ Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the 
 | --- | --- |
 | Artwork | max 260 pt, 16 pt corners, hairline border, shadow 50% black, radius 20, y 16 |
 | Skip buttons | `gobackward.10` / `goforward.10` glyphs, 30 pt, `ink`, no shape. Taps add up; a run shows its total ("−30 s") in `accent` above the arrow |
-| Player dock | Icons only, no labels (name on hover via `.help`, and for VoiceOver) |
+| Player controls | One bottom row: Chapters · −10 · Play · +10 · Record. Bookmark, Clip, Notes as small icons above the scrub bar (bookmark jumps on the left). Icons only, no labels (name on hover via `.help`, and for VoiceOver); light weight |
 | Play / pause | 72 pt circle, `ink` fill, `canvas` glyph, scales to 94% when pressed |
-| Record | 60 pt circle, `accent` fill, `signal` ring |
+| Record | `mic` line glyph, 28 pt, `accent`, no shape; `mic.fill` in red while recording; glows in Recall / Lectern mode |
+| Transcript | Spotlight: current line `title2` semibold `ink`; neighbours `inkSubtle` 60%, further lines 30%; serif; no marker |
 | Screen padding | 22 pt horizontal |
 
 ## Don'ts
@@ -49,5 +50,5 @@ Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the 
 - No warm cream or amber tones.
 - No second accent colour in controls. Red (`signal`) stays in the Lectern mark.
 - No gradients on controls. Gradients: the background glow and the player tile.
-- No shapes around buttons. Toolbar items, skips, the player dock and text buttons are plain glyphs or text (toolbar items hide their Liquid Glass with `.sharedBackgroundVisibility(.hidden)`). Only Play and Record are filled circles. The system back button keeps its iOS glass.
-- No cards or boxes around content on the player: the transcript and the dock sit on the background.
+- No shapes around buttons. Toolbar items, skips, the player dock and text buttons are plain glyphs or text (toolbar items hide their Liquid Glass with `.sharedBackgroundVisibility(.hidden)`). Play is the only round shape. The system back button keeps its iOS glass.
+- No cards or boxes around content on the player: the transcript and the controls sit on the background.

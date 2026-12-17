@@ -1,8 +1,8 @@
 import PlayerCore
 import SwiftUI
 
-/// The whole transcript as a page that follows the voice: the line being spoken is bright and marked
-/// with the accent, the rest dimmed. Scroll to read ahead or back; **Now** returns to the voice.
+/// The whole transcript as a page that follows the voice: the line being spoken is larger and bright,
+/// the rest fade with distance. Scroll to read ahead or back; **Now** returns to the voice.
 /// Tap any line to play from its start.
 struct TranscriptLinesView: View {
     let cues: [TranscriptCue]
@@ -23,7 +23,7 @@ struct TranscriptLinesView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
                         ForEach(cues.indices, id: \.self) { line in
-                            row(line, isCurrent: line == index).id(line)
+                            row(line, current: index).id(line)
                         }
                     }
                     .padding(.vertical, 60)
@@ -57,29 +57,26 @@ struct TranscriptLinesView: View {
         .animation(.easeOut(duration: 0.2), value: following)
     }
 
-    private func row(_ line: Int, isCurrent: Bool) -> some View {
+    /// Spotlight: the line being spoken is larger and bright; the others fade the further they are.
+    private func row(_ line: Int, current: Int?) -> some View {
         let cue = cues[line]
-        return HStack(alignment: .top, spacing: 10) {
-            // Every line keeps the marker's room, so lines don't shift when the voice moves on.
-            Capsule()
-                .fill(isCurrent ? Theme.accent : .clear)
-                .frame(width: 3)
-            Text(cue.text)
-                .font(.title3.weight(isCurrent ? .semibold : .regular))
-                .fontDesign(.serif)
-                .foregroundStyle(isCurrent ? Theme.ink : Theme.inkSubtle.opacity(0.75))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            following = true
-            player.seek(to: cue.start)
-        }
-        .animation(.easeInOut(duration: 0.25), value: isCurrent)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
-        .accessibilityHint("Plays from this line")
+        let isCurrent = line == current
+        let distance = current.map { abs(line - $0) } ?? 1
+        return Text(cue.text)
+            .font(isCurrent ? .title2.weight(.semibold) : .title3)
+            .fontDesign(.serif)
+            .foregroundStyle(isCurrent ? Theme.ink : Theme.inkSubtle.opacity(distance <= 1 ? 0.6 : 0.3))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                following = true
+                player.seek(to: cue.start)
+            }
+            .animation(.easeInOut(duration: 0.25), value: isCurrent)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
+            .accessibilityHint("Plays from this line")
     }
 
     private func scroll(_ proxy: ScrollViewProxy, to line: Int) {

@@ -33,7 +33,6 @@ extension PlayerView {
         .labelStyle(.iconOnly)
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(Theme.inkMuted)
-        .padding(.vertical, 6)
     }
 
     var currentSpot: BookmarkSpot {

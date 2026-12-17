@@ -18,6 +18,14 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 10))
     }
 
+    /// Picks a chapter from the Chapters list (the player has no previous and next chapter buttons).
+    private func pickChapter(_ title: String) {
+        app.buttons["Chapters"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+    }
+
     func testPlayAndPause() {
         openSamplePlaylist()
         app.buttons["Play"].tap()
@@ -26,18 +34,18 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 5))
     }
 
-    func testNextChapterMovesIntoSubfolderSection() {
+    func testPickingAChapterShowsItsSubfolderSection() {
         openSamplePlaylist()
-        app.buttons["Next chapter"].tap()
+        pickChapter("Retrieval")
         XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].waitForExistence(timeout: 5))
-        app.buttons["Previous chapter"].tap()
+        pickChapter("Welcome")
         XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5))
     }
 
     func testChapterStripTapJumps() {
         openSamplePlaylist()
         // Chapter 1 of the sample has topics, so the strip hides there; start from chapter 2.
-        app.buttons["Next chapter"].tap()
+        pickChapter("Retrieval")
         let strip = app.descendants(matching: .any)["chapterStrip"]
         XCTAssertTrue(strip.waitForExistence(timeout: 5))
         strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
