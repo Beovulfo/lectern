@@ -345,7 +345,7 @@ Lectern's connector lets Claude read the playlists you share, and add topics to 
 1. In Lectern, touch and hold any playlist and tap **Share with AI…**, then **Share All Playlists** (or only that one). A 6-digit pairing code appears, valid for 15 minutes. If an episode has no transcript yet, Lectern offers to transcribe it on your iPhone and saves it as a `.vtt` file next to the audio.
 2. In Claude, open **Settings › Connectors › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
 
-After that, the same menu has a **Share with AI** switch for that playlist alone, and **AI Connector…** for a new code or a switch for every playlist. If your shared text no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
+After that, the same menu has a **Share with AI** switch for that playlist alone, and **AI Connector…** for a new code or a switch for every playlist. Each account can share up to 5 MB of text. If it no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
 
 **Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save topics. The **+** menu › Lectern has ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Topics Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
 
