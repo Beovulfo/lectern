@@ -88,8 +88,8 @@ const appHandler = {
   },
 };
 
-/** Biggest upload we read. The per-account cap (1 MB on the free tier) is checked after parsing. */
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
+/** Biggest upload we read: one whole account's worth. The per-account cap is checked after parsing. */
+const MAX_BODY_BYTES = 5 * 1024 * 1024;
 
 async function readJSON(request: Request): Promise<unknown> {
   const length = Number(request.headers.get("content-length") ?? 0);

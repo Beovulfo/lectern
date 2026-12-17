@@ -21,7 +21,7 @@ import {
  * - Everything is encrypted (crypto.ts), and storage keys are hashes.
  * - A shared playlist lives 24 hours after the iPhone last uploaded it, then is deleted.
  * - Chapters the AI saves wait here only until the iPhone picks them up.
- * - Each account has a size cap (1 MB on the free tier), so one person can't fill the server.
+ * - Each account has a size cap (5 MB), so one person can't fill the server.
  */
 
 /** The subset of Durable Object storage we use. Map-backed in tests. */
@@ -45,7 +45,7 @@ export interface StoreLimits {
 }
 
 export const DEFAULT_LIMITS: StoreLimits = {
-  quotaBytes: 1024 * 1024,
+  quotaBytes: 5 * 1024 * 1024,
   ttlMs: 24 * 3600 * 1000,
   requestsPerMinute: 60,
 };

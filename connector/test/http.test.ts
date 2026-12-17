@@ -259,7 +259,7 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     const { auth } = await signedIn();
     const status: any = await (await send("/app/status", { headers: auth })).json();
     expect(status.playlists[0]).toMatchObject({ id: "pl_coding_agent", episodes: 3 });
-    expect(status.quota_bytes).toBe(1024 * 1024);
+    expect(status.quota_bytes).toBe(5 * 1024 * 1024);
     expect(status.used_bytes).toBeGreaterThan(0);
   });
 
@@ -322,7 +322,7 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     const { auth } = await newAccountAndCode();
     const response = await send("/app/playlists/pl_coding_agent", {
       method: "PUT",
-      headers: { ...auth, "content-type": "application/json", "content-length": String(3 * 1024 * 1024) },
+      headers: { ...auth, "content-type": "application/json", "content-length": String(6 * 1024 * 1024) },
       body: "{}",
     });
     expect(response.status).toBe(413);

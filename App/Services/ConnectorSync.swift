@@ -21,7 +21,7 @@ final class ConnectorSync {
     private(set) var pairingCode: ConnectorPairingCode?
     private(set) var pairingCodeExpiry: Date?
     private(set) var usedBytes = 0
-    private(set) var quotaBytes = 1024 * 1024
+    private(set) var quotaBytes = 5 * 1024 * 1024
     private(set) var lastSynced: Date?
     /// Plain words for the last thing that went wrong, shown on the AI connector screen.
     var errorMessage: String?
