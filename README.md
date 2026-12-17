@@ -50,32 +50,62 @@ Every note you speak is **a message to your AI**. It isn't listening yet. When y
 - *"Remind me to review this on Friday."* You get a review list with real dates.
 - Or just a thought. It's kept, next to the moment you had it.
 
-**You never write a prompt.** Lectern writes it for you, and it's [tested with real AIs](#tested-with-real-ais).
+<table>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share"></td>
+<td>
 
-<p align="center">
-  <img src="docs/screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes? Anything to note, ask or review later">
-  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
-  <img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI">
-</p>
+### Tap the mic. Ask.
 
-## It pauses. You speak.
+Any time, one tap. Say what you wonder, what you doubt, what you want. It's transcribed on your iPhone and kept with the moment. **Save and share** sends it to your AI right now, with what was being said. **Listen, wonder, ask, keep walking.**
 
-Lectern can stop after each idea and give you the floor.
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes?"></td>
+<td>
 
-- **Lectern mode.** After each topic: *"Any notes?"* Talk to your AI. **Send My Notes to AI** hands it the episode, timed, with your notes in place, and it acts on every one.
-- **Recall.** After each topic: *"What did you just learn?"* Say it in your own words. That effort is what makes it stick. **Evaluate My Answers with AI** grades every answer against what you actually heard.
-- **Hands-free.** Phone in your pocket. A chime, you speak, it moves on. A press on your AirPods saves. Say *"skip"* to move on.
-- **Any time.** Tap the big mic, say it, and **Save and share** sends it to your AI right now. **Listen, wonder, ask, keep walking.**
+### It pauses. You speak.
 
-**Your AI, not ours.** ChatGPT, Claude, Gemini, anything with a share sheet. No account and no AI bill in Lectern. Your words stay yours until you send them.
+**Lectern mode** stops after each topic: *"Any notes?"* Talk to your AI. A thought, a question, *"quiz me on this"*. Then it plays on.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/recall-turn.png" width="190" alt="Recall: playback pauses after a topic and asks what you just learned, with the mic glowing"></td>
+<td>
+
+### Say what you learned.
+
+**Recall** stops after each topic: *"What did you just learn?"* Explain it in your own words. That effort is what makes it stick.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free"></td>
+<td>
+
+### Phone in your pocket.
+
+Pick your mode from the **sparkles** next to the speed. Turn on **Hands-free**: a chime, you speak, it moves on. A press on your AirPods saves. Say *"skip"* to move on.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI"></td>
+<td>
+
+### Send. Your AI does the rest.
+
+At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**. ChatGPT, Claude, Gemini, any app. It gets the episode, timed, your words in place, and a prompt that makes it act on every one. **You never write a prompt.**
+
+</td>
+</tr>
+</table>
+
+**Your AI, not ours.** No account and no AI bill in Lectern. Your words stay yours until you send them. Every prompt is [tested with real AIs](#tested-with-real-ais).
 
 **[How to study with Lectern →](docs/study-guide.md)** The whole loop, from your sources to knowing it cold.
-
-<p align="center">
-  <img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
-  <img src="docs/screenshots/recall-turn.png" width="190" alt="Recall: playback pauses after a topic and asks what you just learned, with the mic glowing">
-  <img src="docs/screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger">
-</p>
 
 ### Tested with real AIs.
 
@@ -83,40 +113,121 @@ Every export prompt is checked on Claude Opus and ChatGPT (GPT-6.2), 13 study se
 
 ## It starts with a folder.
 
-Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern turns it into **a playlist**, every file a chapter, in the right order. It remembers where you stopped and keeps going. You just listen.
+<table>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/library.png" width="190" alt="The library: study playlists, each with its own artwork and progress, and the mini player"></td>
+<td>
 
-A whole term at once? Pick the folder that holds your courses. **Every subfolder becomes its own playlist**, or one playlist with a section each. Give each one **its own artwork**. Your library looks like your subjects.
+### A folder is a course.
 
-<p align="center">
-  <img src="docs/screenshots/library.png" width="190" alt="The library: study playlists, each with its own artwork and progress, and the mini player">
-  <img src="docs/screenshots/add-folders.png" width="190" alt="Adding a Courses folder: 4 playlists will be created, one per subfolder">
-  <img src="docs/screenshots/artwork.png" width="190" alt="Choosing playlist artwork: folder cover, the Lectern mark, your photo or a design">
-</p>
+Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern makes it **a playlist**, every file a chapter, in order. It remembers where you stopped. You just listen.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/add-folders.png" width="190" alt="Adding a Courses folder: 4 playlists will be created, one per subfolder"></td>
+<td>
+
+### A whole term at once.
+
+Pick the folder that holds your courses. **Every subfolder becomes its own playlist**, or one playlist with a section each.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/artwork.png" width="190" alt="Choosing playlist artwork: folder cover, the Lectern mark, your photo or a design"></td>
+<td>
+
+### Your library looks like your subjects.
+
+Give each playlist its own artwork: the folder's cover, your photo, or one of a dozen designs.
+
+</td>
+</tr>
+</table>
 
 ## Keep the moments that matter.
 
-- **Bookmarks.** One tap, or ask Siri.
-- **Clips.** Share 30 seconds, with its transcript, to a friend or a study group. Or hand it to your AI as a seed: dig deeper, get quizzed, rehearse.
-- **Topics.** The scrub bar becomes a map of the episode's ideas: slide to browse, let go to jump. No topics? Your AI makes them in a minute.
-- **Transcripts that follow the voice.** Tap any line to play from it. No transcript? Your iPhone writes one, **privately and offline**.
+<table>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger"></td>
+<td>
 
-<p align="center">
-  <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
-  <img src="docs/screenshots/transcript.png" width="190" alt="The player with the transcript card, the line being spoken marked in yellow">
-</p>
+### Find any idea.
+
+The scrub bar becomes **a map of the episode's topics**. Slide to browse, let go to jump. No topics? Your AI makes them in a minute.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/transcript.png" width="190" alt="The player with the transcript card, the line being spoken marked in yellow"></td>
+<td>
+
+### Read along.
+
+**Transcripts follow the voice.** Tap a line to play from it. No transcript? Your iPhone writes one, **privately and offline**.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript"></td>
+<td>
+
+### Share the moment.
+
+**Clips:** 30 seconds, with its transcript, to a friend, a study group, or your AI as a seed: dig deeper, get quizzed, rehearse.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/player.png" width="190" alt="The player: chapter and playlist at the top, sound waves that follow the voice, skip controls and the study dock"></td>
+<td>
+
+### Everything one tap away.
+
+The study dock: chapters, **bookmarks** (or ask Siri), the mic, clips and your notes. Skip back 15, ahead 30.
+
+</td>
+</tr>
+</table>
 
 ## And everything a learner needs.
 
+<table>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left"></td>
+<td>
+
+### Know what you know.
+
+Check marks for finished chapters, flags for the ones to revisit, and **Play what's left** the night before the exam.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast"></td>
+<td>
+
+### Any podcast.
+
+Search a show by name or paste a link, pick episodes, and study them like your own.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/combine.png" width="190" alt="Combining two playlists, each kept as a section"></td>
+<td>
+
+### One subject, many sources.
+
+Combine playlists into one, each kept as a section.
+
+</td>
+</tr>
+</table>
+
 - **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
 - **CarPlay.** Browse your playlists and pick a chapter from the car's screen.
-- **Know what you know.** Check marks for finished chapters, flags for the ones to revisit, and **Play what's left** the night before the exam.
-- **Any podcast.** Search a show by name or paste a link, pick episodes, and study them like your own. Combine playlists into one.
-
-<p align="center">
-  <img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left">
-  <img src="docs/screenshots/podcast-search.png" width="190" alt="Searching podcasts by name in Add a podcast">
-  <img src="docs/screenshots/combine.png" width="190" alt="Combining two playlists, each kept as a section">
-</p>
 
 ## Light. Quiet. Yours.
 
