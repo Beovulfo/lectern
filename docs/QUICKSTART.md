@@ -1,0 +1,57 @@
+# Quick start
+
+From install to your first lesson in five minutes.
+
+## 1. Install the beta
+
+You need an iPhone on iOS 26 or later.
+
+1. Install **[TestFlight](https://apps.apple.com/app/testflight/id899247664)** from the App Store.
+2. On your iPhone, open **[testflight.apple.com/join/MbDAnbtj](https://testflight.apple.com/join/MbDAnbtj)**, tap **Accept**, then **Install**.
+
+## 2. Add something to listen to
+
+Tap **+** in the library.
+
+- **Folders or files.** Pick a folder in Files or iCloud Drive. It becomes a playlist, every file a chapter, in order.
+- **Podcast or link.** Type a show's name or paste its link, tick a few episodes.
+
+Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder, then add the folder.
+
+No episodes yet? **[Make your own with one prompt →](study-guide.md#2-ask-your-ai-for-a-podcast)**
+
+## 3. Press play
+
+Lectern remembers where you stopped and keeps going. Skip back 15, ahead 30, from the lock screen, your AirPods or the car. The transcript follows the voice: tap a line to play from it.
+
+## 4. Keep what matters
+
+The dock under the player, one tap each:
+
+- **Mic.** Say what you think. Tap **Save and share** to ask your AI about it, with what was being said.
+- **Bookmark.** Mark the moment.
+- **Clip.** Share 30 seconds, with its transcript, to a friend or your AI.
+
+<p align="center">
+  <img src="screenshots/library.png" width="190" alt="The library: study playlists, each with its own artwork">
+  <img src="screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
+  <img src="screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
+</p>
+
+## 5. Let Lectern pause for you
+
+This is where listening turns into learning. When an episode has topics, tap the **sparkles** next to the speed:
+
+- **Recall.** After each topic: *"What did you just learn?"* Say it in your own words.
+- **Lectern mode.** After each topic: *"Any notes?"* Say a thought, or a request: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
+- **Hands-free.** Phone in your pocket. A chime, you speak, it moves on.
+
+At the end, tap **Evaluate My Answers with AI** or **Send My Notes to AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt. Your AI grades you, quizzes you, rehearses with you, and makes more content on what you missed.
+
+No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
+
+## Go further
+
+- **[How to study with Lectern](study-guide.md):** the full loop, from your sources to knowing it cold.
+- **[Everything Lectern does](../README.md)**
+- **Feedback:** in TestFlight, open Lectern and tap **Send Beta Feedback**, or take a screenshot in the app and share it.
