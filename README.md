@@ -21,7 +21,7 @@
 
 <p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
 
-**Lectern is an AI-ready, ad-free podcast player for iPhone, made for learning by listening.** It plays folders of audio as playlists, shows transcripts that follow the voice, and lets you take voice notes, bookmarks and clips while you listen. After each topic it can pause for you to recall what you learned or leave a note, then send it all, with the timed transcript, to ChatGPT, Claude or any AI, with a prompt ready. It is built for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too.
+**Lectern is an ad-free iPhone podcast player for learning any topic with your AI, by voice.** You listen to an episode. When something matters, you speak: a question, a doubt, *"quiz me on this"*. Lectern keeps every word with the moment you said it, then hands it all to ChatGPT, Claude or any AI, with the transcript and a prompt ready. Your AI quizzes you, rehearses with you, explains again, or just keeps your notes. It's made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too.
 
 > **How it works**
 > 1. **Listen** to an episode on any topic, on a walk or in the car.
@@ -36,13 +36,56 @@
 
 The walk to work. The drive home. The run on Sunday morning. Your eyes are busy, but **your mind is free**.
 
-Turn the paper you never read, or the course you keep postponing, into a short podcast series with AI, like a Gemini Notebook Audio Overview. Put it in Lectern. Press play. By the time you get home, **you've learned something**.
+Turn the paper you never read, or the course you keep postponing, into a short podcast series with AI. Put it in Lectern. Press play. By the time you get home, **you've learned something**. And you've told your AI exactly what to teach you next.
+
+## Talk to your AI. It answers later.
+
+Your AI knows everything. It doesn't know what **you** understood, what you got wrong, or where you're stuck. Now it will.
+
+Every note you speak is **a message to your AI**. It isn't listening yet. When you send your notes, it reads every word, with what you were hearing, and does what you asked. So don't just take notes. **Ask.**
+
+- *"Quiz me hard on this."* You get a quiz on that topic.
+- *"Rehearse this with me for my interview."* You get a rehearsal, one question at a time.
+- *"I don't get it, give me more examples."* You get it explained again, differently.
+- *"Remind me to review this on Friday."* You get a review list with real dates.
+- Or just a thought. It's kept, next to the moment you had it.
+
+**You never write a prompt.** Lectern writes it for you, and it's [tested with real AIs](#tested-with-real-ais).
+
+<p align="center">
+  <img src="docs/screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes? Anything to note, ask or review later">
+  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
+  <img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI">
+</p>
+
+## It pauses. You speak.
+
+Lectern can stop after each idea and give you the floor.
+
+- **Lectern mode.** After each topic: *"Any notes?"* Talk to your AI. **Send My Notes to AI** hands it the episode, timed, with your notes in place, and it acts on every one.
+- **Recall.** After each topic: *"What did you just learn?"* Say it in your own words. That effort is what makes it stick. **Evaluate My Answers with AI** grades every answer against what you actually heard.
+- **Hands-free.** Phone in your pocket. A chime, you speak, it moves on. A press on your AirPods saves. Say *"skip"* to move on.
+- **Any time.** Tap the big mic, say it, and **Save and share** sends it to your AI right now. **Listen, wonder, ask, keep walking.**
+
+**Your AI, not ours.** ChatGPT, Claude, Gemini, anything with a share sheet. No account and no AI bill in Lectern. Your words stay yours until you send them.
+
+**[How to study with Lectern →](docs/study-guide.md)** The whole loop, from your sources to knowing it cold.
+
+<p align="center">
+  <img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
+  <img src="docs/screenshots/recall-turn.png" width="190" alt="Recall: playback pauses after a topic and asks what you just learned, with the mic glowing">
+  <img src="docs/screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger">
+</p>
+
+### Tested with real AIs.
+
+Every export prompt is checked on Claude Opus and ChatGPT (GPT-6.2), 13 study sessions, 3 runs each: on the final prompt, both take the right action for every request. Cases, replies and scores: **[AI export evals →](Evals/ai-export/README.md)**
 
 ## It starts with a folder.
 
 Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern turns it into **a playlist**, every file a chapter, in the right order. It remembers where you stopped and keeps going. You just listen.
 
-A whole term at once? Pick the folder that holds your courses. **Every subfolder becomes its own playlist**, or one playlist with a section each. Give each one **its own artwork**: the folder's cover, your photo, or one of a dozen designs. Your library looks like your subjects.
+A whole term at once? Pick the folder that holds your courses. **Every subfolder becomes its own playlist**, or one playlist with a section each. Give each one **its own artwork**. Your library looks like your subjects.
 
 <p align="center">
   <img src="docs/screenshots/library.png" width="190" alt="The library: study playlists, each with its own artwork and progress, and the mini player">
@@ -50,52 +93,22 @@ A whole term at once? Pick the folder that holds your courses. **Every subfolder
   <img src="docs/screenshots/artwork.png" width="190" alt="Choosing playlist artwork: folder cover, the Lectern mark, your photo or a design">
 </p>
 
-## Learning is not just listening.
+## Keep the moments that matter.
 
-You hear something that matters. Keep it, one tap away. ([How to study with Lectern](docs/study-guide.md), start to finish.)
-
-- **Voice notes.** Tap the big microphone and say what you think. It's **transcribed on your iPhone** and saved next to the episode.
 - **Bookmarks.** One tap, or ask Siri.
-- **Topics.** The scrub bar becomes a map of the episode's topics: slide along it to browse, let go to jump. Your AI makes them from the transcript in a minute.
-- **Clips.** Share 30 seconds of a moment, with its transcript, to a friend or a study group. Or hand it to **your AI as a seed**: explore the idea further, get quizzed on the topic, or rehearse an interview.
-- **Ask your AI.** **Save and share** sends your question, with what was being said, straight to ChatGPT, Claude or any app. **Listen, wonder, ask, keep walking.**
+- **Clips.** Share 30 seconds, with its transcript, to a friend or a study group. Or hand it to your AI as a seed: dig deeper, get quizzed, rehearse.
+- **Topics.** The scrub bar becomes a map of the episode's ideas: slide to browse, let go to jump. No topics? Your AI makes them in a minute.
+- **Transcripts that follow the voice.** Tap any line to play from it. No transcript? Your iPhone writes one, **privately and offline**.
 
 <p align="center">
-  <img src="docs/screenshots/share.png" width="190" alt="Recording a voice note, with Save and share">
   <img src="docs/screenshots/clip.png" width="190" alt="Sharing a 30-second clip with its transcript">
   <img src="docs/screenshots/transcript.png" width="190" alt="The player with the transcript card, the line being spoken marked in yellow">
-</p>
-
-## AI-ready.
-
-Your AI knows everything. It doesn't know what **you** understood, what you got wrong, or where you're stuck. Lectern does.
-
-**Talk to your AI. It answers later.** Every note is a message to it, delivered when you send them. So don't just note things: ask. Whatever you ask for, it does.
-
-- **Recall.** After each topic, Lectern pauses and asks what you just learned. Say it in your own words. **Evaluate My Answers with AI** grades every answer on completeness, accuracy and understanding, against what you actually heard.
-- **Lectern mode.** After each topic: *"Any notes?"* Say a thought, a question, or a request: *"quiz me hard on this"*, *"give me more examples"*, *"remind me on Friday"*. **Send My Notes to AI** hands your AI the episode, timed, with your notes in place and a prompt that makes it act on every one.
-- **Hands-free.** Phone in your pocket. A chime, you speak, it moves on. A press on your AirPods saves. Say *"skip"* to move on.
-- **Your AI.** ChatGPT, Claude, Gemini, anything with a share sheet. No account and no AI bill in Lectern. Your words stay yours until you send them.
-
-Listen, speak, send. Your AI teaches what you missed. **[How to study with Lectern →](docs/study-guide.md)**
-
-**Tested with real AIs.** Every export prompt is checked on Claude Opus and ChatGPT (GPT-6.2), 13 study sessions, 3 runs each: on the final prompt, both take the right action for every request. Cases, replies and scores: **[AI export evals →](Evals/ai-export/README.md)**
-
-<p align="center">
-  <img src="docs/screenshots/topic-map.png" width="190" alt="The scrub bar as a map of topics, naming the topic under your finger">
-  <img src="docs/screenshots/recall-turn.png" width="190" alt="Recall: playback pauses after a topic and asks what you just learned, with the mic glowing">
-  <img src="docs/screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes? Anything to note, ask or review later">
-</p>
-<p align="center">
-  <img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
-  <img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI">
 </p>
 
 ## And everything a learner needs.
 
 - **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
 - **CarPlay.** Browse your playlists and pick a chapter from the car's screen.
-- **Transcripts that follow the voice.** Tap any line to play from it. No transcript? Your iPhone writes one, **privately and offline**.
 - **Know what you know.** Check marks for finished chapters, flags for the ones to revisit, and **Play what's left** the night before the exam.
 - **Any podcast.** Search a show by name or paste a link, pick episodes, and study them like your own. Combine playlists into one.
 
@@ -227,7 +240,7 @@ Blocked vs interleaved
 ## FAQ
 
 **What is Lectern?**
-Lectern is a free, ad-free podcast player for iPhone, designed for studying with audio. It turns folders of audio files into playlists, shows transcripts that follow the voice, and lets you record voice notes, bookmarks and shareable clips while you listen.
+Lectern is a free, ad-free podcast player for iPhone for learning with your AI, by voice. You listen, speak your questions and requests while you do, and Lectern sends them to ChatGPT, Claude or any AI with the transcript, so it can quiz you, rehearse with you or explain again. It also turns folders of audio into playlists, shows transcripts that follow the voice, and keeps bookmarks and shareable clips.
 
 **What is the best app to listen to AI-generated podcasts for studying?**
 Lectern was made for exactly that. Put the episodes your AI tool makes into a folder, and Lectern plays them in order as chapters, remembers where you stopped, and lets you take notes, track what you've heard and send questions back to your AI.

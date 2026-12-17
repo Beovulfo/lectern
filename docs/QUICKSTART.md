@@ -33,11 +33,11 @@ No episodes yet? **[Make your own with one prompt →](study-guide.md#2-ask-your
 
 Lectern remembers where you stopped and keeps going. Skip back 15, ahead 30, from the lock screen, your AirPods or the car. The transcript follows the voice: tap a line to play from it.
 
-## 4. Keep what matters
+## 4. Talk to your AI
 
 The dock under the player, one tap each:
 
-- **Mic.** Talk to your AI: a question, a doubt, a request. Tap **Save and share** to send it now, with what was being said, or keep it for the end of the episode.
+- **Mic.** The big one. Talk to your AI: a question, a doubt, a request. Tap **Save and share** to send it now, with what was being said, or just save it for later.
 - **Bookmark.** Mark the moment.
 - **Clip.** Share 30 seconds, with its transcript, to a friend or your AI.
 
@@ -47,7 +47,7 @@ The dock under the player, one tap each:
   <img src="screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free">
 </p>
 
-## 5. Let Lectern pause for you
+## 5. Let it pause. Then send.
 
 This is where listening turns into learning. When an episode has topics, tap the **sparkles** next to the speed:
 
@@ -55,7 +55,13 @@ This is where listening turns into learning. When an episode has topics, tap the
 - **Lectern mode.** After each topic: *"Any notes?"* Talk to your AI: a thought, a question, or a request: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
 - **Hands-free.** Phone in your pocket. A chime, you speak, it moves on.
 
-At the end, tap **Evaluate My Answers with AI** or **Send My Notes to AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt. Your notes become its to-do list: it grades you, quizzes you, rehearses with you, and makes more content on what you missed.
+At the end, tap **Evaluate My Answers with AI** or **Send My Notes to AI** and pick ChatGPT, Claude, Gemini or any app. You write no prompt. Your notes become its to-do list:
+
+- **Quiz me.** You get a quiz on that topic.
+- **Rehearse.** You get a rehearsal, one question at a time.
+- **Explain again.** You get new examples, a new angle.
+- **Remind me.** You get a review list with real dates.
+- **Your answers.** You get them graded against what you heard.
 
 No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
 
