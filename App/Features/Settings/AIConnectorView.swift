@@ -280,10 +280,11 @@ struct MissingTranscriptsPrompt: ViewModifier {
     @Environment(EpisodeTranscriber.self) private var transcriber
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(
+        // An alert, not a confirmation dialog: opened from a context menu, a dialog becomes a
+        // popover on iOS 26 and hides its Not Now button.
+        content.alert(
             title,
-            isPresented: Binding(get: { sync.missingTranscripts != nil }, set: { if !$0 { sync.missingTranscripts = nil } }),
-            titleVisibility: .visible
+            isPresented: Binding(get: { sync.missingTranscripts != nil }, set: { if !$0 { sync.missingTranscripts = nil } })
         ) {
             Button("Transcribe Now") {
                 guard let request = sync.missingTranscripts else { return }
