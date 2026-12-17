@@ -86,8 +86,7 @@ Any time, one tap. Say what you wonder, what you doubt, what you want. It's tran
 </td>
 </tr>
 <tr>
-<!-- shot (issue 100): Hands-free turn (chime, mic opening by itself) could replace or join pause-menu.png here. -->
-<td width="210" align="center"><img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free"></td>
+<td width="210" align="center"><img src="docs/screenshots/hands-free.png" width="190" alt="Hands-free: after a topic the mic opens by itself and records your answer"></td>
 <td>
 
 ### Phone in your pocket.
@@ -97,7 +96,7 @@ Pick your mode from the **sparkles** next to the speed. Turn on **Hands-free**: 
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI"></td>
+<td width="210" align="center"><img src="docs/screenshots/send-notes.png" width="190" alt="After the last topic in Lectern mode: Send My Notes to AI"></td>
 <td>
 
 ### Send. Your AI does the rest.
@@ -108,8 +107,11 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 </tr>
 </table>
 
-<!-- shot (issue 100): the AI's reply after Send My Notes, e.g. a quiz in ChatGPT or Claude. Add as a row "Your AI answers." -->
-<!-- shot (issue 100): Send My Notes to AI end screen, to pair with send-to-ai.png in the Send row. -->
+### Your AI answers.
+
+A real reply from Claude to a Lectern export: it lists every request you spoke, then starts the hard quiz you asked for, one question at a time.
+
+<p align="center"><img src="docs/screenshots/ai-reply.png" width="560" alt="Claude's reply to Send My Notes: the list of requests, then a hard quiz, one question at a time"></p>
 
 **Your AI, not ours.** No account and no AI bill in Lectern. Your words stay yours until you send them. Every prompt is [tested with real AIs](#tested-with-real-ais).
 
