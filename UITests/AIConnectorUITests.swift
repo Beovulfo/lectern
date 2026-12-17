@@ -11,7 +11,9 @@ final class AIConnectorUITests: XCTestCase {
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
 
         playlist.press(forDuration: 1)
-        app.buttons["Share with AI…"].firstMatch.tap()
+        // Off: "Share with AI…". On (a simulator connected before): the toggle and "AI Connector…".
+        let firstTime = app.buttons["Share with AI…"].firstMatch
+        (firstTime.waitForExistence(timeout: 3) ? firstTime : app.buttons["AI Connector…"].firstMatch).tap()
         XCTAssertTrue(app.navigationBars["Share with AI"].waitForExistence(timeout: 5))
         // Off: share everything in one tap. On (a simulator that was connected before): the three steps.
         let shareAll = app.buttons["Share All Playlists"]

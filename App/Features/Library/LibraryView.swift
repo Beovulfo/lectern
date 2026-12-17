@@ -156,7 +156,7 @@ struct LibraryView: View {
             .sheet(item: $sharingPlaylist) { playlist in
                 NavigationStack { AIConnectorView(from: playlist) }
             }
-            .modifier(MissingTranscriptsPrompt())
+            .modifier(MissingTranscriptsPrompt(isActive: sharingPlaylist == nil))
             .sheet(isPresented: $isAddingPodcast, onDismiss: addDownloadedFolder) {
                 AddPodcastView(initialQuery: podcastQuery) { folder in
                     downloadedFolder = folder

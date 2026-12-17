@@ -288,13 +288,18 @@ extension AIConnectorView {
 struct MissingTranscriptsPrompt: ViewModifier {
     @Environment(ConnectorSync.self) private var sync
     @Environment(EpisodeTranscriber.self) private var transcriber
+    /// false while a sheet with its own prompt is open: two alerts on one state close that sheet.
+    var isActive = true
 
     func body(content: Content) -> some View {
         // An alert, not a confirmation dialog: opened from a context menu, a dialog becomes a
         // popover on iOS 26 and hides its Not Now button.
         content.alert(
             title,
-            isPresented: Binding(get: { sync.missingTranscripts != nil }, set: { if !$0 { sync.missingTranscripts = nil } })
+            isPresented: Binding(
+                get: { isActive && sync.missingTranscripts != nil },
+                set: { if !$0 { sync.missingTranscripts = nil } }
+            )
         ) {
             Button("Transcribe Now") {
                 guard let request = sync.missingTranscripts else { return }
