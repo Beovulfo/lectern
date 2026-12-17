@@ -36,6 +36,19 @@ extension PlaylistRecord {
         }
     }
 
+    /// Where the player is now: chapter, position and the current chapter's resume point.
+    @MainActor
+    func savePosition(of player: AudioPlayer) {
+        currentChapterIndex = player.navigator.currentIndex
+        positionSeconds = player.currentTime
+        lastPlayedAt = .now
+        chapterCount = player.chapters.count
+        currentSectionTitle = player.currentChapter?.chapter.sectionTitle
+        if let current = player.currentChapter {
+            recordStop(chapterID: current.id, position: player.currentTime, duration: player.duration)
+        }
+    }
+
     func markListened(_ id: String) {
         if !isListened(id) { finishedChapterIDs.append(id) }
         clearResumePoint(id)

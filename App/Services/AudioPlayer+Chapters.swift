@@ -77,3 +77,17 @@ enum ChapterListenedKey {
     static let playlist = "playlist"
     static let chapterID = "chapterID"
 }
+
+extension AudioPlayer {
+    func togglePlayPause() {
+        if isPlaying {
+            pause()
+        } else {
+            play()
+        }
+    }
+
+    func skip(_ interval: SkipInterval) {
+        seek(to: interval.target(from: currentTime, duration: duration))
+    }
+}

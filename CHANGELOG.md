@@ -4,6 +4,12 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+- **Play** on the end card of Recall or Lectern mode, at the end of a playlist, plays the last episode again. It played the last second and stopped, so it seemed to do nothing.
+- The end card no longer follows you into another playlist or a chapter picked from the list, and with nothing said it reads "All done" instead of "0 answers · Your notes are ready".
+- Where you are is saved however playback was started: from the library's mini player, the lock screen or CarPlay. With the player screen closed, closing the app lost it, and the playlist reopened on an earlier chapter or moment.
+- Adding a folder that holds course folders no longer adds their voice-note recordings ("Lectern Notes") as episodes.
+
 ## [0.7.1] - 2026-12-17
 
 ### Fixed
