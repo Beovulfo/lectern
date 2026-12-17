@@ -27,11 +27,7 @@ final class ConnectorSync {
     var errorMessage: String?
     /// Playlists just shared whose episodes have no transcript yet: Lectern offers to transcribe them.
     struct MissingTranscripts {
-        struct Item {
-            let playlist: PlaylistRecord
-            let episodes: [(url: URL, duration: TimeInterval)]
-        }
-        let items: [Item]
+        let items: [ConnectorMissingEpisodes]
         var episodeCount: Int { items.reduce(0) { $0 + $1.episodes.count } }
     }
     var missingTranscripts: MissingTranscripts?
@@ -103,84 +99,6 @@ final class ConnectorSync {
             defaults.removeObject(forKey: Self.lastSyncedKey)
         }
         phase = .off
-    }
-
-    // MARK: Sharing a playlist
-
-    /// Shares playlists, most recently played first, until the space runs out; says which didn't fit.
-    /// Episodes still without a transcript are offered for transcribing (`missingTranscripts`).
-    func share(_ records: [PlaylistRecord], context: ModelContext) async {
-        let ordered = records.sorted { ($0.lastPlayedAt ?? $0.addedAt) > ($1.lastPlayedAt ?? $1.addedAt) }
-        var missing: [MissingTranscripts.Item] = []
-        var full: [String] = []
-        var failure: String?
-        for record in ordered {
-            if record.connectorID.isEmpty { record.connectorID = Connector.newPlaylistID() }
-            var episodes: [(url: URL, duration: TimeInterval)] = []
-            await run("Sharing “\(record.name)”…") { episodes = try await upload(record) }
-            if let message = errorMessage {
-                if lastRefusal == 413 { full.append(record.name) } else { failure = message }
-                record.sharedWithAI = false
-            } else {
-                record.sharedWithAI = true
-                if !episodes.isEmpty { missing.append(.init(playlist: record, episodes: episodes)) }
-            }
-        }
-        try? context.save()
-        errorMessage = failure
-        if !full.isEmpty {
-            notice = "No room for “\(full.joined(separator: "”, “"))”: each person gets "
-                + "\(Self.megabytes(quotaBytes)) of text. Stop sharing a playlist you don't need to make room."
-        }
-        if !missing.isEmpty { missingTranscripts = MissingTranscripts(items: missing) }
-    }
-
-    func share(_ record: PlaylistRecord, context: ModelContext) async {
-        await share([record], context: context)
-    }
-
-    static func megabytes(_ bytes: Int) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
-    }
-
-    /// "Share with AI" off: the AI can't see it any more, and the server's copy is deleted.
-    func unshare(_ record: PlaylistRecord, context: ModelContext) async {
-        record.sharedWithAI = false
-        try? context.save()
-        guard !record.connectorID.isEmpty else { return }
-        await run("Stopping…") {
-            try await client.unshare(playlistID: record.connectorID)
-            versions.forget(playlistID: record.connectorID)
-            saveVersions()
-            try await refreshStatus()
-        }
-    }
-
-    /// Transcribes the shared playlists' episodes that have no transcript, one at a time, then uploads again.
-    func transcribeMissing(_ request: MissingTranscripts, transcriber: EpisodeTranscriber) async {
-        var done = 0
-        for item in request.items {
-            await transcribeMissing(item.episodes, of: item.playlist, transcriber: transcriber,
-                                    counting: (done, request.episodeCount))
-            done += item.episodes.count
-        }
-    }
-
-    private func transcribeMissing(_ missing: [(url: URL, duration: TimeInterval)], of record: PlaylistRecord,
-                                   transcriber: EpisodeTranscriber, counting: (done: Int, total: Int)) async {
-        var failed: String?
-        for (index, episode) in missing.enumerated() {
-            phase = .working("Transcribing \(counting.done + index + 1) of \(counting.total)…")
-            transcriber.errorMessage = nil
-            transcriber.transcribe(episode.url, duration: episode.duration, language: TranscriptLanguageSetting.current)
-            while transcriber.working != nil {
-                try? await Task.sleep(for: .seconds(1))
-            }
-            // One episode without speech (music, silence) mustn't stop the others.
-            failed = transcriber.errorMessage ?? failed
-        }
-        transcriber.errorMessage = failed
-        await run("Sharing “\(record.name)”…") { _ = try await upload(record) }
     }
 
     // MARK: Syncing
@@ -322,4 +240,90 @@ final class ConnectorSync {
         }
         phase = isOn ? .idle : .off
     }
+}
+
+// MARK: - Sharing playlists
+
+extension ConnectorSync {
+    /// Shares playlists, most recently played first, until the space runs out; says which didn't fit.
+    /// Episodes still without a transcript are offered for transcribing (`missingTranscripts`).
+    func share(_ records: [PlaylistRecord], context: ModelContext) async {
+        let ordered = records.sorted { ($0.lastPlayedAt ?? $0.addedAt) > ($1.lastPlayedAt ?? $1.addedAt) }
+        var missing: [ConnectorMissingEpisodes] = []
+        var full: [String] = []
+        var failure: String?
+        for record in ordered {
+            if record.connectorID.isEmpty { record.connectorID = Connector.newPlaylistID() }
+            var episodes: [(url: URL, duration: TimeInterval)] = []
+            await run("Sharing “\(record.name)”…") { episodes = try await upload(record) }
+            if let message = errorMessage {
+                if lastRefusal == 413 { full.append(record.name) } else { failure = message }
+                record.sharedWithAI = false
+            } else {
+                record.sharedWithAI = true
+                if !episodes.isEmpty { missing.append(.init(playlist: record, episodes: episodes)) }
+            }
+        }
+        try? context.save()
+        errorMessage = failure
+        if !full.isEmpty {
+            notice = "No room for “\(full.joined(separator: "”, “"))”: each person gets "
+                + "\(Self.megabytes(quotaBytes)) of text. Stop sharing a playlist you don't need to make room."
+        }
+        if !missing.isEmpty { missingTranscripts = MissingTranscripts(items: missing) }
+    }
+
+    func share(_ record: PlaylistRecord, context: ModelContext) async {
+        await share([record], context: context)
+    }
+
+    static func megabytes(_ bytes: Int) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+    }
+
+    /// "Share with AI" off: the AI can't see it any more, and the server's copy is deleted.
+    func unshare(_ record: PlaylistRecord, context: ModelContext) async {
+        record.sharedWithAI = false
+        try? context.save()
+        guard !record.connectorID.isEmpty else { return }
+        await run("Stopping…") {
+            try await client.unshare(playlistID: record.connectorID)
+            versions.forget(playlistID: record.connectorID)
+            saveVersions()
+            try await refreshStatus()
+        }
+    }
+
+    /// Transcribes the shared playlists' episodes that have no transcript, one at a time, then uploads again.
+    func transcribeMissing(_ request: MissingTranscripts, transcriber: EpisodeTranscriber) async {
+        var done = 0
+        for item in request.items {
+            await transcribeMissing(item.episodes, of: item.playlist, transcriber: transcriber,
+                                    counting: (done, request.episodeCount))
+            done += item.episodes.count
+        }
+    }
+
+    private func transcribeMissing(_ missing: [(url: URL, duration: TimeInterval)], of record: PlaylistRecord,
+                                   transcriber: EpisodeTranscriber, counting: (done: Int, total: Int)) async {
+        var failed: String?
+        for (index, episode) in missing.enumerated() {
+            phase = .working("Transcribing \(counting.done + index + 1) of \(counting.total)…")
+            transcriber.errorMessage = nil
+            transcriber.transcribe(episode.url, duration: episode.duration, language: TranscriptLanguageSetting.current)
+            while transcriber.working != nil {
+                try? await Task.sleep(for: .seconds(1))
+            }
+            // One episode without speech (music, silence) mustn't stop the others.
+            failed = transcriber.errorMessage ?? failed
+        }
+        transcriber.errorMessage = failed
+        await run("Sharing “\(record.name)”…") { _ = try await upload(record) }
+    }
+}
+
+/// A shared playlist's episodes that have no transcript yet.
+struct ConnectorMissingEpisodes {
+    let playlist: PlaylistRecord
+    let episodes: [(url: URL, duration: TimeInterval)]
 }
