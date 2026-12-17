@@ -150,7 +150,7 @@ No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a
 Skip the sending. With the **AI connector**, Claude opens the playlists you share whenever you ask: transcripts, notes, bookmarks, answers.
 
 1. In the library, touch and hold a playlist, tap **Share with AI…**, then **Share All Playlists**. Note the 6-digit code.
-2. In Claude: **Settings › Connectors › Add custom connector**, name it Lectern, paste `https://lectern-connector.lectern-connector.workers.dev/mcp`, tap **Connect** and type the code.
+2. In Claude: open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) › **+ Add › Add custom connector**, name it Lectern, paste `https://lectern-connector.lectern-connector.workers.dev/mcp`, tap **Connect** and type the code.
 3. In a new Claude chat, ask:
    - *"Make a topic map for every episode in my playlist that doesn't have one."*
    - *"What did I bookmark in episode 3, and why does it matter?"*
