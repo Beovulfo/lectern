@@ -8,8 +8,8 @@ It speaks the **Model Context Protocol (MCP)**, the open standard those apps use
 It runs as a **Cloudflare Worker** on Cloudflare's free plan. Audio never leaves your iPhone;
 only titles, transcripts and chapters of playlists you choose to share are sent.
 
-> **Status: lesson 2.** The server answers with built-in **sample data** and has **no sign-in**.
-> Don't connect it to real data until sign-in (lesson 3) is in place.
+> **Status: lesson 3.** Everything is behind a sign-in with a pairing code. The data is still
+> built-in **sample data**, one copy per account; lesson 4 brings your real, synced library.
 
 ## How MCP works, in one minute
 
@@ -58,6 +58,46 @@ A write tool has to cope with an AI that makes mistakes, retries, and works from
 - **Idempotency keys**. Networks drop answers and AIs retry. Each update carries a key; a
   second call with the same key returns the first result and saves nothing new.
 
+## Lesson 3: signing in with a pairing code
+
+MCP uses **OAuth 2.1** for sign-in, the same standard as "Sign in with Google". The AI app
+never sees a password; it gets a **token** that works only for this server, only for your
+account, and only for what you allowed.
+
+```
+Claude                          Worker                                   You
+  │ POST /mcp (no token)          │
+  │◀──── 401 + "sign in here" ────│  /.well-known/oauth-protected-resource/mcp
+  │ POST /oauth/register ────────▶│  Claude registers itself (Dynamic Client Registration)
+  │ opens /authorize in a browser ───────────────────────────────────────▶│ types Lectern's
+  │                               │◀──── pairing code + read/write ───────│ 6-digit code
+  │◀── redirect with a one-time code
+  │ POST /oauth/token (+ PKCE) ──▶│
+  │◀── access token (1 h) + refresh token (90 days)
+  │ POST /mcp + token ───────────▶│  tools, for your account only
+```
+
+- **No accounts to manage.** Lectern creates a random account ID and a device secret on the
+  iPhone, stored in the Keychain. There's no email or password anywhere.
+- **Pairing code.** Lectern shows a 6-digit code that works once and lasts 5 minutes. Typing
+  it on the sign-in page proves you hold the iPhone. Ten wrong codes from one address lock it
+  for ten minutes.
+- **Two permissions** (OAuth scopes): `lectern.read` always, `lectern.write` only if you tick
+  "Let it save new chapters". Without write, `update_chapters` isn't even offered.
+- **PKCE** stops a stolen one-time code from being exchanged by anyone else.
+- **Isolation.** Every token carries its account ID, and each account has its own library.
+  Tool arguments can never name another account.
+- **Nothing readable at rest.** Device secrets and pairing codes are stored only as SHA-256
+  hashes; the OAuth library stores tokens as hashes too.
+
+The OAuth protocol itself (discovery, registration, PKCE, tokens) comes from Cloudflare's
+`@cloudflare/workers-oauth-provider`. Writing your own is a classic source of security bugs, so
+we only wrote the sign-in page (`src/auth-pages.ts`) and the accounts (`src/accounts.ts`).
+
+**Try it** before the Lectern app has its settings screen: `npm run pair -- <server address>`
+plays the app's part and prints a pairing code. Then add the connector in Claude (sign-in:
+**OAuth**), type the code on the page that opens, and press **Connect**.
+
 ## Keeping the AI's context small
 
 Everything a tool says, its description and every result, goes into the AI's context window,
@@ -79,7 +119,9 @@ which is limited and shared with your conversation. So:
 
 | File | What's in it |
 | --- | --- |
-| `src/index.ts` | The Worker: routes `/mcp` to the MCP server, `/` is a health check |
+| `src/index.ts` | The Worker: OAuth in front, `/mcp` for tokens only, the app's `/app/...` calls |
+| `src/auth-pages.ts` | The sign-in page: pairing code and read/write choice |
+| `src/accounts.ts` | Accounts without personal data, pairing codes, wrong-code limits |
 | `src/server.ts` | The tools: names, descriptions, input schemas, and what each returns |
 | `src/library.ts` | The data shapes (playlist, episode, chapter, transcript) and the `Library` interface |
 | `src/sample-data.ts` | A made-up library with the acceptance episode "4c – Coding agent the details we skipped" |
@@ -88,7 +130,8 @@ which is limited and shared with your conversation. So:
 | `src/formats.ts` | Timestamps, WebVTT and Podcasting 2.0 JSON |
 | `test/` | Tests that talk to the server with a real MCP client, in memory and over HTTP |
 | `src/stdio.ts` | The same server over stdio, for Claude Desktop on your Mac |
-| `scripts/smoke.mjs` | Talks to a running server like an AI app would |
+| `scripts/smoke.mjs` | Signs in and talks to a running server like an AI app would |
+| `scripts/pair.mjs` | Plays the Lectern app: prints a pairing code |
 
 ## Try it on your computer
 
@@ -150,10 +193,11 @@ HTTPS address. A free Cloudflare account gives you one at `https://lectern-conne
 2. In `connector/`, run `npx wrangler login` (opens the browser), then `npm run deploy`.
    Wrangler prints the address.
 3. Check it: `npm run smoke -- https://lectern-connector.<you>.workers.dev/mcp`
-4. In Claude: **Settings › Connectors › Add custom connector**. Name it "Lectern (sample)",
-   paste the address ending in `/mcp`, choose **No sign-in**, and add it.
+4. In Claude: **Settings › Connectors › Add custom connector**. Name it "Lectern",
+   paste the address ending in `/mcp`, and add it. Claude finds the sign-in by itself.
+   Run `npm run pair -- <address>` and type the code on the page that opens.
 5. In a new chat, turn on the connector from the **+** menu and ask:
    *"Find the episode '4c – Coding agent the details we skipped' in the playlist
    '4 – Putting it together the coding agent' and summarise its transcript."*
 
-The sample server holds only made-up data, which is why it can run without sign-in for now.
+The first deploy creates the `OAUTH_KV` storage in your Cloudflare account by itself.

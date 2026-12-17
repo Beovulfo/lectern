@@ -10,10 +10,12 @@
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs",
     "stdio": "tsx src/stdio.ts",
+    "pair": "node scripts/pair.mjs",
     "deploy": "wrangler deploy",
     "inspector": "npx @modelcontextprotocol/inspector@latest"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"
   },

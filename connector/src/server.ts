@@ -40,8 +40,16 @@ export const EPISODE_PAGE = 50;
 
 const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
+export interface ServerOptions {
+  /**
+   * Offer update_chapters. Off when the person only granted read access: a tool the AI can't
+   * use shouldn't take up room in its context or tempt it.
+   */
+  canWrite?: boolean;
+}
+
 /** Builds an MCP server whose tools read from `library`. One server per request (stateless). */
-export function createServer(library: Library): McpServer {
+export function createServer(library: Library, { canWrite = true }: ServerOptions = {}): McpServer {
   const server = new McpServer(
     { name: "lectern", title: "Lectern", version: "0.1.0" },
     { instructions: INSTRUCTIONS },
@@ -192,6 +200,8 @@ export function createServer(library: Library): McpServer {
       });
     },
   );
+
+  if (!canWrite) return server;
 
   server.registerTool(
     "update_chapters",
