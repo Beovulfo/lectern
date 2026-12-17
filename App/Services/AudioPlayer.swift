@@ -316,17 +316,13 @@ final class AudioPlayer {
 }
 
 extension AudioPlayer {
-    /// The episode played to its end. Recall and Lectern mode hold here while their last pause waits
-    /// (see `holdsForPauseAtEnd`); otherwise the next episode starts.
+    /// The episode played to its end: held for an open pause (`holdsForPauseAtEnd`), else moves on.
     fileprivate func chapterDidFinish() {
-        // Normally reported at 95% already; this covers files whose length was never known.
-        reportListened()
-        if holdsForPauseAtEnd() { return }
-        advanceAfterEnd()
+        reportListened()  // normally at 95% already; this covers files whose length was never known
+        if !holdsForPauseAtEnd() { advanceAfterEnd() }
     }
 
-    /// Moves on from an episode that played to its end: stops for the sleep timer, plays the next
-    /// episode, or stops at the start of this one when it was the last.
+    /// Moves on after an episode's end: stops for the sleep timer, plays the next, or stops at the last.
     func advanceAfterEnd() {
         if sleepTimer == .endOfChapter {
             // Stop here, with the next chapter ready to resume from its start.
@@ -342,9 +338,7 @@ extension AudioPlayer {
             seek(to: 0)
         }
     }
-}
 
-extension AudioPlayer {
     /// The position, read without observing it: for code that must not re-run twice a second.
     var untrackedTime: TimeInterval { player.currentTime().seconds.isFinite ? player.currentTime().seconds : 0 }
 
