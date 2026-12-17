@@ -22,7 +22,7 @@ final class AudioPlayer {
     /// lock screen can show it without following the time.
     private(set) var currentTopic: Int?
     /// Recall: the mode, remembered between launches, and the question waiting and answers given.
-    /// Answers are kept between launches too (for `QuizSession.keepAnswers`), so they can still be
+    /// Answers are kept between launches too, with no time limit, so they can still be
     /// sent to an AI after iOS has closed the app, for example once an episode ended in the pocket.
     var quiz = AudioPlayer.savedQuiz() { didSet { saveAnswers(changedFrom: oldValue) } }
     /// Playback speed, remembered between launches.
@@ -157,6 +157,7 @@ final class AudioPlayer {
 
     func play() {
         guard currentChapter != nil else { return }
+        if quiz.waitsAtEnd { return finishHeldEpisode() }
         endQuizPause()  // playing on skips the question
         try? AVAudioSession.sharedInstance().setActive(true)
         if let pausedAt {
@@ -207,6 +208,7 @@ final class AudioPlayer {
 
     func seek(to seconds: TimeInterval) {
         pausedAt = nil  // a moment picked by hand plays from exactly there
+        if quiz.waitsAtEnd { quiz.waitsAtEnd = false }  // no longer at the end of the episode
         currentTime = seconds
         seekCount += 1
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
@@ -279,24 +281,6 @@ final class AudioPlayer {
         if wasPlaying { play() }
     }
 
-    private func chapterDidFinish() {
-        // Normally reported at 95% already; this covers files whose length was never known.
-        reportListened()
-        if sleepTimer == .endOfChapter {
-            // Stop here, with the next chapter ready to resume from its start.
-            sleepTimerFinished()
-            if navigator.chapterDidFinish() != nil { loadCurrentChapter() } else { seek(to: 0) }
-            return
-        }
-        if navigator.chapterDidFinish() != nil {
-            loadCurrentChapter()
-            play()
-        } else {
-            pause()
-            seek(to: 0)
-        }
-    }
-
     // MARK: Helpers
 
     private func updateTime(_ time: CMTime) {
@@ -332,6 +316,29 @@ final class AudioPlayer {
 }
 
 extension AudioPlayer {
+    /// The episode played to its end: held for an open pause (`holdsForPauseAtEnd`), else moves on.
+    fileprivate func chapterDidFinish() {
+        reportListened()  // normally at 95% already; this covers files whose length was never known
+        if !holdsForPauseAtEnd() { advanceAfterEnd() }
+    }
+
+    /// Moves on after an episode's end: stops for the sleep timer, plays the next, or stops at the last.
+    func advanceAfterEnd() {
+        if sleepTimer == .endOfChapter {
+            // Stop here, with the next chapter ready to resume from its start.
+            sleepTimerFinished()
+            if navigator.chapterDidFinish() != nil { loadCurrentChapter() } else { seek(to: 0) }
+            return
+        }
+        if navigator.chapterDidFinish() != nil {
+            loadCurrentChapter()
+            play()
+        } else {
+            pause()
+            seek(to: 0)
+        }
+    }
+
     /// The position, read without observing it: for code that must not re-run twice a second.
     var untrackedTime: TimeInterval { player.currentTime().seconds.isFinite ? player.currentTime().seconds : 0 }
 
@@ -371,6 +378,7 @@ extension AudioPlayer {
     /// The episode's topics (see `TopicFiles`): a topic file wins over chapters embedded in the audio.
     fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
         if quiz.prompt != nil { quiz.prompt = nil }  // a question belongs to the episode it was asked in
+        if quiz.askedEndOf != nil { quiz.askedEndOf = nil }
         Task { [weak self] in
             let fromFile = TopicFiles.topics(for: audio)  // a few lines of text
             let found = fromFile.isEmpty ? await Self.embeddedMarkers(in: item.asset) : fromFile

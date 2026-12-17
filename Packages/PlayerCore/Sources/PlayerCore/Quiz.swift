@@ -96,19 +96,21 @@ public struct QuizSession: Equatable, Sendable {
     public var answers: [Answer] = []
     /// Shows "Evaluate My Answers with AI" after the last topic's answer, until playback goes on.
     public var showsResults = false
+    /// The episode whose last pause has been asked, so its end doesn't ask again.
+    public var askedEndOf: String?
+    /// The episode reached its end during (or instead of) its last pause: the next one waits for it.
+    public var waitsAtEnd = false
 
     public init(mode: QuizMode = .off, answers: [Answer] = []) {
         self.mode = mode
         self.answers = answers
     }
 
-    /// How long answers and notes stay ready to send after they were said, across launches.
-    public static let keepAnswers: TimeInterval = 7 * 24 * 3600
-
-    /// The answers saved between launches, without those older than `keepAnswers`.
-    public static func savedAnswers(from data: Data?, now: Date = .now) -> [Answer] {
+    /// The answers saved between launches. They never expire, so a missed moment to send them can
+    /// come later; answering a topic again replaces its answer, and a deleted note drops out.
+    public static func savedAnswers(from data: Data?) -> [Answer] {
         guard let data, let answers = try? JSONDecoder().decode([Answer].self, from: data) else { return [] }
-        return answers.filter { now.timeIntervalSince($0.date) < keepAnswers }
+        return answers
     }
 
     public static let answersStorageKey = "quizAnswers"

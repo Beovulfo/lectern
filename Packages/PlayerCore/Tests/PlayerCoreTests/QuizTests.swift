@@ -36,16 +36,15 @@ struct QuizTests {
         #expect(session.answers.map(\.noteID) == ["n1", "n3"], "answering again replaces the answer")
     }
 
-    @Test func answersAreKeptBetweenLaunchesForAWeek() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
+    @Test func answersAreKeptBetweenLaunchesWithNoTimeLimit() {
         let answers = [
             QuizSession.Answer(chapterID: "a.mp3", topicIndex: 0, noteID: "old", kind: .notes,
-                               date: now.addingTimeInterval(-8 * 24 * 3600)),
-            QuizSession.Answer(chapterID: "a.mp3", topicIndex: 1, noteID: "new", kind: .notes,
-                               date: now.addingTimeInterval(-3600)),
+                               date: Date(timeIntervalSince1970: 1_700_000_000)),
+            QuizSession.Answer(chapterID: "a.mp3", topicIndex: 1, noteID: "new", kind: .quiz,
+                               date: Date(timeIntervalSince1970: 1_800_000_000)),
         ]
-        let kept = QuizSession.savedAnswers(from: QuizSession.data(for: answers), now: now)
-        #expect(kept == [answers[1]], "what was said in the last week can still be sent after a relaunch")
+        let kept = QuizSession.savedAnswers(from: QuizSession.data(for: answers))
+        #expect(kept == answers, "what was said can still be sent after a relaunch, however long ago")
         #expect(QuizSession.savedAnswers(from: nil).isEmpty)
         #expect(QuizSession.savedAnswers(from: Data("nonsense".utf8)).isEmpty)
         #expect(QuizSession(mode: .notesHandsFree, answers: kept).answers.first?.kind == .notes)
