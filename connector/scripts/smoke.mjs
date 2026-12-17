@@ -12,8 +12,18 @@ const post = (path, body, headers = {}) => fetch(`${origin}${path}`, { method: "
 
 // 1. What Lectern does on the iPhone: an account, then a pairing code.
 const account = await (await post("/app/account")).json();
-const { code } = await (await post("/app/pairing-code", undefined, { authorization: `Bearer ${account.account_id}.${account.device_secret}` })).json();
+const device = { authorization: `Bearer ${account.account_id}.${account.device_secret}` };
+const { code } = await (await post("/app/pairing-code", undefined, device)).json();
 console.log("Pairing code from 'Lectern':", code);
+// A new account is empty: share one small playlist, as "Share with AI" does.
+const shared = await fetch(`${origin}/app/playlists/pl_smoke`, {
+  method: "PUT", headers: { ...device, "content-type": "application/json" },
+  body: JSON.stringify({ name: "4 – Putting it together the coding agent", episodes: [{
+    id: "pl_smoke:4c.mp3", title: "4c – Coding agent the details we skipped", duration: 1092,
+    transcript: [{ start: 0, end: 41, text: "Welcome back. Today we go back for the details we skipped." }],
+  }] }),
+});
+console.log("Shared a playlist:", shared.status, JSON.stringify(await shared.json()));
 
 // 2. What Claude does: register, open the sign-in page (PKCE), submit the code, get tokens.
 const client = await (await post("/oauth/register", JSON.stringify({
@@ -52,3 +62,8 @@ console.log("Transcript starts:", transcript.content[0].text.split("\n")[2]);
 const anonymous = await fetch(mcpUrl, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 console.log("Without a token:", anonymous.status, anonymous.status === 401 ? "(refused, as it should be)" : "(UNEXPECTED)");
 await mcp.close();
+const status = await (await fetch(`${origin}/app/status`, { headers: device })).json();
+console.log("Status:", JSON.stringify(status));
+const removed = await fetch(`${origin}/app/account`, { method: "DELETE", headers: device });
+const after = await fetch(`${origin}/app/status`, { headers: device });
+console.log("Deleted the account:", removed.status, "then status:", after.status, after.status === 401 ? "(gone, as it should be)" : "(UNEXPECTED)");
