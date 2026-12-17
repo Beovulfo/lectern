@@ -4,7 +4,7 @@
 
 <h3 align="center">Your walk is now a lecture hall.</h3>
 
-<p align="center"><strong>Learn anything with your AI, by voice.</strong><br>You listen. You speak. Your AI quizzes you, rehearses with you and explains again.</p>
+<p align="center"><strong>Learn anything with your AI, by voice.</strong><br>You listen. You speak. Your AI quizzes you, rehearses with you and explains again.<br><em>It looks like a player. It's a study partner.</em></p>
 
 <p align="center">
   <img alt="iOS 26+" src="https://img.shields.io/badge/iOS-26%2B-0B4FB8?logo=apple&logoColor=white">
@@ -21,7 +21,7 @@
 
 <p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
 
-**Lectern is an ad-free iPhone podcast player for learning any topic with your AI, by voice.** You listen to an episode. When something matters, you speak: a question, a doubt, *"quiz me on this"*. Lectern keeps every word with the moment you said it, then hands it all to ChatGPT, Claude or any AI, with the transcript and a prompt ready. Your AI quizzes you, rehearses with you, explains again, or just keeps your notes. It's made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too.
+**Lectern is an iPhone app for learning any topic with your AI, by voice.** A player only plays. Lectern listens back. You listen to an episode. When something matters, you speak: a question, a doubt, *"quiz me on this"*. Lectern keeps every word with the moment you said it, then hands it all to ChatGPT, Claude or any AI, with the transcript and a prompt ready. Your AI quizzes you, rehearses with you, explains again, or just keeps your notes. It's made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too. No ads, ever.
 
 > **How it works**
 > 1. **Listen** to an episode on any topic, on a walk or in the car.
@@ -240,7 +240,7 @@ Blocked vs interleaved
 ## FAQ
 
 **What is Lectern?**
-Lectern is a free, ad-free podcast player for iPhone for learning with your AI, by voice. You listen, speak your questions and requests while you do, and Lectern sends them to ChatGPT, Claude or any AI with the transcript, so it can quiz you, rehearse with you or explain again. It also turns folders of audio into playlists, shows transcripts that follow the voice, and keeps bookmarks and shareable clips.
+Lectern is a free, ad-free iPhone app for learning with your AI, by voice. It plays audio, but it isn't just a player. You listen, speak your questions and requests while you do, and Lectern sends them to ChatGPT, Claude or any AI with the transcript, so it can quiz you, rehearse with you or explain again. It also turns folders of audio into playlists, shows transcripts that follow the voice, and keeps bookmarks and shareable clips.
 
 **What is the best app to listen to AI-generated podcasts for studying?**
 Lectern was made for exactly that. Put the episodes your AI tool makes into a folder, and Lectern plays them in order as chapters, remembers where you stopped, and lets you take notes, track what you've heard and send questions back to your AI.
