@@ -42,6 +42,10 @@ final class PlaylistRecord {
     var artworkStyle: String = ""
     /// A picture chosen from Photos, made small (about 600 points) before it is saved.
     @Attribute(.externalStorage) var artworkPhoto: Data?
+    /// The playlist's ID on the AI connector, made the first time it is shared and kept after.
+    var connectorID: String = ""
+    /// "Share with AI": Claude or ChatGPT can read this playlist and add topics to it.
+    var sharedWithAI = false
 
     init(name: String, bookmarkData: Data) {
         self.name = name

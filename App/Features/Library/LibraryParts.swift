@@ -12,6 +12,8 @@ struct PlaylistRow: View {
     let combineWith: (PersistentIdentifier) -> Void
 
     @State private var isTargeted = false
+    @Environment(ConnectorSync.self) private var connector
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         Button(action: open) {
@@ -43,6 +45,20 @@ struct PlaylistRow: View {
             Button("Preview chapters", systemImage: "checklist", action: preview)
             Button("Edit playlist", systemImage: "list.bullet.indent", action: edit)
             Button("Combine with…", systemImage: "rectangle.stack.badge.plus") { combineWith(playlist.persistentModelID) }
+            if Features.aiConnector, connector.isOn {
+                Divider()
+                Toggle(isOn: Binding(
+                    get: { playlist.sharedWithAI },
+                    set: { on in
+                        Task {
+                            if on { await connector.share(playlist, context: modelContext) }
+                            else { await connector.unshare(playlist, context: modelContext) }
+                        }
+                    }
+                )) {
+                    Label("Share with AI", systemImage: "sparkles")
+                }
+            }
         }
         .swipeActions(edge: .leading) {
             Button("Edit", systemImage: "list.bullet.indent", action: edit)

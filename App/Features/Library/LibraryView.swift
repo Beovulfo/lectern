@@ -24,6 +24,7 @@ struct LibraryView: View {
     @State private var searchText = ""
     @State var showsStats = false
     @State var showsAppearance = false
+    @State var showsConnector = false
     @State var didRestore = false
     @State var errorMessage: String?
     /// The alert's title when it isn't an error, such as a folder without audio.
@@ -150,6 +151,8 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showsStats) { ExtrasGate(extra: .stats) { StatsView() } }
             .navigationDestination(isPresented: $showsAppearance) { ExtrasGate(extra: .themes) { AppearanceView() } }
+            .navigationDestination(isPresented: $showsConnector) { AIConnectorView() }
+            .modifier(MissingTranscriptsPrompt())
             .sheet(isPresented: $isAddingPodcast, onDismiss: addDownloadedFolder) {
                 AddPodcastView(initialQuery: podcastQuery) { folder in
                     downloadedFolder = folder

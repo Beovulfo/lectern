@@ -11,6 +11,8 @@ struct LecternApp: App {
     @State private var extras = ExtrasStore()
     @State private var sync: PositionSync?
     @State private var transcriber = EpisodeTranscriber()
+    @State private var connector = ConnectorSync()
+    @Environment(\.scenePhase) private var scenePhase
 
     private let container: ModelContainer = {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: UITestSupport.isActive)
@@ -42,6 +44,7 @@ struct LecternApp: App {
                 .environment(notes)
                 .environment(extras)
                 .environment(transcriber)
+                .environment(connector)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .task {
@@ -52,5 +55,11 @@ struct LecternApp: App {
                 }
         }
         .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            // The AI connector: upload shared playlists, pick up topics the AI made. Only when Lectern
+            // comes to the front; nothing runs in the background.
+            guard phase == .active, Features.aiConnector, !UITestSupport.isActive else { return }
+            Task { await connector.syncAll(context: container.mainContext, player: player) }
+        }
     }
 }

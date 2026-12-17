@@ -11,6 +11,9 @@ extension LibraryView {
         ToolbarItemGroup(placement: .topBarTrailing) {
             // Plain buttons and navigationDestination: a NavigationLink in the toolbar
             // sometimes ignores taps next to navigationDestination(item:).
+            if Features.aiConnector {
+                Button("AI connector", systemImage: "sparkles") { showsConnector = true }
+            }
             Button("Listening stats", systemImage: "chart.line.uptrend.xyaxis") { showsStats = true }
             Menu("Add", systemImage: "plus") {
                 Button("Folders or files", systemImage: "folder.badge.plus") { isPickingFolder = true }
