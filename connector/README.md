@@ -53,6 +53,7 @@ All of them are marked `readOnlyHint: true`, so apps know they change nothing.
 | `src/search.ts` | Title matching that ignores case, accents and dash styles |
 | `src/formats.ts` | Timestamps, WebVTT and Podcasting 2.0 JSON |
 | `test/` | Tests that talk to the server with a real MCP client, in memory and over HTTP |
+| `src/stdio.ts` | The same server over stdio, for Claude Desktop on your Mac |
 | `scripts/smoke.mjs` | Talks to a running server like an AI app would |
 
 ## Try it on your computer
@@ -70,6 +71,39 @@ npm run inspector   # optional: MCP Inspector, a web page to call tools by hand
 
 In MCP Inspector, choose **Streamable HTTP**, enter `http://localhost:8787/mcp` and press
 **Connect**, then open **Tools**.
+
+## Try it in Claude Desktop, all on your Mac
+
+Claude Desktop can start a **local** MCP server itself and talk to it through stdin/stdout
+(the "stdio" transport). `src/stdio.ts` serves the same tools that way, so nothing needs to be
+online.
+
+1. Run `npm install` in `connector/`, and find your Node path with `which node`.
+2. In Claude Desktop: **Settings › Developer › Edit Config**. That opens
+   `~/Library/Application Support/Claude/claude_desktop_config.json`. Add:
+
+   ```json
+   {
+     "mcpServers": {
+       "lectern-sample": {
+         "command": "/opt/homebrew/bin/node",
+         "args": [
+           "/Users/you/path/to/lectern/connector/node_modules/tsx/dist/cli.mjs",
+           "/Users/you/path/to/lectern/connector/src/stdio.ts"
+         ]
+       }
+     }
+   }
+   ```
+
+   Use your own Node path and folder. Keep any servers already in the file.
+3. Quit Claude Desktop completely (⌘Q) and open it again. "lectern-sample" appears under the
+   **+** menu › Connectors, with its five tools.
+4. Ask: *"Find '4c – Coding agent the details we skipped' in '4 – Putting it together the
+   coding agent', read its transcript and suggest chapters with timestamps."*
+
+Local servers work only in the desktop app on that Mac. Claude on the web and the iPhone
+reach servers from Anthropic's cloud, which is why the next step puts it online.
 
 ## Put it online and connect Claude
 
