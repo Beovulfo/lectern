@@ -2,6 +2,8 @@
 
 From install to your first lesson in five minutes.
 
+Most of Lectern explains itself. A few things don't, and they're the best part: how it works with your AI. They're all here, in steps 4 and 5.
+
 ## 1. Install the beta
 
 You need an iPhone on iOS 26 or later.
