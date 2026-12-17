@@ -7,8 +7,8 @@ extension PlayerView {
     var adaptiveLayout: some View {
         layout
             .frame(maxWidth: .infinity)
-            .onGeometryChange(for: Bool.self) { size in
-                size.width >= 760 && size.width > size.height * 1.15
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.size.width >= 760 && proxy.size.width > proxy.size.height * 1.15
             } action: { isWide = $0 }
     }
 
