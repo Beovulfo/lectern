@@ -88,3 +88,8 @@ export async function redeemPairingCode(code: string, clientAddress: string, env
   await env.OAUTH_KV.delete(key); // works once
   return { ok: true, accountId };
 }
+
+/** "Turn off and delete": the account record goes, so its device secret stops working. */
+export async function deleteAccount(accountId: string, env: AccountsEnv): Promise<void> {
+  await env.OAUTH_KV.delete(`lectern:account:${accountId}`);
+}

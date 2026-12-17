@@ -15,7 +15,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said while listening (notes, and answers in study pauses), to quiz them or go deeper. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -65,6 +65,12 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     },
     async () => {
       const playlists = await library.playlists();
+      if (playlists.length === 0) {
+        return reply(
+          { playlists: [] },
+          'No playlists are shared yet. Tell the user: in Lectern, open the playlist, tap ⋯ and turn on "Share with AI", then ask again.',
+        );
+      }
       const rows = await Promise.all(
         playlists.map(async (p) => ({ id: p.id, name: p.name, episode_count: (await library.episodes(p.id)).length })),
       );
@@ -98,6 +104,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
           section: e.section || undefined,
           duration_seconds: e.duration,
           has_transcript: e.transcript.length > 0,
+          has_notes: (e.notes?.length ?? 0) > 0 || undefined,
           chapter_count: e.chapters.length,
         })),
         total: episodes.length,
@@ -149,6 +156,9 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     async ({ episode_id, format, from_seconds, to_seconds }) => {
       const episode = await library.episode(episode_id);
       if (!episode) return failure(`No episode with ID "${episode_id}". Call search_episodes to find it.`);
+      if (episode.transcript.length === 0 && episode.transcriptStatus === "missing") {
+        return failure(`"${episode.title}" isn't transcribed yet. Tell the user: open Lectern to finish transcribing it, then ask again.`);
+      }
       if (episode.transcript.length === 0) {
         return failure(`"${episode.title}" has no transcript yet. The user can make one in Lectern: open the episode and tap Transcript.`);
       }
@@ -198,6 +208,34 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
         format,
         chapters,
       });
+    },
+  );
+
+  server.registerTool(
+    "get_notes",
+    {
+      title: "Get notes",
+      description:
+        "Use this to read what the learner said while listening to an episode: voice notes, and answers they gave when Lectern paused to ask. " +
+        "Each line has its time, so you can match it to get_transcript. Use it to quiz them, explain what they asked about, or go deeper.",
+      inputSchema: {
+        episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
+      },
+      annotations: readOnly,
+    },
+    async ({ episode_id }) => {
+      const episode = await library.episode(episode_id);
+      if (!episode) return failure(`No episode with ID "${episode_id}". Call search_episodes to find it.`);
+      const notes = [...(episode.notes ?? [])].sort((a, b) => a.at - b.at);
+      if (notes.length === 0) {
+        return reply({ episode_id, title: episode.title, note_count: 0 }, `"${episode.title}" has no notes yet.`);
+      }
+      const lines = notes.flatMap((n) =>
+        n.kind === "answer"
+          ? [...(n.prompt ? [`[${clock(n.at)}] Lectern: ${n.prompt}`] : []), `[${clock(n.at)}] Learner's answer: ${n.text}`]
+          : [`[${clock(n.at)}] Learner's note: ${n.text}`],
+      );
+      return reply({ episode_id, title: episode.title, note_count: notes.length }, `${episode.title}\n\n${lines.join("\n")}`);
     },
   );
 
@@ -256,7 +294,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
         const result = await library.updateChapters(episode_id, checked.chapters, expected_version, idempotency_key);
         const summary = result.chapters.map((c) => `${clock(c.start)} ${c.title}`).join("\n");
         const where =
-          result.status === "saved" ? "Saved." : "Saved. They appear in Lectern the next time the app syncs.";
+          result.status === "saved" ? "Saved." : "Saved. They appear in Lectern the next time the user opens it on their iPhone.";
         return reply(
           { episode_id, version: result.version, status: result.status, chapter_count: result.chapters.length },
           `${where} "${episode.title}" now has ${result.chapters.length} chapters (version ${result.version}):\n${summary}`,

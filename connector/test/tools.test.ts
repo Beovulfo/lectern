@@ -27,7 +27,7 @@ describe("Lectern MCP tools", () => {
   it("advertises the tools; only update_chapters can write", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["get_chapters", "get_transcript", "list_episodes", "list_playlists", "search_episodes", "update_chapters"],
+      ["get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists", "search_episodes", "update_chapters"],
     );
     for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(tool.name !== "update_chapters");
   });

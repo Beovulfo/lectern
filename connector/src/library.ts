@@ -21,6 +21,19 @@ export interface TranscriptCue {
   text: string;
 }
 
+/**
+ * One thing the learner said while listening: a voice note (as its transcribed text) or an answer
+ * in a Recall or Lectern-mode pause, with the question Lectern asked.
+ */
+export interface StudyNote {
+  /** Seconds into the episode where it was said. */
+  at: number;
+  kind: "note" | "answer";
+  text: string;
+  /** For an answer: what Lectern asked in the pause. */
+  prompt?: string;
+}
+
 export interface Episode {
   /** Stable ID: the playlist's ID plus the file's path inside the playlist folder. */
   id: string;
@@ -35,6 +48,10 @@ export interface Episode {
   chaptersVersion: number;
   /** Empty when the episode has no transcript yet. */
   transcript: TranscriptCue[];
+  /** "missing": Lectern hasn't finished transcribing it yet (open the app to finish). */
+  transcriptStatus?: "ready" | "missing";
+  /** The learner's notes and answers for this episode, oldest first. */
+  notes?: StudyNote[];
 }
 
 export interface Playlist {
@@ -47,7 +64,7 @@ export interface ChapterUpdate {
   episodeId: string;
   version: number;
   chapters: ChapterMarker[];
-  /** "pending_sync" until the iPhone has applied it (lesson 4); the sample library saves at once. */
+  /** "pending_sync" until the iPhone has applied it; the sample library saves at once. */
   status: "saved" | "pending_sync";
 }
 

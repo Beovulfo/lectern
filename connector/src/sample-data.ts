@@ -49,6 +49,10 @@ const detailsWeSkipped: Episode = {
     ],
     1092,
   ),
+  notes: [
+    { at: 130, kind: "note", text: "Stop conditions: tests pass, asked a question, out of budget. Quiz me on this later." },
+    { at: 600, kind: "answer", prompt: "Anything to note, ask or review later?", text: "Why a throwaway workspace and not just git? Give me an example." },
+  ],
 };
 
 const episodes: Episode[] = [

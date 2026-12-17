@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import worker, { type Env } from "../src/index";
 import { MemoryKV } from "./kv";
+import { FakeAccounts, sampleUpload, TEST_SECRET } from "./fake-accounts";
 
 /**
  * The whole sign-in, as Claude or ChatGPT does it, against the real Worker code:
@@ -11,7 +12,8 @@ const ORIGIN = "https://connector.example";
 const REDIRECT = "https://claude.ai/api/mcp/auth_callback";
 
 let kv: MemoryKV;
-const env = () => ({ OAUTH_KV: kv }) as unknown as Env;
+let accounts: FakeAccounts;
+const env = () => ({ OAUTH_KV: kv, ACCOUNTS: accounts, ENCRYPTION_KEY: TEST_SECRET }) as unknown as Env;
 const ctx = () => ({ waitUntil() {}, passThroughOnException() {}, props: {} }) as unknown as ExecutionContext;
 const send = (path: string, init: RequestInit = {}) => worker.fetch(new Request(`${ORIGIN}${path}`, init), env(), ctx());
 
@@ -26,6 +28,15 @@ async function newAccountAndCode() {
   const auth = { authorization: `Bearer ${account.account_id}.${account.device_secret}` };
   const pairing: any = await (await send("/app/pairing-code", { method: "POST", headers: auth })).json();
   return { accountId: account.account_id as string, code: pairing.code as string, auth };
+}
+
+/** What "Share with AI" does: upload the sample coding-agent playlist. */
+async function share(auth: Record<string, string>) {
+  return send("/app/playlists/pl_coding_agent", {
+    method: "PUT",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify(await sampleUpload()),
+  });
 }
 
 /** What the AI app does, up to the sign-in page. Returns what it needs to finish. */
@@ -90,12 +101,17 @@ async function exchange(signIn: Awaited<ReturnType<typeof startSignIn>>, locatio
 }
 
 /** Signs in all the way and returns an access token. */
-async function signedIn(write = true) {
-  const { accountId, code } = await newAccountAndCode();
+async function signedIn(write = true, shared = true) {
+  const { accountId, code, auth } = await newAccountAndCode();
+  if (shared) expect((await share(auth)).status).toBe(200);
   const signIn = await startSignIn();
   const approved = await submitCode(signIn, code, write);
   const tokens = await exchange(signIn, approved.headers.get("location")!);
-  return { accountId, tokens };
+  return { accountId, tokens, auth };
+}
+
+async function callTool(token: string, name: string, args: Record<string, unknown>): Promise<any> {
+  return (await mcp(token, "tools/call", { name, arguments: args })).json();
 }
 
 async function mcp(token: string | undefined, method: string, params: unknown = {}) {
@@ -112,6 +128,7 @@ async function mcp(token: string | undefined, method: string, params: unknown = 
 
 beforeEach(() => {
   kv = new MemoryKV();
+  accounts = new FakeAccounts();
 });
 
 describe("public endpoints hold no personal data", () => {
@@ -221,5 +238,105 @@ describe("signing in with a pairing code", () => {
 
   it("refuses a made-up token", async () => {
     expect((await mcp("fake:token:value", "tools/list")).status).toBe(401);
+  });
+});
+
+describe("the Lectern app and the AI, together (lesson 4)", () => {
+  const EP = "pl_coding_agent:4c - Coding agent the details we skipped.mp3";
+
+  it("tells the AI how to share when nothing is shared yet", async () => {
+    const { tokens } = await signedIn(true, false);
+    const list = await callTool(tokens.access_token, "list_playlists", {});
+    expect(list.result.content[0].text).toContain("Share with AI");
+  });
+
+  it("uploads need the app's own credentials", async () => {
+    const response = await send("/app/playlists/pl_coding_agent", { method: "PUT", body: "{}" });
+    expect(response.status).toBe(401);
+  });
+
+  it("reports what's shared and how much of the cap it uses", async () => {
+    const { auth } = await signedIn();
+    const status: any = await (await send("/app/status", { headers: auth })).json();
+    expect(status.playlists[0]).toMatchObject({ id: "pl_coding_agent", episodes: 3 });
+    expect(status.quota_bytes).toBe(1024 * 1024);
+    expect(status.used_bytes).toBeGreaterThan(0);
+  });
+
+  it("the AI's chapters reach the phone, and are deleted once applied", async () => {
+    const { tokens, auth } = await signedIn();
+    const saved = await callTool(tokens.access_token, "update_chapters", {
+      episode_id: EP,
+      expected_version: 0,
+      idempotency_key: "acceptance-1",
+      chapters: [
+        { start: 0, title: "Why go back" },
+        { start: "1:58", title: "When to stop" },
+      ],
+    });
+    expect(saved.result.content[0].text).toContain("next time the user opens it");
+
+    const pending: any = await (await send("/app/changes", { headers: auth })).json();
+    expect(pending.changes).toMatchObject([{ episode_id: EP, base_version: 0, version: 1, chapters: [{ start: 0 }, { start: 118 }] }]);
+
+    const ack: any = await (
+      await send("/app/changes/ack", {
+        method: "POST",
+        headers: { ...auth, "content-type": "application/json" },
+        body: JSON.stringify({ applied: [{ episode_id: EP, version: 1 }] }),
+      })
+    ).json();
+    expect(ack.removed).toBe(1);
+    const after: any = await (await send("/app/changes", { headers: auth })).json();
+    expect(after.changes).toEqual([]);
+  });
+
+  it("lets the AI read the learner's notes and answers", async () => {
+    const { tokens } = await signedIn();
+    const notes = await callTool(tokens.access_token, "get_notes", { episode_id: EP });
+    const text: string = notes.result.content[0].text;
+    expect(text).toContain("[2:10] Learner's note: Stop conditions");
+    expect(text).toContain("[10:00] Lectern: Anything to note, ask or review later?");
+    expect(text).toContain("[10:00] Learner's answer: Why a throwaway workspace");
+  });
+
+  it("says when a transcript is still being made on the phone", async () => {
+    const { tokens } = await signedIn();
+    const missing = await callTool(tokens.access_token, "get_transcript", {
+      episode_id: "pl_coding_agent:4b - Giving the agent tools.mp3",
+    });
+    expect(missing.result.isError).toBe(true);
+    expect(missing.result.content[0].text).toContain("open Lectern to finish transcribing");
+  });
+
+  it("turning sharing off hides the playlist from the AI", async () => {
+    const { tokens, auth } = await signedIn();
+    expect((await send("/app/playlists/pl_coding_agent", { method: "DELETE", headers: auth })).status).toBe(200);
+    const search = await callTool(tokens.access_token, "search_episodes", { query: "4c" });
+    expect(search.result.structuredContent.results).toEqual([]);
+  });
+
+  it("refuses uploads that are too big before reading them", async () => {
+    const { auth } = await newAccountAndCode();
+    const response = await send("/app/playlists/pl_coding_agent", {
+      method: "PUT",
+      headers: { ...auth, "content-type": "application/json", "content-length": String(3 * 1024 * 1024) },
+      body: "{}",
+    });
+    expect(response.status).toBe(413);
+  });
+
+  it("Turn off and delete removes the data, the AI's access and the account", async () => {
+    const { tokens, auth } = await signedIn();
+    expect((await send("/app/account", { method: "DELETE", headers: auth })).status).toBe(200);
+    expect((await mcp(tokens.access_token, "tools/list")).status).toBe(401);
+    expect((await send("/app/status", { headers: auth })).status).toBe(401);
+  });
+
+  it("slows down an AI that calls too often", async () => {
+    const { tokens } = await signedIn();
+    let last = 200;
+    for (let i = 0; i < 61; i++) last = (await mcp(tokens.access_token, "tools/list")).status;
+    expect(last).toBe(429);
   });
 });
