@@ -34,7 +34,7 @@ struct ConnectorUploadTests {
             version: 3, cues: [TranscriptCue(start: 0, end: 41, text: "Welcome back.")],
             notes: notes, answers: answers)
 
-        #expect(upload.title == "Coding agent the details we skipped")
+        #expect(upload.title == "04c Coding agent the details we skipped")
         #expect(upload.section == "Week 1")
         #expect(upload.chapters == [.init(start: 0, title: "Intro")])
         #expect(upload.chaptersVersion == 3)
