@@ -154,9 +154,9 @@ Skip the sending. With the **AI connector**, Claude opens the playlists you shar
 3. In a new Claude chat, ask:
    - *"Make a topic map for every episode in my playlist that doesn't have one."*
    - *"What did I bookmark in episode 3, and why does it matter?"*
-   - Or pick **Study with my notes**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
+   - Or pick **Act on my Lectern notes**, **Evaluate my Recall answers**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
 
-With the connector you don't need to send anything after Lectern mode: your notes and answers are already there. **Study with my notes** does exactly what Send to AI does, from the chat.
+With the connector you don't need to send anything after Lectern mode: your notes and answers are already there. **Act on my Lectern notes** and **Evaluate my Recall answers** do exactly what the Send and Evaluate buttons do, from the chat.
 
 Later, touch and hold a playlist to switch **Share with AI** on or off for it alone. New topics appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
 

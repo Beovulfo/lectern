@@ -83,14 +83,17 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
     /// "missing": no transcript yet, so the AI is told to open Lectern to finish one.
     public let transcriptStatus: String
     public let notes: [ConnectorNote]
-    /// The in-app "Send to AI" text for this episode (same prompt), when it has answers or notes.
-    public let studySession: String?
+    /// What "Evaluate My Answers with AI" would send for this episode (same prompt), if it has Recall answers.
+    public let recallSession: String?
+    /// What "Send My Notes to AI" would send for this episode (same prompt), if it has notes.
+    public let notesSession: String?
 
     enum CodingKeys: String, CodingKey {
         case id, title, section, duration, chapters, transcript, notes
         case chaptersVersion = "chapters_version"
         case transcriptStatus = "transcript_status"
-        case studySession = "study_session"
+        case recallSession = "recall_session"
+        case notesSession = "notes_session"
     }
 
     /// Builds an episode from what Lectern has on the iPhone.
@@ -105,7 +108,9 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
         section = String((chapter.sectionTitle ?? "").prefix(300))
         self.duration = max(duration, 1)
         chapters = ConnectorEpisodeUpload.topics(topics, duration: duration)
-        studySession = Quiz.studySession(title: chapter.displayTitle, topics: topics, cues: cues,
+        recallSession = Quiz.studySession(.quiz, title: chapter.displayTitle, topics: topics, cues: cues,
+                                          duration: duration, notes: notes, answers: answers)
+        notesSession = Quiz.studySession(.notes, title: chapter.displayTitle, topics: topics, cues: cues,
                                          duration: duration, notes: notes, answers: answers)
         chaptersVersion = version
         transcript = cues.map {

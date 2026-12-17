@@ -302,11 +302,14 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     expect(text.indexOf("[10:00]")).toBeLessThan(text.indexOf("[17:25]"));
   });
 
-  it("gives the AI the app's own study session for an episode with notes", async () => {
+  it("gives the AI the app's own exports: Lectern notes ready, no Recall answers yet", async () => {
     const { tokens } = await signedIn();
-    const session = await callTool(tokens.access_token, "get_study_session", { episode_id: EP });
-    expect(session.result.structuredContent.ready).toBe(true);
-    expect(session.result.content[0].text).toContain("## My study session");
+    const notes = await callTool(tokens.access_token, "act_on_lectern_notes", { episode_id: EP });
+    expect(notes.result.structuredContent.ready).toBe(true);
+    expect(notes.result.content[0].text).toContain("## My study session");
+    const recall = await callTool(tokens.access_token, "evaluate_recall_answers", { episode_id: EP });
+    expect(recall.result.structuredContent.ready).toBe(false);
+    expect(recall.result.content[0].text).toContain("has no Recall answers yet");
   });
 
   it("says when a transcript is still being made on the phone", async () => {

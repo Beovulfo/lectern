@@ -53,10 +53,12 @@ export interface Episode {
   /** The learner's notes and answers for this episode, oldest first. */
   notes?: StudyNote[];
   /**
-   * The app's own "Send to AI" text for this episode: its eval-tested prompt, the timed transcript
-   * and every answer and note in place. Built on the iPhone, so the app and the AI share one prompt.
+   * The app's own export texts for this episode, built on the iPhone with the same eval-tested
+   * prompts as its buttons: "Evaluate My Answers with AI" (Recall) and "Send My Notes to AI"
+   * (Lectern mode). One source of truth: the server never rewrites them.
    */
-  studySession?: string;
+  recallSession?: string;
+  notesSession?: string;
 }
 
 export interface Playlist {

@@ -59,23 +59,39 @@ export function studyRecapPrompt(episode?: string): string {
 Keep it short and plain, with times as [m:ss] so I can jump back in Lectern.`;
 }
 
-/** The in-app "Send to AI" export, from the chat: the prompt is the app's own, fetched with the episode. */
-export function studySessionPrompt(episode?: string): string {
+/** The in-app exports, from the chat: the prompt is the app's own, fetched with the episode. */
+export function sessionPrompt(tool: "evaluate_recall_answers" | "act_on_lectern_notes", episode?: string): string {
+  const what = tool === "evaluate_recall_answers" ? "my Recall answers" : "my Lectern notes";
+  const flag = tool === "evaluate_recall_answers" ? "has_recall_answers" : "has_lectern_notes";
   const which = episode
     ? `the Lectern episode "${episode}" (find it with search_episodes)`
-    : "my most recent Lectern episode with answers or notes (list_episodes shows has_study_session; ask me if it isn't clear)";
-  return `Let's work on what I said while listening to ${which}. Call get_study_session for it and do exactly what it says, one topic at a time.`;
+    : `my most recent Lectern episode with ${what} (list_episodes shows ${flag}; ask me if it isn't clear)`;
+  return `Work on ${what} for ${which}. Call ${tool} for it and do exactly what it says, one topic at a time.`;
 }
 
 export function registerPrompts(server: McpServer): void {
   server.registerPrompt(
-    "study_session",
+    "evaluate_recall",
     {
-      title: "Study with my notes",
-      description: "The same as Send to AI in Lectern: evaluates your Recall answers and acts on your notes (quiz, rehearse, explain, remind), topic by topic.",
-      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest one with answers or notes.") },
+      title: "Evaluate my Recall answers",
+      description: "The same as Evaluate My Answers with AI in Lectern: grades what you said after each topic against the episode.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest one.") },
     },
-    ({ episode }) => ({ messages: [{ role: "user", content: { type: "text", text: studySessionPrompt(episode) } }] }),
+    ({ episode }) => ({
+      messages: [{ role: "user", content: { type: "text", text: sessionPrompt("evaluate_recall_answers", episode) } }],
+    }),
+  );
+
+  server.registerPrompt(
+    "lectern_notes",
+    {
+      title: "Act on my Lectern notes",
+      description: "The same as Send My Notes to AI in Lectern: does what you asked in your notes (quiz, rehearse, explain, remind), topic by topic.",
+      argsSchema: { episode: z.string().optional().describe("Episode title or words from it. Default: your latest one.") },
+    },
+    ({ episode }) => ({
+      messages: [{ role: "user", content: { type: "text", text: sessionPrompt("act_on_lectern_notes", episode) } }],
+    }),
   );
 
   server.registerPrompt(

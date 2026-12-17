@@ -77,7 +77,8 @@ export async function sampleUpload(playlistId = "pl_coding_agent") {
       transcript: e.transcript,
       transcript_status: e.transcript.length > 0 ? "ready" : "missing",
       notes: e.notes ?? [],
-      study_session: e.studySession,
+      recall_session: e.recallSession,
+      notes_session: e.notesSession,
     })),
   };
 }

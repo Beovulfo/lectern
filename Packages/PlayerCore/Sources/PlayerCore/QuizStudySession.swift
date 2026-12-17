@@ -6,14 +6,17 @@ extension Quiz {
         topics.count > 1 ? topics : [EpisodeMarker(title: episode, start: 0)]
     }
 
-    /// One episode's "Send to AI" text, built from what is saved (its notes file and the kept
-    /// answers), for the AI connector. The same `report` as the in-app export, so the same
-    /// eval-tested prompt: nil when the episode has no answer or note to act on.
-    public static func studySession(title: String, topics: [EpisodeMarker], cues: [TranscriptCue],
-                                    duration: TimeInterval, notes: [VoiceNoteEntry],
-                                    answers: [QuizSession.Answer], date: Date = .now) -> String? {
-        let answerIDs = Set(answers.map(\.noteID))
-        let ownNotes = notes.filter { !$0.isBookmark && !answerIDs.contains($0.id) }.compactMap { entry in
+    /// One episode's export for one mode, built from what is saved (its notes file and the kept
+    /// answers), for the AI connector. The same `report` as the in-app button, so the same
+    /// eval-tested prompt. `.quiz`: what "Evaluate My Answers with AI" sends, Recall answers only.
+    /// `.notes`: what "Send My Notes to AI" sends, Lectern-mode notes and the episode's own voice
+    /// notes. nil when there is nothing of that kind.
+    public static func studySession(_ kind: QuizMode.Kind, title: String, topics: [EpisodeMarker],
+                                    cues: [TranscriptCue], duration: TimeInterval, notes: [VoiceNoteEntry],
+                                    answers allAnswers: [QuizSession.Answer], date: Date = .now) -> String? {
+        let answerIDs = Set(allAnswers.map(\.noteID))
+        let answers = allAnswers.filter { $0.kind == kind }
+        let ownNotes = kind != .notes ? [] : notes.filter { !$0.isBookmark && !answerIDs.contains($0.id) }.compactMap { entry in
             noteText(entry.text, isTranscribing: entry.isTranscribing).map { LearnerNote(moment: entry.position, text: $0) }
         }
         var texts: [Int: String?] = [:]

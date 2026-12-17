@@ -43,7 +43,8 @@ struct ConnectorUploadTests {
         #expect(upload.notes[1].seconds == 300)
         #expect(upload.notes[2].prompt == Quiz.notesQuestion)
         // The same text as the in-app "Send to AI", for the connector's study session.
-        let session = try #require(upload.studySession)
+        #expect(upload.recallSession == nil) // n2 is a Lectern-mode note, not a Recall answer
+        let session = try #require(upload.notesSession)
         #expect(session.contains("## My study session"))
         #expect(session.contains("Why a throwaway workspace?"))
         #expect(session.contains("Quiz me on stop conditions"))
