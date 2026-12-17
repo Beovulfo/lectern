@@ -20,7 +20,6 @@ struct PlayerView: View {
     @AppStorage("playerWasOpen") private var playerWasOpen = false
     @State private var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
-    @State private var skipRun = SkipRun()
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -71,7 +70,7 @@ struct PlayerView: View {
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.inkMuted)
                 Spacer(minLength: 4)
-                skipButton(.back10)
+                SkipButton(interval: .back10)
                 Spacer(minLength: 4)
                 Button(player.isPlaying ? "Pause" : "Play",
                        systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
@@ -80,7 +79,7 @@ struct PlayerView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(PlayButtonStyle())
                 Spacer(minLength: 4)
-                skipButton(.forward10)
+                SkipButton(interval: .forward10)
                 Spacer(minLength: 4)
                 Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
                     .disabled(!player.navigator.hasNext)
@@ -253,37 +252,6 @@ struct PlayerView: View {
         .accessibilityLabel(spoken ?? title)
     }
 
-    /// The circular 10-second arrow, no shape around it. Taps add up: a quick run of taps shows
-    /// the total ("−30 s") above the arrow for a moment.
-    private func skipButton(_ interval: SkipInterval) -> some View {
-        let showsTotal = skipRun.total != 0 && (skipRun.total < 0) == (interval.seconds < 0)
-        return Button {
-            player.skip(interval)
-            skipRun.add(interval.seconds)
-        } label: {
-            Image(systemName: interval.systemImage)
-                .font(.system(size: 30, weight: .regular))
-                .foregroundStyle(Theme.ink)
-                .frame(width: 56, height: 56)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .overlay(alignment: .top) {
-            if showsTotal, abs(skipRun.total) > abs(interval.seconds) {
-                Text(skipRun.total < 0 ? "−\(Int(-skipRun.total)) s" : "+\(Int(skipRun.total)) s")
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(Theme.accent)
-                    .fixedSize()
-                    .offset(y: -18)
-                    .transition(.opacity)
-                    .accessibilityHidden(true)
-            }
-        }
-        .animation(.easeOut(duration: 0.2), value: skipRun.total)
-        .help(interval.label)
-        .accessibilityLabel(interval.label)
-    }
-
     /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one, and
     /// "3 left" while playing only what's left or what's flagged.
     private var chapterCaption: String {
@@ -391,23 +359,4 @@ extension PlayerView {
         if wasPlayingBeforeNote { player.play() }
     }
 
-}
-
-/// The running total of a quick run of skip taps, cleared a second after the last tap
-/// or when the direction changes.
-@MainActor
-@Observable
-final class SkipRun {
-    private(set) var total: TimeInterval = 0
-    private var reset: Task<Void, Never>?
-
-    func add(_ seconds: TimeInterval) {
-        total = (total < 0) == (seconds < 0) ? total + seconds : seconds
-        reset?.cancel()
-        reset = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1.2))
-            guard !Task.isCancelled else { return }
-            self?.total = 0
-        }
-    }
 }
