@@ -2,7 +2,8 @@
 
 From a pile of sources to knowing it cold. Seven steps, most of them while you walk.
 
-Lectern doesn't try to be your AI. It's the loop around it:
+Lectern isn't a player, and it doesn't try to be your AI. It's the loop around it. **The one habit that makes it work: every note you speak is a message to your AI.** Talk to it as if it were already listening; when you send your notes, it does what you asked.
+
 
 ```
 your sources ──▶ your AI makes the podcast ──▶ Lectern: listen, pause, speak

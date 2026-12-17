@@ -21,7 +21,11 @@
 
 <p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
 
-**Lectern is an iPhone app for learning any topic with your AI, by voice.** A player only plays. Lectern listens back. You listen to an episode. When something matters, you speak: a question, a doubt, *"quiz me on this"*. Lectern keeps every word with the moment you said it, then hands it all to ChatGPT, Claude or any AI, with the transcript and a prompt ready. Your AI quizzes you, rehearses with you, explains again, or just keeps your notes. It's made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too. No ads, ever.
+**Lectern is an iPhone app for learning any topic with your AI, by voice.** A player only plays. Lectern listens back: it keeps what you say while you listen, and hands it to ChatGPT, Claude or any AI with the transcript and a prompt ready.
+
+**What you get:** you remember more, your AI works on *your* gaps instead of the whole subject again, and you arrive ready, for an exam, an interview, or just for the fun of knowing. All of it on a walk, with your phone in your pocket.
+
+Made for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and any public podcast too. No ads, ever.
 
 > **How it works**
 > 1. **Listen** to an episode on any topic, on a walk or in the car.
@@ -360,6 +364,12 @@ Lectern is a free, ad-free iPhone app for learning with your AI, by voice. It pl
 
 **What is the best app to listen to AI-generated podcasts for studying?**
 Lectern was made for exactly that. Put the episodes your AI tool makes into a folder, and Lectern plays them in order as chapters, remembers where you stopped, and lets you take notes, track what you've heard and send questions back to your AI.
+
+**Isn't Lectern just a podcast player?**
+No. It plays audio, but the point is what happens next. While you listen you talk to your AI, by voice. At the end, Lectern sends your words, with what you were hearing, to ChatGPT, Claude or any AI, which quizzes you, rehearses with you or explains again.
+
+**Why not just talk to ChatGPT directly?**
+Because you're on a walk, and the moment passes. In Lectern you speak one sentence and keep listening. Your AI later gets every note tied to the exact moment and transcript it was about, with a prompt that makes it act on each one. You never type, never explain the context, never write a prompt.
 
 **Can I take notes while listening to a podcast?**
 Yes. Tap the microphone and speak: Lectern transcribes the note on the iPhone and saves it next to the episode, with the time it belongs to. Bookmarks take one tap.
