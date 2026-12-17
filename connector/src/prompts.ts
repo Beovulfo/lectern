@@ -4,23 +4,20 @@ import { z } from "zod";
 /**
  * Lesson 5: MCP prompts. A prompt is a ready-made request the person picks from a menu in their AI
  * app (in Claude: the + button, then Lectern). Instead of copying a prompt from the README, they
- * pick "Create from…" and give a source.
+ * pick "Create podcast from…" and give a source.
  *
  * Not every app shows MCP prompts (ChatGPT doesn't), so the same text is also a read-only tool,
- * create_from_recipe, that the AI can fetch when the person asks for a study podcast.
+ * create_podcast_from_recipe, that the AI can fetch when the person asks for a study podcast.
  */
 
-export function createFromPrompt(source: string, language?: string): string {
-  const lang = language ? ` Write it in ${language}.` : " Write it in the language of the source.";
-  return `Turn this into a short podcast series for me to study in Lectern: ${source}
+export function createPodcastFromPrompt(source: string, language?: string): string {
+  const lang = language ? ` Write and speak it in ${language}.` : " Use the language of the source.";
+  // The README's study-podcast prompt (Toni's, proven in Claude), plus the cover and the download.
+  return `Digest everything at ${source} and turn it into a short podcast series for me to study.${lang} Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
 
-Read all of it first.${lang} Split it into small chapters of 5 to 10 minutes, one topic each, in order. Keep it concise and engaging, as a conversation I can follow while walking or driving. Start each chapter with what it covers and end with a quick recap.
+Deliver everything as one zip file for me to download: each chapter as an audio file numbered in order (\`01 Basics.m4a\`, \`02 …\`), with a timed transcript next to it as a \`.vtt\` file with the same name (\`01 Basics.vtt\`). For each chapter, also give a list of its topics with their start times as a WebVTT file named like the audio with \`.chapters.vtt\` (\`01 Basics.chapters.vtt\`): one cue per topic, with a short title. Add a square cover image for the series as \`cover.png\` (1024 × 1024): simple, bold, readable as a small icon, no small text.
 
-Deliver everything as one zip file I can unzip into a folder and add to Lectern:
-- Each chapter as an audio file numbered in order: "01 Basics.m4a", "02 ...".
-- Next to each, its timed transcript as WebVTT with the same name: "01 Basics.vtt".
-- Next to each, its topics as WebVTT named like the audio with ".chapters.vtt" ("01 Basics.chapters.vtt"): one cue per topic, each starting where the topic starts, with a short title (2 to 6 words).
-- A square cover image for the series, "cover.png", about 1024 x 1024: simple, bold, readable as a small icon, no small text.`;
+I'll unzip it into a folder and add the folder in Lectern.`;
 }
 
 const source = z.string().min(1).describe("What to learn from: a web link, an attached PDF or file, or a topic.");
@@ -28,19 +25,19 @@ const language = z.string().optional().describe('Language for the episodes, such
 
 export function registerPrompts(server: McpServer): void {
   server.registerPrompt(
-    "create_from",
+    "create_podcast_from",
     {
-      title: "Create a study podcast from…",
+      title: "Create podcast from…",
       description: "Turns a link, a PDF or any source into a study podcast series for Lectern, with transcripts, topics and a cover.",
       argsSchema: { source, language },
     },
     ({ source, language }) => ({
-      messages: [{ role: "user", content: { type: "text", text: createFromPrompt(source, language) } }],
+      messages: [{ role: "user", content: { type: "text", text: createPodcastFromPrompt(source, language) } }],
     }),
   );
 
   server.registerTool(
-    "create_from_recipe",
+    "create_podcast_from_recipe",
     {
       title: "How to make a study podcast for Lectern",
       description:
@@ -49,6 +46,6 @@ export function registerPrompts(server: McpServer): void {
       inputSchema: { source, language },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
-    async ({ source, language }) => ({ content: [{ type: "text", text: createFromPrompt(source, language) }] }),
+    async ({ source, language }) => ({ content: [{ type: "text", text: createPodcastFromPrompt(source, language) }] }),
   );
 }

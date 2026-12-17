@@ -101,10 +101,13 @@ struct AIConnectorView: View {
             ForEach(playlists) { playlist in
                 Toggle(isOn: Binding(
                     get: { playlist.sharedWithAI },
-                    set: { on in
+                    set: { shared in
                         Task {
-                            if on { await sync.share(playlist, context: modelContext) }
-                            else { await sync.unshare(playlist, context: modelContext) }
+                            if shared {
+                                await sync.share(playlist, context: modelContext)
+                            } else {
+                                await sync.unshare(playlist, context: modelContext)
+                            }
                         }
                     }
                 )) {

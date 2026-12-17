@@ -49,10 +49,13 @@ struct PlaylistRow: View {
                 Divider()
                 Toggle(isOn: Binding(
                     get: { playlist.sharedWithAI },
-                    set: { on in
+                    set: { shared in
                         Task {
-                            if on { await connector.share(playlist, context: modelContext) }
-                            else { await connector.unshare(playlist, context: modelContext) }
+                            if shared {
+                                await connector.share(playlist, context: modelContext)
+                            } else {
+                                await connector.unshare(playlist, context: modelContext)
+                            }
                         }
                     }
                 )) {

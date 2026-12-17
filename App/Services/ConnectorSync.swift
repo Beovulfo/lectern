@@ -16,9 +16,9 @@ final class ConnectorSync {
         case working(String)
     }
 
-    private(set) var credentials: ConnectorClient.Credentials?
+    private(set) var credentials: ConnectorCredentials?
     private(set) var phase: Phase = .off
-    private(set) var pairingCode: ConnectorClient.PairingCode?
+    private(set) var pairingCode: ConnectorPairingCode?
     private(set) var pairingCodeExpiry: Date?
     private(set) var usedBytes = 0
     private(set) var quotaBytes = 1024 * 1024
@@ -272,7 +272,7 @@ final class ConnectorSync {
         errorMessage = nil
         do {
             try await work()
-        } catch let refusal as ConnectorClient.Refusal {
+        } catch let refusal as ConnectorRefusal {
             errorMessage = refusal.message
         } catch let error as URLError where error.code == .notConnectedToInternet || error.code == .networkConnectionLost {
             errorMessage = "You're offline. Lectern tries again next time it opens."

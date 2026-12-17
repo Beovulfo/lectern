@@ -28,24 +28,24 @@ describe("Lectern MCP tools", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
       [
-        "create_from_recipe", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
+        "create_podcast_from_recipe", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
         "search_episodes", "update_chapters",
       ],
     );
     for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(tool.name !== "update_chapters");
   });
 
-  it("offers Create from… as a prompt, and as a tool for apps without prompts", async () => {
+  it("offers Create podcast from… as a prompt, and as a tool for apps without prompts", async () => {
     const { prompts } = await client.listPrompts();
-    expect(prompts.map((p) => p.name)).toEqual(["create_from"]);
+    expect(prompts.map((p) => p.name)).toEqual(["create_podcast_from"]);
     expect(prompts[0]!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
-    const prompt = await client.getPrompt({ name: "create_from", arguments: { source: "https://example.com/paper.pdf" } });
+    const prompt = await client.getPrompt({ name: "create_podcast_from", arguments: { source: "https://example.com/paper.pdf" } });
     const text = (prompt.messages[0]!.content as { text: string }).text;
     expect(text).toContain("https://example.com/paper.pdf");
     expect(text).toContain(".chapters.vtt");
     expect(text).toContain("cover.png");
-    const recipe = await call(client, "create_from_recipe", { source: "photosynthesis", language: "Spanish" });
-    expect(recipe.content[0]!.text).toContain("Write it in Spanish");
+    const recipe = await call(client, "create_podcast_from_recipe", { source: "photosynthesis", language: "Spanish" });
+    expect(recipe.content[0]!.text).toContain("Write and speak it in Spanish");
   });
 
   it("tells the AI the workflow when it connects", () => {
