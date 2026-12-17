@@ -5,6 +5,7 @@
 1. [Study by voice, with your AI as tutor](study-with-ai.md)
 2. [Learn anything, start to finish](learn-anything.md)
    - Example: [Prepare for a job interview](job-interview.md)
+   - Example: [Learn a language](learn-a-language.md)
 3. [Digest podcasts you don't have time to hear](digest-podcasts.md)
 
 **Features, step by step.** Each page shows the way with the AI connector and the way without it.
