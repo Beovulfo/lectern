@@ -133,14 +133,18 @@ final class ConnectorSync {
     /// Transcribes the shared playlist's episodes that have no transcript, one at a time, then uploads again.
     func transcribeMissing(_ missing: [(url: URL, duration: TimeInterval)], of record: PlaylistRecord,
                            transcriber: EpisodeTranscriber) async {
+        var failed: String?
         for (index, episode) in missing.enumerated() {
             phase = .working("Transcribing \(index + 1) of \(missing.count)…")
+            transcriber.errorMessage = nil
             transcriber.transcribe(episode.url, duration: episode.duration, language: TranscriptLanguageSetting.current)
             while transcriber.working != nil {
                 try? await Task.sleep(for: .seconds(1))
             }
-            if transcriber.errorMessage != nil { break }
+            // One episode without speech (music, silence) mustn't stop the others.
+            failed = transcriber.errorMessage ?? failed
         }
+        transcriber.errorMessage = failed
         await run("Sharing “\(record.name)”…") { _ = try await upload(record) }
     }
 
