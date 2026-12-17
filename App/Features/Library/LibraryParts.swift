@@ -116,9 +116,10 @@ struct PlaylistCard: View {
                         .foregroundStyle(Theme.ink)
                         .lineLimit(2)
                     if isLoaded {
-                        Image(systemName: player.isPlaying ? "waveform" : "pause.fill")
+                        // A waveform, still and muted when paused: pause bars read as a pause button.
+                        Image(systemName: "waveform")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(player.isPlaying ? Theme.accent : Theme.inkMuted)
                             .symbolEffect(.variableColor.iterative, isActive: player.isPlaying)
                             .accessibilityLabel(player.isPlaying ? "Playing" : "Paused")
                     }

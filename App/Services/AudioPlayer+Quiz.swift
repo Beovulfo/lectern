@@ -12,6 +12,10 @@ extension AudioPlayer {
             quiz.mode = newValue
             UserDefaults.standard.set(newValue.rawValue, forKey: QuizMode.storageKey)
             if newValue == .off { endQuizPause() }
+            // Ask for the mic now, not at the first pause with the phone in a pocket.
+            if newValue.opensMic, AVAudioApplication.shared.recordPermission == .undetermined {
+                Task { _ = await AVAudioApplication.requestRecordPermission() }
+            }
         }
     }
 

@@ -94,6 +94,29 @@ final class QuizUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["All done"].exists, "without the last playlist's end card")
     }
 
+    /// Hands-free asks for the mic when it's turned on. Denied, the pauses play on (they used to stop
+    /// at every topic, phone in a pocket), and the alert offers Settings.
+    func testHandsFreeWithoutTheMicPlaysOn() {
+        app.terminate()
+        app.resetAuthorizationStatus(for: .microphone)
+        app.launch()
+        let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 10))
+        playlist.tap()
+        app.buttons["Pause after topics"].tap()
+        app.buttons["Lectern mode"].tap()
+        app.buttons["Pause after topics"].tap()
+        app.buttons["Hands-free"].tap()
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "asks for the mic when hands-free is turned on")
+        alert.buttons.element(boundBy: 0).tap()  // Don't Allow
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 15), "the alert offers Settings")
+        XCTAssertTrue(app.buttons["Pause"].exists, "and playback goes on")
+        app.buttons["OK"].tap()
+        app.resetAuthorizationStatus(for: .microphone)  // the other tests record
+    }
+
     private func openChapter(_ title: String, lectern: Bool, keepMode: Bool = false) {
         if !keepMode {
             let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
