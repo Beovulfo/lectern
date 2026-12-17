@@ -216,7 +216,7 @@ The scrub bar becomes **a map of the episode's topics**. Slide to browse, let go
 
 ### Everything one tap away.
 
-The study dock: chapters, **bookmarks** (or ask Siri), the mic, clips and your notes. Skip back 15, ahead 30.
+The study dock: chapters, **bookmarks** (or ask Siri), the mic, clips and your notes. Skip 10 seconds back or ahead.
 
 </td>
 </tr>
@@ -257,7 +257,7 @@ Combine playlists into one, each kept as a section.
 </tr>
 </table>
 
-- **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
+- **Skip 10 seconds back or ahead, as many taps as you like.** From the lock screen, your headphones or the car.
 <!-- shot (issue 100): lock screen or CarPlay showing the current topic. -->
 - **CarPlay.** Browse your playlists and pick a chapter from the car's screen.
 

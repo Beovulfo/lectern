@@ -20,6 +20,7 @@ struct PlayerView: View {
     @AppStorage("playerWasOpen") private var playerWasOpen = false
     @State private var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
+    @State private var skipRun = SkipRun()
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
@@ -70,7 +71,7 @@ struct PlayerView: View {
                     .labelStyle(.iconOnly)
                     .foregroundStyle(Theme.inkMuted)
                 Spacer(minLength: 4)
-                skipButton(.back15)
+                skipButton(.back10)
                 Spacer(minLength: 4)
                 Button(player.isPlaying ? "Pause" : "Play",
                        systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
@@ -79,7 +80,7 @@ struct PlayerView: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(PlayButtonStyle())
                 Spacer(minLength: 4)
-                skipButton(.forward15)
+                skipButton(.forward10)
                 Spacer(minLength: 4)
                 Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
                     .disabled(!player.navigator.hasNext)
@@ -224,6 +225,7 @@ struct PlayerView: View {
                     .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 4)
                     .background { QuizMicGlow(isOn: player.quiz.prompt != nil) }
             }
+            .help("Record a note")
             .accessibilityLabel("Record a note")
             .frame(maxWidth: .infinity)
             .disabled(player.currentChapter == nil)
@@ -236,38 +238,49 @@ struct PlayerView: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// An icon over a short label; `spoken` is the longer name VoiceOver and the UI tests use.
+    /// An icon alone, no label under it: the name shows on hover (Mac, iPad pointer) and is what
+    /// VoiceOver reads. `spoken` is the longer name VoiceOver and the UI tests use.
     private func dockButton(_ title: String, spoken: String? = nil, systemImage: String,
                             tint: Color? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(tint ?? Theme.inkMuted)
-                    .frame(height: 26)
-                Text(title)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(Theme.inkSubtle)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .contentShape(Rectangle())
+            Image(systemName: systemImage)
+                .font(.title3)
+                .foregroundStyle(tint ?? Theme.inkMuted)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .contentShape(Rectangle())
         }
+        .help(title)
         .accessibilityLabel(spoken ?? title)
     }
 
-    /// The circular 15-second arrow, no shape around it. Tap twice for 30 seconds.
+    /// The circular 10-second arrow, no shape around it. Taps add up: a quick run of taps shows
+    /// the total ("−30 s") above the arrow for a moment.
     private func skipButton(_ interval: SkipInterval) -> some View {
-        Button {
+        let showsTotal = skipRun.total != 0 && (skipRun.total < 0) == (interval.seconds < 0)
+        return Button {
             player.skip(interval)
+            skipRun.add(interval.seconds)
         } label: {
-            Image(systemName: interval.seconds < 0 ? "gobackward.15" : "goforward.15")
+            Image(systemName: interval.systemImage)
                 .font(.system(size: 30, weight: .regular))
                 .foregroundStyle(Theme.ink)
                 .frame(width: 56, height: 56)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .top) {
+            if showsTotal, abs(skipRun.total) > abs(interval.seconds) {
+                Text(skipRun.total < 0 ? "−\(Int(-skipRun.total)) s" : "+\(Int(skipRun.total)) s")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Theme.accent)
+                    .fixedSize()
+                    .offset(y: -18)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: skipRun.total)
+        .help(interval.label)
         .accessibilityLabel(interval.label)
     }
 
@@ -378,4 +391,23 @@ extension PlayerView {
         if wasPlayingBeforeNote { player.play() }
     }
 
+}
+
+/// The running total of a quick run of skip taps, cleared a second after the last tap
+/// or when the direction changes.
+@MainActor
+@Observable
+final class SkipRun {
+    private(set) var total: TimeInterval = 0
+    private var reset: Task<Void, Never>?
+
+    func add(_ seconds: TimeInterval) {
+        total = (total < 0) == (seconds < 0) ? total + seconds : seconds
+        reset?.cancel()
+        reset = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !Task.isCancelled else { return }
+            self?.total = 0
+        }
+    }
 }

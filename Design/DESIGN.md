@@ -38,7 +38,8 @@ Every palette in Appearance sets its own `deep`, `deepEnd` and `signal`, so the 
 | Element | Spec |
 | --- | --- |
 | Artwork | max 260 pt, 16 pt corners, hairline border, shadow 50% black, radius 20, y 16 |
-| Skip buttons | `gobackward.15` / `goforward.15` glyphs, 30 pt, `ink`, no shape (tap twice for 30 s) |
+| Skip buttons | `gobackward.10` / `goforward.10` glyphs, 30 pt, `ink`, no shape. Taps add up; a run shows its total ("−30 s") in `accent` above the arrow |
+| Player dock | Icons only, no labels (name on hover via `.help`, and for VoiceOver) |
 | Play / pause | 72 pt circle, `ink` fill, `canvas` glyph, scales to 94% when pressed |
 | Record | 60 pt circle, `accent` fill, `signal` ring |
 | Screen padding | 22 pt horizontal |

@@ -81,7 +81,7 @@ final class QuizUITests: XCTestCase {
         app.buttons["Pause"].tap()
 
         openChapter("Review", lectern: true, keepMode: true)
-        app.buttons["Forward 15 seconds"].tap()
+        app.buttons["Forward 10 seconds"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "pauses at the end again")
         app.buttons["Skip"].tap()
