@@ -60,6 +60,7 @@ struct ChapterListView: View {
                 ToolbarItem(placement: .topBarLeading) { moreMenu }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
                 }
             }
             .confirmationDialog("Start a fresh pass?", isPresented: $confirmsFreshPass, titleVisibility: .visible) {
