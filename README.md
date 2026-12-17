@@ -17,6 +17,8 @@
   <em>Coming soon to the App Store</em>
 </p>
 
+<p align="center"><strong>New here? <a href="docs/QUICKSTART.md">Quick start →</a></strong> · <a href="https://testflight.apple.com/join/MbDAnbtj">Join the beta on TestFlight</a></p>
+
 <p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
 
 **Lectern is an AI-ready, ad-free podcast player for iPhone, made for learning by listening.** It plays folders of audio as playlists, shows transcripts that follow the voice, and lets you take voice notes, bookmarks and clips while you listen. After each topic it can pause for you to recall what you learned or leave a note, then send it all, with the timed transcript, to ChatGPT, Claude or any AI, with a prompt ready. It is built for AI-generated study podcasts, such as Gemini Notebook (NotebookLM) Audio Overviews, and works with any public podcast too.
@@ -109,6 +111,8 @@ I study by listening, with episodes I make with AI. Every player I tried wanted 
 # The details
 
 ## Make your own study podcasts with AI
+
+Just installed Lectern? Start with the **[Quick start](docs/QUICKSTART.md)**.
 
 New to studying this way? **[How to study with Lectern](docs/study-guide.md)** walks you through it, from your sources to your AI's quiz.
 
