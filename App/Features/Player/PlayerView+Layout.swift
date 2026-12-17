@@ -3,6 +3,45 @@ import SwiftUI
 
 /// The player's pieces, shared by the phone column and the wide layout (iPad on its side, a Mac window).
 extension PlayerView {
+    /// The layout for the window's shape, which it measures itself.
+    var adaptiveLayout: some View {
+        layout
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: Bool.self) { size in
+                size.width >= 760 && size.width > size.height * 1.15
+            } action: { isWide = $0 }
+    }
+
+    /// Side by side in a wide, short window; one column otherwise.
+    @ViewBuilder private var layout: some View {
+        if isWide {
+            // A wide, short window (iPad on its side, a Mac window): the transcript on the left,
+            // the controls and dock on the right, so nothing gets squeezed.
+            HStack(alignment: .top, spacing: 28) {
+                VStack(spacing: 0) {
+                    header
+                    chapterStrip
+                    stage
+                }
+                .padding(.bottom, 8)
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    controls
+                }
+                .frame(width: 400)
+            }
+        } else {
+            VStack(spacing: 0) {
+                header
+                chapterStrip
+                stage
+                controls
+            }
+            // Wide but tall (iPad upright): a comfortable column in the middle.
+            .frame(maxWidth: 680)
+        }
+    }
+
     var header: some View {
         NowPlayingHeader(
             caption: chapterCaption,

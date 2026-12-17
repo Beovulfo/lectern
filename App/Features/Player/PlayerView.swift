@@ -21,45 +21,14 @@ struct PlayerView: View {
     @State private var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
     /// True in a wide, short window (iPad on its side, a resized Mac window).
-    @State private var isWide = false
+    @State var isWide = false
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
     var body: some View {
         @Bindable var player = player
 
-        Group {
-            if isWide {
-                // A wide, short window (iPad on its side, a Mac window): the transcript on the left,
-                // the controls and dock on the right, so nothing gets squeezed.
-                HStack(alignment: .top, spacing: 28) {
-                    VStack(spacing: 0) {
-                        header
-                        chapterStrip
-                        stage
-                    }
-                    .padding(.bottom, 8)
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        controls
-                    }
-                    .frame(width: 400)
-                }
-            } else {
-                VStack(spacing: 0) {
-                    header
-                    chapterStrip
-                    stage
-                    controls
-                }
-                // Wide but tall (iPad upright): a comfortable column in the middle.
-                .frame(maxWidth: 680)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .onGeometryChange(for: Bool.self) { size in
-            size.width >= 760 && size.width > size.height * 1.15
-        } action: { isWide = $0 }
+        adaptiveLayout
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
         .background { Theme.background }
