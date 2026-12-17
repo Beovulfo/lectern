@@ -156,7 +156,7 @@ Skip the sending. With the **AI connector**, Claude opens the playlists you shar
    - *"What did I bookmark in episode 3, and why does it matter?"*
    - Or pick **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
 
-New topics appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
+Later, touch and hold a playlist to switch **Share with AI** on or off for it alone. New topics appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
 
 ## Go further
 
