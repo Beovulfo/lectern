@@ -31,6 +31,9 @@ final class ConnectorSync {
         var episodeCount: Int { items.reduce(0) { $0 + $1.episodes.count } }
     }
     var missingTranscripts: MissingTranscripts?
+    /// Shared episodes still without a transcript after the last sync, offered again on the AI
+    /// connector screen (the alert above is offered only once, when sharing).
+    private(set) var untranscribed: MissingTranscripts?
     /// Something the person should know after a sync, such as topics kept because they changed them.
     var notice: String?
 
@@ -107,9 +110,12 @@ final class ConnectorSync {
     func syncAll(context: ModelContext, player: AudioPlayer?) async {
         guard isOn, !isWorking else { return }
         await run("Syncing…") {
+            var missing: [ConnectorMissingEpisodes] = []
             for record in sharedPlaylists(context) {
-                _ = try await upload(record)
+                let episodes = try await upload(record)
+                if !episodes.isEmpty { missing.append(.init(playlist: record, episodes: episodes)) }
             }
+            untranscribed = missing.isEmpty ? nil : MissingTranscripts(items: missing)
             try await applyChanges(context: context, player: player)
             try await refreshStatus()
             lastSynced = .now
@@ -279,6 +285,14 @@ extension ConnectorSync {
                 + "\(Self.megabytes(quotaBytes)) of text. Stop sharing a playlist you don't need to make room."
         }
         if !missing.isEmpty { missingTranscripts = MissingTranscripts(items: missing) }
+        remember(missing, for: ordered)
+    }
+
+    /// Updates which shared episodes still have no transcript, for these playlists.
+    private func remember(_ missing: [ConnectorMissingEpisodes], for records: [PlaylistRecord]) {
+        let others = (untranscribed?.items ?? []).filter { item in !records.contains { $0 === item.playlist } }
+        let items = others + missing
+        untranscribed = items.isEmpty ? nil : MissingTranscripts(items: items)
     }
 
     func share(_ record: PlaylistRecord, context: ModelContext) async {
@@ -336,6 +350,10 @@ extension ConnectorSync {
             if let error = transcriber.errorMessage {
                 failed.append(episode.url.deletingPathExtension().lastPathComponent)
                 reason = error
+            } else if TranscriptFiles.cues(for: episode.url).isEmpty {
+                // Cancelled with no error: Low Power Mode turned on, or Lectern was closed.
+                failed.append(episode.url.deletingPathExtension().lastPathComponent)
+                reason = reason ?? "It stopped before it finished (Low Power Mode, or Lectern was closed)."
             }
         }
         // Named here, in the Share with AI sheet, not as an alert in the player later.
@@ -344,7 +362,9 @@ extension ConnectorSync {
             notice = "Couldn't transcribe “\(failed.joined(separator: "”, “"))”: \(reason) "
                 + "To try again, open the episode and tap Transcribe Now."
         }
-        await run("Sharing “\(record.name)”…") { _ = try await upload(record) }
+        var left: [(url: URL, duration: TimeInterval)] = []
+        await run("Sharing “\(record.name)”…") { left = try await upload(record) }
+        remember(left.isEmpty ? [] : [.init(playlist: record, episodes: left)], for: [record])
     }
 }
 

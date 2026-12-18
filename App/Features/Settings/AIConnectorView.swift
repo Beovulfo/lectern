@@ -12,6 +12,7 @@ struct AIConnectorView: View {
 
     @Environment(ConnectorSync.self) private var sync
     @Environment(AudioPlayer.self) private var player
+    @Environment(EpisodeTranscriber.self) private var transcriber
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \PlaylistRecord.addedAt) private var playlists: [PlaylistRecord]
     @State private var confirmsDelete = false
@@ -179,6 +180,15 @@ struct AIConnectorView: View {
                 Label(notice, systemImage: "sparkles")
                     .font(.subheadline)
                     .foregroundStyle(Theme.inkMuted)
+            }
+            if let left = sync.untranscribed, !sync.isWorking {
+                // Your AI can't read these yet: one tap transcribes them on this iPhone.
+                Button { Task { await sync.transcribeMissing(left, transcriber: transcriber) } } label: {
+                    Label(left.episodeCount == 1 ? "1 episode has no transcript. Transcribe Now"
+                          : "\(left.episodeCount) episodes have no transcript. Transcribe Now",
+                          systemImage: "waveform.badge.plus")
+                }
+                .foregroundStyle(Theme.accent)
             }
             errorLine
         }
