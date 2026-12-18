@@ -94,8 +94,7 @@ Any time, one tap. Say what you wonder, what you doubt, what you want. It's tran
 </td>
 </tr>
 <tr>
-<!-- shot (issue 100): Hands-free turn (chime, mic opening by itself) could replace or join pause-menu.png here. -->
-<td width="210" align="center"><img src="docs/screenshots/pause-menu.png" width="190" alt="The sparkles menu by the speed: Off, Recall or Lectern mode, and Hands-free"></td>
+<td width="210" align="center"><img src="docs/screenshots/hands-free-turn.png" width="190" alt="Hands-free: at a chapter pause the mic opens by itself"></td>
 <td>
 
 ### Phone in your pocket.
@@ -105,7 +104,7 @@ Pick your mode from the **sparkles** next to the speed. Turn on **Hands-free**: 
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="docs/screenshots/send-to-ai.png" width="190" alt="After the last chapter: Evaluate My Answers with AI"></td>
+<td width="210" align="center"><img src="docs/screenshots/send-my-notes.png" width="190" alt="Lectern mode end card: Your notes are ready, Send My Notes to AI"></td>
 <td>
 
 ### Send. Your AI does the rest.
@@ -117,7 +116,6 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 </table>
 
 <!-- shot (issue 100): the AI's reply after Send My Notes, e.g. a quiz in ChatGPT or Claude. Add as a row "Your AI answers." -->
-<!-- shot (issue 100): Send My Notes to AI end screen, to pair with send-to-ai.png in the Send row. -->
 
 **Your AI, not ours.** No account and no AI bill in Lectern. Your words stay yours until you send them. Every prompt is [tested with real AIs](#tested-with-real-ais).
 
@@ -192,7 +190,17 @@ The scrub bar becomes **a map of the episode's chapters**. Slide to browse, let 
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="docs/screenshots/transcript.png" width="190" alt="The player with the transcript card, the line being spoken marked in yellow"></td>
+<td width="210" align="center"><img src="docs/screenshots/search-chapters.png" width="190" alt="Library search finding a chapter by its title"></td>
+<td>
+
+### Search finds chapters.
+
+Type in the library search and every matching chapter shows up, with its episode and time. Tap one to play from there.
+
+</td>
+</tr>
+<tr>
+<td width="210" align="center"><img src="docs/screenshots/transcript.png" width="190" alt="The transcript in the player, the line being spoken larger than the rest"></td>
 <td>
 
 ### Read along.
@@ -227,7 +235,7 @@ At the bottom: bookmarks, skip 10 seconds back or ahead, play and the mic (**boo
 
 <table>
 <tr>
-<td width="210" align="center"><img src="docs/screenshots/chapters.png" width="190" alt="Episodes with check marks, progress rings, a flagged episode and Play what's left"></td>
+<td width="210" align="center"><img src="docs/screenshots/chapters.png" width="190" alt="The Episodes list: the chapters in this episode on top, then the episodes"></td>
 <td>
 
 ### Know what you know.
@@ -342,6 +350,8 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 Lectern's connector lets Claude read the playlists you share, and add chapters to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
 
 **Set it up (once)**
+
+<p align="center"><img src="docs/screenshots/share-with-ai.png" width="190" alt="Share with AI: three steps, the pairing code and a switch per playlist"></p>
 
 1. In Lectern, touch and hold any playlist and tap **Share with AI…**, then **Share All Playlists** (or only that one). A 6-digit pairing code appears, valid for 15 minutes. If an episode has no transcript yet, Lectern offers to transcribe it on your iPhone and saves it as a `.vtt` file next to the audio.
 2. In Claude, open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) and choose **+ Add › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
