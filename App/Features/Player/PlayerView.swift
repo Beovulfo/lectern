@@ -10,6 +10,7 @@ struct PlayerView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(NotesStore.self) var notes
     @State var showsChapters = false
+    @State var showsArtwork = false
     @State private var showsNotes = false
     @State private var showsClip = false
     @State private var recorder = VoiceNoteRecorder()
@@ -83,6 +84,9 @@ struct PlayerView: View {
         }
         .sheet(isPresented: $showsNotes) {
             VoiceNotesView()
+        }
+        .sheet(isPresented: $showsArtwork) {
+            PlayerArtworkSheet(playlist: playlist) { player.changeArtwork($0) }
         }
         .sheet(isPresented: .constant(recorder.isRecording)) {
             RecordingSheet(
