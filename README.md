@@ -129,11 +129,11 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 
 Sending works with any AI. Connecting goes further. Touch and hold a playlist, tap **Share with AI…**, and Claude can open it whenever you ask: every transcript, every note, every bookmark, every answer. **Nothing to export, nothing to paste.**
 
-- *"Make a topic map for every episode in my Biology playlist that doesn't have one."* It writes the topics, and they're in Lectern the next time you open it.
+- *"Make chapters for every episode in my Biology playlist that doesn't have them."* It writes the chapters, and they're in Lectern the next time you open it.
 - *"What did I bookmark in episode 3, and why does it matter?"* It reads what you were hearing at that second.
 - **Act on my Lectern notes** and **Evaluate my Recall answers.** One click each: the same as **Send My Notes to AI** and **Evaluate My Answers with AI**, from the chat, with the same prompts. Your requests done and your answers graded, topic by topic.
 - **Learn any podcast without listening.** Add a real podcast with **Add a podcast**, transcribe it, then **Key points and study guide**: every episode's key points with times, its terms, and questions to test yourself. Episode by episode.
-- **Make a topic map.** One click: Claude reads each episode and saves its topics, so you can jump to each one on the scrub bar.
+- **Make chapters.** One click: Claude reads each episode and saves its chapters, so you can jump to each one on the scrub bar.
 - **Study recap.** One click: everything that caught your attention in an episode, explained, with a question to test yourself on each.
 - **Create podcast from…** a link, a PDF or a topic. Claude makes the episodes, about five minutes each, with audio, transcripts, topics and a cover, in one zip. Unzip it and add the folder.
 
@@ -339,7 +339,7 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 ## The AI connector
 
-Lectern's connector lets Claude read the playlists you share, and add topics to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
+Lectern's connector lets Claude read the playlists you share, and add chapters to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
 
 **Set it up (once)**
 
@@ -348,17 +348,20 @@ Lectern's connector lets Claude read the playlists you share, and add topics to 
 
 After that, the same menu has a **Share with AI** switch for that playlist alone, and **AI Connector…** for a new code or a switch for every playlist. Each account can share up to 5 MB of text. If it no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
 
-**Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save topics. The **+** menu › Lectern has ready prompts: **Make a topic map**, **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Topics Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
+**Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save chapters. The **+** menu › Lectern has ready prompts: **Make chapters**, **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Chapters Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
 
 **What's shared, and for how long.** Only playlists switched on: their names, episode titles, lengths, transcripts, topics, notes, answers and bookmarks, as text. Never audio. It's stored encrypted, refreshed each time you open Lectern, and deleted 24 hours after your iPhone last synced. Switch off Share with AI to delete a playlist now; **Turn Off and Delete** removes everything. How it's built: [connector/README.md](connector/README.md).
 
-## How Lectern is organised
+## Words in Lectern
 
 ```
 Playlist        a folder: one subject or course
 └─ Episode      one audio file
-   └─ Topic     one idea in the episode, from its start time
+   └─ Chapter   one idea in the episode, from its start time
 ```
+
+- A **chapter** is a section inside an episode, the standard meaning in podcasts and audiobooks. Lectern often calls them **topics**, and an episode's chapters its **topic map**: same thing.
+- They're saved next to the audio as `Episode.chapters.vtt`, the standard WebVTT chapters format, so other apps can read them too.
 
 - You listen to a **playlist**, episode after episode.
 - **Notes and answers** belong to an episode: you give them after each topic, and they're saved next to that episode (`Episode.notes.md`).

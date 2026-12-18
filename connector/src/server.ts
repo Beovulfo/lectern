@@ -16,7 +16,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's study app for audio. Words: in Lectern, an episode's "topic map", "topics" and "chapters" are the same thing, the timed sections shown on its scrub bar; "make a topic map" means read the episode's transcript and save topics with update_chapters (one call per episode). When the user mentions their playlists, episodes, notes or topics, use these tools; never answer from memory or make up a topic map without saving it. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's study app for audio. Words in Lectern: a playlist holds episodes; an episode is split into chapters, the timed sections shown on its scrub bar. Users may also say "topics" or "topic map": both mean an episode's chapters. "Make chapters" (or "make a topic map") means read the episode's transcript and save its chapters with update_chapters, one call per episode. When the user mentions their playlists, episodes, chapters, topics or notes, use these tools; never answer from memory, and never show chapters without saving them. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -193,7 +193,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     "get_chapters",
     {
       title: "Get chapters",
-      description: "Use this to see an episode's current topic map (its topics, also called chapters) and their version. Pass the version to update_chapters so it never overwrites newer chapters.",
+      description: "Use this to see an episode's current chapters (the user may say topics or topic map) and their version. Pass the version to update_chapters so it never overwrites newer chapters.",
       inputSchema: {
         episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
         format: z.enum(["json", "vtt"]).default("json").describe('"json": Podcasting 2.0 chapters. "vtt": WebVTT.'),
@@ -280,9 +280,9 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     "evaluate_recall_answers",
     "Evaluate Recall answers",
     "Use this when the learner wants their Recall answers checked: what Lectern's \"Evaluate My Answers with AI\" does. " +
-      "Returns Lectern's own grading prompt with each topic's transcript and the learner's spoken answer. Follow it exactly.",
+      "Returns Lectern's own grading prompt with each chapter's transcript and the learner's spoken answer. Follow it exactly.",
     (e) => e.recallSession,
-    "has no Recall answers yet. Tell the user: choose Recall in the sparkles menu next to the speed in Lectern, answer after each topic, then open Lectern so it syncs.",
+    "has no Recall answers yet. Tell the user: choose Recall in the sparkles menu next to the speed in Lectern, answer in each pause, then open Lectern so it syncs.",
   );
 
   session(
@@ -299,9 +299,9 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
   server.registerTool(
     "update_chapters",
     {
-      title: "Update chapters (save a topic map)",
+      title: "Update chapters",
       description:
-        "Use this to save an episode's topic map (its topics, also called chapters) in Lectern, replacing the current ones. " +
+        "Use this to save an episode's chapters in Lectern (the user may say topics or topic map), replacing the current ones. " +
         "First call get_chapters and pass its version as expected_version. Send the chapters in exactly one of: " +
         "chapters (a list of {start, title}), webvtt, or podcasting_json. The first chapter starts at 0, times go up, " +
         "every chapter starts before the episode ends. Make up a new idempotency_key for each new set of chapters and " +
