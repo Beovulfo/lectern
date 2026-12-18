@@ -2,6 +2,8 @@ import { z } from "zod";
 import { hashKey, open, seal } from "./crypto";
 import {
   VersionConflict,
+  applyEpisodeName,
+  type RenameResult,
   type ChapterMarker,
   type ChapterUpdate,
   type Episode,
@@ -20,7 +22,7 @@ import {
  * - Only playlists the person shares with "Share with AI" are here. Never audio.
  * - Everything is encrypted (crypto.ts), and storage keys are hashes.
  * - A shared playlist lives 24 hours after the iPhone last uploaded it, then is deleted.
- * - Chapters the AI saves wait here only until the iPhone picks them up.
+ * - Chapters and names the AI saves wait here only until the iPhone picks them up.
  * - Each account has a size cap (5 MB), so one person can't fill the server.
  */
 
@@ -69,6 +71,8 @@ export const sharedPlaylistSchema = z.object({
       z.object({
         id: z.string().min(1).max(600),
         title: z.string().min(1).max(300),
+        /** The title from the file name, when the person or the AI gave the episode another name. */
+        file_title: z.string().min(1).max(300).optional(),
         section: z.string().max(300).default(""),
         duration: z.number().positive(),
         chapters: z.array(chapter).max(200).default([]),
@@ -102,6 +106,21 @@ export interface PendingChange {
   createdAt: number;
 }
 
+/** A new playlist or episode name the AI gave, waiting for the iPhone. */
+export interface PendingRename {
+  /** Random; the iPhone sends it back once it saved the name. */
+  changeId: string;
+  kind: "playlist" | "episode";
+  /** The playlist's or the episode's ID. */
+  id: string;
+  playlistId: string;
+  /** For an episode, "" means: show the file's title again. */
+  name: string;
+  createdAt: number;
+}
+
+export type RenameOutcome = { ok: true; result: RenameResult } | { ok: false; reason: "missing" };
+
 export type UpdateOutcome =
   | { ok: true; result: ChapterUpdate }
   | { ok: false; reason: "conflict"; current: Episode }
@@ -114,6 +133,7 @@ export type ShareOutcome =
 const PLAYLIST = "playlist:";
 const PENDING = "pending:";
 const DONE = "done:";
+const RENAME = "rename:";
 
 export class Store {
   private cache?: Map<string, StoredPlaylist>;
@@ -214,6 +234,47 @@ export class Store {
     return { ok: true, result };
   }
 
+  // MARK: - The AI renames a playlist or an episode
+
+  /** Gives a playlist or an episode a new name. The last name given wins; no version to check. */
+  async rename(kind: "playlist" | "episode", id: string, name: string, idempotencyKey: string): Promise<RenameOutcome> {
+    const key = await this.key();
+    const doneKey = DONE + (await hashKey(`rename:${idempotencyKey}`));
+    const earlier = await this.storage.get<Uint8Array>(doneKey);
+    if (earlier) {
+      const done = await open<{ result: RenameResult; createdAt: number }>(key, earlier);
+      if (done.createdAt > this.now() - this.limits.ttlMs) return { ok: true, result: done.result };
+    }
+
+    const stored = [...(await this.all())].find(([, p]) =>
+      kind === "playlist" ? p.playlist.id === id : p.episodes.some((e) => e.id === id),
+    );
+    if (!stored) return { ok: false, reason: "missing" };
+    const [storageKey, playlist] = stored;
+    let shown = name;
+    if (kind === "playlist") playlist.playlist.name = name;
+    else {
+      const episode = playlist.episodes.find((e) => e.id === id)!;
+      applyEpisodeName(episode, name);
+      shown = episode.title;
+    }
+
+    const change: PendingRename = {
+      changeId: crypto.randomUUID(),
+      kind,
+      id,
+      playlistId: playlist.playlist.id,
+      name,
+      createdAt: this.now(),
+    };
+    const result: RenameResult = { kind, id, name: shown, status: "pending_sync" };
+    await this.storage.put(storageKey, await seal(key, playlist));
+    await this.storage.put(RENAME + (await hashKey(`${kind}:${id}`)), await seal(key, change));
+    await this.storage.put(doneKey, await seal(key, { result, createdAt: this.now() }));
+    await this.scheduleSweep();
+    return { ok: true, result };
+  }
+
   // MARK: - The iPhone
 
   /** "Share with AI" turned on, or the app opened: replace this playlist with what the phone has. */
@@ -229,12 +290,14 @@ export class Store {
 
     const key = await this.key();
     const pending = await this.pendingChanges();
+    const renames = (await this.pendingRenames()).filter((r) => r.playlistId === playlistId);
     const episodes: Episode[] = parsed.data.episodes.map((e) => {
       const waiting = pending.find((c) => c.episodeId === e.id);
-      return {
+      const episode: Episode = {
         id: e.id,
         playlistId,
         title: e.title,
+        ...(e.file_title && e.file_title !== e.title ? { fileTitle: e.file_title } : {}),
         section: e.section,
         duration: e.duration,
         // An AI change the phone hasn't applied yet wins over the phone's older copy.
@@ -246,9 +309,14 @@ export class Store {
         recallSession: e.recall_session,
         notesSession: e.notes_session,
       };
+      // A name the AI gave that the phone hasn't saved yet wins over the phone's older one.
+      const renamed = renames.find((r) => r.kind === "episode" && r.id === e.id);
+      if (renamed) applyEpisodeName(episode, renamed.name);
+      return episode;
     });
+    const playlistRename = renames.find((r) => r.kind === "playlist");
     const item: StoredPlaylist = {
-      playlist: { id: playlistId, name: parsed.data.name },
+      playlist: { id: playlistId, name: playlistRename?.name ?? parsed.data.name },
       episodes,
       uploadedAt: this.now(),
       bytes: 0,
@@ -287,6 +355,33 @@ export class Store {
     for (const change of await this.pendingChanges()) {
       if (change.playlistId === playlistId) await this.storage.delete(PENDING + (await hashKey(change.episodeId)));
     }
+    for (const rename of await this.pendingRenames()) {
+      if (rename.playlistId === playlistId) await this.storage.delete(RENAME + (await hashKey(`${rename.kind}:${rename.id}`)));
+    }
+  }
+
+  /** Names the AI gave, waiting for the iPhone. */
+  async pendingRenames(): Promise<PendingRename[]> {
+    const key = await this.key();
+    const cutoff = this.now() - this.limits.ttlMs;
+    const renames: PendingRename[] = [];
+    for (const sealed of (await this.storage.list<Uint8Array>({ prefix: RENAME })).values()) {
+      const rename = await open<PendingRename>(key, sealed);
+      if (rename.createdAt > cutoff) renames.push(rename);
+    }
+    return renames;
+  }
+
+  /** The iPhone saved these names: delete them. A newer name given in the meantime still waits. */
+  async acknowledgeRenames(changeIds: string[]): Promise<number> {
+    let removed = 0;
+    for (const rename of await this.pendingRenames()) {
+      if (changeIds.includes(rename.changeId)) {
+        await this.storage.delete(RENAME + (await hashKey(`${rename.kind}:${rename.id}`)));
+        removed += 1;
+      }
+    }
+    return removed;
   }
 
   /** Chapter changes waiting for the iPhone. */
@@ -329,7 +424,7 @@ export class Store {
       })),
       used_bytes: playlists.reduce((sum, p) => sum + p.bytes, 0),
       quota_bytes: this.limits.quotaBytes,
-      pending_changes: (await this.pendingChanges()).length,
+      pending_changes: (await this.pendingChanges()).length + (await this.pendingRenames()).length,
     };
   }
 
@@ -355,7 +450,7 @@ export class Store {
       if (p.uploadedAt <= cutoff) await this.storage.delete(k);
       else keep(p.uploadedAt);
     }
-    for (const prefix of [PENDING, DONE]) {
+    for (const prefix of [PENDING, RENAME, DONE]) {
       for (const [k, sealed] of await this.storage.list<Uint8Array>({ prefix })) {
         const { createdAt } = await open<{ createdAt: number }>(key, sealed);
         if (createdAt <= cutoff) await this.storage.delete(k);
@@ -389,7 +484,10 @@ export class Store {
 }
 
 /** The parts of Store the MCP tools use, as Store has them or as a Durable Object stub offers them. */
-export type StoreReader = Pick<Store, "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters">;
+export type StoreReader = Pick<
+  Store,
+  "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "rename"
+>;
 
 /** Adapts a store to the Library the tools expect: turns an "outcome" back into an exception. */
 export function libraryFrom(store: StoreReader): Library {
@@ -403,6 +501,16 @@ export function libraryFrom(store: StoreReader): Library {
       const outcome = await store.updateChapters(episodeId, chapters, expectedVersion, idempotencyKey);
       if (outcome.ok) return outcome.result;
       if (outcome.reason === "conflict") throw new VersionConflict(outcome.current);
+      throw new Error(`No episode with ID "${episodeId}".`);
+    },
+    async renamePlaylist(playlistId, name, idempotencyKey) {
+      const outcome = await store.rename("playlist", playlistId, name, idempotencyKey);
+      if (outcome.ok) return outcome.result;
+      throw new Error(`No playlist with ID "${playlistId}".`);
+    },
+    async renameEpisode(episodeId, name, idempotencyKey) {
+      const outcome = await store.rename("episode", episodeId, name, idempotencyKey);
+      if (outcome.ok) return outcome.result;
       throw new Error(`No episode with ID "${episodeId}".`);
     },
   };
