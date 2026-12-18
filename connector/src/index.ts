@@ -21,7 +21,7 @@ export { AccountObject } from "./account-object";
  *     POST   /app/pairing-code         a code to type on the sign-in page
  *     PUT    /app/playlists/{id}       "Share with AI" on, or the app opened: upload this playlist
  *     DELETE /app/playlists/{id}       "Share with AI" off: delete it here
- *     GET    /app/changes              chapters the AI saved, waiting for the phone
+ *     GET    /app/changes              chapters and names the AI saved, waiting for the phone
  *     POST   /app/changes/ack          the phone saved them: delete them here
  *     GET    /app/status               what's shared, how much of the cap it uses
  *     DELETE /app/account              "Turn off and delete": everything goes
@@ -134,7 +134,15 @@ async function phoneRoutes(request: Request, env: Env, url: URL): Promise<Respon
 
     if (path === "/app/changes" && method === "GET") {
       const changes = await account.pendingChanges();
+      const renames = await account.pendingRenames();
       return Response.json({
+        renames: renames.map((r) => ({
+          change_id: r.changeId,
+          kind: r.kind,
+          playlist_id: r.playlistId,
+          ...(r.kind === "episode" ? { episode_id: r.id } : {}),
+          name: r.name,
+        })),
         changes: changes.map((c) => ({
           episode_id: c.episodeId,
           playlist_id: c.playlistId,
@@ -146,11 +154,16 @@ async function phoneRoutes(request: Request, env: Env, url: URL): Promise<Respon
     }
 
     if (path === "/app/changes/ack" && method === "POST") {
-      const body = (await readJSON(request)) as { applied?: { episode_id?: unknown; version?: unknown }[] };
+      const body = (await readJSON(request)) as {
+        applied?: { episode_id?: unknown; version?: unknown }[];
+        renamed?: unknown[];
+      };
       const applied = (body.applied ?? [])
         .filter((a) => typeof a.episode_id === "string" && typeof a.version === "number")
         .map((a) => ({ episodeId: a.episode_id as string, version: a.version as number }));
-      return Response.json({ removed: await account.acknowledge(applied) });
+      const renamed = (body.renamed ?? []).filter((id): id is string => typeof id === "string");
+      const removed = (await account.acknowledge(applied)) + (renamed.length ? await account.acknowledgeRenames(renamed) : 0);
+      return Response.json({ removed });
     }
 
     if (path === "/app/status" && method === "GET") return Response.json(await account.status());

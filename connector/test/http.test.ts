@@ -197,6 +197,8 @@ describe("signing in with a pairing code", () => {
     expect(tokens.scope).not.toContain("lectern.write");
     const list: any = await (await mcp(tokens.access_token, "tools/list")).json();
     expect(list.result.tools.map((t: any) => t.name)).not.toContain("update_chapters");
+    expect(list.result.tools.map((t: any) => t.name)).not.toContain("update_episode_name");
+    expect(list.result.tools.map((t: any) => t.name)).not.toContain("update_playlist_name");
     const write: any = await (
       await mcp(tokens.access_token, "tools/call", { name: "update_chapters", arguments: {} })
     ).json();
@@ -289,6 +291,38 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     expect(ack.removed).toBe(1);
     const after: any = await (await send("/app/changes", { headers: auth })).json();
     expect(after.changes).toEqual([]);
+  });
+
+  it("names the AI gives reach the phone, and are deleted once saved", async () => {
+    const { tokens, auth } = await signedIn();
+    const named = await callTool(tokens.access_token, "update_episode_name", {
+      episode_id: EP,
+      name: "Sandboxes and budgets",
+      idempotency_key: "rename-acceptance-1",
+    });
+    expect(named.result.content[0].text).toContain("keep their names");
+    await callTool(tokens.access_token, "update_playlist_name", {
+      playlist_id: "pl_coding_agent",
+      name: "Coding agents",
+      idempotency_key: "rename-acceptance-2",
+    });
+
+    const pending: any = await (await send("/app/changes", { headers: auth })).json();
+    expect(pending.changes).toEqual([]);
+    const byKind = Object.fromEntries(pending.renames.map((r: any) => [r.kind, r]));
+    expect(byKind.episode).toMatchObject({ episode_id: EP, playlist_id: "pl_coding_agent", name: "Sandboxes and budgets" });
+    expect(byKind.playlist).toMatchObject({ playlist_id: "pl_coding_agent", name: "Coding agents" });
+
+    const ack: any = await (
+      await send("/app/changes/ack", {
+        method: "POST",
+        headers: { ...auth, "content-type": "application/json" },
+        body: JSON.stringify({ renamed: pending.renames.map((r: any) => r.change_id) }),
+      })
+    ).json();
+    expect(ack.removed).toBe(2);
+    const after: any = await (await send("/app/changes", { headers: auth })).json();
+    expect(after.renames).toEqual([]);
   });
 
   it("lets the AI read the learner's notes and answers", async () => {

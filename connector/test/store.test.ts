@@ -175,6 +175,66 @@ describe("chapters the AI saves", () => {
   });
 });
 
+describe("names the AI gives", () => {
+  async function shared() {
+    const time = clock();
+    const { store, storage } = memoryStore({}, time.now);
+    await store.sharePlaylist("pl_coding_agent", await sampleUpload());
+    return { store, storage, time, library: libraryFrom(store) };
+  }
+
+  it("show at once to the AI and wait for the phone", async () => {
+    const { store, library } = await shared();
+    expect(await library.renamePlaylist("pl_coding_agent", "Agents", "name-0001")).toMatchObject({ status: "pending_sync" });
+    await library.renameEpisode(EP, "Sandboxes", "name-0002");
+    expect((await store.playlist("pl_coding_agent"))?.name).toBe("Agents");
+    expect(await store.episode(EP)).toMatchObject({ title: "Sandboxes", fileTitle: "4c – Coding agent the details we skipped" });
+    const waiting = await store.pendingRenames();
+    expect(waiting.map((r) => [r.kind, r.name]).sort()).toEqual([["episode", "Sandboxes"], ["playlist", "Agents"]]);
+  });
+
+  it("keep only the latest name per episode, saved once however often the AI retries", async () => {
+    const { store, library } = await shared();
+    await library.renameEpisode(EP, "A", "name-0001");
+    await library.renameEpisode(EP, "A", "name-0001");
+    await library.renameEpisode(EP, "B", "name-0002");
+    expect((await store.pendingRenames()).map((r) => r.name)).toEqual(["B"]);
+  });
+
+  it("survive an upload from a phone that hasn't picked them up yet", async () => {
+    const { store, library } = await shared();
+    await library.renamePlaylist("pl_coding_agent", "Agents", "name-0001");
+    await library.renameEpisode(EP, "Sandboxes", "name-0002");
+    await store.sharePlaylist("pl_coding_agent", await sampleUpload());
+    expect((await store.playlist("pl_coding_agent"))?.name).toBe("Agents");
+    expect((await store.episode(EP))?.title).toBe("Sandboxes");
+  });
+
+  it("are deleted once the phone saves them, but a newer name still waits", async () => {
+    const { store, library } = await shared();
+    await library.renameEpisode(EP, "A", "name-0001");
+    const fetched = await store.pendingRenames();
+    await library.renameEpisode(EP, "B", "name-0002");
+    expect(await store.acknowledgeRenames([fetched[0]!.changeId])).toBe(0);
+    const latest = await store.pendingRenames();
+    expect(await store.acknowledgeRenames([latest[0]!.changeId])).toBe(1);
+    expect(await store.pendingRenames()).toEqual([]);
+  });
+
+  it("go when sharing is turned off, and after 24 hours", async () => {
+    const { store, storage, time, library } = await shared();
+    await library.renameEpisode(EP, "A", "name-0001");
+    await store.unsharePlaylist("pl_coding_agent");
+    expect(await store.pendingRenames()).toEqual([]);
+    await store.sharePlaylist("pl_coding_agent", await sampleUpload());
+    await library.renameEpisode(EP, "B", "name-0002");
+    time.advance(25 * HOUR);
+    expect(await store.pendingRenames()).toEqual([]);
+    await store.sweep();
+    expect(storage.data.size).toBe(0);
+  });
+});
+
 describe("rate limit", () => {
   it("lets 60 requests a minute through per account", async () => {
     const time = clock();

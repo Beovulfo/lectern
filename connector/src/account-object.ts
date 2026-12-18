@@ -48,6 +48,9 @@ export class AccountObject extends DurableObject<AccountEnv> {
   updateChapters(episodeId: string, chapters: { start: number; title: string }[], expectedVersion: number, idempotencyKey: string) {
     return this.store.updateChapters(episodeId, chapters, expectedVersion, idempotencyKey);
   }
+  rename(kind: "playlist" | "episode", id: string, name: string, idempotencyKey: string) {
+    return this.store.rename(kind, id, name, idempotencyKey);
+  }
   allowRequest() { return this.store.allowRequest(); }
 
   // What the iPhone calls.
@@ -55,6 +58,8 @@ export class AccountObject extends DurableObject<AccountEnv> {
   unsharePlaylist(playlistId: string) { return this.store.unsharePlaylist(playlistId); }
   pendingChanges() { return this.store.pendingChanges(); }
   acknowledge(applied: { episodeId: string; version: number }[]) { return this.store.acknowledge(applied); }
+  pendingRenames() { return this.store.pendingRenames(); }
+  acknowledgeRenames(changeIds: string[]) { return this.store.acknowledgeRenames(changeIds); }
   status() { return this.store.status(); }
   wipe() { return this.store.wipe(); }
 
@@ -68,6 +73,7 @@ export class AccountObject extends DurableObject<AccountEnv> {
 /** The methods above, which is what the Worker sees through a stub. */
 export type AccountApi = Pick<
   AccountObject,
-  | "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "allowRequest"
-  | "sharePlaylist" | "unsharePlaylist" | "pendingChanges" | "acknowledge" | "status" | "wipe"
+  | "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "rename" | "allowRequest"
+  | "sharePlaylist" | "unsharePlaylist" | "pendingChanges" | "acknowledge" | "pendingRenames" | "acknowledgeRenames"
+  | "status" | "wipe"
 >;

@@ -39,6 +39,8 @@ export interface Episode {
   id: string;
   playlistId: string;
   title: string;
+  /** The title from the file name, when the episode has been given another name. */
+  fileTitle?: string;
   /** Subfolder the file sits in, such as "Week 2"; empty at the top level. */
   section: string;
   /** Length in seconds. Chapters must start before it. */
@@ -75,6 +77,16 @@ export interface ChapterUpdate {
   status: "saved" | "pending_sync";
 }
 
+/** What renaming a playlist or an episode returns, and what a retry with the same key gets back. */
+export interface RenameResult {
+  kind: "playlist" | "episode";
+  id: string;
+  /** The name now shown in Lectern (for an episode reset to its file: the file's title). */
+  name: string;
+  /** "pending_sync" until the iPhone has applied it; the sample library saves at once. */
+  status: "saved" | "pending_sync";
+}
+
 export class VersionConflict extends Error {
   constructor(readonly current: Episode) {
     super(`Chapters changed since you read them: they are at version ${current.chaptersVersion}.`);
@@ -98,11 +110,16 @@ export interface Library {
     expectedVersion: number,
     idempotencyKey: string,
   ): Promise<ChapterUpdate>;
+  /** Gives a playlist a new name in Lectern. Its folder is never renamed. */
+  renamePlaylist(playlistId: string, name: string, idempotencyKey: string): Promise<RenameResult>;
+  /** Gives an episode a new title in Lectern; an empty name goes back to the file's title. Files are never renamed. */
+  renameEpisode(episodeId: string, name: string, idempotencyKey: string): Promise<RenameResult>;
 }
 
 /** A library held in memory: the sample data now, and the shape the real store returns later. */
 export class MemoryLibrary implements Library {
   private readonly done = new Map<string, ChapterUpdate>();
+  private readonly renames = new Map<string, RenameResult>();
 
   constructor(
     private readonly lists: Playlist[],
@@ -140,5 +157,39 @@ export class MemoryLibrary implements Library {
     const result: ChapterUpdate = { episodeId, version: episode.chaptersVersion, chapters, status: "saved" };
     this.done.set(idempotencyKey, result);
     return result;
+  }
+
+  async renamePlaylist(playlistId: string, name: string, idempotencyKey: string) {
+    const earlier = this.renames.get(idempotencyKey);
+    if (earlier) return earlier;
+    const playlist = this.lists.find((p) => p.id === playlistId);
+    if (!playlist) throw new Error(`No playlist with ID "${playlistId}".`);
+    playlist.name = name;
+    const result: RenameResult = { kind: "playlist", id: playlistId, name, status: "saved" };
+    this.renames.set(idempotencyKey, result);
+    return result;
+  }
+
+  async renameEpisode(episodeId: string, name: string, idempotencyKey: string) {
+    const earlier = this.renames.get(idempotencyKey);
+    if (earlier) return earlier;
+    const episode = this.items.find((e) => e.id === episodeId);
+    if (!episode) throw new Error(`No episode with ID "${episodeId}".`);
+    applyEpisodeName(episode, name);
+    const result: RenameResult = { kind: "episode", id: episodeId, name: episode.title, status: "saved" };
+    this.renames.set(idempotencyKey, result);
+    return result;
+  }
+}
+
+/** Sets an episode's shown title; an empty name goes back to the title from its file. */
+export function applyEpisodeName(episode: Episode, name: string): void {
+  const original = episode.fileTitle ?? episode.title;
+  if (name === "" || name === original) {
+    episode.title = original;
+    delete episode.fileTitle;
+  } else {
+    episode.fileTitle = original;
+    episode.title = name;
   }
 }
