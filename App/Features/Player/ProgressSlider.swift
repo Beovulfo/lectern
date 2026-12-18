@@ -177,7 +177,9 @@ private struct ScrubBar: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(maxHeight: .infinity)
+            // Full width: the chapter pieces are placed by offset, which would leave the touch area one
+            // piece wide, and a drag on the rest of the bar would go to the screen behind (swipe back).
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             // High priority, so a drag on the bar is never taken by the screen behind it.
             .highPriorityGesture(
