@@ -24,7 +24,7 @@ final class HandsFreeMic: @unchecked Sendable {
     /// Starts the mic, or returns the running one's format. Throws where iOS refuses, such as in
     /// the background or without permission.
     func start() throws -> AVAudioFormat {
-        if engine.isRunning, let format = lock.withLock({ format }) { return format }
+        if engine.isRunning, let running = lock.withLock({ self.format }) { return running }
         let session = AVAudioSession.sharedInstance()
         // AirPods and other headsets record with their own mic.
         try session.setCategory(.playAndRecord, mode: .spokenAudio,
