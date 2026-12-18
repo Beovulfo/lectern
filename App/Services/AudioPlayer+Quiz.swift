@@ -29,7 +29,9 @@ extension AudioPlayer {
     /// The mode and the answers kept from earlier launches.
     nonisolated static func savedQuiz() -> QuizSession {
         let defaults = UserDefaults.standard
-        return QuizSession(mode: QuizMode(rawValue: defaults.string(forKey: QuizMode.storageKey) ?? "") ?? .off,
+        let saved = QuizMode(rawValue: defaults.string(forKey: QuizMode.storageKey) ?? "") ?? .off
+        // Recall and Lectern mode are always hands-free now; a tap mode kept from before becomes hands-free.
+        return QuizSession(mode: QuizMode(kind: saved.kind, handsFree: true),
                            answers: QuizSession.savedAnswers(from: defaults.data(forKey: QuizSession.answersStorageKey)))
     }
 

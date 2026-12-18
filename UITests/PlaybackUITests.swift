@@ -111,7 +111,7 @@ final class PlaybackUITests: XCTestCase {
         // The sample's first topic ends at 7 s.
         XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "playback stops to ask")
         XCTAssertTrue(app.buttons["Play"].exists, "and is paused")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "Skip plays on")
         XCTAssertFalse(app.staticTexts["Your turn"].exists)
     }
@@ -122,7 +122,7 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["Lectern mode"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "playback stops for a note")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "Skip plays on")
     }
 

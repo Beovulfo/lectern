@@ -4,13 +4,19 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
-## [0.8.1] - 2026-12-18
+### Changed
+- **Recall and Lectern mode are always hands-free.** Pick a mode in the sparkles menu and the mic opens by itself at each pause; the Hands-free switch is gone (you can still tap the mic). A mode kept from before becomes hands-free.
 
 ### Added
-- **Voice commands on screen**: while hands-free listens, the recording sheet shows what you can say: *"save"*, *"try again"*, *"skip"* (or stay quiet 5 seconds).
+- **Voice commands on screen**: while hands-free listens, the recording sheet shows what you can say: *"save"*, *"try again"*, *"skip"* (or stay quiet 5 seconds). The sparkles menu lists them too.
 
 ### Fixed
-- Voice commands are heard in English as well as your own language (an English *"skip"* could be missed when your phone's first language is Spanish), and the speech models they need are downloaded when Hands-free is turned on, so they work from the first pause.
+- Voice commands are heard in English as well as your own language (an English *"skip"* could be missed when your phone's first language is Spanish), and the speech models they need are downloaded when a mode is picked, so they work from the first pause.
+- A short phrase with "next" or "siguiente" inside, like *"el siguiente paso"*, no longer counts as "skip": the command must be the last word.
+
+## [0.8.1] - 2026-12-18
+
+### Fixed
 - **The scrub bar is easy to drag.** A bigger dot and touch area, and the dot lands exactly where you let go (it snapped back to the chapter start before). Near a chapter start it sticks there with a light tick.
 - **Hands-free works with the phone locked.** iOS only lets an app turn the mic on while it is on screen, so at a pause on a locked phone the mic was refused and Lectern moved on at once (two pings, no time to speak). With Hands-free on, the mic now turns on when you press Play and stays on while you listen (the orange dot shows), sound thrown away until a pause; it turns off when you switch Hands-free off or stay paused for 10 minutes.
 - **Try again and Skip while recording**: the recording sheet has **Try again** (throws the take away and records a new one) and, at a pause, **Skip** (no note, playback goes on) next to **Save**. Hands-free, say *"try again"* (or *"otra vez"*).

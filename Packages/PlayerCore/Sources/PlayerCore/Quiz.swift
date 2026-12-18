@@ -154,11 +154,16 @@ public enum Quiz {
     }
 
     /// Whether a short spoken answer is really "skip" or "next" (English or Spanish): that answer is
-    /// dropped and the topic counts as skipped.
+    /// dropped and the topic counts as skipped. The command must be the last word, give or take a
+    /// "one" or "please" ("next one", "skip please"): a skip word anywhere in three words took
+    /// "el siguiente paso" ("the next step") for a skip, and "paso" (I pass) ends such phrases too.
     public static func isSkip(_ text: String?) -> Bool {
-        let words = (text ?? "").lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
-        let skipWords: Set = ["skip", "next", "pass", "siguiente", "saltar", "salta", "paso", "pasa"]
-        return (1...3).contains(words.count) && words.contains(where: skipWords.contains)
+        var words = Self.words(text)
+        guard (1...3).contains(words.count) else { return false }
+        let trailing: Set = ["one", "please", "it", "this", "esto", "eso"]
+        if words.count > 1, let last = words.last, trailing.contains(last) { words.removeLast() }
+        let skipWords: Set = ["skip", "next", "pass", "siguiente", "saltar", "salta", "pasa"]
+        return words.last.map(skipWords.contains) ?? false
     }
 
     /// Words that, said last, end a hands-free note and save it ("…that's my note. Save.").

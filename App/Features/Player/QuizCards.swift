@@ -176,7 +176,7 @@ enum QuizExport {
     }
 }
 
-/// The button by the speed: after each topic, Recall or Notes (or Off), and Hands-free.
+/// The button by the speed: after each topic, Recall or Lectern mode (or Off), always hands-free.
 struct QuizMenu: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(NotesStore.self) private var notes
@@ -185,15 +185,13 @@ struct QuizMenu: View {
         let mode = player.quizMode
         Menu {
             Picker("After each chapter", selection: Binding(
-                get: { mode.kind }, set: { player.quizMode = QuizMode(kind: $0, handsFree: mode.opensMic) }
+                // Always hands-free (Toni, 2026-12-18): voice covers every choice at a pause, so there
+                // is no Hands-free switch any more. The mic can still be tapped.
+                get: { mode.kind }, set: { player.quizMode = QuizMode(kind: $0, handsFree: true) }
             )) {
                 ForEach(QuizMode.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.inline)
-            Toggle("Hands-free", systemImage: "airpods", isOn: Binding(
-                get: { mode.opensMic }, set: { player.quizMode = QuizMode(kind: mode.kind, handsFree: $0) }
-            ))
-            .disabled(mode.kind == .off)
             let episodes = QuizExport.episodes(player: player, notes: notes)
             let contents = Quiz.contents(episodes)
             if contents.total > 0 {
@@ -201,9 +199,8 @@ struct QuizMenu: View {
                     Label(contents.actionTitle, systemImage: "sparkles")
                 }
             }
-            Text(mode.opensMic
-                 ? "Pauses after each chapter for you to speak. The mic stays on while playing, so it works locked."
-                 : "Pauses after each chapter for you to speak")
+            Text("Pauses after each chapter for you to speak: say \u{201C}save\u{201D}, \u{201C}try again\u{201D} or "
+                 + "\u{201C}skip\u{201D}. The mic stays on while playing, so it works locked.")
         } label: {
             // The AI sparkles, like the send buttons: muted when off, accent when a mode is on.
             Image(systemName: "sparkles")
