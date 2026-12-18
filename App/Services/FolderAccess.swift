@@ -16,7 +16,10 @@ enum FolderAccess {
         // Folders inside the app's own container need no security scope, so a false result is fine.
         let didStart = url.startAccessingSecurityScopedResource()
         defer { if didStart { url.stopAccessingSecurityScopedResource() } }
-        return try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+        // On a Mac the bookmark is security-scoped, and a minimal bookmark can't be: making one fails
+        // with "The file … couldn't be opened".
+        let options: URL.BookmarkCreationOptions = ProcessInfo.processInfo.isiOSAppOnMac ? [] : .minimalBookmark
+        return try url.bookmarkData(options: options, includingResourceValuesForKeys: nil, relativeTo: nil)
     }
 
     /// Resolves a saved bookmark and starts access. Call `stopAccessingSecurityScopedResource()` when done.

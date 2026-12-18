@@ -12,6 +12,8 @@ struct PlaylistRow: View {
     let share: () -> Void
     /// Another playlist was dropped on this one.
     let combineWith: (PersistentIdentifier) -> Void
+    /// "Remove from Lectern…": asks first. The menu's way to remove, for the Mac, where there's no swipe.
+    let remove: () -> Void
 
     @State private var isTargeted = false
     @Environment(ConnectorSync.self) private var connector
@@ -71,6 +73,8 @@ struct PlaylistRow: View {
                     Button("Share with AI…", systemImage: "sparkles", action: share)
                 }
             }
+            Divider()
+            Button("Remove from Lectern…", systemImage: "trash", role: .destructive, action: remove)
         }
         .swipeActions(edge: .leading) {
             Button("Edit", systemImage: "list.bullet.indent", action: edit)

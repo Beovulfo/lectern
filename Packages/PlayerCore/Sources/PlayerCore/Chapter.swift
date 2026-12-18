@@ -10,6 +10,9 @@ public struct Chapter: Identifiable, Hashable, Sendable {
     public let title: String
     /// The subfolder path the file sits in, such as "Part 1" or "Part 1/Week 2"; empty at the top level.
     public let section: String
+    /// A name given in Lectern (by the person's AI, through the connector), shown instead of the
+    /// file's title. The file itself is never renamed.
+    public var customTitle: String?
 
     public init(relativePath: String) {
         self.id = relativePath
@@ -25,9 +28,20 @@ public struct Chapter: Identifiable, Hashable, Sendable {
 
     public var relativePath: String { id }
 
-    /// The title shown to people: `title` without a leading sort number such as "01 ", "2 - " or "03_".
+    /// This chapter with a name given in Lectern; nil or empty shows the file's title.
+    public func named(_ name: String?) -> Chapter {
+        var copy = self
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        copy.customTitle = trimmed.isEmpty ? nil : trimmed
+        return copy
+    }
+
+    /// The title shown to people: a name given in Lectern, else the file's title.
+    public var displayTitle: String { customTitle ?? fileTitle }
+
+    /// The file's title without a leading sort number such as "01 ", "2 - " or "03_".
     /// Titles that are only a number keep it.
-    public var displayTitle: String {
+    public var fileTitle: String {
         // A downloaded episode starts with its date ("2026-11-09 Title"); that goes as a whole.
         guard let match = title.firstMatch(of: /^\d{4}-\d{2}-\d{2}\s+|^\d+\s*[-._:)]?\s+|^\d+[-._:)]\s*/) else { return title }
         let rest = title[match.range.upperBound...]

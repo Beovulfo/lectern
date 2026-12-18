@@ -75,6 +75,8 @@ public struct ConnectorNote: Encodable, Equatable, Sendable {
 public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
     public let id: String
     public let title: String
+    /// The file's title, sent only when the episode was given another name in Lectern.
+    public let fileTitle: String?
     public let section: String
     public let duration: Double
     public let chapters: [ConnectorTopic]
@@ -90,6 +92,7 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, section, duration, chapters, transcript, notes
+        case fileTitle = "file_title"
         case chaptersVersion = "chapters_version"
         case transcriptStatus = "transcript_status"
         case recallSession = "recall_session"
@@ -106,6 +109,7 @@ public struct ConnectorEpisodeUpload: Encodable, Equatable, Sendable {
                 notes: [VoiceNoteEntry], answers: [QuizSession.Answer], playlist: String? = nil) {
         id = Connector.episodeID(playlistID: playlistID, chapterID: chapterID)
         title = String(chapter.displayTitle.prefix(300))
+        fileTitle = chapter.customTitle == nil ? nil : String(chapter.fileTitle.prefix(300))
         section = String((chapter.sectionTitle ?? "").prefix(300))
         self.duration = max(duration, 1)
         chapters = ConnectorEpisodeUpload.topics(topics, duration: duration)
@@ -177,6 +181,34 @@ public struct ConnectorChange: Decodable, Equatable, Sendable {
     }
 
     public var markers: [EpisodeMarker] { chapters.map { EpisodeMarker(title: $0.title, start: $0.start) } }
+}
+
+/// A new name the AI gave a playlist or an episode. Lectern shows it; files and folders keep their names.
+public struct ConnectorRename: Decodable, Equatable, Sendable {
+    public enum Kind: String, Decodable, Sendable { case playlist, episode }
+
+    public let changeID: String
+    public let kind: Kind
+    public let playlistID: String
+    /// Set for an episode.
+    public let episodeID: String?
+    /// For an episode, empty means: show the file's title again.
+    public let name: String
+
+    enum CodingKeys: String, CodingKey {
+        case kind, name
+        case changeID = "change_id"
+        case playlistID = "playlist_id"
+        case episodeID = "episode_id"
+    }
+
+    public init(changeID: String, kind: Kind, playlistID: String, episodeID: String?, name: String) {
+        self.changeID = changeID
+        self.kind = kind
+        self.playlistID = playlistID
+        self.episodeID = episodeID
+        self.name = name
+    }
 }
 
 /// The version of each shared episode's topics, as Lectern last told the server. Kept on the

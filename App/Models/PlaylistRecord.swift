@@ -33,6 +33,8 @@ final class PlaylistRecord {
     var flaggedChapterIDs: [String] = []
     /// Topics flagged to review, like chapters; see `TopicStudy.key`.
     var flaggedTopics: [String] = []
+    /// Names given to episodes in Lectern (by the AI connector), by chapter ID. Files keep their names.
+    var episodeTitles: [String: String] = [:]
     /// A combined playlist's section names, one per folder, the first for `bookmarkData`.
     /// Empty for an ordinary one-folder playlist, whose chapter ids have no section in front.
     var sourceKeys: [String] = []
