@@ -21,6 +21,14 @@ enum UITestSupport {
         isActive ? UserDefaults.standard.string(forKey: "uitestTranscript") : nil
     }
 
+    /// With `-uitestMicFiles "/path/a.aiff,/path/b.aiff"`, hands-free hears these recordings instead of
+    /// the mic, one per take, then silence: the real level, live speech recognition and voice commands
+    /// run on them (see `HandsFreeMic`). An empty entry is a take of silence.
+    static var micFiles: [String]? {
+        guard isActive, let list = UserDefaults.standard.string(forKey: "uitestMicFiles") else { return nil }
+        return list.components(separatedBy: ",")
+    }
+
     /// Writes the sample folder and returns a playlist pointing at it.
     @MainActor
     static func makeSamplePlaylist() -> PlaylistRecord? {

@@ -17,14 +17,24 @@ final class HandsFreeMic: @unchecked Sendable {
     private var sink: (@Sendable (AVAudioPCMBuffer) -> Void)?
     private var format: AVAudioFormat?
 
-    var isRunning: Bool { engine.isRunning }
+    var isRunning: Bool { engine.isRunning || lock.withLock { fake != nil } }
+    /// UI tests: recordings played in place of the mic (see `UITestSupport.micFiles`).
+    private var fake: FakeMic?
     /// Whether a recording is taking the sound now.
     var isCapturing: Bool { lock.withLock { sink != nil } }
 
     /// Starts the mic, or returns the running one's format. Throws where iOS refuses, such as in
     /// the background or without permission.
     func start() throws -> AVAudioFormat {
-        if engine.isRunning, let running = lock.withLock({ self.format }) { return running }
+        if isRunning, let running = lock.withLock({ self.format }) { return running }
+        if let files = UITestSupport.micFiles {
+            let fake = try FakeMic(files: files)
+            lock.withLock {
+                self.fake = fake
+                self.format = fake.format
+            }
+            return fake.format
+        }
         let session = AVAudioSession.sharedInstance()
         // AirPods and other headsets record with their own mic.
         try session.setCategory(.playAndRecord, mode: .spokenAudio,
@@ -48,15 +58,22 @@ final class HandsFreeMic: @unchecked Sendable {
 
     /// Sends the mic's sound to a recording, or nowhere (nil).
     func setSink(_ sink: (@Sendable (AVAudioPCMBuffer) -> Void)?) {
-        lock.withLock { self.sink = sink }
+        let fake = lock.withLock {
+            self.sink = sink
+            return self.fake
+        }
+        if let sink { fake?.play(to: sink) } else { fake?.stopPlaying() }
     }
 
     /// Stops the mic. The caller puts the audio session back to playback.
     func stop() {
-        lock.withLock {
+        let fake = lock.withLock {
             sink = nil
             format = nil
+            defer { self.fake = nil }
+            return self.fake
         }
+        fake?.stopPlaying()
         guard engine.isRunning else { return }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
@@ -68,6 +85,57 @@ final class HandsFreeMic: @unchecked Sendable {
             guard let self else { return }
             let sink = lock.withLock { self.sink }
             sink?(buffer)
+        }
+    }
+}
+
+/// UI tests only: plays recordings, one per take, as if they came from the mic, at real speed, then
+/// silence until the take ends.
+private final class FakeMic: @unchecked Sendable {
+    let format: AVAudioFormat
+    private let files: [String]
+    private let lock = NSLock()
+    private var next = 0
+    private var playing: Thread?
+
+    init(files: [String]) throws {
+        self.files = files
+        let first = files.first { !$0.isEmpty }
+        format = try first.map { try AVAudioFile(forReading: URL(filePath: $0)).processingFormat }
+            ?? AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1)!
+    }
+
+    func play(to sink: @escaping @Sendable (AVAudioPCMBuffer) -> Void) {
+        stopPlaying()
+        let path: String? = lock.withLock {
+            defer { next += 1 }
+            return next < files.count ? files[next] : nil
+        }
+        let thread = Thread { [self] in
+            let file = path.flatMap { $0.isEmpty ? nil : try? AVAudioFile(forReading: URL(filePath: $0)) }
+            let chunk = AVAudioFrameCount(format.sampleRate / 10)
+            while !Thread.current.isCancelled {
+                guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else { return }
+                if let file, file.framePosition < file.length {
+                    try? file.read(into: buffer, frameCount: chunk)
+                } else {
+                    buffer.frameLength = chunk
+                    for channel in 0..<Int(format.channelCount) {  // silence
+                        buffer.floatChannelData?[channel].update(repeating: 0, count: Int(chunk))
+                    }
+                }
+                sink(buffer)
+                Thread.sleep(forTimeInterval: 0.1)
+            }
+        }
+        lock.withLock { playing = thread }
+        thread.start()
+    }
+
+    func stopPlaying() {
+        lock.withLock {
+            playing?.cancel()
+            playing = nil
         }
     }
 }
