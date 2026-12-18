@@ -31,7 +31,9 @@ public struct HandsFreeListener: Sendable {
         public var firstWords: TimeInterval
         /// The longest recording.
         public var longest: TimeInterval
-        /// Quiet after a spoken "skip" before acting on it, so "next step is…" isn't taken for "next".
+        /// How long the words must stay unchanged after a spoken "skip" or "save" before acting on it,
+        /// so "next step is…" isn't taken for "next". Timed from the words, not the mic level, which
+        /// background noise kept high: that made "skip" slow.
         public var afterSkip: TimeInterval
 
         public init(quiet: TimeInterval, firstWords: TimeInterval = 10, longest: TimeInterval,
@@ -66,6 +68,8 @@ public struct HandsFreeListener: Sendable {
     private var voiceTime: TimeInterval = 0
     private var lastTime: TimeInterval = 0
     private var heardCount = 0
+    private var lastWords: String?
+    private var wordsChanged: TimeInterval = 0
     private var floor: Float?
 
     public init(timing: Timing) {
@@ -90,8 +94,13 @@ public struct HandsFreeListener: Sendable {
             lastSound = time
             spoke = true
         }
-        if spoke, Quiz.isSkip(words), time - lastSound >= timing.afterSkip { return .skip }
-        if spoke, Quiz.endsWithSave(words), time - lastSound >= timing.afterSkip { return .save }
+        if words != lastWords {
+            lastWords = words
+            wordsChanged = time
+        }
+        let wordsSettled = time - wordsChanged >= timing.afterSkip
+        if Quiz.isSkip(words), wordsSettled { return .skip }
+        if Quiz.endsWithSave(words), wordsSettled { return .save }
         if spoke, time - lastSound >= timing.quiet { return .spoke }
         if !spoke, time - lastSound >= timing.firstWords { return .nothingSaid }
         if time >= timing.longest { return spoke ? .spoke : .nothingSaid }

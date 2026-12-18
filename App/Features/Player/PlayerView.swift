@@ -116,6 +116,7 @@ struct PlayerView: View {
             playerWasOpen = true
             QuickActions.shared.addBookmark = { addBookmark() }
             QuickActions.shared.finishAnswer = { finishAnswer() }
+            QuickActions.shared.skipAnswer = { skipAnswer() }
         }
         .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
             guard QuickActions.shared.recordNoteRequested else { return }
@@ -140,6 +141,7 @@ struct PlayerView: View {
             savePosition()
             QuickActions.shared.addBookmark = nil
             QuickActions.shared.finishAnswer = nil
+            QuickActions.shared.skipAnswer = nil
         }
     }
 
@@ -286,10 +288,18 @@ extension PlayerView {
         player.skipQuizQuestion()
     }
 
-    /// A press on the AirPods while answering saves the answer.
+    /// A press on the AirPods while answering ends the pause: saves what was said, or, hands-free with
+    /// nothing said yet, skips (as "skip" does). It used to always save, an empty note included.
     private func finishAnswer() -> Bool {
         guard recorder.isRecording, player.quiz.prompt != nil else { return false }
-        saveNote()
+        if recorder.isHandsFree, !recorder.heardSpeech { skipQuestion() } else { saveNote() }
+        return true
+    }
+
+    /// Next on the headphones while answering: drops the recording and plays on.
+    private func skipAnswer() -> Bool {
+        guard recorder.isRecording, player.quiz.prompt != nil else { return false }
+        skipQuestion()
         return true
     }
 

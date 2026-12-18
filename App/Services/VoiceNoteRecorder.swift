@@ -38,6 +38,10 @@ final class VoiceNoteRecorder {
     @ObservationIgnored private var onEnd: ((HandsFreeListener.End) -> Void)?
     @ObservationIgnored private var listener = HandsFreeListener(timing: .answer)
 
+    /// Hands-free is listening for the end of this recording, and whether it has heard the person speak.
+    var isHandsFree: Bool { onEnd != nil }
+    var heardSpeech: Bool { listener.spoke }
+
     private var currentTime: TimeInterval { capture?.currentTime ?? recorder?.currentTime ?? 0 }
 
     /// `onEnd`: hands-free, the recording ends by itself after the person has spoken and gone quiet

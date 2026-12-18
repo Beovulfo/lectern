@@ -60,4 +60,6 @@ final class QuickActions {
     @ObservationIgnored var addBookmark: (() -> Bool)?
     /// Set by the open player: saves the Recall answer being recorded (an AirPods press), false when none is.
     @ObservationIgnored var finishAnswer: (() -> Bool)?
+    /// Set by the open player: drops the answer being recorded and plays on (headphone next).
+    @ObservationIgnored var skipAnswer: (() -> Bool)?
 }

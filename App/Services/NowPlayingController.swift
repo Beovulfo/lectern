@@ -16,6 +16,12 @@ final class NowPlayingController {
         registerCommands()
         observePlayer()
         showChapterButtonsInTheCar()
+        // While the mic is on (hands-free), iOS can send an AirPods press as "mute the mic" instead of
+        // play/pause. Treat it as the press: end the answer, or play/pause, and keep the mic on.
+        NotificationCenter.default.addObserver(forName: AVAudioApplication.inputMuteStateChangeNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.airPodsPressedWhileMicOn() }
+        }
         NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil,
                                                queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.showChapterButtonsInTheCar() }
@@ -31,6 +37,12 @@ final class NowPlayingController {
         center.skipForwardCommand.isEnabled = !inCar
     }
 
+    private func airPodsPressedWhileMicOn() {
+        guard AVAudioApplication.shared.isInputMuted else { return }
+        try? AVAudioApplication.shared.setInputMuted(false)
+        if QuickActions.shared.finishAnswer?() != true { player.togglePlayPause() }
+    }
+
     private func registerCommands() {
         let center = MPRemoteCommandCenter.shared()
         // While a Recall answer is being recorded, a press on the AirPods saves it.
@@ -44,7 +56,10 @@ final class NowPlayingController {
         handle(center.skipBackwardCommand) { $0.skip(.back10) }
         handle(center.skipForwardCommand) { $0.skip(.forward10) }
         // At a Recall question, next skips it and plays on.
-        handle(center.nextTrackCommand) { $0.quiz.prompt != nil ? $0.skipQuizQuestion() : $0.nextChapter() }
+        handle(center.nextTrackCommand) {
+            guard QuickActions.shared.skipAnswer?() != true else { return }
+            $0.quiz.prompt != nil ? $0.skipQuizQuestion() : $0.nextChapter()
+        }
         handle(center.previousTrackCommand) { $0.previousChapter() }
 
         center.changePlaybackPositionCommand.addTarget { [weak self] event in
