@@ -47,17 +47,18 @@ final class VoiceNoteRecorder {
         guard !isRecording else { return }
         guard await AVAudioApplication.requestRecordPermission() else { throw RecorderError.permissionDenied }
 
-        let session = AVAudioSession.sharedInstance()
-        // AirPods and other headsets record with their own mic.
-        try session.setCategory(.playAndRecord, mode: .spokenAudio,
-                                options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
-        try session.setActive(true)
-
         let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).m4a")
-        if onEnd != nil, let capture = try? LiveCapture(writingTo: url) {
+        // Hands-free records from its own mic, already running since Play so it works on a locked
+        // phone (see `HandsFreeMic`); a note tapped while it runs uses it too, not a second mic.
+        if onEnd != nil || HandsFreeMic.shared.isRunning, let capture = try? LiveCapture(writingTo: url) {
             self.capture = capture
-            Task.detached { await capture.listen() }
+            if onEnd != nil { Task.detached { await capture.listen() } }
         } else {
+            let session = AVAudioSession.sharedInstance()
+            // AirPods and other headsets record with their own mic.
+            try session.setCategory(.playAndRecord, mode: .spokenAudio,
+                                    options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
+            try session.setActive(true)
             let settings: [String: Any] = [
                 AVFormatIDKey: kAudioFormatMPEG4AAC,
                 AVSampleRateKey: 44_100,

@@ -2,12 +2,12 @@ import AVFoundation
 import PlayerCore
 import Speech
 
-/// Hands-free recording: writes the mic to a file, measures how loud it is, and recognises the
-/// words live on the device, so a spoken "skip" or "next" is acted on at once instead of after the
-/// recording has ended and been transcribed. Used only while the mic opens by itself; a note
-/// recorded with a tap still uses AVAudioRecorder.
+/// Hands-free recording: writes the hands-free mic (see `HandsFreeMic`) to a file, measures how
+/// loud it is, and recognises the words live on the device, so a spoken "skip" or "next" is acted
+/// on at once instead of after the recording has ended and been transcribed. Used while hands-free
+/// is on; otherwise a note recorded with a tap uses AVAudioRecorder.
 final class LiveCapture: @unchecked Sendable {
-    private let engine = AVAudioEngine()
+    private let mic = HandsFreeMic.shared
     private let inputFormat: AVAudioFormat
     private let lock = NSLock()
     private var file: AVAudioFile?
@@ -19,11 +19,10 @@ final class LiveCapture: @unchecked Sendable {
     private var analyzers: [SpeechAnalyzer] = []
     private var stopped = false
 
-    /// Starts recording at once; live recognition joins a moment later (see `listen`).
+    /// Starts recording at once, from the running mic (or starts it, which only works in the
+    /// foreground); live recognition joins a moment later (see `listen`).
     init(writingTo url: URL) throws {
-        let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else { throw CocoaError(.featureUnsupported) }
+        let format = try mic.start()
         inputFormat = format
         file = try AVAudioFile(forWriting: url, settings: [
             AVFormatIDKey: kAudioFormatMPEG4AAC,
@@ -31,16 +30,7 @@ final class LiveCapture: @unchecked Sendable {
             AVNumberOfChannelsKey: format.channelCount,
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ], commonFormat: format.commonFormat, interleaved: format.isInterleaved)
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, _ in
-            self?.take(buffer)
-        }
-        engine.prepare()
-        do {
-            try engine.start()
-        } catch {
-            input.removeTap(onBus: 0)
-            throw error
-        }
+        mic.setSink { [weak self] buffer in self?.take(buffer) }
     }
 
     /// Seconds recorded so far.
@@ -98,9 +88,9 @@ final class LiveCapture: @unchecked Sendable {
     }
 
     /// Stops recording and listening, and closes the file so it can be moved or deleted.
+    /// The mic keeps running for the next pause while hands-free is on.
     func stop() {
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        mic.setSink(nil)
         let (feeds, analyzers, listening) = lock.withLock {
             stopped = true
             file = nil  // closes it

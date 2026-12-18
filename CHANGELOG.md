@@ -5,6 +5,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Fixed
+- **Hands-free works with the phone locked.** iOS only lets an app turn the mic on while it is on screen, so at a pause on a locked phone the mic was refused and Lectern moved on at once (two pings, no time to speak). With Hands-free on, the mic now turns on when you press Play and stays on while you listen (the orange dot shows), sound thrown away until a pause; it turns off when you switch Hands-free off or stay paused for 10 minutes.
 - **Hands-free gives you time to talk.** The mic now waits for 5 seconds of quiet before it saves (it was 2 seconds, which cut you off mid-thought), and gives you 10 seconds to start. Words it recognises keep it open even when the mic sounds quiet (AirPods).
 - **Saying "skip" or "next" moves on at once**, with no tap: the mic recognises it live on the iPhone. Before, the word was only read after the recording had ended, so playback went on after a long silence and it seemed not to react.
 

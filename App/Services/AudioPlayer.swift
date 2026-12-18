@@ -52,6 +52,8 @@ final class AudioPlayer {
     @ObservationIgnored private var endObserver: NSObjectProtocol?
     @ObservationIgnored private var interruptionObserver: NSObjectProtocol?
     @ObservationIgnored private var routeObserver: NSObjectProtocol?
+    /// Stops the hands-free mic after a long pause (see `stopHandsFreeMicWhenIdle`).
+    @ObservationIgnored var micIdleCheck: Task<Void, Never>?
     /// When playback was last paused, to step back a little on resume.
     @ObservationIgnored private var pausedAt: Date?
     /// Whether audio was playing when a call or another app interrupted it.
@@ -167,6 +169,7 @@ final class AudioPlayer {
             if isPlaying { return }
         }
         endQuizPause()  // playing on skips the question
+        startHandsFreeMic()
         try? AVAudioSession.sharedInstance().setActive(true)
         if let pausedAt {
             let rewind = ResumeRewind.seconds(afterPause: Date.now.timeIntervalSince(pausedAt))
@@ -183,6 +186,7 @@ final class AudioPlayer {
         player.pause()
         isPlaying = false
         lastTick = nil
+        stopHandsFreeMicWhenIdle()
     }
 
     // MARK: Sleep timer
@@ -319,7 +323,9 @@ final class AudioPlayer {
     }
 
     /// Puts the audio session back into long-form spoken playback (also after recording a voice note).
+    /// Not while the hands-free mic runs: it needs the record category.
     static func configurePlaybackSession() {
+        guard !HandsFreeMic.shared.isRunning else { return }
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
     }
