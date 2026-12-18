@@ -155,7 +155,7 @@ Skip the sending. With the **AI connector**, Claude opens the playlists you shar
    - *"Make a topic map for every episode in my playlist that doesn't have one."*
    - *"What did I bookmark in episode 3, and why does it matter?"*
    - *"Key points of every episode in my podcast playlist."* Learn a whole show without listening.
-   - Or pick **Act on my Lectern notes**, **Evaluate my Recall answers**, **Key points and study guide**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
+   - Or pick **Make a topic map**, **Act on my Lectern notes**, **Evaluate my Recall answers**, **Key points and study guide**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
 
 With the connector you don't need to send anything after Lectern mode: your notes and answers are already there. **Act on my Lectern notes** and **Evaluate my Recall answers** do exactly what the Send and Evaluate buttons do, from the chat.
 

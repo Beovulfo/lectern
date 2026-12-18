@@ -80,7 +80,30 @@ export function keyPointsPrompt(what: string): string {
 Stay true to the transcript and don't invent facts. If the episode has no topic map yet, offer to save one with update_chapters.`;
 }
 
+/** A topic map for an episode or each episode of a playlist, saved in Lectern (Episode.chapters.vtt). */
+export function topicMapPrompt(what: string): string {
+  return `Make a topic map in Lectern for ${what}, and save it.
+
+A topic map is the episode's topics with their start times: Lectern shows them on the scrub bar, so I can jump to each one. Lectern calls them chapters too.
+
+1. Find it with search_episodes (or list_playlists and list_episodes for a whole playlist). Work one episode at a time, in playing order.
+2. For each episode, read the whole transcript with get_transcript, following next_from_seconds until the end. If it isn't transcribed yet, tell me to open Lectern and tap Transcribe Now, and go on with the others.
+3. Split it into 4 to 12 topics, each starting where the speaker moves on to something new. The first starts at 0. Titles are 2 to 6 words, in the transcript's language.
+4. Call get_chapters for its version, then save the topics with update_chapters. Never only show a topic map without saving it.
+5. At the end, list what you saved: each episode with its topics and times. Tell me they appear in Lectern the next time I open it or pull down on the library.`;
+}
+
 export function registerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "topic_map",
+    {
+      title: "Make a topic map",
+      description: "Reads an episode's transcript and saves its topics in Lectern, so you can jump to each one on the scrub bar. One episode or each episode of a playlist.",
+      argsSchema: { what: z.string().min(1).describe('An episode or a playlist, such as "episode 3" or "my Codex playlist".') },
+    },
+    ({ what }) => ({ messages: [{ role: "user", content: { type: "text", text: topicMapPrompt(what) } }] }),
+  );
+
   server.registerPrompt(
     "key_points",
     {
