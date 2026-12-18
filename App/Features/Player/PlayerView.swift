@@ -6,10 +6,10 @@ struct PlayerView: View {
     let playlist: PlaylistRecord
 
     @Environment(AudioPlayer.self) var player
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) var scenePhase
     @Environment(\.modelContext) private var modelContext
     @Environment(NotesStore.self) var notes
-    @State private var showsChapters = false
+    @State var showsChapters = false
     @State private var showsNotes = false
     @State private var showsClip = false
     @State private var recorder = VoiceNoteRecorder()
@@ -18,90 +18,17 @@ struct PlayerView: View {
     /// The error is the mic being off for Lectern: the alert offers Settings.
     @State private var micDenied = false
     @AppStorage("playerWasOpen") private var playerWasOpen = false
-    @State private var bookmarkCount = 0
+    @State var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
+    /// True in a wide, short window (iPad on its side, a resized Mac window).
+    @State var isWide = false
 
     private static let speeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 
     var body: some View {
         @Bindable var player = player
 
-        VStack(spacing: 0) {
-            NowPlayingHeader(
-                caption: chapterCaption,
-                title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder",
-                playlistName: playlist.name,
-                artwork: player.currentChapter.flatMap { player.artworkImage(for: $0) }
-            )
-            .padding(.top, 4)
-
-            // Chapters at the top, the Chapters list just before the bar; topics split the scrub
-            // bar at the bottom, so the two bars never mix.
-            HStack(spacing: 12) {
-                iconButton("Episodes", systemImage: "list.bullet", size: 44) { showsChapters = true }
-                if player.chapters.count > 1 {
-                    ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
-                                 current: player.navigator.currentIndex) { player.playChapter(at: $0) }
-                } else {
-                    Spacer()
-                }
-            }
-            // A taller touch area than the bar it draws; the layout keeps the old spacing.
-            .padding(.top, 4)
-            .padding(.bottom, -12)
-
-            // The transcript (or the waves) sits right on the background: no card around it.
-            // Waves and the scrub bar follow the time twice a second; with the screen locked or
-            // the app in the background nobody sees them, so they stop to save battery.
-            Group {
-                if scenePhase != .background { WaveformView(player: player) } else { Color.clear }
-            }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
-            .padding(.top, 12)
-
-            // Clip and notes sit small above the bar; bookmark jumps on the left.
-            HStack(spacing: 0) {
-                if !bookmarkSpots.isEmpty { bookmarkJumps }
-                Spacer(minLength: 0)
-                studyActions
-            }
-            .padding(.top, 10)
-
-            Group {
-                if scenePhase != .background {
-                    ProgressSlider(player: player, marks: chapterMarks, topics: player.markers)
-                } else {
-                    Color.clear
-                }
-            }
-                .padding(.top, 6)
-
-            // One row at the bottom, where the thumb rests: Bookmark, the skips around Play, Record.
-            // Play is the only round shape.
-            HStack {
-                iconButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
-                           tint: Theme.accent) { _ = addBookmark() }
-                    .symbolEffect(.bounce, value: bookmarkCount)
-                    .sensoryFeedback(.success, trigger: bookmarkCount)
-                    .disabled(player.currentChapter == nil)
-                Spacer(minLength: 4)
-                SkipButton(interval: .back10)
-                Spacer(minLength: 4)
-                Button(player.isPlaying ? "Pause" : "Play",
-                       systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
-                    player.togglePlayPause()
-                }
-                .labelStyle(.iconOnly)
-                .buttonStyle(PlayButtonStyle())
-                Spacer(minLength: 4)
-                SkipButton(interval: .forward10)
-                Spacer(minLength: 4)
-                recordButton
-            }
-            .padding(.top, 12)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        }
+        adaptiveLayout
         .padding(.horizontal, 22)
         .padding(.bottom, 12)
         .background { Theme.background }
@@ -213,7 +140,7 @@ struct PlayerView: View {
     }
 
     /// Clip and notes: small icons above the bar, the clip in the accent.
-    private var studyActions: some View {
+    var studyActions: some View {
         HStack(spacing: 6) {
             iconButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
                        tint: Theme.accent, size: 44) { showsClip = true }
@@ -225,7 +152,7 @@ struct PlayerView: View {
 
     /// A line mic in the accent, no circle: Play stays the only round shape. It turns red while
     /// recording and glows when Recall or Lectern mode waits for an answer.
-    private var recordButton: some View {
+    var recordButton: some View {
         Button { startNote() } label: {
             Image(systemName: recorder.isRecording ? "mic.fill" : "mic")
                 .font(.system(size: 28, weight: .medium))
@@ -242,8 +169,8 @@ struct PlayerView: View {
 
     /// An icon alone, no label and no shape: the name shows on hover (Mac, iPad pointer) and is what
     /// VoiceOver reads. `spoken` is the longer name VoiceOver and the UI tests use.
-    private func iconButton(_ title: String, spoken: String? = nil, systemImage: String,
-                            tint: Color? = nil, size: CGFloat = 56, action: @escaping () -> Void) -> some View {
+    func iconButton(_ title: String, spoken: String? = nil, systemImage: String,
+                    tint: Color? = nil, size: CGFloat = 56, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: size > 50 ? 22 : 19, weight: .light))
@@ -258,7 +185,7 @@ struct PlayerView: View {
 
     /// "Episode 3 of 12", with the subfolder in front when the episode is in one, and
     /// "3 left" while playing only what's left or what's flagged.
-    private var chapterCaption: String {
+    var chapterCaption: String {
         var caption = "Episode \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
         if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
@@ -293,7 +220,7 @@ extension PlayerView {
     }
 
     /// Adds a bookmark at the current moment; playback carries on.
-    private func addBookmark() -> Bool {
+    func addBookmark() -> Bool {
         guard let chapter = player.currentChapter?.chapter else { return false }
         do {
             try notes.addBookmark(chapter: chapter, position: player.currentTime)

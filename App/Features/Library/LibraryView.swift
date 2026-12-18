@@ -49,6 +49,10 @@ struct LibraryView: View {
     @State var heldParent: URL?
     /// True while the player is on screen; survives iOS closing the app in the background.
     @AppStorage("playerWasOpen") private var playerWasOpen = false
+    @State private var listWidth: CGFloat = 0
+
+    /// The widest the library's rows get; on iPhone the screen is narrower, so nothing changes.
+    static let readableWidth: CGFloat = 720
 
     var body: some View {
         NavigationStack {
@@ -69,6 +73,9 @@ struct LibraryView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            // iPad and Mac windows: rows keep a readable width in the middle instead of stretching.
+            .modifier(ReadableWidth(width: listWidth))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
             .background { Theme.background }
             // Pull down: pick up topics your AI saved (Lectern also does this each time it opens).
             .refreshable { await connector.syncAll(context: modelContext, player: player) }
@@ -104,6 +111,7 @@ struct LibraryView: View {
             .safeAreaInset(edge: .bottom) {
                 if let playing = nowPlayingRecord {
                     MiniPlayer { open(playing) }
+                        .frame(maxWidth: Self.readableWidth)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 8)
                 }
@@ -327,5 +335,20 @@ private struct MiniPlayer: View {
         .padding(.vertical, 6)
         .background(RoundedRectangle(cornerRadius: 18).fill(Theme.panel))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.hairline, lineWidth: 1))
+    }
+}
+
+/// Side margins that keep a list at `LibraryView.readableWidth` in a wider window. Narrower
+/// windows (every iPhone) keep the list's own margins untouched.
+private struct ReadableWidth: ViewModifier {
+    let width: CGFloat
+
+    func body(content: Content) -> some View {
+        let margin = (width - LibraryView.readableWidth) / 2
+        if margin > 20 {
+            content.contentMargins(.horizontal, margin, for: .scrollContent)
+        } else {
+            content
+        }
     }
 }
