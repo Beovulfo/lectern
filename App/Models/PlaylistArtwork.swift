@@ -31,10 +31,10 @@ struct ArtworkPreset: Identifiable, Equatable, Hashable {
     ]
 
     /// 0 to 9, for numbered courses.
-    static let digits: [ArtworkPreset] = (0...9).map { n in
-        let colour = numberColours[n]
-        return ArtworkPreset(id: "number-\(n)", name: "\(n)", symbol: "number", top: colour.top, bottom: colour.bottom,
-                             glyph: "\(n)")
+    static let digits: [ArtworkPreset] = (0...9).map { digit in
+        let colour = numberColours[digit]
+        return ArtworkPreset(id: "number-\(digit)", name: "\(digit)", symbol: "number", top: colour.top,
+                             bottom: colour.bottom, glyph: "\(digit)")
     }
 
     static let all: [ArtworkPreset] = [

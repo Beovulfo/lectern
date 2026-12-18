@@ -77,9 +77,9 @@ struct ConnectorClient: Sendable {
     }
 
     /// Chapters and names the AI saved, waiting for this iPhone.
-    func changes() async throws -> (chapters: [ConnectorChange], renames: [ConnectorRename], edits: [ConnectorEdit]) {
+    func changes() async throws -> ConnectorChanges {
         let result: ChangesResponse = try await send("GET", "app/changes")
-        return (result.changes, result.renames ?? [], result.edits ?? [])
+        return ConnectorChanges(chapters: result.changes, renames: result.renames ?? [], edits: result.edits ?? [])
     }
 
     func acknowledge(_ applied: [ConnectorChange], renamed: [ConnectorRename] = [],
@@ -144,6 +144,13 @@ private struct CreatedAccount: Decodable {
         case accountID = "account_id"
         case deviceSecret = "device_secret"
     }
+}
+
+/// What the AI saved since the last sync: chapters, names, and orders or artwork.
+struct ConnectorChanges {
+    let chapters: [ConnectorChange]
+    let renames: [ConnectorRename]
+    let edits: [ConnectorEdit]
 }
 
 private struct ChangesResponse: Decodable {
