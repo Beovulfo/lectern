@@ -266,8 +266,7 @@ Combine playlists into one, each kept as a section.
 </tr>
 </table>
 
-- **Skip 10 seconds back or ahead, as many taps as you like.** From the lock screen, your headphones or the car.
-<!-- shot (issue 100): lock screen or CarPlay showing the current chapter. -->
+- **Skip 10 seconds back or ahead, as many taps as you like.** From the lock screen, your headphones or the car.<br><img src="docs/screenshots/lock-screen.png" width="380" alt="The lock screen: the playlist, the episode and its chapter, with 10-second skips">
 - **CarPlay.** Browse your playlists and pick an episode from the car's screen.
 
 ## Light. Quiet. Yours.
