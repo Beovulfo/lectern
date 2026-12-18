@@ -44,12 +44,12 @@ struct ProgressSlider: View {
                 marks: marks,
                 topicStarts: topicStarts,
                 label: scrubbedTopic.map { index in
-                    let start = Duration.seconds(topics[index].start).formatted(.time(pattern: .minuteSecond))
+                    let start = Duration.seconds(scrubPosition ?? topics[index].start).formatted(.time(pattern: .minuteSecond))
                     return "\(index + 1) · \(topics[index].title) · \(start)"
                 },
                 onScrub: { scrubPosition = $0 },
-                onEnd: { cancelled in
-                    if !cancelled, let position = scrubPosition { player.seek(to: position) }
+                onEnd: { position in
+                    if let position { player.seek(to: position) }
                     scrubPosition = nil
                 }
             )
@@ -108,7 +108,7 @@ private struct ScrubBar: View {
     var label: String?
     let onScrub: (Double) -> Void
     /// Whether the finger was let go well away from the bar, which cancels.
-    let onEnd: (_ cancelled: Bool) -> Void
+    let onEnd: (Double?) -> Void
     @State private var isDragging = false
     /// The chapter start the dot is stuck to while dragging, for a tick each time it sticks.
     @State private var stuckTo: TimeInterval?
@@ -188,18 +188,16 @@ private struct ScrubBar: View {
                 DragGesture(minimumDistance: 2, coordinateSpace: .local)
                     .onChanged { drag in
                         if !isDragging { isDragging = true }
-                        let raw = min(max(drag.location.x / max(width, 1), 0), 1) * total
-                        let target = TopicStudy.dragTarget(
-                            raw, pieceStarts: topicStarts.count > 1 ? topicStarts : [],
-                            tolerance: Double(Self.stickiness / max(width, 1)) * total)
-                        let stuck = target != raw ? target : nil
+                        let target = position(at: drag.location.x, width: width)
+                        let stuck = topicStarts.contains(target) ? target : nil
                         if stuck != stuckTo { stuckTo = stuck }
                         onScrub(target)
                     }
                     .onEnded { drag in
                         isDragging = false
                         stuckTo = nil
-                        onEnd(abs(drag.location.y - proxy.size.height / 2) > 90)
+                        let cancelled = abs(drag.location.y - proxy.size.height / 2) > 90
+                        onEnd(cancelled ? nil : position(at: drag.location.x, width: width))
                     }
             )
             .sensoryFeedback(.impact(weight: .light), trigger: stuckTo) { _, new in new != nil }
@@ -207,6 +205,12 @@ private struct ScrubBar: View {
             .animation(.easeOut(duration: 0.15), value: isDragging)
         }
         .frame(height: Self.height)
+    }
+
+    private func position(at location: CGFloat, width: CGFloat) -> Double {
+        let raw = min(max(location / max(width, 1), 0), 1) * total
+        return TopicStudy.dragTarget(raw, pieceStarts: topicStarts.count > 1 ? topicStarts : [],
+                                     tolerance: Double(Self.stickiness / max(width, 1)) * total)
     }
 
     private func x(of position: Double, width: CGFloat) -> CGFloat {

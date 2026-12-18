@@ -20,6 +20,12 @@ struct TopicStudyTests {
         #expect(TopicStudy.dragTarget(1, pieceStarts: pieces, tolerance: 3) == 0)
     }
 
+    @Test func longEpisodesStillAllowFineScrubbing() {
+        let starts: [TimeInterval] = [0, 900, 1800]
+        #expect(TopicStudy.dragTarget(940, pieceStarts: starts, tolerance: 96) == 940)
+        #expect(TopicStudy.dragTarget(903, pieceStarts: starts, tolerance: 96) == 900)
+    }
+
     @Test func noChaptersMeansNoSticking() {
         #expect(TopicStudy.dragTarget(42, pieceStarts: [], tolerance: 3) == 42)
     }
