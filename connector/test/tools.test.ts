@@ -24,20 +24,20 @@ describe("Lectern MCP tools", () => {
     client = await connect();
   });
 
-  it("advertises the tools; only update_chapters can write", async () => {
+  it("advertises the tools; only the update tools can write", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
       [
         "act_on_lectern_notes", "create_podcast_from_recipe", "evaluate_recall_answers", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
-        "search_episodes", "update_chapters",
+        "search_episodes", "update_chapters", "update_episode_name", "update_playlist_name",
       ],
     );
-    for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(tool.name !== "update_chapters");
+    for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(!tool.name.startsWith("update_"));
   });
 
   it("offers Create podcast from… as a prompt, and as a tool for apps without prompts", async () => {
     const { prompts } = await client.listPrompts();
-    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "evaluate_recall", "key_points", "lectern_notes", "study_recap"]);
+    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "evaluate_recall", "key_points", "lectern_notes", "make_chapters", "study_recap"]);
     expect(prompts.find((p) => p.name === "create_podcast_from")!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
     const prompt = await client.getPrompt({ name: "create_podcast_from", arguments: { source: "https://example.com/paper.pdf" } });
     const text = (prompt.messages[0]!.content as { text: string }).text;
@@ -45,7 +45,7 @@ describe("Lectern MCP tools", () => {
     expect(text).toContain(".chapters.vtt");
     expect(text).toContain("cover.png");
     // Toni's rules: one chapter per ~5-minute episode, all three files each, a natural tone.
-    expect(text).toContain("One chapter of the material per episode");
+    expect(text).toContain("One part of the material per episode");
     expect(text).toContain("(4 to 6 minutes");
     expect(text).toContain("every episode needs all three");
     expect(text).toMatch(/natural, warm conversation/);
@@ -253,5 +253,44 @@ describe("update_chapters", () => {
       webvtt: "WEBVTT",
     });
     expect(both.isError).toBe(true);
+  });
+});
+
+describe("update_playlist_name and update_episode_name", () => {
+  const id = "pl_coding_agent:4c - Coding agent the details we skipped.mp3";
+  let client: Client;
+  beforeEach(async () => {
+    client = await connect();
+  });
+
+  it("renames a playlist, and says its folder keeps its name", async () => {
+    const saved = await call(client, "update_playlist_name", {
+      playlist_id: "pl_coding_agent",
+      name: "  Coding agents,   in depth ",
+      idempotency_key: "rename-playlist-1",
+    });
+    expect(saved.structuredContent).toMatchObject({ name: "Coding agents, in depth", status: "saved" });
+    const lists = await call(client, "list_playlists");
+    expect(JSON.stringify(lists.structuredContent)).toContain("Coding agents, in depth");
+  });
+
+  it("renames an episode, and an empty name goes back to the file's title", async () => {
+    const saved = await call(client, "update_episode_name", { episode_id: id, name: "Sandboxes and budgets", idempotency_key: "rename-ep-1" });
+    expect(saved.structuredContent).toMatchObject({ name: "Sandboxes and budgets" });
+    const listed = await call(client, "list_episodes", { playlist_id: "pl_coding_agent" });
+    const episode = listed.structuredContent.episodes.find((e: any) => e.id === id);
+    expect(episode).toMatchObject({ title: "Sandboxes and budgets", file_title: "4c – Coding agent the details we skipped" });
+
+    const reset = await call(client, "update_episode_name", { episode_id: id, name: "", idempotency_key: "rename-ep-2" });
+    expect(reset.structuredContent.name).toBe("4c – Coding agent the details we skipped");
+    const again = await call(client, "list_episodes", { playlist_id: "pl_coding_agent" });
+    expect(again.structuredContent.episodes.find((e: any) => e.id === id).file_title).toBeUndefined();
+  });
+
+  it("says when the episode or playlist doesn't exist", async () => {
+    const ep = await call(client, "update_episode_name", { episode_id: "nope", name: "X", idempotency_key: "rename-x-1" });
+    expect(ep.isError).toBe(true);
+    const pl = await call(client, "update_playlist_name", { playlist_id: "nope", name: "X", idempotency_key: "rename-x-2" });
+    expect(pl.isError).toBe(true);
   });
 });

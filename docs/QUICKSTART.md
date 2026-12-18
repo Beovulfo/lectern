@@ -29,7 +29,7 @@ Tap **+** in the library.
 
 ### Folders or files
 
-Pick a folder in Files or iCloud Drive. It becomes a playlist, every file a chapter, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
+Pick a folder in Files or iCloud Drive. It becomes a playlist, every file an episode, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
 
 </td>
 </tr>
@@ -143,23 +143,27 @@ Your notes become your AI's to-do list:
 - **Remind me.** You get a review list with real dates.
 - **Your answers.** You get them graded against what you heard.
 
-No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
+No topics yet? Touch and hold the transcript › **Make Chapters with Your AI**, and your AI makes them in a minute (or let the AI connector add them).
 
 ## 6. Or connect your AI
 
 Skip the sending. With the **AI connector**, Claude opens the playlists you share whenever you ask: transcripts, notes, bookmarks, answers.
 
 1. In the library, touch and hold a playlist, tap **Share with AI…**, then **Share All Playlists**. Note the 6-digit code.
-2. In Claude: **Settings › Connectors › Add custom connector**, name it Lectern, paste `https://lectern-connector.lectern-connector.workers.dev/mcp`, tap **Connect** and type the code.
+2. In Claude: open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) › **+ Add › Add custom connector**, name it Lectern, paste `https://lectern-connector.lectern-connector.workers.dev/mcp`, tap **Connect** and type the code.
 3. In a new Claude chat, ask:
-   - *"Make a topic map for every episode in my playlist that doesn't have one."*
+   - *"Make chapters for every episode in my playlist that doesn't have them."*
    - *"What did I bookmark in episode 3, and why does it matter?"*
    - *"Key points of every episode in my podcast playlist."* Learn a whole show without listening.
-   - Or pick **Act on my Lectern notes**, **Evaluate my Recall answers**, **Key points and study guide**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
+   - Or pick **Make chapters**, **Act on my Lectern notes**, **Evaluate my Recall answers**, **Key points and study guide**, **Study recap** or **Create podcast from…** from the **+** menu › Lectern.
 
 With the connector you don't need to send anything after Lectern mode: your notes and answers are already there. **Act on my Lectern notes** and **Evaluate my Recall answers** do exactly what the Send and Evaluate buttons do, from the chat.
 
-Later, touch and hold a playlist to switch **Share with AI** on or off for it alone. New topics appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
+Later, touch and hold a playlist to switch **Share with AI** on or off for it alone. New chapters appear the next time you open Lectern. Audio never leaves your iPhone. [More about the connector](../README.md#the-ai-connector).
+
+## Words in Lectern
+
+A **playlist** holds **episodes**, and each episode is split into **chapters**: the sections on its scrub bar. Lectern often calls chapters **topics** (an episode's chapters are its topic map). They're saved next to the audio as `Episode.chapters.vtt`, the standard WebVTT chapters format.
 
 ## Go further
 

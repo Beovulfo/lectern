@@ -9,7 +9,7 @@ struct PlayerView: View {
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.modelContext) private var modelContext
     @Environment(NotesStore.self) var notes
-    @State private var showsChapters = false
+    @State var showsChapters = false
     @State private var showsNotes = false
     @State private var showsClip = false
     @State private var recorder = VoiceNoteRecorder()
@@ -18,7 +18,7 @@ struct PlayerView: View {
     /// The error is the mic being off for Lectern: the alert offers Settings.
     @State private var micDenied = false
     @AppStorage("playerWasOpen") private var playerWasOpen = false
-    @State private var bookmarkCount = 0
+    @State var bookmarkCount = 0
     @State private var noteToShare: PendingNoteShare?
     /// True in a wide, short window (iPad on its side, a resized Mac window).
     @State var isWide = false
@@ -38,14 +38,14 @@ struct PlayerView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .clipSharing(isPresented: $showsClip)
         .toolbar {
-            // A fixed spacer between items: on iOS 26 neighbouring toolbar items share one
-            // Liquid Glass capsule, so they read as a single button. Each gets its own circle.
+            // Plain glyphs, no Liquid Glass: on iOS 26 neighbouring toolbar items otherwise share
+            // one capsule and read as a single button. Same rule everywhere in the app.
             ToolbarItem(placement: .topBarTrailing) {
                 AirPlayButton()
                     .frame(width: 30, height: 30)
                     .accessibilityLabel("AirPlay")
             }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Sleep timer", selection: Binding(get: { player.sleepTimer },
@@ -61,10 +61,10 @@ struct PlayerView: View {
                 .accessibilityLabel("Sleep timer")
                 .accessibilityValue(player.sleepTimer?.label ?? "Off")
             }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            .sharedBackgroundVisibility(.hidden)
             if player.currentChapter != nil {
                 ToolbarItem(placement: .topBarTrailing) { QuizMenu() }
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    .sharedBackgroundVisibility(.hidden)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -76,6 +76,7 @@ struct PlayerView: View {
                 }
                 .accessibilityLabel("Playback speed")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .sheet(isPresented: $showsChapters) {
             ChapterListView(playlist: playlist) { player.play($0, in: playlist) }
@@ -138,67 +139,54 @@ struct PlayerView: View {
         }
     }
 
-    /// The study actions, always one tap away: chapters, bookmark, a voice note in the middle,
-    /// a clip to share and the notes. Five equal columns so the record button sits in the centre.
-    var actionDock: some View {
-        HStack(alignment: .center, spacing: 0) {
-            dockButton("Chapters", systemImage: "list.bullet") { showsChapters = true }
-            dockButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
-                       tint: Theme.accent) { _ = addBookmark() }
-                .symbolEffect(.bounce, value: bookmarkCount)
-                .sensoryFeedback(.success, trigger: bookmarkCount)
+    /// Clip and notes: small icons above the bar, the clip in the accent.
+    var studyActions: some View {
+        HStack(spacing: 6) {
+            iconButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
+                       tint: Theme.accent, size: 44) { showsClip = true }
                 .disabled(player.currentChapter == nil)
-            Button { startNote() } label: {
-                Image(systemName: "mic.fill")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Theme.canvas)
-                    .frame(width: 60, height: 60)
-                    .background(Circle().fill(Theme.accent))
-                    .overlay(Circle().strokeBorder(Theme.signal.opacity(0.9), lineWidth: 2).padding(-4))
-                    .shadow(color: Theme.accent.opacity(0.35), radius: 12, y: 4)
-                    .background { QuizMicGlow(isOn: player.quiz.prompt != nil) }
-            }
-            .accessibilityLabel("Record a note")
-            .frame(maxWidth: .infinity)
-            .disabled(player.currentChapter == nil)
-            dockButton("Clip", spoken: "Share a clip", systemImage: "waveform.badge.plus",
-                       tint: Theme.accent) { showsClip = true }
-                .disabled(player.currentChapter == nil)
-            dockButton("Notes", systemImage: "text.bubble") { showsNotes = true }
-        }
-        .padding(.vertical, 8)
-        .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(Theme.panel)
-                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Theme.hairline))
+            iconButton("Notes", systemImage: "text.bubble", size: 44) { showsNotes = true }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// An icon over a short label; `spoken` is the longer name VoiceOver and the UI tests use.
-    private func dockButton(_ title: String, spoken: String? = nil, systemImage: String,
-                            tint: Color? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .font(.title3)
-                    .foregroundStyle(tint ?? Theme.inkMuted)
-                    .frame(height: 26)
-                Text(title)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(Theme.inkSubtle)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .contentShape(Rectangle())
+    /// A line mic in the accent, no circle: Play stays the only round shape. It turns red while
+    /// recording and glows when Recall or Lectern mode waits for an answer.
+    var recordButton: some View {
+        Button { startNote() } label: {
+            Image(systemName: recorder.isRecording ? "mic.fill" : "mic")
+                .font(.system(size: 28, weight: .medium))
+                .foregroundStyle(recorder.isRecording ? Color.red : Theme.accent)
+                .frame(width: 56, height: 56)
+                .contentShape(Rectangle())
+                .background { QuizMicGlow(isOn: player.quiz.prompt != nil) }
         }
+        .buttonStyle(.plain)
+        .help("Record a note")
+        .accessibilityLabel("Record a note")
+        .disabled(player.currentChapter == nil)
+    }
+
+    /// An icon alone, no label and no shape: the name shows on hover (Mac, iPad pointer) and is what
+    /// VoiceOver reads. `spoken` is the longer name VoiceOver and the UI tests use.
+    func iconButton(_ title: String, spoken: String? = nil, systemImage: String,
+                            tint: Color? = nil, size: CGFloat = 56, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: size > 50 ? 22 : 19, weight: .light))
+                .foregroundStyle(tint ?? Theme.inkMuted)
+                .frame(width: size, height: size)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(title)
         .accessibilityLabel(spoken ?? title)
     }
 
-    /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one, and
+    /// "Episode 3 of 12", with the subfolder in front when the episode is in one, and
     /// "3 left" while playing only what's left or what's flagged.
     var chapterCaption: String {
-        var caption = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
+        var caption = "Episode \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
         if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
         return caption
@@ -232,7 +220,7 @@ extension PlayerView {
     }
 
     /// Adds a bookmark at the current moment; playback carries on.
-    private func addBookmark() -> Bool {
+    func addBookmark() -> Bool {
         guard let chapter = player.currentChapter?.chapter else { return false }
         do {
             try notes.addBookmark(chapter: chapter, position: player.currentTime)

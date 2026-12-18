@@ -129,10 +129,11 @@ At the end, one tap: **Send My Notes to AI** or **Evaluate My Answers with AI**.
 
 Sending works with any AI. Connecting goes further. Touch and hold a playlist, tap **Share with AI…**, and Claude can open it whenever you ask: every transcript, every note, every bookmark, every answer. **Nothing to export, nothing to paste.**
 
-- *"Make a topic map for every episode in my Biology playlist that doesn't have one."* It writes the topics, and they're in Lectern the next time you open it.
+- *"Make chapters for every episode in my Biology playlist that doesn't have them."* It writes the chapters, and they're in Lectern the next time you open it.
 - *"What did I bookmark in episode 3, and why does it matter?"* It reads what you were hearing at that second.
 - **Act on my Lectern notes** and **Evaluate my Recall answers.** One click each: the same as **Send My Notes to AI** and **Evaluate My Answers with AI**, from the chat, with the same prompts. Your requests done and your answers graded, topic by topic.
 - **Learn any podcast without listening.** Add a real podcast with **Add a podcast**, transcribe it, then **Key points and study guide**: every episode's key points with times, its terms, and questions to test yourself. Episode by episode.
+- **Make chapters.** One click: Claude reads each episode and saves its chapters, so you can jump to each one on the scrub bar.
 - **Study recap.** One click: everything that caught your attention in an episode, explained, with a question to test yourself on each.
 - **Create podcast from…** a link, a PDF or a topic. Claude makes the episodes, about five minutes each, with audio, transcripts, topics and a cover, in one zip. Unzip it and add the folder.
 
@@ -151,7 +152,7 @@ Every export prompt is checked on Claude Opus and ChatGPT (GPT-6.2), 13 study se
 
 ### A folder is a course.
 
-Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern makes it **a playlist**, every file a chapter, in order. It remembers where you stopped. You just listen.
+Drop your episodes into a folder on your iPhone or in iCloud Drive. Lectern makes it **a playlist**, every file an episode, in order. It remembers where you stopped. You just listen.
 
 </td>
 </tr>
@@ -211,12 +212,12 @@ The scrub bar becomes **a map of the episode's topics**. Slide to browse, let go
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="docs/screenshots/player.png" width="190" alt="The player: chapter and playlist at the top, sound waves that follow the voice, skip controls and the study dock"></td>
+<td width="210" align="center"><img src="docs/screenshots/player.png" width="190" alt="The player: episode and playlist at the top, sound waves that follow the voice, skip controls and the study dock"></td>
 <td>
 
 ### Everything one tap away.
 
-The study dock: chapters, **bookmarks** (or ask Siri), the mic, clips and your notes. Skip back 15, ahead 30.
+At the bottom: bookmarks, skip 10 seconds back or ahead, play and the mic (**bookmarks** work with Siri too). Above the bar: clips and your notes. The **Episodes** list sits by the episode bar under the title.
 
 </td>
 </tr>
@@ -226,12 +227,12 @@ The study dock: chapters, **bookmarks** (or ask Siri), the mic, clips and your n
 
 <table>
 <tr>
-<td width="210" align="center"><img src="docs/screenshots/chapters.png" width="190" alt="Chapters with check marks, progress rings, a flagged chapter and Play what's left"></td>
+<td width="210" align="center"><img src="docs/screenshots/chapters.png" width="190" alt="Episodes with check marks, progress rings, a flagged episode and Play what's left"></td>
 <td>
 
 ### Know what you know.
 
-Check marks for finished chapters, flags for the ones to revisit, and **Play what's left** the night before the exam.
+Check marks for finished episodes, flags for the ones to revisit, and **Play what's left** the night before the exam.
 
 </td>
 </tr>
@@ -257,9 +258,9 @@ Combine playlists into one, each kept as a section.
 </tr>
 </table>
 
-- **Skip back 15, ahead 30.** From the lock screen, your headphones or the car.
+- **Skip 10 seconds back or ahead, as many taps as you like.** From the lock screen, your headphones or the car.
 <!-- shot (issue 100): lock screen or CarPlay showing the current topic. -->
-- **CarPlay.** Browse your playlists and pick a chapter from the car's screen.
+- **CarPlay.** Browse your playlists and pick an episode from the car's screen.
 
 ## Light. Quiet. Yours.
 
@@ -281,7 +282,7 @@ Just installed Lectern? Start with the **[Quick start](docs/QUICKSTART.md)**.
 
 New to studying this way? **[How to study with Lectern](docs/study-guide.md)** walks you through it, from your sources to your AI's quiz.
 
-**The easy way: Create podcast from…** With the [AI connector](#the-ai-connector) added in Claude, open the **+** menu › Lectern › **Create podcast from…** and give it a link, a PDF or a topic. Claude makes a series of short episodes, one chapter each, about five minutes long, with audio, a transcript and topics for every episode, plus a cover, in one zip. Its checks are in [Evals/create-podcast](Evals/create-podcast/README.md).
+**The easy way: Create podcast from…** With the [AI connector](#the-ai-connector) added in Claude, open the **+** menu › Lectern › **Create podcast from…** and give it a link, a PDF or a topic. Claude makes a series of short episodes, about five minutes each, with audio, a transcript and topics for every episode, plus a cover, in one zip. Its checks are in [Evals/create-podcast](Evals/create-podcast/README.md).
 
 **Without the connector,** any AI tool that can turn sources into audio works, such as NotebookLM's Audio Overviews. Give it your material and a prompt like this one:
 
@@ -298,7 +299,7 @@ A notebook link can't be added in Lectern: notebooks are private and need your G
 1. In the notebook, open the Audio Overview and choose **⋮** › **Download**.
 2. Save it into a folder in Files or iCloud Drive, numbered in order (`01 Basics.m4a`, `02 …`), and add that folder in Lectern. For a single episode, use **Open in Lectern** from the share sheet.
 
-Each new overview you save into the same folder shows up as the next chapter.
+Each new overview you save into the same folder shows up as the next episode.
 
 <details>
 <summary><strong>Learn from existing podcasts</strong></summary>
@@ -319,9 +320,9 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 <details>
 <summary><strong>Everything else</strong></summary>
 
-- Lock screen, Control Center, headphone and CarPlay controls, with previous and next chapter in the car. In CarPlay, switch playlists and chapters from the car's screen.
+- Lock screen, Control Center, headphone and CarPlay controls, with previous and next episode in the car. In CarPlay, switch playlists and episodes from the car's screen.
 - Chapters stored inside M4B/M4A files show up as jump points.
-- Edit any playlist: add files, reorder, rename or hide chapters, and choose its artwork.
+- Edit any playlist: add files, reorder, rename or hide episodes, and choose its artwork.
 - Search across playlists and episodes.
 - Episodes are transcribed in English unless you pick another language under **Transcripts** in Appearance. Touch and hold the transcript for **Transcribe Again**.
 - Share all your notes for an episode as one file, ready for an AI chat.
@@ -330,7 +331,7 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 - **Keep downloaded** keeps a whole playlist on the iPhone, so iCloud Drive episodes play offline.
 
 <p align="center">
-  <img src="docs/screenshots/player.png" width="190" alt="The player: chapter and playlist at the top, sound waves that follow the voice, skip controls and the study dock">
+  <img src="docs/screenshots/player.png" width="190" alt="The player: episode and playlist at the top, sound waves that follow the voice, skip controls and the study dock">
   <img src="docs/screenshots/playlist.png" width="190" alt="Editing a playlist, with Keep downloaded turned on">
 </p>
 
@@ -338,26 +339,29 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 ## The AI connector
 
-Lectern's connector lets Claude read the playlists you share, and add topics to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
+Lectern's connector lets Claude read the playlists you share, and add chapters to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
 
 **Set it up (once)**
 
 1. In Lectern, touch and hold any playlist and tap **Share with AI…**, then **Share All Playlists** (or only that one). A 6-digit pairing code appears, valid for 15 minutes. If an episode has no transcript yet, Lectern offers to transcribe it on your iPhone and saves it as a `.vtt` file next to the audio.
-2. In Claude, open **Settings › Connectors › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
+2. In Claude, open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) and choose **+ Add › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
 
 After that, the same menu has a **Share with AI** switch for that playlist alone, and **AI Connector…** for a new code or a switch for every playlist. Each account can share up to 5 MB of text. If it no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
 
-**Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save topics. The **+** menu › Lectern has ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Topics Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
+**Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save chapters. The **+** menu › Lectern has ready prompts: **Make chapters**, **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Chapters Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
 
 **What's shared, and for how long.** Only playlists switched on: their names, episode titles, lengths, transcripts, topics, notes, answers and bookmarks, as text. Never audio. It's stored encrypted, refreshed each time you open Lectern, and deleted 24 hours after your iPhone last synced. Switch off Share with AI to delete a playlist now; **Turn Off and Delete** removes everything. How it's built: [connector/README.md](connector/README.md).
 
-## How Lectern is organised
+## Words in Lectern
 
 ```
 Playlist        a folder: one subject or course
 └─ Episode      one audio file
-   └─ Topic     one idea in the episode, from its start time
+   └─ Chapter   one idea in the episode, from its start time
 ```
+
+- A **chapter** is a section inside an episode, the standard meaning in podcasts and audiobooks. Lectern often calls them **topics**, and an episode's chapters its **topic map**: same thing.
+- They're saved next to the audio as `Episode.chapters.vtt`, the standard WebVTT chapters format, so other apps can read them too.
 
 - You listen to a **playlist**, episode after episode.
 - **Notes and answers** belong to an episode: you give them after each topic, and they're saved next to that episode (`Episode.notes.md`).
@@ -367,9 +371,9 @@ Playlist        a folder: one subject or course
 
 Topics split an episode into the ideas it covers, so you can find your way around it. When an episode has them:
 
-- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go in another topic to start it. Letting go in the topic that's playing, or away from the bar, changes nothing, so a stray touch never moves you. The chapter strip under the title steps aside while an episode has topics, so there's only one bar.
+- The scrub bar becomes a **map of the topics**, one piece each, filling as you listen. **Touch the bar and slide** along it to browse: the topic under your finger is named above it, with a tick you feel at each topic. Let go in another topic to start it. Letting go in the topic that's playing, or away from the bar, changes nothing, so a stray touch never moves you. The topic playing is named under the bar. Episodes keep their own bar under the title.
 - The **lock screen and CarPlay** show the topic you're in.
-- **Chapters** lists the episode's topics on top. Tap one to play it, or swipe left to **flag** a hard topic for review, just like a chapter.
+- **Episodes** lists the episode's topics on top. Tap one to play it, or swipe left to **flag** a hard topic for review, just like an episode.
 
 **Recall.** Tap the **sparkles** next to the speed (it shows when an episode has topics) and choose **Recall**; turn on **Hands-free** if you like. At the end of each topic playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves when you stop talking; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last topic, **Evaluate My Answers with AI** shares the transcript of each topic you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped topics and empty answers are left out.
 
@@ -381,7 +385,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 2. **The podcast**: when a show publishes chapters, Lectern saves them as that file while downloading.
 3. **Chapters inside the audio file**, as in many `.m4b` audiobooks.
 
-**Make them with your AI.** Tap **Add topics** on the transcript (or touch and hold it) and choose **Make topics with your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
+**Make them with your AI.** Touch and hold the transcript and choose **Make Chapters with Your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
 
 > Split this podcast transcript into its main topics, so a student can jump straight to each one. Give 4 to 12 topics. Each starts where the speaker moves on to something new. Give each a short title (2 to 6 words) in the language of the transcript. Answer with a WebVTT file only.
 
@@ -403,7 +407,7 @@ Blocked vs interleaved
 Lectern is a free, ad-free iPhone app for learning with your AI, by voice. It plays audio, but it isn't just a player. You listen, speak your questions and requests while you do, and Lectern sends them to ChatGPT, Claude or any AI with the transcript, so it can quiz you, rehearse with you or explain again. It also turns folders of audio into playlists, shows transcripts that follow the voice, and keeps bookmarks and shareable clips.
 
 **What is the best app to listen to AI-generated podcasts for studying?**
-Lectern was made for exactly that. Put the episodes your AI tool makes into a folder, and Lectern plays them in order as chapters, remembers where you stopped, and lets you take notes, track what you've heard and send questions back to your AI.
+Lectern was made for exactly that. Put the episodes your AI tool makes into a folder, and Lectern plays them in order, remembers where you stopped, and lets you take notes, track what you've heard and send questions back to your AI.
 
 **Isn't Lectern just a podcast player?**
 No. It plays audio, but the point is what happens next. While you listen you talk to your AI, by voice. At the end, Lectern sends your words, with what you were hearing, to ChatGPT, Claude or any AI, which quizzes you, rehearses with you or explains again.

@@ -1,8 +1,8 @@
 # Lectern connector (MCP server)
 
 This folder is a small web service that lets AI chat apps (Claude today, ChatGPT next) study with
-your Lectern library: find an episode, read its transcript, topics, notes, bookmarks and Recall
-answers, and save new topic maps back to Lectern.
+your Lectern library: find an episode, read its transcript, chapters, notes, bookmarks and Recall
+answers, and save new chapters back to Lectern.
 
 It speaks the **Model Context Protocol (MCP)**, the open standard those apps use to call tools.
 It runs as a **Cloudflare Worker** on Cloudflare's free plan. Audio never leaves the iPhone; only
@@ -12,11 +12,23 @@ text from the playlists you choose to share is sent.
 > `main` that touches `connector/` deploys it (see [Deploy](#deploy-from-github)). How to use it
 > as a learner: [README › The AI connector](../README.md#the-ai-connector).
 
-**Contents:** [Architecture](#architecture) · [How MCP works](#how-mcp-works-in-one-minute) ·
+**Contents:** [Words](#words-in-lectern) · [Architecture](#architecture) · [How MCP works](#how-mcp-works-in-one-minute) ·
 [Tools](#the-tools) · [Prompts](#the-prompts) · [Writing safely](#lesson-2-writing-safely) ·
 [Sign-in](#lesson-3-signing-in-with-a-pairing-code) · [Storage and privacy](#storage-encryption-and-retention) ·
 [Limits](#limits) · [Context size](#keeping-the-ais-context-small) · [Files](#where-things-are) ·
 [Local development](#try-it-on-your-computer) · [Tests](#tests) · [Deploy](#deploy-from-github)
+
+## Words in Lectern
+
+```
+Playlist        a folder the user shared
+└─ Episode      one audio file (episode_id)
+   └─ Chapter   a timed section of the episode (get_chapters / update_chapters)
+```
+
+Users and the app also say **topics** or **topic map** for an episode's chapters; the server's
+instructions tell the AI they mean the same. Chapters are saved on the phone as
+`Episode.chapters.vtt`, the standard WebVTT chapters format.
 
 ## Architecture
 
@@ -24,10 +36,10 @@ text from the playlists you choose to share is sent.
  iPhone (Lectern app)                Cloudflare (this Worker)                AI app (Claude)
  ────────────────────                ────────────────────────                ───────────────
  Share with AI on / app opens ─PUT /app/playlists/{id}─▶  AccountObject
-   (titles, transcripts, topics,       (device secret)     one Durable Object   ◀─ POST /mcp ── tools/call
+   (titles, transcripts, chapters,     (device secret)     one Durable Object   ◀─ POST /mcp ── tools/call
     notes, bookmarks, answers,                             per account:            (OAuth token)
     study-session text; never audio)                       encrypted SQLite
- app opens ◀──── GET /app/changes ─────────────────────── topics the AI saved ◀── update_chapters
+ app opens ◀──── GET /app/changes ─────────────────────── chapters the AI saved ◀── update_chapters
  saves Episode.chapters.vtt ── POST /app/changes/ack ───▶ deleted here
                                        OAUTH_KV: OAuth clients, tokens, accounts, pairing codes
 ```
@@ -37,7 +49,7 @@ text from the playlists you choose to share is sent.
   `Packages/PlayerCore/.../QuizReport.swift`, the same code as the in-app Send buttons). The server
   stores and returns it verbatim, so the prompt lives in one place.
 - **The server only relays text.** It keeps each account's shared playlists for a while and holds
-  topics the AI saved until the phone picks them up.
+  chapters the AI saved until the phone picks them up.
 - **Two kinds of callers.** The app signs its `/app/...` calls with its device secret. AI apps
   call `/mcp` with an OAuth token from the pairing-code sign-in. Neither can reach another account.
 
@@ -49,7 +61,7 @@ App endpoints (in `src/index.ts`):
 | `POST /app/pairing-code` | A 6-digit code for the sign-in page |
 | `PUT /app/playlists/{id}` | Share with AI on, or the app opened: upload that playlist |
 | `DELETE /app/playlists/{id}` | Share with AI off: delete it now |
-| `GET /app/changes` · `POST /app/changes/ack` | Topics the AI saved, then deleted once the phone saved them |
+| `GET /app/changes` · `POST /app/changes/ack` | Chapters and names the AI saved (`changes`, `renames`), then deleted once the phone saved them (`applied`, `renamed`) |
 | `GET /app/status` | What's shared and how much of the 5 MB it uses |
 | `DELETE /app/account` | Turn Off and Delete: everything goes |
 
@@ -80,15 +92,17 @@ running it, and it is offered only if you allowed saving at sign-in.
 | Tool | Inputs | Returns |
 | --- | --- | --- |
 | `list_playlists` | none | Shared playlists: `playlist_id`, name, episode count |
-| `list_episodes` | `playlist_id`, `cursor?` | 50 episodes per page in playing order (title, section, length, `has_transcript`, `has_notes`, `has_recall_answers`, `has_lectern_notes`, `chapter_count`), `next_cursor` |
+| `list_episodes` | `playlist_id`, `cursor?` | 50 episodes per page in playing order (title, `file_title` when renamed, section, length, `has_transcript`, `has_notes`, `has_recall_answers`, `has_lectern_notes`, `chapter_count`), `next_cursor` |
 | `search_episodes` | `query`, `playlist_id?` | The best 10 matches by title, section or playlist; case, accents and dashes don't matter |
 | `get_transcript` | `episode_id`, `format` (`text` or `vtt`), `from_seconds?`, `to_seconds?` | About 5,000 tokens per page, `[m:ss] words` lines or WebVTT, with `next_from_seconds`. A missing transcript says "open Lectern and tap Transcribe Now" |
-| `get_chapters` | `episode_id`, `format` (`json` or `vtt`) | Topics as Podcasting 2.0 JSON or WebVTT, and their `version` |
+| `get_chapters` | `episode_id`, `format` (`json` or `vtt`) | Chapters as Podcasting 2.0 JSON or WebVTT, and their `version` |
 | `get_notes` | `episode_id` | The learner's notes, answers and bookmarks, one timed line each; a bookmark quotes what the episode said at that moment |
 | `act_on_lectern_notes` | `episode_id` | Exactly what "Send My Notes to AI" sends: the app's prompt, transcript and notes in place. `ready: false` with how to make some if there are none |
 | `evaluate_recall_answers` | `episode_id` | Exactly what "Evaluate My Answers with AI" sends: the grading prompt, transcript and answers |
 | `create_podcast_from_recipe` | `source`, `language?` | The "Create podcast from…" instructions as a tool, for apps that don't show MCP prompts (ChatGPT) |
-| `update_chapters` | `episode_id`, `expected_version`, `idempotency_key`, one of `chapters` / `webvtt` / `podcasting20` | Saves new topics after checking them; the phone picks them up and writes `Episode.chapters.vtt` next to the audio |
+| `update_chapters` | `episode_id`, `expected_version`, `idempotency_key`, one of `chapters` / `webvtt` / `podcasting20` | Saves new chapters after checking them; the phone picks them up and writes `Episode.chapters.vtt` next to the audio |
+| `update_playlist_name` | `playlist_id`, `name`, `idempotency_key` | The name Lectern shows for a playlist; the folder keeps its name. The phone saves it on its next sync (app build 32 and later) |
+| `update_episode_name` | `episode_id`, `name` (empty = back to the file's title), `idempotency_key` | The title Lectern shows for an episode; the audio file keeps its name. Last name given wins |
 
 ## The prompts
 
@@ -99,9 +113,10 @@ tells the AI which tools to call and what to give back. They live in `src/prompt
 | --- | --- | --- |
 | `lectern_notes`, "Act on my Lectern notes" | `episode?` (default: latest) | Calls `act_on_lectern_notes` and does every request in the notes, topic by topic |
 | `evaluate_recall`, "Evaluate my Recall answers" | `episode?` | Calls `evaluate_recall_answers` and grades each answer |
-| `key_points`, "Key points and study guide" | `what` (an episode or a playlist) | Episode by episode: 5–8 key points with times, terms, 3 questions with answers; offers to save topics |
+| `key_points`, "Key points and study guide" | `what` (an episode or a playlist) | Episode by episode: 5–8 key points with times, terms, 3 questions with answers; offers to save chapters |
+| `make_chapters`, "Make chapters" | `what` (an episode or a playlist) | Reads each transcript, saves 4–12 chapters with `update_chapters`, then lists what it saved |
 | `study_recap`, "Study recap" | `episode?` (default: latest with notes) | Explains each bookmark and note with what the episode said there, with a question each |
-| `create_podcast_from`, "Create podcast from…" | `source`, `language?` | Makes a zip: ~5-minute episodes, each with audio, `.vtt` transcript and `.chapters.vtt` topics, plus `cover.png`. Checked by `Evals/create-podcast` |
+| `create_podcast_from`, "Create podcast from…" | `source`, `language?` | Makes a zip: ~5-minute episodes, each with audio, `.vtt` transcript and `.chapters.vtt` chapters, plus `cover.png`. Checked by `Evals/create-podcast` |
 
 ## Lesson 2: writing safely
 
@@ -169,7 +184,7 @@ Transcripts and learning notes are private data, so:
   storage alone is unreadable. Storage keys are hashes.
 - **Short-lived.** A shared playlist is deleted 24 hours after the phone last uploaded it
   (`SHARE_TTL_HOURS`), by the object's alarm. Share with AI off deletes it at once; Turn Off and
-  Delete removes the account. Saved topics wait only until the phone picks them up.
+  Delete removes the account. Saved chapters wait only until the phone picks them up.
 - **No personal data.** Accounts are random IDs; there is no email, name or password.
 
 The privacy policy for learners: [docs/PRIVACY.md](../docs/PRIVACY.md).
@@ -183,7 +198,7 @@ Server settings in `wrangler.jsonc` (`vars`), so they change without an app upda
 | Shared text per account | 5 MB (`SHARE_QUOTA_BYTES`). Over it, the upload gets `413`; the app shares the most recently played playlists first and names the ones left out |
 | Retention | 24 hours after the last sync (`SHARE_TTL_HOURS`) |
 | MCP calls | 60 per minute per account |
-| Per playlist | 50 episodes; per episode 200 topics (titles up to 120 characters), 500 notes |
+| Per playlist | 50 episodes; per episode 200 chapters (titles up to 120 characters), 500 notes |
 | Sign-in | Pairing code: once, 15 minutes; 10 wrong codes lock that address for 10 minutes. Access token 1 hour, refresh token 90 days |
 
 ## Keeping the AI's context small
@@ -311,6 +326,6 @@ HTTPS address. A free Cloudflare account gives you one at `https://lectern-conne
 2. In `connector/`, run `npx wrangler login` (opens the browser), set `ENCRYPTION_KEY` as above,
    then `npm run deploy`. Wrangler prints the address.
 3. Check it: `npm run smoke -- https://lectern-connector.<you>.workers.dev/mcp`
-4. In Claude: **Settings › Connectors › Add custom connector**. Name it "Lectern",
+4. In Claude: open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) › **+ Add › Add custom connector**. Name it "Lectern",
    paste the address ending in `/mcp`, and add it. Claude finds the sign-in by itself.
    Run `npm run pair -- <address>` and type the code on the page that opens.

@@ -1,34 +1,28 @@
 import Foundation
 
-/// The four skip buttons.
+/// The two skip buttons: 10 seconds back or ahead. Tap again to go further.
 public enum SkipInterval: CaseIterable, Sendable {
-    case back30, back15, forward15, forward30
+    case back10, forward10
 
     public var seconds: TimeInterval {
         switch self {
-        case .back30: -30
-        case .back15: -15
-        case .forward15: 15
-        case .forward30: 30
+        case .back10: -10
+        case .forward10: 10
         }
     }
 
     /// Spoken by VoiceOver.
     public var label: String {
         switch self {
-        case .back30: "Back 30 seconds"
-        case .back15: "Back 15 seconds"
-        case .forward15: "Forward 15 seconds"
-        case .forward30: "Forward 30 seconds"
+        case .back10: "Back 10 seconds"
+        case .forward10: "Forward 10 seconds"
         }
     }
 
     public var systemImage: String {
         switch self {
-        case .back30: "gobackward.30"
-        case .back15: "gobackward.15"
-        case .forward15: "goforward.15"
-        case .forward30: "goforward.30"
+        case .back10: "gobackward.10"
+        case .forward10: "goforward.10"
         }
     }
 

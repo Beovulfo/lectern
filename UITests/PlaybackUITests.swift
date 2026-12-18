@@ -15,7 +15,15 @@ final class PlaybackUITests: XCTestCase {
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10), "Sample playlist should be listed")
         playlist.tap()
-        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Episode 1 of 3"].waitForExistence(timeout: 10))
+    }
+
+    /// Picks a chapter from the Chapters list (the player has no previous and next chapter buttons).
+    private func pickChapter(_ title: String) {
+        app.buttons["Episodes"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
     }
 
     func testPlayAndPause() {
@@ -26,37 +34,37 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 5))
     }
 
-    func testNextChapterMovesIntoSubfolderSection() {
+    func testPickingAChapterShowsItsSubfolderSection() {
         openSamplePlaylist()
-        app.buttons["Next chapter"].tap()
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].waitForExistence(timeout: 5))
-        app.buttons["Previous chapter"].tap()
-        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5))
+        pickChapter("Retrieval")
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].waitForExistence(timeout: 5))
+        pickChapter("Welcome")
+        XCTAssertTrue(app.staticTexts["Episode 1 of 3"].waitForExistence(timeout: 5))
     }
 
     func testChapterStripTapJumps() {
         openSamplePlaylist()
-        // Chapter 1 of the sample has topics, so the strip hides there; start from chapter 2.
-        app.buttons["Next chapter"].tap()
+        // Start from chapter 2, so taps on both sides of the current one can be checked.
+        pickChapter("Retrieval")
         let strip = app.descendants(matching: .any)["chapterStrip"]
         XCTAssertTrue(strip.waitForExistence(timeout: 5))
         strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].waitForExistence(timeout: 2),
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].waitForExistence(timeout: 2),
                       "Tapping the current chapter changes nothing")
         strip.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 3 of 3"].waitForExistence(timeout: 5),
                       "Tapping the last segment should play the last chapter")
         strip.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Episode 1 of 3"].waitForExistence(timeout: 5))
     }
 
     func testChapterListShowsSectionsAndJumps() {
         openSamplePlaylist()
-        app.buttons["Chapters"].tap()
+        app.buttons["Episodes"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["Part 1"].waitForExistence(timeout: 5),
                       "Subfolder header should show")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Review'")).firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 3 of 3"].waitForExistence(timeout: 5))
     }
 
     func testMarkListenedInPreviewShowsOnLibraryCard() {
@@ -77,8 +85,8 @@ final class PlaybackUITests: XCTestCase {
 
     func testTopicsCanBeFlaggedInChapters() {
         openSamplePlaylist()
-        app.buttons["Chapters"].tap()
-        XCTAssertTrue(app.staticTexts["Topics in this episode"].waitForExistence(timeout: 5), "topics list on top")
+        app.buttons["Episodes"].tap()
+        XCTAssertTrue(app.staticTexts["Chapters in this episode"].waitForExistence(timeout: 5), "topics list on top")
         let topic = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next steps'")).firstMatch
         XCTAssertTrue(topic.exists)
         topic.swipeLeft()
@@ -88,7 +96,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testQuizMeStopsAfterATopicAndSkipPlaysOn() {
         openSamplePlaylist()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Recall"].tap()
         app.buttons["Play"].tap()
         // The sample's first topic ends at 7 s.
@@ -101,7 +109,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testNotesAfterEachTopicAsksForANote() {
         openSamplePlaylist()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Lectern mode"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "playback stops for a note")
@@ -111,7 +119,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testSkipButtonsExist() {
         openSamplePlaylist()
-        for label in ["Back 30 seconds", "Back 15 seconds", "Forward 15 seconds", "Forward 30 seconds"] {
+        for label in ["Back 10 seconds", "Forward 10 seconds"] {
             XCTAssertTrue(app.buttons[label].exists, "\(label) button should exist")
         }
     }

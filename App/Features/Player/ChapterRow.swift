@@ -78,7 +78,7 @@ struct ChapterRow: View {
             Image(systemName: player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
                 .font(.caption)
                 .foregroundStyle(Theme.accent)
-                .accessibilityLabel(player.isPlaying ? "Playing" : "Current chapter")
+                .accessibilityLabel(player.isPlaying ? "Playing" : "Current episode")
         }
         if let length {
             Text(Duration.seconds(length), format: .time(pattern: length >= 3600 ? .hourMinuteSecond : .minuteSecond))

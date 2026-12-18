@@ -16,7 +16,7 @@ extension PlayerView {
     @ViewBuilder private var layout: some View {
         if isWide {
             // A wide, short window (iPad on its side, a Mac window): the transcript fills the left;
-            // the title sits over the controls and dock on the right, so neither column is half empty.
+            // the title sits over the controls on the right, so neither column is half empty.
             HStack(alignment: .top, spacing: 28) {
                 VStack(spacing: 0) {
                     chapterStrip
@@ -52,35 +52,46 @@ extension PlayerView {
         .padding(.top, 4)
     }
 
-    @ViewBuilder var chapterStrip: some View {
-        // With topics the scrub bar is the episode's map, so the chapter strip steps aside:
-        // one bar on screen, and "Chapter 3 of 5" above still says where you are.
-        if player.chapters.count > 1, player.markers.count < 2 {
-            ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
-                         current: player.navigator.currentIndex) { player.playChapter(at: $0) }
-                // A taller touch area than the bar it draws; the layout keeps the old spacing.
-                .padding(.top, 4)
-                .padding(.bottom, -10)
+    var chapterStrip: some View {
+        // Chapters at the top, the Chapters list just before the bar; topics split the scrub
+        // bar at the bottom, so the two bars never mix.
+        HStack(spacing: 12) {
+            iconButton("Episodes", systemImage: "list.bullet", size: 44) { showsChapters = true }
+            if player.chapters.count > 1 {
+                ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
+                             current: player.navigator.currentIndex) { player.playChapter(at: $0) }
+            } else {
+                Spacer()
+            }
         }
+        // A taller touch area than the bar it draws; the layout keeps the old spacing.
+        .padding(.top, 4)
+        .padding(.bottom, -12)
     }
 
     var stage: some View {
-        // The transcript (or the waves) gets its own card, so it never runs into the title.
+        // The transcript (or the waves) sits right on the background: no card around it.
         // Waves and the scrub bar follow the time twice a second; with the screen locked or
         // the app in the background nobody sees them, so they stop to save battery.
         Group {
             if scenePhase != .background { WaveformView(player: player) } else { Color.clear }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 18)
+        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
-        .background { StageCardBackground() }
-        .padding(.top, 16)
+        .padding(.top, 12)
     }
 
-    /// Scrub bar, transport, bookmark jumps and the action dock.
+    /// Study actions, scrub bar and the transport row.
     var controls: some View {
         VStack(spacing: 0) {
+            // Clip and notes sit small above the bar; bookmark jumps on the left.
+            HStack(spacing: 0) {
+                if !bookmarkSpots.isEmpty { bookmarkJumps }
+                Spacer(minLength: 0)
+                studyActions
+            }
+            .padding(.top, 10)
+
             Group {
                 if scenePhase != .background {
                     ProgressSlider(player: player, marks: chapterMarks, topics: player.markers)
@@ -88,16 +99,18 @@ extension PlayerView {
                     Color.clear
                 }
             }
-            .padding(.top, 18)
+            .padding(.top, 6)
 
+            // One row at the bottom, where the thumb rests: Bookmark, the skips around Play, Record.
+            // Play is the only round shape.
             HStack {
-                Button("Previous chapter", systemImage: "backward.end.fill") { player.previousChapter() }
-                    .disabled(player.chapters.isEmpty)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
+                iconButton("Bookmark", spoken: "Bookmark this moment", systemImage: "bookmark.fill",
+                           tint: Theme.accent) { _ = addBookmark() }
+                    .symbolEffect(.bounce, value: bookmarkCount)
+                    .sensoryFeedback(.success, trigger: bookmarkCount)
+                    .disabled(player.currentChapter == nil)
                 Spacer(minLength: 4)
-                skipButton(.back30)
-                skipButton(.back15)
+                SkipButton(interval: .back10)
                 Spacer(minLength: 4)
                 Button(player.isPlaying ? "Pause" : "Play",
                        systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
@@ -106,32 +119,12 @@ extension PlayerView {
                 .labelStyle(.iconOnly)
                 .buttonStyle(PlayButtonStyle())
                 Spacer(minLength: 4)
-                skipButton(.forward15)
-                skipButton(.forward30)
+                SkipButton(interval: .forward10)
                 Spacer(minLength: 4)
-                Button("Next chapter", systemImage: "forward.end.fill") { player.nextChapter() }
-                    .disabled(!player.navigator.hasNext)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Theme.inkMuted)
+                recordButton
             }
-            // Fixed-size controls: past this size the skip labels truncate. VoiceOver still reads them in full.
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(.top, 14)
-
-            if !bookmarkSpots.isEmpty { bookmarkJumps.padding(.top, 14) }
-
-            actionDock
-                .padding(.top, 16)
+            .padding(.top, 12)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
-    }
-
-    private func skipButton(_ interval: SkipInterval) -> some View {
-        Button {
-            player.skip(interval)
-        } label: {
-            Text(interval.seconds < 0 ? "−\(Int(-interval.seconds))" : "+\(Int(interval.seconds))")
-        }
-        .buttonStyle(PanelButtonStyle())
-        .accessibilityLabel(interval.label)
     }
 }

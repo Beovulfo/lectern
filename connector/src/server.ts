@@ -16,7 +16,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's podcast and study player. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's study app for audio. Words in Lectern: a playlist holds episodes; an episode is split into chapters, the timed sections shown on its scrub bar. Users may also say "topics" or "topic map": both mean an episode's chapters. "Make chapters" (or "make a topic map") means read the episode's transcript and save its chapters with update_chapters, one call per episode. When the user mentions their playlists, episodes, chapters, topics or notes, use these tools; never answer from memory, and never show chapters without saving them. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. update_playlist_name and update_episode_name change only the names Lectern shows, never files or folders. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -104,6 +104,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
         episodes: page.map((e) => ({
           id: e.id,
           title: e.title,
+          file_title: e.fileTitle,
           section: e.section || undefined,
           duration_seconds: e.duration,
           has_transcript: e.transcript.length > 0,
@@ -193,7 +194,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     "get_chapters",
     {
       title: "Get chapters",
-      description: "Use this to see an episode's current chapters and their version. Pass the version to update_chapters so it never overwrites newer chapters.",
+      description: "Use this to see an episode's current chapters (the user may say topics or topic map) and their version. Pass the version to update_chapters so it never overwrites newer chapters.",
       inputSchema: {
         episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
         format: z.enum(["json", "vtt"]).default("json").describe('"json": Podcasting 2.0 chapters. "vtt": WebVTT.'),
@@ -280,9 +281,9 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     "evaluate_recall_answers",
     "Evaluate Recall answers",
     "Use this when the learner wants their Recall answers checked: what Lectern's \"Evaluate My Answers with AI\" does. " +
-      "Returns Lectern's own grading prompt with each topic's transcript and the learner's spoken answer. Follow it exactly.",
+      "Returns Lectern's own grading prompt with each chapter's transcript and the learner's spoken answer. Follow it exactly.",
     (e) => e.recallSession,
-    "has no Recall answers yet. Tell the user: choose Recall in the sparkles menu next to the speed in Lectern, answer after each topic, then open Lectern so it syncs.",
+    "has no Recall answers yet. Tell the user: choose Recall in the sparkles menu next to the speed in Lectern, answer in each pause, then open Lectern so it syncs.",
   );
 
   session(
@@ -301,7 +302,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     {
       title: "Update chapters",
       description:
-        "Use this to save new chapters for an episode in Lectern, replacing its current chapters. " +
+        "Use this to save an episode's chapters in Lectern (the user may say topics or topic map), replacing the current ones. " +
         "First call get_chapters and pass its version as expected_version. Send the chapters in exactly one of: " +
         "chapters (a list of {start, title}), webvtt, or podcasting_json. The first chapter starts at 0, times go up, " +
         "every chapter starts before the episode ends. Make up a new idempotency_key for each new set of chapters and " +
@@ -363,6 +364,63 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
         }
         throw error;
       }
+    },
+  );
+
+  const idempotency = z
+    .string()
+    .min(8)
+    .max(100)
+    .describe("A unique string for this change, such as a random UUID. Retrying with the same key never saves twice.");
+  const renamed = (what: string, name: string, status: "saved" | "pending_sync") =>
+    status === "saved"
+      ? `Saved. ${what} is now called "${name}".`
+      : `Saved. ${what} is now called "${name}" in Lectern from the next time the user opens it on their iPhone. Their files and folders keep their names.`;
+
+  server.registerTool(
+    "update_playlist_name",
+    {
+      title: "Update playlist name",
+      description:
+        "Use this to give a playlist a clearer name in Lectern, when the user asks. Only the name Lectern shows changes: the folder on the iPhone keeps its name.",
+      inputSchema: {
+        playlist_id: z.string().describe("A playlist ID returned by list_playlists."),
+        name: z.string().min(1).max(120).describe("The new name, short and clear, such as \"Biology 101\"."),
+        idempotency_key: idempotency,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ playlist_id, name, idempotency_key }) => {
+      const clean = name.replace(/\s+/g, " ").trim();
+      if (!clean) return failure("Nothing was saved: the name is empty.");
+      const playlist = await library.playlist(playlist_id);
+      if (!playlist) return failure(`No playlist with ID "${playlist_id}". Call list_playlists to find it.`);
+      const result = await library.renamePlaylist(playlist_id, clean, idempotency_key);
+      return reply({ playlist_id, name: result.name, status: result.status }, renamed(`The playlist "${playlist.name}"`, result.name, result.status));
+    },
+  );
+
+  server.registerTool(
+    "update_episode_name",
+    {
+      title: "Update episode name",
+      description:
+        "Use this to give an episode a clearer title in Lectern, when the user asks (for example, to replace file names like \"rec_0412\"). " +
+        "Only the title Lectern shows changes: the audio file keeps its name. Send an empty name to go back to the title from the file name. " +
+        "To rename several episodes, call it once per episode.",
+      inputSchema: {
+        episode_id: z.string().describe("An episode ID returned by search_episodes or list_episodes."),
+        name: z.string().max(120).describe("The new title, without a number in front (Lectern keeps the order). Empty: back to the file's title."),
+        idempotency_key: idempotency,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ episode_id, name, idempotency_key }) => {
+      const episode = await library.episode(episode_id);
+      if (!episode) return failure(`No episode with ID "${episode_id}". Call search_episodes to find it.`);
+      const before = episode.title;
+      const result = await library.renameEpisode(episode_id, name.replace(/\s+/g, " ").trim(), idempotency_key);
+      return reply({ episode_id, name: result.name, status: result.status }, renamed(`The episode "${before}"`, result.name, result.status));
     },
   );
 

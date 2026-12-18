@@ -82,7 +82,7 @@ extension Quiz {
     public static func prompt(for contents: Contents) -> String {
         let hasAnswers = contents.answers > 0, hasNotes = contents.notes > 0
         let asked = "asked me \"\(question)\" and I answered out loud"
-        let noted = "I spoke a short note about the topic, hands-free"
+        let noted = "I spoke a short note about the chapter, hands-free"
         let paused = switch (hasAnswers, hasNotes) {
         case (true, true):
             "paused. In some parts it \(asked) (\"Learner's answer\"); in others \(noted) (\"Learner's note\")"
@@ -92,7 +92,7 @@ extension Quiz {
         var sections = ["""
         ## Context
         I am a learner studying with Lectern, an audio player. I listened to the podcast episode(s) below. \
-        After each topic, the player \(paused). \(hasNotes ? episodeLayout : topicLayout) \(timeline) \
+        After each chapter, the player \(paused). \(hasNotes ? episodeLayout : topicLayout) \(timeline) \
         Everything I said was transcribed by speech recognition, so expect small word errors and read it \
         charitably.
         """]
@@ -105,28 +105,28 @@ extension Quiz {
     static let timeline = """
     Every line starts with its time, a position in the episode (m:ss), then who is speaking: "Episode" \
     is the transcript (what I heard), "Lectern" is the player's question, and "Learner's answer" or \
-    "Learner's note" is what I said, right after its topic. What I said refers to what I heard up to that \
+    "Learner's note" is what I said, right after its chapter. What I said refers to what I heard up to that \
     moment.
     """
 
     static let topicLayout = """
-    For each topic, you get its title and time, the transcript of that part of the episode (what I heard), \
-    and what I said, marked "Learner's answer". Topics I skipped are left out.
+    For each chapter, you get its title and time, the transcript of that part of the episode (what I heard), \
+    and what I said, marked "Learner's answer". Chapters I skipped are left out.
     """
 
     static let episodeLayout = """
-    For each episode I spoke about, you get its list of topics (the map), then its whole transcript split \
-    by topic (what I heard), with what I said placed where I said it, marked "Learner's answer" or \
+    For each episode I spoke about, you get its list of chapters (the map), then its whole transcript split \
+    by chapter (what I heard), with what I said placed where I said it, marked "Learner's answer" or \
     "Learner's note". \
-    Topics I skipped have nothing after them. A note can be about its topic or about the whole episode ("quiz me on \
+    Chapters I skipped have nothing after them. A note can be about its chapter or about the whole episode ("quiz me on \
     this whole episode"): use the whole transcript for that, and only the transcript. Some notes I \
     recorded on my own while listening, with no question before them: treat them the same way.
     """
 
     static let gradingRules = """
     ## Grading my answers
-    Each "Learner's answer" is free recall: right after hearing the topic, I explained it from memory in \
-    my own words. Grade it only against the transcript of its own topic. Judge the ideas, not the wording: short \
+    Each "Learner's answer" is free recall: right after hearing the chapter, I explained it from memory in \
+    my own words. Grade it only against the transcript of its own chapter. Judge the ideas, not the wording: short \
     answers and spoken style are fine.
     For each answer:
     1. Key points: list the 2 to 5 key points of that part of the transcript, each marked covered or missed.
@@ -141,16 +141,16 @@ extension Quiz {
     static let noteRules = """
     ## What my notes mean
     Each "Learner's note" is a request to you, a question, or a thought. For example:
-    - "Quiz me on this", "test me hard": quiz me on that topic. "Hard" means questions that make me apply \
+    - "Quiz me on this", "test me hard": quiz me on that chapter. "Hard" means questions that make me apply \
     or explain the idea, not just recall it.
-    - "Add this to my rehearsal", "rehearse this": include the topic in the rehearsal at the end.
+    - "Add this to my rehearsal", "rehearse this": include the chapter in the rehearsal at the end.
     - "I don't get this", "give me more examples": explain it simply, with 2 or 3 new concrete examples \
     (in words; a picture or widget doesn't replace them).
-    - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the topic.
+    - "Remind me to review this tomorrow", "next week": put it on the review list with a date. Don't re-teach the chapter.
     - A thought, or the idea in my own words: check it against the transcript and correct anything I got wrong.
     - "OK, that made sense": nothing to do; say so in one line.
     - "Quiz me on the whole episode", "summarise this episode": use that episode's whole transcript.
-    Scope: a playlist holds episodes, and each episode is split into topics. A note applies to its topic, \
+    Scope: a playlist holds episodes, and each episode is split into chapters. A note applies to its chapter, \
     or to its whole episode when it says so; never to other episodes or the whole playlist, so don't mix \
     episodes in one answer, not even in an example or analogy.
     Do only what each note asks.
@@ -159,23 +159,23 @@ extension Quiz {
     static func answerRules(hasAnswers: Bool, hasNotes: Bool) -> String {
         var steps = [
             hasNotes
-                ? "Start with a list of every request in my notes, in order: time, topic and what I asked. A note "
+                ? "Start with a list of every request in my notes, in order: time, chapter and what I asked. A note "
                     + "can hold more than one (a quiz and a reminder). Then act on every item on that list."
-                : "Start with a short plan: one line per topic saying what you'll do with it.",
-            "Go topic by topic, with the topic's title as a heading."
+                : "Start with a short plan: one line per chapter saying what you'll do with it.",
+            "Go chapter by chapter, with the chapter's title as a heading."
                 + (hasAnswers ? " Grade each answer." : "")
                 + (hasNotes ? " Do what each note asks; for a quiz or rehearsal, just say it's coming at the end." : "")
-                + " Use that topic's transcript as the main source. Anything you add that isn't in it (a fact, an example,"
+                + " Use that chapter's transcript as the main source. Anything you add that isn't in it (a fact, an example,"
                 + " an analogy, even a short comparison inside a sentence) gets \"(not from the episode)\" right after it,"
                 + " in the practice too."
                 + " If something I said is unclear, make your best guess and say what you assumed.",
         ]
         if hasAnswers {
-            steps.append("Sum up my answers: my average for each of Completeness, Accuracy and Understanding, and the topics I "
+            steps.append("Sum up my answers: my average for each of Completeness, Accuracy and Understanding, and the chapters I "
                          + "should listen to again.")
         }
         if hasNotes {
-            steps.append("If I asked for reminders or reviews, add a \"To review\" list (in my language): topic, date "
+            steps.append("If I asked for reminders or reviews, add a \"To review\" list (in my language): chapter, date "
                          + "(counting from today) and what to review. A quiz I asked for on a later day goes on this list, "
                          + "not in today's practice. Only say a reminder is set if you really set it; otherwise say in "
                          + "one line that you can't, and make the list easy to copy.")
@@ -187,11 +187,11 @@ extension Quiz {
         let practice = hasNotes
             ? "every quiz and rehearsal I asked for" + (hasAnswers ? ", plus one follow-up question per graded answer" : "")
             : "one follow-up question per answer, to check I really understood"
-        steps.append("Then practise with me, one episode at a time, each question about one topic or one episode: \(practice). "
+        steps.append("Then practise with me, one episode at a time, each question about one chapter or one episode: \(practice). "
                      + (hasNotes && !hasAnswers
                         ? "If I asked for no quiz or rehearsal, skip the practice and end with one line offering it. "
                         : "")
-                     + (hasNotes ? "Use 2 or 3 questions per quiz or rehearsal topic (more for a hard quiz). " : "")
+                     + (hasNotes ? "Use 2 or 3 questions per quiz or rehearsal chapter (more for a hard quiz). " : "")
                      + "Base every question on the transcript. Every question asks one thing, never two joined by \"and\""
                      + (hasNotes ? "; a hard question may use a new scenario, but the whole question, "
                         + "scenario included, is at most two sentences, with nothing after it. " : ". ")
@@ -232,14 +232,14 @@ extension Quiz {
                 parts.append(wholeEpisode(episode, spoken: spoken))
             }
         }
-        parts.append("---\nThat's everything. Now go through it as described at the top, topic by topic.")
+        parts.append("---\nThat's everything. Now go through it as described at the top, chapter by chapter.")
         return parts.joined(separator: "\n\n") + "\n"
     }
 
     private static func topicPart(_ episode: Episode, _ index: Int) -> String {
         let start = episode.topics[index].start, end = episode.end(of: index)
         return """
-        #### Topic \(index + 1): \(episode.topics[index].title) \
+        #### Chapter \(index + 1): \(episode.topics[index].title) \
         [\(span(start, end))]
 
         Transcript:
@@ -261,14 +261,14 @@ extension Quiz {
                 let start = episode.topics[index].start, end = episode.end(of: index)
                 let isLast = index == episode.topics.count - 1
                 let own = episode.ownNotes.filter { ($0.moment > start || index == 0) && ($0.moment <= end || isLast) }
-                var part = "[Topic \(index + 1): \(episode.topics[index].title)]\n"
+                var part = "[Chapter \(index + 1): \(episode.topics[index].title)]\n"
                     + timed(episode.cues, from: start, to: end, notes: own)
                 if spoken.contains(index) { part += "\n\n" + spokenLine(episode, index) }
                 return part
             }
         return """
-        #### Topics
-        \(map.isEmpty ? "(this episode has no topics)" : map.joined(separator: "\n"))
+        #### Chapters
+        \(map.isEmpty ? "(this episode has no chapters)" : map.joined(separator: "\n"))
 
         #### Transcript, with what I said
         \(transcript.joined(separator: "\n\n"))

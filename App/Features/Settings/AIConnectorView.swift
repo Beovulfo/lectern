@@ -34,7 +34,8 @@ struct AIConnectorView: View {
         .navigationTitle("Share with AI")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.keyboardShortcut(.cancelAction) }
+            .sharedBackgroundVisibility(.hidden)
         }
         .modifier(MissingTranscriptsPrompt())
         .confirmationDialog("Turn off the AI connector?", isPresented: $confirmsDelete, titleVisibility: .visible) {
@@ -43,7 +44,7 @@ struct AIConnectorView: View {
             }
         } message: {
             Text("Everything Lectern shared is deleted from the connector, and Claude or ChatGPT can't reach Lectern any more. "
-                + "Your playlists, topics and notes on this iPhone stay as they are.")
+                + "Your playlists, chapters and notes on this iPhone stay as they are.")
         }
         .task {
             if sync.isOn, sync.pairingCode == nil { await sync.newPairingCode() }
@@ -65,7 +66,7 @@ struct AIConnectorView: View {
                     .foregroundStyle(Theme.ink)
                 VStack(alignment: .leading, spacing: 10) {
                     benefit("text.magnifyingglass", "Ask about any episode you share: it reads the transcript and your notes.")
-                    benefit("list.bullet.rectangle", "Ask for a topic map, and it appears in the player.")
+                    benefit("list.bullet.rectangle", "Ask for chapters, and they appear in the player.")
                     benefit("wand.and.stars", "Make a new study podcast from a link or a PDF.")
                 }
                 Button {
@@ -91,7 +92,7 @@ struct AIConnectorView: View {
             }
             .padding(.vertical, 10)
         } footer: {
-            Text("Only text goes: titles, transcripts, topics, your notes and bookmarks. It is encrypted, and deleted "
+            Text("Only text goes: titles, transcripts, chapters, your notes and bookmarks. It is encrypted, and deleted "
                 + "24 hours after Lectern last synced. Audio never leaves. No account, no email. "
                 + "You can turn any playlist off later.")
         }
@@ -162,7 +163,7 @@ struct AIConnectorView: View {
                     } else {
                         Text("Not synced yet").foregroundStyle(Theme.ink)
                     }
-                    Text("Lectern syncs each time you open it. Topics your AI makes appear in the player.")
+                    Text("Lectern syncs each time you open it. Chapters your AI makes appear in the player.")
                         .font(.caption)
                         .foregroundStyle(Theme.inkSubtle)
                 }
@@ -205,7 +206,8 @@ struct AIConnectorView: View {
 extension AIConnectorView {
     var connectSection: some View {
         Section {
-            step(1, "In Claude, open Settings › Connectors and tap **Add custom connector**. In ChatGPT, open Plugins.")
+            step(1, LocalizedStringKey("In Claude, open **Plugins**, tap **Find and add more plugins** at the bottom, then "
+                 + "**+ Add › Add custom connector** (or go to claude.ai/customize/connectors). In ChatGPT, open Plugins."))
             VStack(alignment: .leading, spacing: 8) {
                 step(2, "Paste this address:")
                 HStack {
