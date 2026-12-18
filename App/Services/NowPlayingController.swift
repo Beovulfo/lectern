@@ -58,7 +58,7 @@ final class NowPlayingController {
         // At a Recall question, next skips it and plays on.
         handle(center.nextTrackCommand) {
             guard QuickActions.shared.skipAnswer?() != true else { return }
-            $0.quiz.prompt != nil ? $0.skipQuizQuestion() : $0.nextChapter()
+            if $0.quiz.prompt != nil { $0.skipQuizQuestion() } else { $0.nextChapter() }
         }
         handle(center.previousTrackCommand) { $0.previousChapter() }
 

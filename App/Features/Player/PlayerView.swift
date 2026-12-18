@@ -216,7 +216,7 @@ extension PlayerView {
                 // Hands-free stops by itself: saved once the person has spoken and gone quiet or said
                 // "save", dropped (playing on) if they said nothing or said "skip".
                 let onEnd: ((HandsFreeListener.End) -> Void)? = handsFree ? { end in
-                    end == .spoke || end == .save ? saveNote() : skipQuestion()
+                    if end == .spoke || end == .save { saveNote() } else { skipQuestion() }
                 } : nil
                 try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
