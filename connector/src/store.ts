@@ -3,6 +3,9 @@ import { hashKey, open, seal } from "./crypto";
 import {
   VersionConflict,
   applyEpisodeName,
+  applyEdit,
+  type EditResult,
+  type PlaylistEdit,
   type RenameResult,
   type ChapterMarker,
   type ChapterUpdate,
@@ -66,6 +69,10 @@ const note = z.object({
 /** What the iPhone sends for one shared playlist (PUT /app/playlists/{id}). */
 export const sharedPlaylistSchema = z.object({
   name: z.string().min(1).max(200),
+  /** Where it sits in the library, from the top. */
+  position: z.number().int().min(0).optional(),
+  /** "automatic", "lectern" or a preset ID. */
+  artwork: z.string().max(40).optional(),
   episodes: z
     .array(
       z.object({
@@ -119,6 +126,13 @@ export interface PendingRename {
   createdAt: number;
 }
 
+/** A new library order, episode order or artwork the AI chose, waiting for the iPhone. */
+export interface PendingEdit {
+  changeId: string;
+  edit: PlaylistEdit;
+  createdAt: number;
+}
+
 export type RenameOutcome = { ok: true; result: RenameResult } | { ok: false; reason: "missing" };
 
 export type UpdateOutcome =
@@ -134,6 +148,11 @@ const PLAYLIST = "playlist:";
 const PENDING = "pending:";
 const DONE = "done:";
 const RENAME = "rename:";
+const EDIT = "edit:";
+
+/** One waiting edit per thing it changes: the library's order, or one playlist's order or artwork. */
+const editSlot = (edit: PlaylistEdit) =>
+  edit.kind === "playlist_order" ? "playlist_order" : `${edit.kind}:${edit.playlistId}`;
 
 export class Store {
   private cache?: Map<string, StoredPlaylist>;
@@ -164,8 +183,11 @@ export class Store {
     return new Map([...this.cache].filter(([, p]) => p.uploadedAt > cutoff));
   }
 
+  /** In the user's library order. */
   async playlists(): Promise<Playlist[]> {
-    return [...(await this.all()).values()].map((p) => p.playlist);
+    return [...(await this.all()).values()]
+      .map((p) => p.playlist)
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   }
 
   async playlist(id: string): Promise<Playlist | undefined> {
@@ -275,6 +297,57 @@ export class Store {
     return { ok: true, result };
   }
 
+  // MARK: - The AI reorders or sets artwork
+
+  async editPlaylist(edit: PlaylistEdit, idempotencyKey: string): Promise<EditResult> {
+    const key = await this.key();
+    const doneKey = DONE + (await hashKey(`edit:${idempotencyKey}`));
+    const earlier = await this.storage.get<Uint8Array>(doneKey);
+    if (earlier) {
+      const done = await open<{ result: EditResult; createdAt: number }>(key, earlier);
+      if (done.createdAt > this.now() - this.limits.ttlMs) return done.result;
+    }
+    const all = [...(await this.all())];
+    const playlists = all.map(([, p]) => p.playlist);
+    for (const [, stored] of all) {
+      const touched = edit.kind === "playlist_order" || edit.playlistId === stored.playlist.id;
+      if (!touched) continue;
+      applyEdit(edit, playlists, stored.episodes);
+    }
+    for (const [storageKey, stored] of all) await this.storage.put(storageKey, await seal(key, stored));
+
+    const change: PendingEdit = { changeId: crypto.randomUUID(), edit, createdAt: this.now() };
+    const result: EditResult = { kind: edit.kind, status: "pending_sync" };
+    await this.storage.put(EDIT + (await hashKey(editSlot(edit))), await seal(key, change));
+    await this.storage.put(doneKey, await seal(key, { result, createdAt: this.now() }));
+    await this.scheduleSweep();
+    return result;
+  }
+
+  /** Orders and artwork the AI chose, waiting for the iPhone. */
+  async pendingEdits(): Promise<PendingEdit[]> {
+    const key = await this.key();
+    const cutoff = this.now() - this.limits.ttlMs;
+    const edits: PendingEdit[] = [];
+    for (const sealed of (await this.storage.list<Uint8Array>({ prefix: EDIT })).values()) {
+      const edit = await open<PendingEdit>(key, sealed);
+      if (edit.createdAt > cutoff) edits.push(edit);
+    }
+    return edits;
+  }
+
+  /** The iPhone applied these edits: delete them. A newer edit made in the meantime still waits. */
+  async acknowledgeEdits(changeIds: string[]): Promise<number> {
+    let removed = 0;
+    for (const pending of await this.pendingEdits()) {
+      if (changeIds.includes(pending.changeId)) {
+        await this.storage.delete(EDIT + (await hashKey(editSlot(pending.edit))));
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
   // MARK: - The iPhone
 
   /** "Share with AI" turned on, or the app opened: replace this playlist with what the phone has. */
@@ -316,11 +389,27 @@ export class Store {
     });
     const playlistRename = renames.find((r) => r.kind === "playlist");
     const item: StoredPlaylist = {
-      playlist: { id: playlistId, name: playlistRename?.name ?? parsed.data.name },
+      playlist: {
+        id: playlistId,
+        name: playlistRename?.name ?? parsed.data.name,
+        ...(parsed.data.position !== undefined ? { position: parsed.data.position } : {}),
+        ...(parsed.data.artwork ? { artwork: parsed.data.artwork } : {}),
+      },
       episodes,
       uploadedAt: this.now(),
       bytes: 0,
     };
+    // Orders and artwork the AI chose that the phone hasn't applied yet win over the phone's older copy.
+    for (const pending of await this.pendingEdits()) {
+      const { edit } = pending;
+      if (edit.kind === "playlist_order") {
+        // Copies of the others, so only this playlist's position is taken from the edit here.
+        const others = (await this.playlists()).filter((p) => p.id !== playlistId).map((p) => ({ ...p }));
+        applyEdit(edit, [...others, item.playlist], item.episodes);
+      } else if (edit.playlistId === playlistId) {
+        applyEdit(edit, [item.playlist], item.episodes);
+      }
+    }
     item.bytes = new TextEncoder().encode(JSON.stringify(item)).length;
 
     const storageKey = PLAYLIST + (await hashKey(playlistId));
@@ -357,6 +446,12 @@ export class Store {
     }
     for (const rename of await this.pendingRenames()) {
       if (rename.playlistId === playlistId) await this.storage.delete(RENAME + (await hashKey(`${rename.kind}:${rename.id}`)));
+    }
+    for (const pending of await this.pendingEdits()) {
+      const { edit } = pending;
+      if (edit.kind !== "playlist_order" && edit.playlistId === playlistId) {
+        await this.storage.delete(EDIT + (await hashKey(editSlot(edit))));
+      }
     }
   }
 
@@ -424,7 +519,8 @@ export class Store {
       })),
       used_bytes: playlists.reduce((sum, p) => sum + p.bytes, 0),
       quota_bytes: this.limits.quotaBytes,
-      pending_changes: (await this.pendingChanges()).length + (await this.pendingRenames()).length,
+      pending_changes:
+        (await this.pendingChanges()).length + (await this.pendingRenames()).length + (await this.pendingEdits()).length,
     };
   }
 
@@ -450,7 +546,7 @@ export class Store {
       if (p.uploadedAt <= cutoff) await this.storage.delete(k);
       else keep(p.uploadedAt);
     }
-    for (const prefix of [PENDING, RENAME, DONE]) {
+    for (const prefix of [PENDING, RENAME, EDIT, DONE]) {
       for (const [k, sealed] of await this.storage.list<Uint8Array>({ prefix })) {
         const { createdAt } = await open<{ createdAt: number }>(key, sealed);
         if (createdAt <= cutoff) await this.storage.delete(k);
@@ -486,7 +582,7 @@ export class Store {
 /** The parts of Store the MCP tools use, as Store has them or as a Durable Object stub offers them. */
 export type StoreReader = Pick<
   Store,
-  "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "rename"
+  "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "rename" | "editPlaylist"
 >;
 
 /** Adapts a store to the Library the tools expect: turns an "outcome" back into an exception. */
@@ -508,6 +604,7 @@ export function libraryFrom(store: StoreReader): Library {
       if (outcome.ok) return outcome.result;
       throw new Error(`No playlist with ID "${playlistId}".`);
     },
+    editPlaylist: (edit, idempotencyKey) => store.editPlaylist(edit, idempotencyKey),
     async renameEpisode(episodeId, name, idempotencyKey) {
       const outcome = await store.rename("episode", episodeId, name, idempotencyKey);
       if (outcome.ok) return outcome.result;

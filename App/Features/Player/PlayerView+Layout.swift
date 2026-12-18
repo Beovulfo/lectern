@@ -47,7 +47,8 @@ extension PlayerView {
             caption: chapterCaption,
             title: player.currentChapter?.chapter.displayTitle ?? "No audio files in this folder",
             playlistName: playlist.name,
-            artwork: player.currentChapter.flatMap { player.artworkImage(for: $0) }
+            artwork: player.currentChapter.flatMap { player.artworkImage(for: $0) },
+            changeArtwork: { showsArtwork = true }
         )
         .padding(.top, 4)
     }

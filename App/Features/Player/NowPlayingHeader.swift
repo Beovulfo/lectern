@@ -9,11 +9,19 @@ struct NowPlayingHeader: View {
     let playlistName: String
     /// The playlist's artwork, or nil for the Lectern mark.
     var artwork: UIImage?
+    /// A tap on the artwork: choose another.
+    var changeArtwork: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            PlaylistArtworkTile(image: artwork)
-                .frame(width: 64, height: 64)
+            Button { changeArtwork?() } label: {
+                PlaylistArtworkTile(image: artwork)
+                    .frame(width: 64, height: 64)
+            }
+            .buttonStyle(.plain)
+            .disabled(changeArtwork == nil)
+            .accessibilityLabel("Artwork")
+            .accessibilityHint("Choose the playlist's artwork")
             // The hidden copy is always as tall as a two-line title, so nothing below moves
             // from chapter to chapter.
             ZStack(alignment: .leading) {

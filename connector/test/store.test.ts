@@ -235,6 +235,46 @@ describe("names the AI gives", () => {
   });
 });
 
+describe("orders and artwork the AI chooses", () => {
+  async function shared() {
+    const time = clock();
+    const { store, storage } = memoryStore({}, time.now);
+    await store.sharePlaylist("pl_coding_agent", await sampleUpload());
+    return { store, storage, time, library: libraryFrom(store) };
+  }
+
+  it("show at once, wait for the phone, and survive an older upload", async () => {
+    const { store, library } = await shared();
+    const ids = (await store.episodes("pl_coding_agent")).map((e) => e.id);
+    await library.editPlaylist({ kind: "episode_order", playlistId: "pl_coding_agent", episodeIds: [ids[2]!] }, "edit-0001");
+    await library.editPlaylist({ kind: "artwork", playlistId: "pl_coding_agent", artwork: "code" }, "edit-0002");
+    expect((await store.episodes("pl_coding_agent")).map((e) => e.id)).toEqual([ids[2], ids[0], ids[1]]);
+    expect((await store.pendingEdits()).length).toBe(2);
+    await store.sharePlaylist("pl_coding_agent", await sampleUpload());
+    expect((await store.episodes("pl_coding_agent")).map((e) => e.id)).toEqual([ids[2], ids[0], ids[1]]);
+    expect((await store.playlist("pl_coding_agent"))?.artwork).toBe("code");
+  });
+
+  it("keep one waiting edit per thing, saved once however often the AI retries", async () => {
+    const { store, library } = await shared();
+    await library.editPlaylist({ kind: "artwork", playlistId: "pl_coding_agent", artwork: "code" }, "edit-0001");
+    await library.editPlaylist({ kind: "artwork", playlistId: "pl_coding_agent", artwork: "code" }, "edit-0001");
+    await library.editPlaylist({ kind: "artwork", playlistId: "pl_coding_agent", artwork: "maths" }, "edit-0002");
+    const waiting = await store.pendingEdits();
+    expect(waiting.map((e) => e.edit)).toEqual([{ kind: "artwork", playlistId: "pl_coding_agent", artwork: "maths" }]);
+    expect(await store.acknowledgeEdits([waiting[0]!.changeId])).toBe(1);
+    expect(await store.pendingEdits()).toEqual([]);
+  });
+
+  it("sort the library by position", async () => {
+    const { store, library } = await shared();
+    await store.sharePlaylist("pl_second", { ...(await sampleUpload()), episodes: [] });
+    expect((await store.playlists()).length).toBe(2);
+    await library.editPlaylist({ kind: "playlist_order", playlistIds: ["pl_second"] }, "edit-0003");
+    expect((await store.playlists()).map((p) => p.id)).toEqual(["pl_second", "pl_coding_agent"]);
+  });
+});
+
 describe("rate limit", () => {
   it("lets 60 requests a minute through per account", async () => {
     const time = clock();

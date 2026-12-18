@@ -53,6 +53,24 @@ struct PlaylistFolders {
 }
 
 extension PlaylistRecord {
+    /// The library's order from playlists newest first: those added since it was last sorted stay
+    /// on top, then the sorted ones by their place.
+    static func libraryOrder(_ newestFirst: [PlaylistRecord]) -> [PlaylistRecord] {
+        let unsorted = newestFirst.filter { $0.libraryPosition == nil }
+        let sorted = newestFirst.filter { $0.libraryPosition != nil }
+            .sorted { ($0.libraryPosition ?? 0) < ($1.libraryPosition ?? 0) }
+        return unsorted + sorted
+    }
+
+    /// The artwork as the AI connector names it: "automatic", "lectern" or a design's ID.
+    var connectorArtwork: String {
+        switch artwork {
+        case .automatic, .photo: "automatic"
+        case .lectern: "lectern"
+        case .preset(let preset): preset.id
+        }
+    }
+
     /// More than one folder, combined in the library.
     var isCombined: Bool { sourceKeys.count > 1 }
 

@@ -31,13 +31,12 @@ struct ArtworkPickerView: View {
                 Text("Designs")
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
-                LazyVGrid(columns: columns, spacing: 16) {
-                    ForEach(ArtworkPreset.all) { preset in
-                        option(.preset(preset), title: preset.name) {
-                            ArtworkPresetView(preset: preset)
-                        }
-                    }
-                }
+                presetGrid(ArtworkPreset.all.filter { $0.glyph == nil })
+
+                Text("Numbers")
+                    .font(.headline)
+                    .foregroundStyle(Theme.ink)
+                presetGrid(ArtworkPreset.digits)
 
                 Text("Shown in the player, on the lock screen and in Control Center. "
                      + "Files in the playlist's folder are never changed.")
@@ -143,5 +142,18 @@ struct ArtworkPickerView: View {
               let small = ArtworkImages.thumbnail(from: data) else { return }
         selection = .photo(small)
         UISelectionFeedbackGenerator().selectionChanged()
+    }
+}
+
+extension ArtworkPickerView {
+    /// Built-in designs as tiles to choose from.
+    func presetGrid(_ presets: [ArtworkPreset]) -> some View {
+        LazyVGrid(columns: columns, spacing: 16) {
+            ForEach(presets) { preset in
+                option(.preset(preset), title: preset.name) {
+                    ArtworkPresetView(preset: preset)
+                }
+            }
+        }
     }
 }

@@ -325,6 +325,32 @@ describe("the Lectern app and the AI, together (lesson 4)", () => {
     expect(after.renames).toEqual([]);
   });
 
+  it("orders and artwork reach the phone under edits, and are deleted once applied", async () => {
+    const { tokens, auth } = await signedIn();
+    await callTool(tokens.access_token, "update_playlist_artwork", {
+      playlist_id: "pl_coding_agent",
+      artwork: "code",
+      idempotency_key: "art-acceptance-1",
+    });
+    await callTool(tokens.access_token, "update_episode_order", {
+      playlist_id: "pl_coding_agent",
+      episode_ids: [EP],
+      idempotency_key: "order-acceptance-1",
+    });
+    const pending: any = await (await send("/app/changes", { headers: auth })).json();
+    const byKind = Object.fromEntries(pending.edits.map((e: any) => [e.kind, e]));
+    expect(byKind.artwork).toMatchObject({ playlist_id: "pl_coding_agent", artwork: "code" });
+    expect(byKind.episode_order).toMatchObject({ playlist_id: "pl_coding_agent", episode_ids: [EP] });
+    const ack: any = await (
+      await send("/app/changes/ack", {
+        method: "POST",
+        headers: { ...auth, "content-type": "application/json" },
+        body: JSON.stringify({ edited: pending.edits.map((e: any) => e.change_id) }),
+      })
+    ).json();
+    expect(ack.removed).toBe(2);
+  });
+
   it("lets the AI read the learner's notes and answers", async () => {
     const { tokens } = await signedIn();
     const notes = await callTool(tokens.access_token, "get_notes", { episode_id: EP });

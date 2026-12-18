@@ -66,6 +66,48 @@ export interface Episode {
 export interface Playlist {
   id: string;
   name: string;
+  /** Where it sits in the user's library, from the top (0). */
+  position?: number;
+  /** "automatic" (the folder's cover), "lectern" (the Lectern mark) or one of ARTWORK_PRESETS. */
+  artwork?: string;
+}
+
+/** Lectern's built-in artwork designs, by ID: a symbol on a two-colour gradient. */
+export const ARTWORK_PRESETS: Record<string, string> = {
+  study: "books",
+  science: "an atom",
+  ideas: "a light bulb",
+  mind: "a head with a brain",
+  languages: "a speech bubble with letters",
+  history: "classical columns",
+  maths: "a function sign",
+  code: "code brackets",
+  world: "a globe",
+  health: "a heart",
+  business: "a rising chart",
+  talks: "a sound wave",
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, n) => [`number-${n}`, `the digit ${n}`])),
+};
+export const ARTWORK_CHOICES = ["automatic", "lectern", ...Object.keys(ARTWORK_PRESETS)] as const;
+
+/** A change to how a playlist is shown or ordered. Files and folders never change. */
+export type PlaylistEdit =
+  | { kind: "playlist_order"; playlistIds: string[] }
+  | { kind: "episode_order"; playlistId: string; episodeIds: string[] }
+  | { kind: "artwork"; playlistId: string; artwork: string };
+
+export interface EditResult {
+  kind: PlaylistEdit["kind"];
+  /** "pending_sync" until the iPhone has applied it; the sample library saves at once. */
+  status: "saved" | "pending_sync";
+}
+
+/** Puts the given IDs first, in that order, then every other ID in its current order. */
+export function reordered(current: string[], wanted: string[]): string[] {
+  const known = new Set(current);
+  const first = wanted.filter((id, i) => known.has(id) && wanted.indexOf(id) === i);
+  const chosen = new Set(first);
+  return [...first, ...current.filter((id) => !chosen.has(id))];
 }
 
 /** What a successful chapter update returns, and what a retry with the same key gets back. */
@@ -114,12 +156,15 @@ export interface Library {
   renamePlaylist(playlistId: string, name: string, idempotencyKey: string): Promise<RenameResult>;
   /** Gives an episode a new title in Lectern; an empty name goes back to the file's title. Files are never renamed. */
   renameEpisode(episodeId: string, name: string, idempotencyKey: string): Promise<RenameResult>;
+  /** Reorders the library or a playlist, or sets a playlist's artwork. Already checked by the tool. */
+  editPlaylist(edit: PlaylistEdit, idempotencyKey: string): Promise<EditResult>;
 }
 
 /** A library held in memory: the sample data now, and the shape the real store returns later. */
 export class MemoryLibrary implements Library {
   private readonly done = new Map<string, ChapterUpdate>();
   private readonly renames = new Map<string, RenameResult>();
+  private readonly edits = new Map<string, EditResult>();
 
   constructor(
     private readonly lists: Playlist[],
@@ -179,6 +224,43 @@ export class MemoryLibrary implements Library {
     const result: RenameResult = { kind: "episode", id: episodeId, name: episode.title, status: "saved" };
     this.renames.set(idempotencyKey, result);
     return result;
+  }
+
+  async editPlaylist(edit: PlaylistEdit, idempotencyKey: string) {
+    const earlier = this.edits.get(idempotencyKey);
+    if (earlier) return earlier;
+    applyEdit(edit, this.lists, this.items);
+    const result: EditResult = { kind: edit.kind, status: "saved" };
+    this.edits.set(idempotencyKey, result);
+    return result;
+  }
+}
+
+/** Applies an edit to playlists and episodes held in memory (sorting them in place). */
+export function applyEdit(edit: PlaylistEdit, playlists: Playlist[], episodes: Episode[]): void {
+  switch (edit.kind) {
+    case "playlist_order": {
+      const sorted = [...playlists].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      reordered(sorted.map((p) => p.id), edit.playlistIds).forEach((id, index) => {
+        const playlist = playlists.find((p) => p.id === id);
+        if (playlist) playlist.position = index;
+      });
+      playlists.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+      break;
+    }
+    case "episode_order": {
+      const mine = episodes.filter((e) => e.playlistId === edit.playlistId);
+      const order = reordered(mine.map((e) => e.id), edit.episodeIds);
+      const others = episodes.filter((e) => e.playlistId !== edit.playlistId);
+      const sorted = order.map((id) => mine.find((e) => e.id === id)!);
+      episodes.splice(0, episodes.length, ...others, ...sorted);
+      break;
+    }
+    case "artwork": {
+      const playlist = playlists.find((p) => p.id === edit.playlistId);
+      if (playlist) playlist.artwork = edit.artwork;
+      break;
+    }
   }
 }
 

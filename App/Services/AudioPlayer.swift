@@ -59,9 +59,11 @@ final class AudioPlayer {
     /// The open playlist folder; security-scoped access stays on while it is loaded.
     @ObservationIgnored private(set) var folderURL: URL?
     /// Every folder of the open playlist; access to them stays on while it is loaded.
-    @ObservationIgnored private var openFolders: PlaylistFolders?
+    @ObservationIgnored private(set) var openFolders: PlaylistFolders?
     /// The playlist's artwork and its pictures, read again each time a playlist loads.
-    private let artworkCache = ArtworkCache()
+    let artworkCache = ArtworkCache()
+    /// Goes up when the artwork changes while playing, so the player and lock screen redraw it.
+    var artworkVersion = 0
 
     init() {
         Self.configurePlaybackSession()
@@ -349,25 +351,6 @@ extension AudioPlayer {
 
     /// The position, read without observing it: for code that must not re-run twice a second.
     var untrackedTime: TimeInterval { player.currentTime().seconds.isFinite ? player.currentTime().seconds : 0 }
-}
-
-extension AudioPlayer {
-    /// A chapter's artwork picture, or nil for the Lectern mark. With automatic artwork it is the
-    /// cover in the episode's own folder (a subfolder), else in the folder of the source it comes
-    /// from: in a combined playlist that is its own show, never another show's cover.
-    func artworkImage(for chapter: LoadedChapter) -> UIImage? {
-        guard case .automatic = artworkCache.artwork else { return artworkCache.chosenImage }
-        let episodeFolder = chapter.url.deletingLastPathComponent()
-        if let cached = artworkCache.covers[episodeFolder] { return cached }
-        var folders = [episodeFolder]
-        if let source = openFolders?.location(ofChapterID: chapter.id)?.folder ?? folderURL,
-           source.standardizedFileURL != episodeFolder.standardizedFileURL {
-            folders.append(source)
-        }
-        let image = ArtworkImages.image(for: .automatic, folders: folders)
-        artworkCache.covers[episodeFolder] = image
-        return image
-    }
 }
 
 extension AudioPlayer {

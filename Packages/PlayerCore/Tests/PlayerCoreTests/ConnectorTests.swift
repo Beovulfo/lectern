@@ -121,6 +121,34 @@ struct ConnectorRenameTests {
     }
 }
 
+struct ConnectorEditTests {
+    @Test func reorderPutsTheWantedFirstAndKeepsTheRest() {
+        #expect(ConnectorEdit.reordered(["a", "b", "c", "d"], wanted: ["c", "a"]) == ["c", "a", "b", "d"])
+        #expect(ConnectorEdit.reordered(["a", "b"], wanted: ["x", "b", "b"]) == ["b", "a"])
+    }
+
+    @Test func decodesTheServersEditsAndSkipsUnknownKinds() throws {
+        let json = """
+        [{"change_id":"c1","kind":"playlist_order","playlist_ids":["p2","p1"]},
+         {"change_id":"c2","kind":"episode_order","playlist_id":"p1","episode_ids":["p1:b.mp3"]},
+         {"change_id":"c3","kind":"artwork","playlist_id":"p1","artwork":"number-3"},
+         {"change_id":"c4","kind":"something_new","playlist_id":"p1"}]
+        """
+        let edits = try JSONDecoder().decode([ConnectorEdit].self, from: Data(json.utf8))
+        #expect(edits.map(\.kind) == [.playlistOrder, .episodeOrder, .artwork, .unknown])
+        #expect(edits[0].playlistIDs == ["p2", "p1"])
+        #expect(edits[1].episodeIDs == ["p1:b.mp3"])
+        #expect(edits[2].artwork == "number-3")
+    }
+
+    @Test func sendsTheLibraryPlaceAndArtwork() throws {
+        let upload = ConnectorPlaylistUpload(name: "P", episodes: [], position: 2, artwork: "number-3")
+        let json = String(bytes: try JSONEncoder().encode(upload), encoding: .utf8) ?? ""
+        #expect(json.contains("\"position\":2"))
+        #expect(json.contains("\"artwork\":\"number-3\""))
+    }
+}
+
 struct ConnectorVersionBookTests {
     let intro = [EpisodeMarker(title: "Intro", start: 0)]
     let mine = [EpisodeMarker(title: "Mine", start: 0)]

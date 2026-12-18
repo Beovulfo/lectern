@@ -1,16 +1,42 @@
 import Foundation
 
-/// Matches a search across playlist names and episode titles, ignoring case and accents.
+/// Matches a search across playlist names, episode titles and chapter titles, ignoring case and accents.
 public enum LibrarySearch {
     public struct Episode: Hashable, Sendable {
         public let playlist: String
         public let chapterID: String
         public let title: String
+        /// The episode's chapters (its topics): title and start in seconds.
+        public let chapters: [Mark]
 
-        public init(playlist: String, chapterID: String, title: String) {
+        public init(playlist: String, chapterID: String, title: String, chapters: [Mark] = []) {
             self.playlist = playlist
             self.chapterID = chapterID
             self.title = title
+            self.chapters = chapters
+        }
+    }
+
+    public struct Mark: Hashable, Sendable {
+        public let title: String
+        public let start: Double
+
+        public init(title: String, start: Double) {
+            self.title = title
+            self.start = start
+        }
+    }
+
+    /// A chapter whose title matches, with its episode.
+    public struct ChapterHit: Hashable, Sendable {
+        public let episode: Episode
+        public let chapter: Mark
+    }
+
+    /// Chapters whose title matches, in library order.
+    public static func chapters(matching query: String, in episodes: [Episode]) -> [ChapterHit] {
+        episodes.flatMap { episode in
+            episode.chapters.filter { matches(query, $0.title) }.map { ChapterHit(episode: episode, chapter: $0) }
         }
     }
 

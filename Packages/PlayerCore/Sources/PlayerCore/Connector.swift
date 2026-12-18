@@ -37,10 +37,67 @@ public enum Connector {
 public struct ConnectorPlaylistUpload: Encodable, Equatable, Sendable {
     public var name: String
     public var episodes: [ConnectorEpisodeUpload]
+    /// Where it sits in the library, from the top.
+    public var position: Int?
+    /// "automatic", "lectern" or a built-in design's ID.
+    public var artwork: String?
 
-    public init(name: String, episodes: [ConnectorEpisodeUpload]) {
+    public init(name: String, episodes: [ConnectorEpisodeUpload], position: Int? = nil, artwork: String? = nil) {
         self.name = name
         self.episodes = Array(episodes.prefix(Connector.maxEpisodesPerPlaylist))
+        self.position = position
+        self.artwork = artwork
+    }
+}
+
+/// A library order, playing order or artwork the AI chose. Files and folders never move.
+public struct ConnectorEdit: Decodable, Equatable, Sendable {
+    public enum Kind: String, Decodable, Sendable {
+        case playlistOrder = "playlist_order"
+        case episodeOrder = "episode_order"
+        case artwork
+        /// A kind a newer server knows and this app doesn't: acknowledged and skipped.
+        case unknown
+
+        public init(from decoder: Decoder) throws {
+            self = Kind(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+        }
+    }
+
+    public let changeID: String
+    public let kind: Kind
+    /// The playlist an episode order or artwork is for.
+    public let playlistID: String?
+    /// For a library order: playlist IDs, top first.
+    public let playlistIDs: [String]?
+    /// For a playing order: episode IDs, first first.
+    public let episodeIDs: [String]?
+    public let artwork: String?
+
+    enum CodingKeys: String, CodingKey {
+        case kind, artwork
+        case changeID = "change_id"
+        case playlistID = "playlist_id"
+        case playlistIDs = "playlist_ids"
+        case episodeIDs = "episode_ids"
+    }
+
+    public init(changeID: String, kind: Kind, playlistID: String? = nil, playlistIDs: [String]? = nil,
+                episodeIDs: [String]? = nil, artwork: String? = nil) {
+        self.changeID = changeID
+        self.kind = kind
+        self.playlistID = playlistID
+        self.playlistIDs = playlistIDs
+        self.episodeIDs = episodeIDs
+        self.artwork = artwork
+    }
+
+    /// Puts `wanted` first, in its order, then the rest of `current` in theirs. Unknown IDs and repeats are dropped.
+    public static func reordered(_ current: [String], wanted: [String]) -> [String] {
+        let known = Set(current)
+        var seen = Set<String>()
+        let first = wanted.filter { known.contains($0) && seen.insert($0).inserted }
+        return first + current.filter { !seen.contains($0) }
     }
 }
 

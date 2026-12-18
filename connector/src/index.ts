@@ -135,7 +135,16 @@ async function phoneRoutes(request: Request, env: Env, url: URL): Promise<Respon
     if (path === "/app/changes" && method === "GET") {
       const changes = await account.pendingChanges();
       const renames = await account.pendingRenames();
+      const edits = await account.pendingEdits();
       return Response.json({
+        // Kept apart from renames: an app that doesn't know a kind would fail to read the whole list.
+        edits: edits.map(({ changeId, edit }) => ({
+          change_id: changeId,
+          kind: edit.kind,
+          ...(edit.kind === "playlist_order" ? { playlist_ids: edit.playlistIds } : { playlist_id: edit.playlistId }),
+          ...(edit.kind === "episode_order" ? { episode_ids: edit.episodeIds } : {}),
+          ...(edit.kind === "artwork" ? { artwork: edit.artwork } : {}),
+        })),
         renames: renames.map((r) => ({
           change_id: r.changeId,
           kind: r.kind,
@@ -157,12 +166,17 @@ async function phoneRoutes(request: Request, env: Env, url: URL): Promise<Respon
       const body = (await readJSON(request)) as {
         applied?: { episode_id?: unknown; version?: unknown }[];
         renamed?: unknown[];
+        edited?: unknown[];
       };
       const applied = (body.applied ?? [])
         .filter((a) => typeof a.episode_id === "string" && typeof a.version === "number")
         .map((a) => ({ episodeId: a.episode_id as string, version: a.version as number }));
       const renamed = (body.renamed ?? []).filter((id): id is string => typeof id === "string");
-      const removed = (await account.acknowledge(applied)) + (renamed.length ? await account.acknowledgeRenames(renamed) : 0);
+      const edited = (body.edited ?? []).filter((id): id is string => typeof id === "string");
+      const removed =
+        (await account.acknowledge(applied)) +
+        (renamed.length ? await account.acknowledgeRenames(renamed) : 0) +
+        (edited.length ? await account.acknowledgeEdits(edited) : 0);
       return Response.json({ removed });
     }
 
