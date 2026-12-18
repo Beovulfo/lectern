@@ -98,7 +98,8 @@ struct PlayerView: View {
                 onCancel: { if player.quiz.prompt != nil { skipQuestion() } else { cancelNote() } },
                 onRetry: retryNote,
                 isAnswer: player.quiz.prompt != nil,
-                answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer"
+                answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer",
+                listensForCommands: recorder.isListeningForCommands
             )
         }
         .noteSharing($noteToShare)

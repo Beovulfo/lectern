@@ -13,6 +13,8 @@ struct RecordingSheet: View {
     /// Recording after a topic (Recall or Notes): no sharing, and this save button title.
     var isAnswer = false
     var answerSaveTitle = "Save answer"
+    /// Hands-free: the mic ends by itself, so show what can be said instead of tapped.
+    var listensForCommands = false
 
     @State private var pulse = false
 
@@ -36,6 +38,10 @@ struct RecordingSheet: View {
                 .font(.system(size: 44, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.ink)
                 .accessibilityLabel("Recording")
+
+            if listensForCommands {
+                VoiceCommandHint()
+            }
 
             HStack(spacing: 16) {
                 // At a pause, not answering is "Skip": no note, playback goes on.
@@ -63,7 +69,44 @@ struct RecordingSheet: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { Theme.background }
-        .presentationDetents([.height(370)])
+        .presentationDetents([.height(listensForCommands ? 450 : 370)])
         .interactiveDismissDisabled()
+    }
+}
+
+/// What can be said while hands-free listens: the same three choices as the buttons below it.
+struct VoiceCommandHint: View {
+    private static let commands: [(word: String, does: String, icon: String)] = [
+        ("save", "keep it", "checkmark"),
+        ("try again", "start over", "arrow.counterclockwise"),
+        ("skip", "no note", "forward")
+    ]
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("Say")
+                .font(.caption.weight(.bold))
+                .textCase(.uppercase)
+                .tracking(1.2)
+                .foregroundStyle(Theme.inkSubtle)
+            HStack(spacing: 18) {
+                ForEach(Self.commands, id: \.word) { command in
+                    VStack(spacing: 2) {
+                        Label("\u{201C}\(command.word)\u{201D}", systemImage: command.icon)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text(command.does)
+                            .font(.caption2)
+                            .foregroundStyle(Theme.inkMuted)
+                    }
+                }
+            }
+            Text("Or stay quiet for 5 seconds to save. A press on your AirPods saves.")
+                .font(.caption2)
+                .foregroundStyle(Theme.inkSubtle)
+                .multilineTextAlignment(.center)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Say save, try again or skip. Or stay quiet for 5 seconds to save.")
     }
 }

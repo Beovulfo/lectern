@@ -42,6 +42,8 @@ final class VoiceNoteRecorder {
 
     /// Hands-free is listening for the end of this recording, and whether it has heard the person speak.
     var isHandsFree: Bool { onEnd != nil }
+    /// Hands-free with live recognition, so "save", "try again" and "skip" work (shown on the sheet).
+    private(set) var isListeningForCommands = false
     var heardSpeech: Bool { listener.spoke }
 
     private var currentTime: TimeInterval { capture?.currentTime ?? recorder?.currentTime ?? 0 }
@@ -78,6 +80,7 @@ final class VoiceNoteRecorder {
         if onEnd != nil || HandsFreeMic.shared.isRunning, let capture = try? LiveCapture(writingTo: url) {
             self.capture = capture
             if onEnd != nil { Task.detached { await capture.listen() } }
+            isListeningForCommands = onEnd != nil
         } else {
             let session = AVAudioSession.sharedInstance()
             // AirPods and other headsets record with their own mic.
@@ -122,7 +125,7 @@ final class VoiceNoteRecorder {
             recorder.updateMeters()
             level = recorder.averagePower(forChannel: 0)
         } else { return }
-        guard let end = listener.hear(at: currentTime, level: level, words: capture?.words) else { return }
+        guard let end = listener.hear(at: currentTime, level: level, transcripts: capture?.transcripts ?? []) else { return }
         self.onEnd = nil
         onEnd(end)
     }
@@ -156,6 +159,7 @@ final class VoiceNoteRecorder {
         capture = nil
         fileURL = nil
         onEnd = nil
+        isListeningForCommands = false
         guard !stayingOpen else { return }
         isRecording = false
         started = nil

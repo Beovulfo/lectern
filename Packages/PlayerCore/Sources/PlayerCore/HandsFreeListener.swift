@@ -78,9 +78,18 @@ public struct HandsFreeListener: Sendable {
         self.timing = timing
     }
 
-    /// One look at the mic: `time` since the recording started, the level, and the words recognised
-    /// so far (live, nil when live recognition isn't running). Returns how the recording ends, or nil.
+    /// One look at the mic, with one live transcript (nil when live recognition isn't running).
     public mutating func hear(at time: TimeInterval, level: Float, words: String? = nil) -> End? {
+        hear(at: time, level: level, transcripts: words.map { [$0] } ?? [])
+    }
+
+    /// One look at the mic: `time` since the recording started, the level, and what each language's
+    /// live recogniser has heard so far. A command counts if any of them heard it: an English "skip"
+    /// can come out of the Spanish recogniser as "esquí", so the longest transcript alone can miss it.
+    /// Returns how the recording ends, or nil.
+    public mutating func hear(at time: TimeInterval, level: Float, transcripts: [String]) -> End? {
+        let words = transcripts.max { $0.count < $1.count }
+        let changeKey = transcripts.joined(separator: "\u{1F}")
         let step = max(0, time - lastTime)
         lastTime = time
         let floor = noiseFloor(after: level, step: step)
@@ -96,17 +105,22 @@ public struct HandsFreeListener: Sendable {
             lastSound = time
             spoke = true
         }
-        if words != lastWords {
-            lastWords = words
+        if changeKey != lastWords {
+            lastWords = changeKey
             wordsChanged = time
         }
-        let wordsSettled = time - wordsChanged >= timing.afterSkip
-        if Quiz.isSkip(words), wordsSettled { return .skip }
-        if Quiz.endsWithSave(words), wordsSettled { return .save }
-        if Quiz.endsWithRetry(words), wordsSettled { return .retry }
+        if time - wordsChanged >= timing.afterSkip, let command = Self.command(in: transcripts) { return command }
         if spoke, time - lastSound >= timing.quiet { return .spoke }
         if !spoke, time - lastSound >= timing.firstWords { return .nothingSaid }
         if time >= timing.longest { return spoke ? .spoke : .nothingSaid }
+        return nil
+    }
+
+    /// A spoken command heard by any recogniser: skip first (it throws the take away), then try again, then save.
+    static func command(in transcripts: [String]) -> End? {
+        if transcripts.contains(where: { Quiz.isSkip($0) }) { return .skip }
+        if transcripts.contains(where: { Quiz.endsWithRetry($0) }) { return .retry }
+        if transcripts.contains(where: { Quiz.endsWithSave($0) }) { return .save }
         return nil
     }
 

@@ -20,6 +20,8 @@ extension AudioPlayer {
                 }
             }
             if newValue.opensMic, isPlaying { startHandsFreeMic() }
+            // The speech models for the voice commands, fetched now, not at a pause in a pocket.
+            if newValue.opensMic { Task.detached(priority: .utility) { await LiveCapture.prepareLanguages() } }
             if !newValue.opensMic { stopHandsFreeMic() }
         }
     }
@@ -130,6 +132,8 @@ extension AudioPlayer {
 extension AudioPlayer {
     /// How long playback may stay paused, outside a pause for speaking, before the mic stops.
     static let micIdleLimit: Duration = .seconds(10 * 60)
+    /// Whether this launch has checked the speech models for the voice commands.
+    static var languagesPrepared = false
 
     /// With hands-free on, starts the mic as playback starts, so the pauses can record with the phone
     /// locked (see `HandsFreeMic`). Does nothing if iOS refuses (in the background): the pause then
@@ -137,6 +141,10 @@ extension AudioPlayer {
     func startHandsFreeMic() {
         micIdleCheck?.cancel()
         guard quizMode.opensMic, AVAudioApplication.shared.recordPermission == .granted else { return }
+        if !Self.languagesPrepared {
+            Self.languagesPrepared = true
+            Task.detached(priority: .utility) { await LiveCapture.prepareLanguages() }
+        }
         do {
             _ = try HandsFreeMic.shared.start()
         } catch {

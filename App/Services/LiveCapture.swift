@@ -41,16 +41,35 @@ final class LiveCapture: @unchecked Sendable {
     /// The loudness of the latest stretch, in dBFS.
     var averagePower: Float { lock.withLock { level } }
 
-    /// What has been recognised so far, in the language that heard the most (nil until anything is).
-    var words: String? {
-        lock.withLock { heard.max { $0.count < $1.count } }.flatMap { $0.isEmpty ? nil : $0 }
+    /// What each language's recogniser has heard so far.
+    var transcripts: [String] {
+        lock.withLock { heard.filter { !$0.isEmpty } }
     }
 
-    /// Recognises speech live in the person's first two languages (a "skip" in English and a
-    /// "siguiente" in Spanish both count). Languages whose speech model isn't on the phone are left
-    /// out rather than downloaded mid-answer.
+    /// The languages listened in: the person's first language, plus English, whose "skip", "save" and
+    /// "try again" are the commands Lectern shows, or else their second language.
+    static func languages() async -> [Locale] {
+        let candidates = await SpeechLanguage.candidates()
+        guard let first = candidates.first else { return [] }
+        if first.language.languageCode == .english { return Array(candidates.prefix(2)) }
+        let english = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US"))
+        return [first] + [english ?? candidates.dropFirst().first].compactMap { $0 }
+    }
+
+    /// Downloads the speech models hands-free listens with, while the phone is in hand (hands-free just
+    /// turned on), so live commands work at the first pause. Without a model a language isn't listened in.
+    static func prepareLanguages() async {
+        for locale in await languages() {
+            let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
+                                                reportingOptions: [.volatileResults], attributeOptions: [])
+            try? await SpeechLanguage.install(transcriber)
+        }
+    }
+
+    /// Recognises speech live in the person's language and English (see `languages`). Languages whose
+    /// speech model isn't on the phone are left out rather than downloaded mid-answer.
     func listen() async {
-        for locale in await SpeechLanguage.candidates().prefix(2) {
+        for locale in await Self.languages() {
             let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
                                                 reportingOptions: [.volatileResults], attributeOptions: [])
             guard case .installed = await AssetInventory.status(forModules: [transcriber]),

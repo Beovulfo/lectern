@@ -114,6 +114,21 @@ struct HandsFreeNoiseAndSaveTests {
         #expect(result?.end == .retry)
     }
 
+    @Test func aCommandHeardByEitherLanguageCounts() {
+        // The Spanish recogniser makes "esquí" of an English "skip"; the English one hears it right.
+        var listener = HandsFreeListener(timing: .note)
+        var end: HandsFreeListener.End?
+        for tick in 1...20 where end == nil {
+            let time = Double(tick) * 0.2
+            let heard = time > 1 ? ["Esquí.", "Skip."] : []
+            end = listener.hear(at: time, level: time > 0.6 && time < 1.2 ? -15 : -40, transcripts: heard)
+        }
+        #expect(end == .skip)
+        #expect(HandsFreeListener.command(in: ["Bueno, eso es todo. Listo.", "Well that's it"]) == .save)
+        #expect(HandsFreeListener.command(in: ["Otra vez", "Other ways"]) == .retry)
+        #expect(HandsFreeListener.command(in: ["The next step is mixing", "El siguiente paso"]) == nil)
+    }
+
     @Test func saveIsTakenOffTheNote() {
         #expect(Quiz.endsWithSave("Quiz me on this tomorrow. Save."))
         #expect(Quiz.endsWithSave("vale, guardar"))
