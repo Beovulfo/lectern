@@ -19,7 +19,9 @@
 
 <p align="center"><strong>New here? <a href="docs/QUICKSTART.md">Quick start →</a></strong> · <a href="https://testflight.apple.com/join/MbDAnbtj">Join the beta on TestFlight</a></p>
 
-[![Watch the 56-second Lectern walkthrough with sound. Turn a paper into a study podcast, record questions on a walk and get a quiz from your AI.](docs/lectern.jpg)](docs/lectern.mp4)
+[![Watch the 56-second Lectern walkthrough with sound. Turn a paper into a study podcast, record questions on a walk and get a quiz from your AI.](docs/preview.gif)](https://github.com/Beovulfo/lectern/raw/ce1b0227eff84ec93c7dbca08eb6ff0b87fb76e7/docs/lectern.mp4)
+
+[**Get the full video with sound** · MP4 · 56 seconds · 3.3 MB](https://github.com/Beovulfo/lectern/raw/ce1b0227eff84ec93c7dbca08eb6ff0b87fb76e7/docs/lectern.mp4)
 
 **What are you studying for?**
 
