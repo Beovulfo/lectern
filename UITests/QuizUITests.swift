@@ -66,6 +66,23 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 5), "and so can the menu")
     }
 
+    /// Lectern mode: Try again throws the first take away, and the second take is saved (Toni,
+    /// build 35: after Try again, the new recording wasn't saved).
+    func testTryAgainThenSaveKeepsTheSecondTake() {
+        openChapter("Review", lectern: true)
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
+        let retry = app.buttons["Try again"]
+        XCTAssertTrue(waitAllowingMicrophone(for: retry), "records by itself")
+        sleep(1)
+        retry.tap()
+        let save = app.buttons["Save note"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "records again")
+        sleep(2)
+        save.tap()
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the second take is saved")
+    }
+
     /// Lectern mode, last episode, nothing said: the end card, then Play plays (it used to play the
     /// last second and stop), and a chapter picked from the list leaves the card behind.
     func testPlayAndChaptersAfterTheEndOfThePlaylist() {
