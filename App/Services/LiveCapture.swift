@@ -14,6 +14,8 @@ final class LiveCapture: @unchecked Sendable {
     private var level: Float = -160
     private var frames: AVAudioFramePosition = 0
     private var feeds: [Feed] = []
+    private var activeRecognizers = 0
+    var commandsReady: Bool { fakeWords != nil || lock.withLock { activeRecognizers > 0 } }
     private var heard: [String] = []
     private var listening: [Task<Void, Never>] = []
     private var analyzers: [SpeechAnalyzer] = []
@@ -91,6 +93,7 @@ final class LiveCapture: @unchecked Sendable {
             do { try await analyzer.start(inputSequence: stream) } catch { continue }
             let slot: Int? = lock.withLock {
                 guard !stopped else { return nil }
+                activeRecognizers += 1
                 heard.append("")
                 let feed = Feed(converter: converter, format: format, continuation: continuation)
                 early.forEach(feed.send)
@@ -104,18 +107,23 @@ final class LiveCapture: @unchecked Sendable {
                 return
             }
             let task = Task { [weak self] in
+                defer { self?.recognizerEnded() }
                 var final = ""
                 do {
                     for try await result in transcriber.results {
                         let text = String(result.text.characters)
-                        if result.isFinal { final += text }
-                        let now = result.isFinal ? final : final + text
+                        let now = [final, text].filter { !$0.isEmpty }.joined(separator: " ")
+                        if result.isFinal { final = now }
                         self?.lock.withLock { self?.heard[slot] = now }
                     }
                 } catch {}
             }
             lock.withLock { listening.append(task) }
         }
+    }
+
+    private func recognizerEnded() {
+        lock.withLock { activeRecognizers -= 1 }
     }
 
     /// Stops recording and listening, and closes the file so it can be moved or deleted.
@@ -202,3 +210,4 @@ final class LiveCapture: @unchecked Sendable {
         }
     }
 }
+

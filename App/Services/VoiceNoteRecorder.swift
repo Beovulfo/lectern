@@ -84,7 +84,7 @@ final class VoiceNoteRecorder {
         if onEnd != nil || HandsFreeMic.shared.isRunning, let capture = try? LiveCapture(writingTo: url) {
             self.capture = capture
             if onEnd != nil { Task.detached { await capture.listen() } }
-            isListeningForCommands = onEnd != nil
+            isListeningForCommands = onEnd != nil && capture.commandsReady
         } else {
             let session = AVAudioSession.sharedInstance()
             // AirPods and other headsets record with their own mic.
@@ -124,6 +124,7 @@ final class VoiceNoteRecorder {
         guard let onEnd else { return }
         let level: Float
         if let capture {
+            isListeningForCommands = capture.commandsReady
             level = capture.averagePower
         } else if let recorder {
             recorder.updateMeters()
@@ -177,3 +178,4 @@ final class VoiceNoteRecorder {
         AudioPlayer.configurePlaybackSession()
     }
 }
+

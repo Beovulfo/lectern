@@ -204,7 +204,7 @@ struct QuizMenu: View {
                     Label(contents.actionTitle, systemImage: "sparkles")
                 }
             }
-            Text("Pauses after each chapter for you to speak: say \u{201C}save\u{201D}, \u{201C}try again\u{201D} or "
+            Text("Pauses after each chapter for you to speak: say \u{201C}save\u{201D}, \u{201C}retry\u{201D} or "
                  + "\u{201C}skip\u{201D}. The mic stays on while playing, so it works locked.")
         } label: {
             // The AI sparkles, like the send buttons: muted when off, accent when a mode is on.

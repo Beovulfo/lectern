@@ -166,6 +166,11 @@ public enum Quiz {
         return words.last.map(skipWords.contains) ?? false
     }
 
+    /// Only a live recording treats a closing "skip" as a request to discard a longer take.
+    public static func endsWithSkip(_ text: String?) -> Bool {
+        isSkip(text) || words(text).last == "skip"
+    }
+
     /// Words that, said last, end a hands-free note and save it ("…that's my note. Save.").
     static let saveWords: Set = ["save", "done", "guardar", "guarda", "listo", "lista"]
 
@@ -186,7 +191,8 @@ public enum Quiz {
         guard let last = words.last else { return false }
         let before = words.dropLast().last
         switch last {
-        case "retry": return true
+        case "retry", "reintentar", "reintenta": return true
+        case "try": return before == "re"
         case "again": return words.count == 1 || ["try", "it", "start", "that", "do"].contains(before ?? "")
         case "over": return before == "start"
         case "vez": return before == "otra"
@@ -205,7 +211,7 @@ public enum Quiz {
         // Drop trailing punctuation and spaces, then the last word, then what is left dangling.
         while let last = trimmed.last, !last.isLetter { trimmed.removeLast() }
         while let last = trimmed.last, last.isLetter { trimmed.removeLast() }
-        while let last = trimmed.last, !last.isLetter, !".?!".contains(last) { trimmed.removeLast() }
+        while let last = trimmed.last, !last.isLetter, !last.isNumber, !".?!".contains(last) { trimmed.removeLast() }
         let result = trimmed.trimmingCharacters(in: .whitespacesAndNewlines)
         return result.isEmpty ? nil : result
     }
@@ -248,3 +254,4 @@ public enum Quiz {
         return data
     }
 }
+

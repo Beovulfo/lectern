@@ -22,6 +22,7 @@ final class NotesStore {
     @ObservationIgnored private var chapters: [Chapter] = []
 
     @ObservationIgnored private var active = Set<String>()
+    @ObservationIgnored private var transcriptionTail: Task<Void, Never>?
 
     /// Reads every episode's notes file in the playlist's folders.
     func load(folders: PlaylistFolders, chapters: [Chapter]) {
@@ -69,7 +70,10 @@ final class NotesStore {
         guard let url = audioURL(for: note), let index = notes.firstIndex(where: { $0.id == note.id }),
               active.insert(note.id).inserted else { return }
         notes[index].entry.isTranscribing = true
-        Task {
+        let previous = transcriptionTail
+        transcriptionTail = Task {
+            // File recognition shares speech resources. Do not start multiple notes at once.
+            await previous?.value
             defer { active.remove(note.id) }
             let transcript = if let fake = UITestSupport.fakeTranscript { fake } else {
                 await NoteTranscriber.transcribe(fileAt: url)
@@ -77,7 +81,7 @@ final class NotesStore {
             guard let current = notes.firstIndex(where: { $0.id == note.id }),
                   audioURL(for: notes[current]) == url else { return }
             // Only a live Skip discards a take. Never delete saved audio based on a later guess.
-            let text = Quiz.noteTranscript(file: transcript, live: [], handsFree: handsFree) ?? note.entry.text
+            let text = Quiz.noteTranscript(file: transcript, live: [], handsFree: handsFree) ?? notes[current].entry.text
             do {
                 try updateFile(forChapterPath: note.chapterID) { existing in
                     guard let existing else { return "" }
@@ -154,3 +158,4 @@ final class NotesStore {
         if let error = coordinationError ?? writeError { throw error }
     }
 }
+

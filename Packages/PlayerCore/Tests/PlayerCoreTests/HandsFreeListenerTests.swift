@@ -147,6 +147,22 @@ struct HandsFreeNoiseAndSaveTests {
         #expect(Quiz.noteTranscript(file: "Done.", live: [], handsFree: false) == "Done.")
     }
 
+    @Test func consecutiveVoiceNotesKeepTheirOwnBackupAndAudio() {
+        let phrases = ["First thought. Save.", "Second thought. Save.", "Third thought. Done."]
+        var document: String?
+        for (index, phrase) in phrases.enumerated() {
+            let backup = Quiz.noteTranscript(file: nil, live: [phrase], handsFree: true)
+            let entry = VoiceNoteEntry(id: "note-\(index)", position: Double(index), duration: 4,
+                                       audioPath: "Lectern Notes/\(index).m4a", text: backup)
+            document = NotesDocument.appending(entry, to: document, chapterTitle: "Study")
+        }
+        let notes = NotesDocument.parse(document ?? "")
+        #expect(notes.map(\.text) == ["First thought.", "Second thought.", "Third thought."])
+        #expect(notes.map(\.audioPath) == (0..<3).map { "Lectern Notes/\($0).m4a" })
+        let updated = NotesDocument.settingText("Second thought corrected.", forNoteID: "note-1", in: document ?? "")
+        #expect(NotesDocument.parse(updated).map(\.text) == ["First thought.", "Second thought corrected.", "Third thought."])
+    }
+
     @Test func quietSpeechCanChangeWithoutGettingLonger() {
         var listener = HandsFreeListener(timing: .note)
         #expect(listener.hear(at: 1, level: -65, words: "cat") == nil)
@@ -171,3 +187,25 @@ struct HandsFreeNoiseAndSaveTests {
         #expect(Quiz.withoutSaveCommand(nil) == nil)
     }
 }
+
+struct SpokenControlTests {
+    @Test func bothModesRecognizeCommandsAfterDictation() {
+        for timing in [HandsFreeListener.Timing.answer, .note] {
+            for (phrase, expected) in [("Skip", HandsFreeListener.End.skip), ("Retry!", .retry),
+                                       ("Re-try", .retry), ("Save.", .save), ("Try again", .retry)] {
+                var listener = HandsFreeListener(timing: timing)
+                let words = "Please explain the heart valves. " + phrase
+                #expect(listener.hear(at: 1, level: -48, transcripts: [words]) == nil)
+                #expect(listener.hear(at: 1.5, level: -48, transcripts: [words]) == nil)
+                #expect(listener.hear(at: 2, level: -48, transcripts: [words]) == expected)
+            }
+        }
+    }
+
+    @Test func preserveStudyContent() {
+        #expect(!Quiz.endsWithSkip("Skip this chapter tomorrow"))
+        #expect(!Quiz.endsWithRetry("Retry the exercise later"))
+        #expect(Quiz.withoutSaveCommand("Review chapter 42, save") == "Review chapter 42")
+    }
+}
+
