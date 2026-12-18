@@ -307,8 +307,17 @@ extension ConnectorSync {
     private func transcribeMissing(_ missing: [(url: URL, duration: TimeInterval)], of record: PlaylistRecord,
                                    transcriber: EpisodeTranscriber, counting: (done: Int, total: Int)) async {
         var failed: String?
+        // The episodes are inside the playlist's folders: keep them open while transcribing, or only
+        // the playlist the player has open could be read.
+        let folders = try? record.openFolders()
+        defer { folders?.stopAccessing() }
         for (index, episode) in missing.enumerated() {
             phase = .working("Transcribing \(counting.done + index + 1) of \(counting.total)…")
+            await FolderAccess.download(episode.url)
+            // Wait for any episode already being transcribed (the one playing), or this one is skipped.
+            while transcriber.working != nil {
+                try? await Task.sleep(for: .seconds(1))
+            }
             transcriber.errorMessage = nil
             transcriber.transcribe(episode.url, duration: episode.duration, language: TranscriptLanguageSetting.current)
             while transcriber.working != nil {

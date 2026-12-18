@@ -8,6 +8,7 @@ struct LibraryView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(AudioPlayer.self) var player
     @Environment(NotesStore.self) private var notes
+    @Environment(ConnectorSync.self) private var connector
     @Query(sort: \PlaylistRecord.addedAt, order: .reverse) var playlists: [PlaylistRecord]
 
     @State var isPickingFolder = false
@@ -68,6 +69,8 @@ struct LibraryView: View {
             }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
+            // Pull down: pick up topics your AI saved (Lectern also does this each time it opens).
+            .refreshable { await connector.syncAll(context: modelContext, player: player) }
             .overlay {
                 if playlists.isEmpty {
                     LibraryWelcome(addFolder: { pick(Self.isOnMac ? [.folder] : Self.folderOrAudio) },

@@ -51,6 +51,15 @@ enum FolderAccess {
         }
     }
 
+    /// Waits until an iCloud file is on the iPhone (a coordinated read downloads it first), for work
+    /// that reads the whole file, such as transcribing. Returns at once for local files.
+    static func download(_ url: URL) async {
+        await Task.detached(priority: .utility) {
+            var error: NSError?
+            NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &error) { _ in }
+        }.value
+    }
+
     /// Asks iCloud to download a file ahead of playback. Does nothing for local files.
     static func prefetch(_ url: URL) {
         try? FileManager.default.startDownloadingUbiquitousItem(at: url)
