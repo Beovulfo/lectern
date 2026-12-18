@@ -170,7 +170,7 @@ struct PlayerView: View {
     /// An icon alone, no label and no shape: the name shows on hover (Mac, iPad pointer) and is what
     /// VoiceOver reads. `spoken` is the longer name VoiceOver and the UI tests use.
     func iconButton(_ title: String, spoken: String? = nil, systemImage: String,
-                            tint: Color? = nil, size: CGFloat = 56, action: @escaping () -> Void) -> some View {
+                    tint: Color? = nil, size: CGFloat = 56, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: size > 50 ? 22 : 19, weight: .light))
