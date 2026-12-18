@@ -210,4 +210,3 @@ final class LiveCapture: @unchecked Sendable {
         }
     }
 }
-

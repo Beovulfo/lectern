@@ -187,4 +187,3 @@ private struct NotesFile: Transferable {
         ProxyRepresentation(exporting: \.markdown)
     }
 }
-

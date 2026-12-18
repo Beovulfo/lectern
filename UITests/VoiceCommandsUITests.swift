@@ -129,4 +129,3 @@ final class VoiceCommandsUITests: XCTestCase {
         return url.path
     }
 }
-

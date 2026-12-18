@@ -208,4 +208,3 @@ struct SpokenControlTests {
         #expect(Quiz.withoutSaveCommand("Review chapter 42, save") == "Review chapter 42")
     }
 }
-

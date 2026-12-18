@@ -158,4 +158,3 @@ final class NotesStore {
         if let error = coordinationError ?? writeError { throw error }
     }
 }
-

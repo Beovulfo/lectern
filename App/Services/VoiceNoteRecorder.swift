@@ -178,4 +178,3 @@ final class VoiceNoteRecorder {
         AudioPlayer.configurePlaybackSession()
     }
 }
-

@@ -123,4 +123,3 @@ struct VoiceCommandHint: View {
                             + "Or stop talking for 3 seconds to save. Say nothing for 5 seconds to skip.")
     }
 }
-

@@ -254,4 +254,3 @@ public enum Quiz {
         return data
     }
 }
-
