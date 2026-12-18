@@ -4,6 +4,13 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-18
+
+### Fixed
+- Say **retry** or **try again** to restart a take in Lectern or Recall. Say **skip** at the end of a longer answer to discard it.
+- Voice hints now reflect recognition readiness. If commands are unavailable, the recording sheet explains how to use the buttons or silence.
+- Saving a note preserves trailing numbers. Headset mute now stays muted.
+
 ## [0.8.2] - 2026-12-18
 
 ### Changed

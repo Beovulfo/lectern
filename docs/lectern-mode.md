@@ -19,10 +19,12 @@ A chime plays and the mic opens by itself. Then:
 | Talk, then stop for **3 seconds** | Your note is **saved**, and playback goes on |
 | Say nothing for **5 seconds** after the chime | The pause is **skipped**, and playback goes on |
 | **"save"** or **"done"** (at the end) | Saved at once. The word itself is left out of the note |
-| **"try again"**, "try it again", "again", "start over" | That take is thrown away, a chime plays, and you record again |
+| **"retry"**, "try again", "try it again", "again", "start over" | That take is thrown away, a chime plays, and you record again |
 | **"skip"** or **"next"** | No note, and playback goes on at once |
-| Press your **AirPods** once | Saves if you spoke, skips if you didn't |
+| Send **Play/Pause** from your headphones | Saves if you spoke, skips if you didn't |
 | **Next** on your headphones (AirPods double press) | Skips |
+
+A headset mute gesture keeps the mic muted. Unmute before speaking.
 
 A command only counts as the **last thing you say**. "The next step is…" is not a skip, and "…and that's my point. Save." is a save. Lectern acts on it about a second after you stop.
 
