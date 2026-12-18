@@ -109,7 +109,12 @@ final class QuizUITests: XCTestCase {
         app.buttons["Hands-free"].tap()
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 10), "asks for the mic when hands-free is turned on")
-        alert.buttons.element(boundBy: 0).tap()  // Don't Allow
+        // By name, and wait for the alert to go: on a slow simulator a tap by index can miss, and
+        // Xcode's default interruption handler then taps "Allow".
+        let dontAllow = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+        XCTAssertTrue(dontAllow.waitForExistence(timeout: 5))
+        dontAllow.tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 10), "the mic alert closes")
         app.buttons["Play"].tap()
         XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 15), "the alert offers Settings")
         XCTAssertTrue(app.buttons["Pause"].exists, "and playback goes on")
