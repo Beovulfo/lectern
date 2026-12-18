@@ -86,7 +86,7 @@ struct EpisodeMarkersSection: View {
                 .sensoryFeedback(.success, trigger: isFlagged)
             }
         } header: {
-            Label("Topics in this episode", systemImage: "list.bullet.indent")
+            Label("Chapters in this episode", systemImage: "list.bullet.indent")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)
                 .textCase(nil)

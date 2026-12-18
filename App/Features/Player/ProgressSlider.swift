@@ -85,7 +85,7 @@ struct ProgressSlider: View {
                     Spacer()
                 } else if let topic = playingTopic {
                     // The topic playing, so the split bar reads as topics.
-                    Text("Topic \(topic + 1) · \(topics[topic].title)")
+                    Text("Chapter \(topic + 1) · \(topics[topic].title)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.ink)
                         .lineLimit(1)

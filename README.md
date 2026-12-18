@@ -381,7 +381,7 @@ Topics split an episode into the ideas it covers, so you can find your way aroun
 2. **The podcast**: when a show publishes chapters, Lectern saves them as that file while downloading.
 3. **Chapters inside the audio file**, as in many `.m4b` audiobooks.
 
-**Make them with your AI.** Touch and hold the transcript and choose **Make Topics with Your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
+**Make them with your AI.** Touch and hold the transcript and choose **Make Chapters with Your AI**. Lectern shares the transcript with this prompt to ChatGPT, Claude, Gemini or any app:
 
 > Split this podcast transcript into its main topics, so a student can jump straight to each one. Give 4 to 12 topics. Each starts where the speaker moves on to something new. Give each a short title (2 to 6 words) in the language of the transcript. Answer with a WebVTT file only.
 

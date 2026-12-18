@@ -88,7 +88,7 @@ struct WaveformView: View {
                     if url != nil {
                         Button("Transcribe Again", systemImage: "arrow.clockwise") { confirmsTranscribeAgain = true }
                             .disabled(transcriber.working != nil)
-                        Button(player.markers.isEmpty ? "Make Topics with Your AI" : "Make New Topics with Your AI",
+                        Button(player.markers.isEmpty ? "Make Chapters with Your AI" : "Make New Chapters with Your AI",
                                systemImage: "sparkles") { showsTopicMaker = true }
                     }
                 }

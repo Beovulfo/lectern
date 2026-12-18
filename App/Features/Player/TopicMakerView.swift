@@ -26,8 +26,8 @@ struct TopicMakerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Text("Your AI reads the transcript and splits the episode into topics. You do it once; "
-                         + "after that you can jump straight to each topic.")
+                    Text("Your AI reads the transcript and splits the episode into chapters. You do it once; "
+                         + "after that you can jump straight to each chapter.")
                         .font(.subheadline)
                         .foregroundStyle(Theme.inkMuted)
 
@@ -69,7 +69,7 @@ struct TopicMakerView: View {
                         resultView
                     }
 
-                    Text("Topics are saved as \u{201C}\(TopicFile.sidecarURL(forEpisodeAt: audio).lastPathComponent)\u{201D} "
+                    Text("Chapters are saved as \u{201C}\(TopicFile.sidecarURL(forEpisodeAt: audio).lastPathComponent)\u{201D} "
                          + "next to the episode. You can also make that file yourself.")
                         .font(.caption)
                         .foregroundStyle(Theme.inkSubtle)
@@ -77,7 +77,7 @@ struct TopicMakerView: View {
                 .padding(20)
             }
             .background { Theme.background }
-            .navigationTitle("Topics with your AI")
+            .navigationTitle("Chapters with your AI")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.keyboardShortcut(.cancelAction) }
@@ -95,11 +95,11 @@ struct TopicMakerView: View {
     @ViewBuilder private var resultView: some View {
         switch result {
         case .saved(let count):
-            Label("\(count) topics saved", systemImage: "checkmark.circle.fill")
+            Label("\(count) chapters saved", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(Theme.accent)
                 .font(.subheadline.weight(.semibold))
         case .nothingFound:
-            Label("No topics found in that text. Copy the AI's whole answer and paste again.",
+            Label("No chapters found in that text. Copy the AI's whole answer and paste again.",
                   systemImage: "exclamationmark.triangle")
                 .foregroundStyle(Theme.inkMuted)
                 .font(.footnote)
@@ -149,7 +149,7 @@ struct TopicMakerView: View {
             player.showTopics(topics, for: audio)
             result = .saved(topics.count)
         } catch {
-            result = .failed("The topics could not be saved. \(error.localizedDescription)")
+            result = .failed("The chapters could not be saved. \(error.localizedDescription)")
         }
     }
 }

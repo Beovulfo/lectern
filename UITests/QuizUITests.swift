@@ -16,7 +16,7 @@ final class QuizUITests: XCTestCase {
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
         playlist.tap()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Recall"].tap()
         app.buttons["Play"].tap()
 
@@ -62,7 +62,7 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(waitAllowingMicrophone(for: save), "records the note")
         save.tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the end card can send")
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 5), "and so can the menu")
     }
 
@@ -103,9 +103,9 @@ final class QuizUITests: XCTestCase {
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
         playlist.tap()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Lectern mode"].tap()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Hands-free"].tap()
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 10), "asks for the mic when hands-free is turned on")
@@ -122,7 +122,7 @@ final class QuizUITests: XCTestCase {
             let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
             XCTAssertTrue(playlist.waitForExistence(timeout: 10))
             playlist.tap()
-            app.buttons["Pause after topics"].tap()
+            app.buttons["Pause after chapters"].tap()
             app.buttons[lectern ? "Lectern mode" : "Recall"].tap()
         }
         app.buttons["Episodes"].tap()

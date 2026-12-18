@@ -86,7 +86,7 @@ final class PlaybackUITests: XCTestCase {
     func testTopicsCanBeFlaggedInChapters() {
         openSamplePlaylist()
         app.buttons["Episodes"].tap()
-        XCTAssertTrue(app.staticTexts["Topics in this episode"].waitForExistence(timeout: 5), "topics list on top")
+        XCTAssertTrue(app.staticTexts["Chapters in this episode"].waitForExistence(timeout: 5), "topics list on top")
         let topic = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Next steps'")).firstMatch
         XCTAssertTrue(topic.exists)
         topic.swipeLeft()
@@ -96,7 +96,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testQuizMeStopsAfterATopicAndSkipPlaysOn() {
         openSamplePlaylist()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Recall"].tap()
         app.buttons["Play"].tap()
         // The sample's first topic ends at 7 s.
@@ -109,7 +109,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testNotesAfterEachTopicAsksForANote() {
         openSamplePlaylist()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Lectern mode"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "playback stops for a note")
