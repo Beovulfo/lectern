@@ -306,7 +306,8 @@ extension ConnectorSync {
 
     private func transcribeMissing(_ missing: [(url: URL, duration: TimeInterval)], of record: PlaylistRecord,
                                    transcriber: EpisodeTranscriber, counting: (done: Int, total: Int)) async {
-        var failed: String?
+        var failed: [String] = []
+        var reason: String?
         // The episodes are inside the playlist's folders: keep them open while transcribing, or only
         // the playlist the player has open could be read.
         let folders = try? record.openFolders()
@@ -324,9 +325,17 @@ extension ConnectorSync {
                 try? await Task.sleep(for: .seconds(1))
             }
             // One episode without speech (music, silence) mustn't stop the others.
-            failed = transcriber.errorMessage ?? failed
+            if let error = transcriber.errorMessage {
+                failed.append(episode.url.deletingPathExtension().lastPathComponent)
+                reason = error
+            }
         }
-        transcriber.errorMessage = failed
+        // Named here, in the Share with AI sheet, not as an alert in the player later.
+        transcriber.errorMessage = nil
+        if let reason {
+            notice = "Couldn't transcribe “\(failed.joined(separator: "”, “"))”: \(reason) "
+                + "To try again, open the episode and tap Transcribe Now."
+        }
         await run("Sharing “\(record.name)”…") { _ = try await upload(record) }
     }
 }
