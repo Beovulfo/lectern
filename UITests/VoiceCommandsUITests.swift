@@ -25,7 +25,7 @@ final class VoiceCommandsUITests: XCTestCase {
 
     /// "Skip." drops the take and plays on: at the last episode, the end card says nothing was noted.
     func testSayingSkipMovesOnWithoutANote() throws {
-        try launch(takes: ["Skip."])
+        try launch(takes: ["I changed my mind. Skip."])
         reachTheLastPause()
         XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 20), "skipped, no note")
     }
@@ -33,7 +33,7 @@ final class VoiceCommandsUITests: XCTestCase {
     /// "Try again" throws the first take away; the second is saved after 3 s without talking. Toni's
     /// build 35 bug: after Try again, the second take wasn't saved.
     func testTryAgainThenTheSecondTakeIsSaved() throws {
-        try launch(takes: ["No, that was wrong. Try again.", "Interleaving mixes problem types."])
+        try launch(takes: ["No, that was wrong. Retry.", "Interleaving mixes problem types."])
         reachTheLastPause()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 40), "the second take is saved")
     }

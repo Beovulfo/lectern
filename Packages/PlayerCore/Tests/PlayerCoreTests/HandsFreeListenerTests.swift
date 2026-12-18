@@ -143,3 +143,24 @@ struct HandsFreeNoiseAndSaveTests {
         #expect(Quiz.withoutSaveCommand(nil) == nil)
     }
 }
+
+struct SpokenControlTests {
+    @Test func bothModesRecognizeCommandsAfterDictation() {
+        for timing in [HandsFreeListener.Timing.answer, .note] {
+            for (phrase, expected) in [("Skip", HandsFreeListener.End.skip), ("Retry!", .retry),
+                                       ("Re-try", .retry), ("Save.", .save), ("Try again", .retry)] {
+                var listener = HandsFreeListener(timing: timing)
+                let words = "Please explain the heart valves. " + phrase
+                #expect(listener.hear(at: 1, level: -48, transcripts: [words]) == nil)
+                #expect(listener.hear(at: 1.5, level: -48, transcripts: [words]) == nil)
+                #expect(listener.hear(at: 2, level: -48, transcripts: [words]) == expected)
+            }
+        }
+    }
+
+    @Test func preserveStudyContent() {
+        #expect(!Quiz.endsWithSkip("Skip this chapter tomorrow"))
+        #expect(!Quiz.endsWithRetry("Retry the exercise later"))
+        #expect(Quiz.withoutSaveCommand("Review chapter 42, save") == "Review chapter 42")
+    }
+}

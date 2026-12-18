@@ -110,6 +110,7 @@ public struct HandsFreeListener: Sendable {
             spoke = true
         }
         if changeKey != lastWords {
+            if count > 0 { lastSound = time }
             lastWords = changeKey
             wordsChanged = time
         }
@@ -122,7 +123,7 @@ public struct HandsFreeListener: Sendable {
 
     /// A spoken command heard by any recogniser: skip first (it throws the take away), then try again, then save.
     static func command(in transcripts: [String]) -> End? {
-        if transcripts.contains(where: { Quiz.isSkip($0) }) { return .skip }
+        if transcripts.contains(where: { Quiz.endsWithSkip($0) }) { return .skip }
         if transcripts.contains(where: { Quiz.endsWithRetry($0) }) { return .retry }
         if transcripts.contains(where: { Quiz.endsWithSave($0) }) { return .save }
         return nil
