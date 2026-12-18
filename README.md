@@ -19,9 +19,9 @@
 
 <p align="center"><strong>New here? <a href="docs/QUICKSTART.md">Quick start →</a></strong> · <a href="https://testflight.apple.com/join/MbDAnbtj">Join the beta on TestFlight</a></p>
 
-[![Watch the 56-second Lectern walkthrough with sound. Turn a paper into a study podcast, record questions on a walk and get a quiz from your AI.](docs/preview.gif)](https://github.com/Beovulfo/lectern/raw/ce1b0227eff84ec93c7dbca08eb6ff0b87fb76e7/docs/lectern.mp4)
+[![Watch a medical graduate turn cardiology notes into a podcast, record two requests hands-free and take a rapid-fire quiz.](docs/walk.webp)](https://github.com/Beovulfo/lectern/raw/d1dcdcf73968c9c838fef212a1ff55b638a3f474/docs/Lectern-Web.webm)
 
-[**Get the full video with sound** · MP4 · 56 seconds · 3.3 MB](https://github.com/Beovulfo/lectern/raw/ce1b0227eff84ec93c7dbca08eb6ff0b87fb76e7/docs/lectern.mp4)
+**Take your notes for a walk** · 59 seconds with sound · [WebM · 334 KB](https://github.com/Beovulfo/lectern/raw/d1dcdcf73968c9c838fef212a1ff55b638a3f474/docs/Lectern-Web.webm) · [MP4 · 2.71 MB](https://github.com/Beovulfo/lectern/raw/d1dcdcf73968c9c838fef212a1ff55b638a3f474/docs/Lectern-MIR.mp4)
 
 **What are you studying for?**
 
