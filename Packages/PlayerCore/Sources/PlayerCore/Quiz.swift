@@ -161,6 +161,32 @@ public enum Quiz {
         return (1...3).contains(words.count) && words.contains(where: skipWords.contains)
     }
 
+    /// Words that, said last, end a hands-free note and save it ("…that's my note. Save.").
+    static let saveWords: Set = ["save", "done", "guardar", "guarda", "listo", "lista"]
+
+    private static func words(_ text: String?) -> [String] {
+        (text ?? "").lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+    }
+
+    /// Whether the person ended with "save" or "done" (English or Spanish), to save the note now.
+    public static func endsWithSave(_ text: String?) -> Bool {
+        words(text).last.map(saveWords.contains) ?? false
+    }
+
+    /// The note without its closing "save" or "done", so the command isn't sent to the AI as part of it.
+    /// Nil when nothing else was said.
+    public static func withoutSaveCommand(_ text: String?) -> String? {
+        guard let text else { return nil }
+        guard endsWithSave(text) else { return text }
+        var trimmed = Substring(text)
+        // Drop trailing punctuation and spaces, then the last word, then what is left dangling.
+        while let last = trimmed.last, !last.isLetter { trimmed.removeLast() }
+        while let last = trimmed.last, last.isLetter { trimmed.removeLast() }
+        while let last = trimmed.last, !last.isLetter, !".?!".contains(last) { trimmed.removeLast() }
+        let result = trimmed.trimmingCharacters(in: .whitespacesAndNewlines)
+        return result.isEmpty ? nil : result
+    }
+
     /// A soft two-note chime as a WAV file (16-bit mono), made in code so the app carries no sound file.
     public static func chimeWAV(sampleRate: Int = 22_050) -> Data {
         let notes: [(frequency: Double, start: Double)] = [(880, 0), (1318.5, 0.12)]

@@ -211,10 +211,12 @@ extension PlayerView {
         player.pause()
         Task {
             do {
-                // Hands-free stops by itself: saved once the person has spoken and gone quiet, dropped
-                // (playing on) if they said nothing or said "skip".
-                try await recorder.start(onEnd: handsFree ? { $0 == .spoke ? saveNote() : skipQuestion() } : nil,
-                                         timing: player.quizMode.kind == .notes ? .note : .answer)
+                // Hands-free stops by itself: saved once the person has spoken and gone quiet or said
+                // "save", dropped (playing on) if they said nothing or said "skip".
+                let onEnd: ((HandsFreeListener.End) -> Void)? = handsFree ? { end in
+                    end == .spoke || end == .save ? saveNote() : skipQuestion()
+                } : nil
+                try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
                 micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription

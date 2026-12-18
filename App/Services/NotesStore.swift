@@ -37,7 +37,8 @@ final class NotesStore {
 
     /// Saves a new recording next to its episode, then transcribes it on the device.
     @discardableResult
-    /// `dropIfSkip`: a Recall answer; if all it says is "skip" or "next", it is deleted once transcribed.
+    /// `dropIfSkip`: a Recall answer; if all it says is "skip" or "next" (or only "save"), it is deleted
+    /// once transcribed, and a closing "save" or "done" is taken off its text.
     func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval,
              dropIfSkip: Bool = false) throws -> Note? {
         guard let folder = folders?.location(ofChapterID: chapter.id)?.folder else { return nil }
@@ -60,8 +61,12 @@ final class NotesStore {
             let transcript = if let fake = UITestSupport.fakeTranscript { fake } else {
                 await NoteTranscriber.transcribe(fileAt: audioURL)
             }
-            self?.setTranscript(transcript, noteID: id, chapterPath: chapter.relativePath)
-            if dropIfSkip, Quiz.isSkip(transcript), let self, let note = notes.first(where: { $0.id == id }) {
+            // A hands-free note ends with "save" or "done": that word is a command, not part of the note.
+            let text = dropIfSkip ? Quiz.withoutSaveCommand(transcript) : transcript
+            self?.setTranscript(text, noteID: id, chapterPath: chapter.relativePath)
+            let saidNothingElse = transcript != nil && text == nil
+            if dropIfSkip, Quiz.isSkip(transcript) || saidNothingElse, let self,
+               let note = notes.first(where: { $0.id == id }) {
                 delete(note)
             }
         }

@@ -66,7 +66,53 @@ struct HandsFreeListenerTests {
     }
 
     @Test func stopsAtTheLongestRecording() {
-        let result = run(HandsFreeListener.Timing(quiet: 5, longest: 30), voice: { _ in true })
+        // Speech dips between words; a level that never dips is the room, not a voice.
+        let result = run(HandsFreeListener.Timing(quiet: 5, longest: 30), voice: { Int(($0 * 5).rounded()) % 2 == 0 })
         #expect(result.map { $0.end == .spoke && $0.at >= 30 && $0.at < 30.3 } == true)
+    }
+}
+
+struct HandsFreeNoiseAndSaveTests {
+    /// Every 0.2 s with the given level and words, until it ends.
+    private func run(level: (TimeInterval) -> Float,
+                     words: (TimeInterval) -> String? = { _ in nil }) -> (end: HandsFreeListener.End, at: TimeInterval)? {
+        var listener = HandsFreeListener(timing: .note)
+        for tick in 1...2_000 {
+            let time = Double(tick) * 0.2
+            if let end = listener.hear(at: time, level: level(time), words: words(time)) { return (end, time) }
+        }
+        return nil
+    }
+
+    @Test func aNoisyRoomStillEndsAfterFiveSecondsOfQuiet() {
+        // A fan at −32 dBFS (above the old fixed −38 that counted as voice), speech at −15 for 3 s.
+        let result = run(level: { $0 > 1 && $0 < 4 ? -15 : -32 })
+        #expect(result?.end == .spoke)
+        #expect(result.map { $0.at >= 8.6 && $0.at <= 9.2 } == true, "5 s after the voice stops, not never")
+    }
+
+    @Test func noiseAloneIsNotSpeech() {
+        let result = run(level: { Int($0 * 5) % 2 == 0 ? -30 : -33 })
+        #expect(result?.end == .nothingSaid)
+    }
+
+    @Test func sayingSaveEndsTheNoteAtOnce() {
+        // Speaking, then "save": no 5 s wait.
+        let ended = run(level: { $0 > 1 && $0 < 6.2 ? -15 : -40 }, words: { time in
+            time < 6 ? "I want more examples of spacing" : "I want more examples of spacing. Save."
+        })
+        #expect(ended?.end == .save)
+        #expect((ended?.at ?? 99) < 7.5)
+    }
+
+    @Test func saveIsTakenOffTheNote() {
+        #expect(Quiz.endsWithSave("Quiz me on this tomorrow. Save."))
+        #expect(Quiz.endsWithSave("vale, guardar"))
+        #expect(!Quiz.endsWithSave("Save this for later please"))
+        #expect(Quiz.withoutSaveCommand("Quiz me on this tomorrow. Save.") == "Quiz me on this tomorrow.")
+        #expect(Quiz.withoutSaveCommand("More examples, done") == "More examples")
+        #expect(Quiz.withoutSaveCommand("Done.") == nil)
+        #expect(Quiz.withoutSaveCommand("No command here") == "No command here")
+        #expect(Quiz.withoutSaveCommand(nil) == nil)
     }
 }
