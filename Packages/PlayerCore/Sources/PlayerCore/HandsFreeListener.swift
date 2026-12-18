@@ -7,6 +7,11 @@ import Foundation
 /// and been transcribed, so playback went on after a long silence instead of at once. Now it waits
 /// 5 s of quiet once the person has spoken, gives them 10 s to start, counts recognised words as
 /// speech even when the mic level is low (AirPods), and ends at once on a spoken "skip" or "next".
+///
+/// The 5 s wait then never ended in a real room: voice was anything louder than a fixed −38 dBFS,
+/// and background noise (traffic, a fan, the AirPods' call-mode mic) sits above that, so the quiet
+/// never began. Voice is now measured against the room's own noise floor, and saying "save" or
+/// "done" at the end saves the note at once.
 public struct HandsFreeListener: Sendable {
     public enum End: Equatable, Sendable {
         /// The person spoke and went quiet: keep the recording.
@@ -15,6 +20,10 @@ public struct HandsFreeListener: Sendable {
         case nothingSaid
         /// The person said only "skip" or "next": drop it and play on now.
         case skip
+        /// The person ended with "save" or "done": keep it now (the word is taken off the note).
+        case save
+        /// The person ended with "try again": throw this take away and record again.
+        case retry
     }
 
     public struct Timing: Equatable, Sendable {
@@ -24,7 +33,9 @@ public struct HandsFreeListener: Sendable {
         public var firstWords: TimeInterval
         /// The longest recording.
         public var longest: TimeInterval
-        /// Quiet after a spoken "skip" before acting on it, so "next step is…" isn't taken for "next".
+        /// How long the words must stay unchanged after a spoken "skip" or "save" before acting on it,
+        /// so "next step is…" isn't taken for "next". Timed from the words, not the mic level, which
+        /// background noise kept high: that made "skip" slow.
         public var afterSkip: TimeInterval
 
         public init(quiet: TimeInterval, firstWords: TimeInterval = 10, longest: TimeInterval,
@@ -41,8 +52,15 @@ public struct HandsFreeListener: Sendable {
         public static let note = Timing(quiet: 5, longest: 180)
     }
 
-    /// Louder than this (dBFS, averaged) counts as voice.
-    public static let voiceLevel: Float = -38
+    /// Voice must be this much louder than the room's noise floor (dB)…
+    public static let voiceAboveFloor: Float = 12
+    /// …and at least this loud (dBFS, averaged), so a silent room's hiss doesn't count.
+    public static let quietestVoice: Float = -50
+    /// How fast the noise floor follows a louder room, in dB per second (it follows a quieter one at once),
+    /// so speech, which dips between words, doesn't become the floor, but a fan switched on does.
+    public static let floorRise: Float = 1
+    /// Where the floor starts at most, so someone talking as the mic opens isn't taken for the room.
+    public static let startingFloor: Float = -40
     /// Voice must add up to this long before it counts as speech, so a cough or a bump doesn't.
     public static let speechNeeded: TimeInterval = 0.4
 
@@ -52,6 +70,9 @@ public struct HandsFreeListener: Sendable {
     private var voiceTime: TimeInterval = 0
     private var lastTime: TimeInterval = 0
     private var heardCount = 0
+    private var lastWords: String?
+    private var wordsChanged: TimeInterval = 0
+    private var floor: Float?
 
     public init(timing: Timing) {
         self.timing = timing
@@ -62,7 +83,8 @@ public struct HandsFreeListener: Sendable {
     public mutating func hear(at time: TimeInterval, level: Float, words: String? = nil) -> End? {
         let step = max(0, time - lastTime)
         lastTime = time
-        if level > Self.voiceLevel {
+        let floor = noiseFloor(after: level, step: step)
+        if level > max(floor + Self.voiceAboveFloor, Self.quietestVoice) {
             voiceTime += step
             lastSound = time
             if voiceTime >= Self.speechNeeded { spoke = true }
@@ -74,10 +96,24 @@ public struct HandsFreeListener: Sendable {
             lastSound = time
             spoke = true
         }
-        if spoke, Quiz.isSkip(words), time - lastSound >= timing.afterSkip { return .skip }
+        if words != lastWords {
+            lastWords = words
+            wordsChanged = time
+        }
+        let wordsSettled = time - wordsChanged >= timing.afterSkip
+        if Quiz.isSkip(words), wordsSettled { return .skip }
+        if Quiz.endsWithSave(words), wordsSettled { return .save }
+        if Quiz.endsWithRetry(words), wordsSettled { return .retry }
         if spoke, time - lastSound >= timing.quiet { return .spoke }
         if !spoke, time - lastSound >= timing.firstWords { return .nothingSaid }
         if time >= timing.longest { return spoke ? .spoke : .nothingSaid }
         return nil
+    }
+
+    /// The room's level without the voice: drops to any quieter moment, rises only slowly.
+    private mutating func noiseFloor(after level: Float, step: TimeInterval) -> Float {
+        let next = floor.map { min(level, $0 + Self.floorRise * Float(step)) } ?? min(level, Self.startingFloor)
+        floor = next
+        return next
     }
 }

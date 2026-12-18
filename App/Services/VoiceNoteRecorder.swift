@@ -37,6 +37,12 @@ final class VoiceNoteRecorder {
     /// Hands-free: called once, when the recording should end (see `HandsFreeListener.End`).
     @ObservationIgnored private var onEnd: ((HandsFreeListener.End) -> Void)?
     @ObservationIgnored private var listener = HandsFreeListener(timing: .answer)
+    /// How this recording was started, to record again the same way ("Try again").
+    @ObservationIgnored private var started: (onEnd: ((HandsFreeListener.End) -> Void)?, timing: HandsFreeListener.Timing)?
+
+    /// Hands-free is listening for the end of this recording, and whether it has heard the person speak.
+    var isHandsFree: Bool { onEnd != nil }
+    var heardSpeech: Bool { listener.spoke }
 
     private var currentTime: TimeInterval { capture?.currentTime ?? recorder?.currentTime ?? 0 }
 
@@ -46,18 +52,38 @@ final class VoiceNoteRecorder {
                timing: HandsFreeListener.Timing = .answer) async throws {
         guard !isRecording else { return }
         guard await AVAudioApplication.requestRecordPermission() else { throw RecorderError.permissionDenied }
+        started = (onEnd, timing)
+        try begin(onEnd: onEnd, timing: timing)
+    }
 
-        let session = AVAudioSession.sharedInstance()
-        // AirPods and other headsets record with their own mic.
-        try session.setCategory(.playAndRecord, mode: .spokenAudio,
-                                options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
-        try session.setActive(true)
+    /// "Try again": throws this take away and records again the same way. The recording sheet stays up.
+    /// `after`: a pause before the new take, so a cue sound played meanwhile isn't recorded.
+    func restart(after pause: Duration = .zero) async throws {
+        guard isRecording, let started else { return }
+        if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
+        finish(stayingOpen: true)
+        try? await Task.sleep(for: pause)
+        do {
+            try begin(onEnd: started.onEnd, timing: started.timing)
+        } catch {
+            finish()
+            throw error
+        }
+    }
 
+    private func begin(onEnd: ((HandsFreeListener.End) -> Void)?, timing: HandsFreeListener.Timing) throws {
         let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).m4a")
-        if onEnd != nil, let capture = try? LiveCapture(writingTo: url) {
+        // Hands-free records from its own mic, already running since Play so it works on a locked
+        // phone (see `HandsFreeMic`); a note tapped while it runs uses it too, not a second mic.
+        if onEnd != nil || HandsFreeMic.shared.isRunning, let capture = try? LiveCapture(writingTo: url) {
             self.capture = capture
-            Task.detached { await capture.listen() }
+            if onEnd != nil { Task.detached { await capture.listen() } }
         } else {
+            let session = AVAudioSession.sharedInstance()
+            // AirPods and other headsets record with their own mic.
+            try session.setCategory(.playAndRecord, mode: .spokenAudio,
+                                    options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
+            try session.setActive(true)
             let settings: [String: Any] = [
                 AVFormatIDKey: kAudioFormatMPEG4AAC,
                 AVSampleRateKey: 44_100,
@@ -120,7 +146,8 @@ final class VoiceNoteRecorder {
         try? FileManager.default.removeItem(at: fileURL)
     }
 
-    private func finish() {
+    /// `stayingOpen`: about to record again, so the sheet and the audio session stay as they are.
+    private func finish(stayingOpen: Bool = false) {
         recorder?.stop()
         capture?.stop()
         timer?.invalidate()
@@ -129,7 +156,9 @@ final class VoiceNoteRecorder {
         capture = nil
         fileURL = nil
         onEnd = nil
+        guard !stayingOpen else { return }
         isRecording = false
+        started = nil
         AudioPlayer.configurePlaybackSession()
     }
 }

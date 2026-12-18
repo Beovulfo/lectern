@@ -14,8 +14,13 @@ extension AudioPlayer {
             if newValue == .off { endQuizPause() }
             // Ask for the mic now, not at the first pause with the phone in a pocket.
             if newValue.opensMic, AVAudioApplication.shared.recordPermission == .undetermined {
-                Task { _ = await AVAudioApplication.requestRecordPermission() }
+                Task {
+                    _ = await AVAudioApplication.requestRecordPermission()
+                    if isPlaying { startHandsFreeMic() }
+                }
             }
+            if newValue.opensMic, isPlaying { startHandsFreeMic() }
+            if !newValue.opensMic { stopHandsFreeMic() }
         }
     }
 
@@ -117,6 +122,46 @@ extension AudioPlayer {
         quiz.answer(noteID: noteID)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         if !quiz.showsResults { play() }
+    }
+}
+
+// MARK: Hands-free mic
+
+extension AudioPlayer {
+    /// How long playback may stay paused, outside a pause for speaking, before the mic stops.
+    static let micIdleLimit: Duration = .seconds(10 * 60)
+
+    /// With hands-free on, starts the mic as playback starts, so the pauses can record with the phone
+    /// locked (see `HandsFreeMic`). Does nothing if iOS refuses (in the background): the pause then
+    /// plays on as before.
+    func startHandsFreeMic() {
+        micIdleCheck?.cancel()
+        guard quizMode.opensMic, AVAudioApplication.shared.recordPermission == .granted else { return }
+        do {
+            _ = try HandsFreeMic.shared.start()
+        } catch {
+            Self.configurePlaybackSession()  // the record category without a mic would only cost audio quality
+        }
+    }
+
+    /// Stops the mic and goes back to plain playback, unless a recording is using it.
+    func stopHandsFreeMic() {
+        micIdleCheck?.cancel()
+        guard !HandsFreeMic.shared.isCapturing else { return }
+        HandsFreeMic.shared.stop()
+        Self.configurePlaybackSession()
+    }
+
+    /// After a pause: if playback is still paused after a while, stop the mic so it isn't left on
+    /// (and the orange dot with it) when the person has stopped listening. Not while it records.
+    func stopHandsFreeMicWhenIdle() {
+        micIdleCheck?.cancel()
+        guard HandsFreeMic.shared.isRunning else { return }
+        micIdleCheck = Task { [weak self] in
+            try? await Task.sleep(for: Self.micIdleLimit)
+            guard !Task.isCancelled, let self, !isPlaying else { return }
+            stopHandsFreeMic()
+        }
     }
 }
 

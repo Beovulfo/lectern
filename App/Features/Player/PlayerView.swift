@@ -95,7 +95,8 @@ struct PlayerView: View {
                     ?? player.currentChapter?.chapter.displayTitle ?? "",
                 onDone: { saveNote() },
                 onShare: { saveNote(share: true) },
-                onCancel: cancelNote,
+                onCancel: { if player.quiz.prompt != nil { skipQuestion() } else { cancelNote() } },
+                onRetry: retryNote,
                 isAnswer: player.quiz.prompt != nil,
                 answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer"
             )
@@ -116,6 +117,7 @@ struct PlayerView: View {
             playerWasOpen = true
             QuickActions.shared.addBookmark = { addBookmark() }
             QuickActions.shared.finishAnswer = { finishAnswer() }
+            QuickActions.shared.skipAnswer = { skipAnswer() }
         }
         .onChange(of: QuickActions.shared.recordNoteRequested, initial: true) {
             guard QuickActions.shared.recordNoteRequested else { return }
@@ -140,6 +142,7 @@ struct PlayerView: View {
             savePosition()
             QuickActions.shared.addBookmark = nil
             QuickActions.shared.finishAnswer = nil
+            QuickActions.shared.skipAnswer = nil
         }
     }
 
@@ -211,10 +214,16 @@ extension PlayerView {
         player.pause()
         Task {
             do {
-                // Hands-free stops by itself: saved once the person has spoken and gone quiet, dropped
-                // (playing on) if they said nothing or said "skip".
-                try await recorder.start(onEnd: handsFree ? { $0 == .spoke ? saveNote() : skipQuestion() } : nil,
-                                         timing: player.quizMode.kind == .notes ? .note : .answer)
+                // Hands-free stops by itself: saved once the person has spoken and gone quiet or said
+                // "save", recorded again on "try again", dropped (playing on) on "skip" or nothing said.
+                let onEnd: ((HandsFreeListener.End) -> Void)? = handsFree ? { end in
+                    switch end {
+                    case .spoke, .save: saveNote()
+                    case .retry: retryNote()
+                    case .skip, .nothingSaid: skipQuestion()
+                    }
+                } : nil
+                try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
                 micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription
@@ -261,6 +270,20 @@ extension PlayerView {
         }
     }
 
+    /// "Try again" (button or spoken): a soft tone, then the mic records a new take; the old one is gone.
+    private func retryNote() {
+        guard recorder.isRecording else { return }
+        Task {
+            QuizChime.shared.play()  // the old take, with the chime in it, is thrown away
+            do {
+                try await recorder.restart(after: .milliseconds(700))  // the new one starts after the chime
+            } catch {
+                errorMessage = error.localizedDescription
+                if player.quiz.prompt != nil, player.quizMode.opensMic { skipQuestion() } else { resumeAfterNote() }
+            }
+        }
+    }
+
     private func cancelNote() {
         recorder.cancel()
         resumeAfterNote()
@@ -284,10 +307,18 @@ extension PlayerView {
         player.skipQuizQuestion()
     }
 
-    /// A press on the AirPods while answering saves the answer.
+    /// A press on the AirPods while answering ends the pause: saves what was said, or, hands-free with
+    /// nothing said yet, skips (as "skip" does). It used to always save, an empty note included.
     private func finishAnswer() -> Bool {
         guard recorder.isRecording, player.quiz.prompt != nil else { return false }
-        saveNote()
+        if recorder.isHandsFree, !recorder.heardSpeech { skipQuestion() } else { saveNote() }
+        return true
+    }
+
+    /// Next on the headphones while answering: drops the recording and plays on.
+    private func skipAnswer() -> Bool {
+        guard recorder.isRecording, player.quiz.prompt != nil else { return false }
+        skipQuestion()
         return true
     }
 

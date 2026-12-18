@@ -60,7 +60,7 @@ Use it every time, or only when you want to check yourself.
 
 **Talk to your AI, not to a notepad.** It isn't listening yet, but it will read every word when you send your notes. So speak to it directly, as in a chat: ask, request, admit what you don't get. Whatever you ask for will happen.
 
-Turn on **Hands-free** and keep your phone in your pocket. After a short chime, the mic opens by itself and saves after 5 seconds of quiet, so you can stop and think. Say *"skip"* or *"next"* to move on at once, or stay quiet. A press on your AirPods saves what you said.
+Turn on **Hands-free** and keep your phone in your pocket. After a short chime, the mic opens by itself and saves after 5 seconds of quiet, so you can stop and think. Say *"save"* or *"done"* when you finish to save at once, *"try again"* to start your note over, *"skip"* or *"next"* to move on without a note, or just stay quiet. It works with the phone locked: press Play with the phone in your hand, and the mic stays on while you listen (iOS shows the orange dot). A press on your AirPods saves what you said.
 
 ## 6. Send it to your AI, or let it come to you
 
