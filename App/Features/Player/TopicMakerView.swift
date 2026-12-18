@@ -80,7 +80,7 @@ struct TopicMakerView: View {
             .navigationTitle("Topics with your AI")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.keyboardShortcut(.cancelAction) }
             }
             .task { cues = TranscriptFiles.cues(for: audio) }
             .sensoryFeedback(trigger: result) { _, new in

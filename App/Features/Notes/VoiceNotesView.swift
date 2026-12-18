@@ -70,6 +70,7 @@ struct VoiceNotesView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
                 }
             }
             .onDisappear { notePlayer?.stop() }
