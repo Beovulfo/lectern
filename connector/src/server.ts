@@ -506,7 +506,8 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
       title: "Update playlist artwork",
       description:
         "Use this to set a playlist's artwork in Lectern, when the user asks. Choose one of Lectern's built-in designs " +
-        `(${Object.entries(ARTWORK_PRESETS).map(([id, what]) => `${id}: ${what}`).join("; ")}), ` +
+        `(${Object.entries(ARTWORK_PRESETS).filter(([id]) => !id.startsWith("number-")).map(([id, what]) => `${id}: ${what}`).join("; ")}), ` +
+        "a digit (number-0 to number-9, good for numbered courses), " +
         '"automatic" (the cover picture in the folder, if any) or "lectern" (the Lectern mark). Pictures can\'t be uploaded.',
       inputSchema: {
         playlist_id: z.string().describe("A playlist ID from list_playlists."),

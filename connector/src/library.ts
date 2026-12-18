@@ -86,6 +86,7 @@ export const ARTWORK_PRESETS: Record<string, string> = {
   health: "a heart",
   business: "a rising chart",
   talks: "a sound wave",
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, n) => [`number-${n}`, `the digit ${n}`])),
 };
 export const ARTWORK_CHOICES = ["automatic", "lectern", ...Object.keys(ARTWORK_PRESETS)] as const;
 

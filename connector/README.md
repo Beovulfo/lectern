@@ -105,7 +105,7 @@ running it, and it is offered only if you allowed saving at sign-in.
 | `update_episode_name` | `episode_id`, `name` (empty = back to the file's title), `idempotency_key` | The title Lectern shows for an episode; the audio file keeps its name. Last name given wins |
 | `update_playlist_order` | `playlist_ids` (top first), `idempotency_key` | The library's order; playlists left out follow in their order. Folders don't move |
 | `update_episode_order` | `playlist_id`, `episode_ids` (playing order), `idempotency_key` | A playlist's playing order, like reordering in Edit; episodes left out follow. Files don't move |
-| `update_playlist_artwork` | `playlist_id`, `artwork` (`automatic`, `lectern` or a built-in design: study, science, ideas, mind, languages, history, maths, code, world, health, business, talks), `idempotency_key` | The artwork Lectern shows; no uploads |
+| `update_playlist_artwork` | `playlist_id`, `artwork` (`automatic`, `lectern`, a built-in design: study, science, ideas, mind, languages, history, maths, code, world, health, business, talks, or a digit `number-0`…`number-9`), `idempotency_key` | The artwork Lectern shows; no uploads |
 
 ## The prompts
 
