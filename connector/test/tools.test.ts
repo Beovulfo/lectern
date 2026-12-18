@@ -37,7 +37,7 @@ describe("Lectern MCP tools", () => {
 
   it("offers Create podcast from… as a prompt, and as a tool for apps without prompts", async () => {
     const { prompts } = await client.listPrompts();
-    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "evaluate_recall", "key_points", "lectern_notes", "study_recap", "topic_map"]);
+    expect(prompts.map((p) => p.name).sort()).toEqual(["create_podcast_from", "evaluate_recall", "key_points", "lectern_notes", "make_chapters", "study_recap"]);
     expect(prompts.find((p) => p.name === "create_podcast_from")!.arguments?.find((a) => a.name === "source")?.required).toBe(true);
     const prompt = await client.getPrompt({ name: "create_podcast_from", arguments: { source: "https://example.com/paper.pdf" } });
     const text = (prompt.messages[0]!.content as { text: string }).text;
@@ -45,7 +45,7 @@ describe("Lectern MCP tools", () => {
     expect(text).toContain(".chapters.vtt");
     expect(text).toContain("cover.png");
     // Toni's rules: one chapter per ~5-minute episode, all three files each, a natural tone.
-    expect(text).toContain("One chapter of the material per episode");
+    expect(text).toContain("One part of the material per episode");
     expect(text).toContain("(4 to 6 minutes");
     expect(text).toContain("every episode needs all three");
     expect(text).toMatch(/natural, warm conversation/);
