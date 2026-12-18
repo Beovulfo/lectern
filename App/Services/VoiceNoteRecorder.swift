@@ -52,9 +52,11 @@ final class VoiceNoteRecorder {
     /// `onEnd`: hands-free, the recording ends by itself after the person has spoken and gone quiet
     /// for 3 s, at once on a spoken "skip", or when nothing is said (see `HandsFreeListener`).
     func start(onEnd: ((HandsFreeListener.End) -> Void)? = nil,
-               timing: HandsFreeListener.Timing = .answer) async throws {
+               timing: HandsFreeListener.Timing = .answer, stillWanted: () -> Bool = { true }) async throws {
         guard !isRecording else { return }
-        guard await AVAudioApplication.requestRecordPermission() else { throw RecorderError.permissionDenied }
+        let granted = await AVAudioApplication.requestRecordPermission()
+        guard !isRecording, stillWanted() else { return }
+        guard granted else { throw RecorderError.permissionDenied }
         started = (onEnd, timing)
         try begin(onEnd: onEnd, timing: timing)
     }
@@ -62,10 +64,9 @@ final class VoiceNoteRecorder {
     /// "Try again": throws this take away and records again the same way. The recording sheet stays up.
     /// `after`: a pause before the new take, so a cue sound played meanwhile isn't recorded.
     func restart(after pause: Duration = .zero) async throws {
-        guard isRecording, fileURL != nil, let started else { return }
-        let discarded = fileURL
+        guard isRecording, let discarded = fileURL, let started else { return }
         finish(stayingOpen: true)
-        if let discarded { try? FileManager.default.removeItem(at: discarded) }
+        try? FileManager.default.removeItem(at: discarded)
         try? await Task.sleep(for: pause)
         guard isRecording, fileURL == nil else { return }
         do {

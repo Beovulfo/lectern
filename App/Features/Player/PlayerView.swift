@@ -211,7 +211,11 @@ struct PlayerView: View {
 // MARK: Voice notes and bookmarks
 
 extension PlayerView {
-    private func startNote(handsFree: Bool = false) {
+    private func startNote() {
+        guard !recorder.isRecording else { return }
+        let promptID = player.quiz.prompt?.id
+        let chapterID = player.currentChapter?.id
+        let handsFree = promptID != nil && player.quizMode.opensMic
         wasPlayingBeforeNote = player.isPlaying
         player.pause()
         Task {
@@ -225,7 +229,10 @@ extension PlayerView {
                     case .skip, .nothingSaid: skipQuestion()
                     }
                 } : nil
-                try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer)
+                try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer) {
+                    playerWasOpen && player.currentChapter?.id == chapterID && player.quiz.prompt?.id == promptID
+                        && !player.isPlaying && (!handsFree || player.quizMode.opensMic)
+                }
             } catch {
                 micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription
@@ -296,17 +303,23 @@ extension PlayerView {
 
     /// Hands-free: the mic opens by itself, just after the chime.
     private func openMicHandsFree() {
-        guard player.quiz.prompt != nil, player.quizMode.opensMic, !recorder.isRecording else { return }
+        guard let promptID = player.quiz.prompt?.id else { return }
+        func stillWanted() -> Bool {
+            playerWasOpen && player.quiz.prompt?.id == promptID && player.quizMode.opensMic && !recorder.isRecording
+        }
+        guard stillWanted() else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(700))
             // The first pause can come before the voice-command models are on the phone: say "one
             // moment", wait for them, then chime again so it's clear when to speak.
+            guard stillWanted() else { return }
             if VoiceCommandModels.shared.isDownloading {
-                await VoiceCommandModels.shared.waitIfDownloading { player.quiz.prompt != nil }
+                await VoiceCommandModels.shared.waitIfDownloading { stillWanted() }
+                guard stillWanted() else { return }
                 QuizChime.shared.play()
                 try? await Task.sleep(for: .milliseconds(700))
             }
-            if player.quiz.prompt != nil, !recorder.isRecording { startNote(handsFree: true) }
+            if stillWanted() { startNote() }
         }
     }
 

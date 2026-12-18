@@ -107,7 +107,8 @@ struct VoiceNotesView: View {
                         Text(text)
                             .foregroundStyle(Theme.ink)
                     } else {
-                        Text(note.entry.isBookmark ? "Bookmark" : note.entry.isTranscribing ? "Transcribing…" : "Audio only · Hold to retry transcription")
+                        Text(note.entry.isBookmark ? "Bookmark" : note.entry.isTranscribing
+                             ? "Transcribing…" : "Audio only · Hold to retry transcription")
                             .italic()
                             .foregroundStyle(Theme.inkMuted)
                     }
