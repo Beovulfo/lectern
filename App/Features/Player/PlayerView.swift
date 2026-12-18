@@ -223,6 +223,7 @@ extension PlayerView {
                 // Hands-free stops by itself: saved once the person has spoken and gone quiet or said
                 // "save", recorded again on "try again", dropped (playing on) on "skip" or nothing said.
                 let onEnd: ((HandsFreeListener.End) -> Void)? = handsFree ? { end in
+                    guard player.currentChapter?.id == chapterID, player.quiz.prompt?.id == promptID else { return }
                     switch end {
                     case .spoke, .save: saveNote()
                     case .retry: retryNote()
@@ -234,6 +235,7 @@ extension PlayerView {
                         && !player.isPlaying && (!handsFree || player.quizMode.opensMic)
                 }
             } catch {
+                guard player.currentChapter?.id == chapterID, player.quiz.prompt?.id == promptID else { return }
                 micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription
                 // Hands-free (the phone may be in a pocket): play on rather than stop at every topic.
@@ -257,17 +259,23 @@ extension PlayerView {
 
     /// With `share`, playback stays paused and the note opens in the share sheet once transcribed.
     private func saveNote(share: Bool = false) {
+        guard recorder.isRecording else { return }
+        let wasStudyPause = player.quiz.prompt != nil
         guard let recording = recorder.stop(), let current = player.currentChapter else {
-            resumeAfterNote()
+            if wasStudyPause { player.skipQuizQuestion() } else { resumeAfterNote() }
             return
         }
-        if !share { resumeAfterNote() }
+        if !share, !wasStudyPause { resumeAfterNote() }
         do {
             let note = try notes.add(recordingAt: recording.url, duration: recording.duration,
                                      chapter: current.chapter, position: player.currentTime,
-                                     handsFree: player.quiz.prompt != nil, liveWords: recording.liveWords)
-            if let note, player.quiz.prompt != nil {
-                player.answerQuiz(noteID: note.id, resume: !share)
+                                     handsFree: wasStudyPause, liveWords: recording.liveWords)
+            if wasStudyPause {
+                if let note {
+                    player.answerQuiz(noteID: note.id, resume: !share)
+                } else {
+                    player.skipQuizQuestion()
+                }
             }
             if share, let note {
                 noteToShare = PendingNoteShare(

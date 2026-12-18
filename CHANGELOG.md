@@ -4,6 +4,12 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-19
+
+### Fixed
+- Lectern and Recall resume after the completed topic without rewinding into the same automatic recording pause.
+- Each topic boundary opens the mic once per playback pass. Repeated time callbacks and end-of-episode notifications cannot reopen it; a deliberate rewind allows a new pass.
+
 ## [0.8.5] - 2026-12-18
 
 ### Fixed

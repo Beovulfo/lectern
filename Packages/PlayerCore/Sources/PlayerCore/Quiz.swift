@@ -53,6 +53,49 @@ public enum QuizMode: String, CaseIterable, Sendable {
     public static let storageKey = "quizMode"
 }
 
+/// Automatic pauses belong to a playback pass, not to an open recording sheet.
+public struct QuizPauseProgress: Equatable, Sendable {
+    private enum Boundary: Hashable, Sendable {
+        case topicEnd(TimeInterval)
+        case episodeEnd
+    }
+
+    private var asked: Set<Boundary> = []
+    private var resumeFloor: TimeInterval?
+
+    public init() {}
+
+    /// Mark before opening the mic: saving, skipping, retrying and stale time ticks cannot reopen it.
+    public mutating func claim(_ index: Int, in topics: [EpisodeMarker], at position: TimeInterval) -> Bool {
+        guard topics.indices.contains(index) else { return false }
+        let boundary: Boundary = index + 1 < topics.count ? .topicEnd(topics[index + 1].start) : .episodeEnd
+        guard asked.insert(boundary).inserted else { return false }
+        resumeFloor = position
+        return true
+    }
+
+    public var hasAskedEpisodeEnd: Bool { asked.contains(.episodeEnd) }
+
+    /// A delayed time update must not move playback behind the automatic pause.
+    public mutating func takeResumeFloor() -> TimeInterval? {
+        defer { resumeFloor = nil }
+        return resumeFloor
+    }
+
+    /// A deliberate seek takes precedence over an earlier automatic pause.
+    public mutating func clearResumeFloor() { resumeFloor = nil }
+
+    /// Only a deliberate backward seek re-arms boundaries ahead of the chosen position.
+    public mutating func rewind(to position: TimeInterval, duration: TimeInterval) {
+        asked = asked.filter {
+            switch $0 {
+            case .topicEnd(let end): end <= position
+            case .episodeEnd: duration - 1 <= position
+            }
+        }
+    }
+}
+
 /// Recall while listening: the question waiting for an answer, and the answers given so far.
 public struct QuizSession: Equatable, Sendable {
     public struct Prompt: Equatable, Sendable, Identifiable {
@@ -61,7 +104,8 @@ public struct QuizSession: Equatable, Sendable {
         public let title: String
         /// The last topic of the episode: after its answer, the results.
         public let isLast: Bool
-        public var id: String { "\(chapterID)#\(topicIndex)" }
+        /// Identifies this occurrence, including an intentional replay of the same topic.
+        public let id = UUID()
 
         public init(chapterID: String, topicIndex: Int, title: String, isLast: Bool) {
             self.chapterID = chapterID
@@ -96,8 +140,8 @@ public struct QuizSession: Equatable, Sendable {
     public var answers: [Answer] = []
     /// Shows "Evaluate My Answers with AI" after the last topic's answer, until playback goes on.
     public var showsResults = false
-    /// The episode whose last pause has been asked, so its end doesn't ask again.
-    public var askedEndOf: String?
+    /// Boundaries already offered during this playback pass.
+    public var pauseProgress = QuizPauseProgress()
     /// The episode reached its end during (or instead of) its last pause: the next one waits for it.
     public var waitsAtEnd = false
 
