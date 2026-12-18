@@ -76,16 +76,39 @@ struct ChapterListTests {
 
 @Suite("Audio formats")
 struct AudioFormatTests {
-    @Test func playsWhatAVFoundationPlays() {
-        for name in ["a.mp3", "a.M4A", "a.m4b", "a.aac", "a.wav", "a.aiff", "a.aif", "a.caf",
-                     "a.flac", "a.mp4", "a.mov", "a.amr", "a.ac3"] {
-            #expect(ChapterList.isAudioFile(name), "\(name)")
-        }
+    @Test(arguments: ["mp3", "M4A", "m4b", "aac", "wav", "aiff", "aif", "caf", "flac", "alac", "amr", "ac3",
+                      "mp2", "mp4", "m4v", "mov", "3gp", "3g2"])
+    func knownFormatsDoNotDependOnSystemRegistry(ext: String) {
+        #expect(ChapterList.isAudioFile("Episode.\(ext)"))
+        #expect(AudioFileFormat.canImport(extension: ext, systemRecognizesAudio: { _ in
+            Issue.record("Known extensions must not need the registry")
+            return false
+        }))
+    }
+
+    @Test(arguments: ["ogg", "OGA", "opus", "spx", "wma", "mka", "webm", "ape", ""])
+    func unsupportedFormatsOverrideSystemRegistry(ext: String) {
+        #expect(!AudioFileFormat.canImport(extension: ext, systemRecognizesAudio: { _ in
+            Issue.record("Blocked extensions must not need the registry")
+            return true
+        }))
+    }
+
+    @Test func additionalLocalFormatsCanUseTheRegistry() {
+        #expect(AudioFileFormat.canImport(extension: "OTHER", systemRecognizesAudio: { $0 == "other" }))
+        #expect(!AudioFileFormat.canImport(extension: "OTHER", systemRecognizesAudio: { _ in false }))
     }
 
     @Test func skipsEverythingElse() {
         for name in ["a.ogg", "a.opus", "a.wma", "a.txt", "a.notes.md", "a.jpg", "a.srt", "a.vtt", "noext"] {
             #expect(!ChapterList.isAudioFile(name), "\(name)")
         }
+    }
+
+    @Test func mixedFormatFolderKeepsAudioAndRejectsSidecars() {
+        let paths = ["01 Intro.MP3", "02 Lesson.m4b", "03 Lesson.WAV", "Part 2/.01 Later.flac.icloud",
+                     "02 Lesson.vtt", "02 Lesson.chapters.vtt", "Part 2/old.ogg", "Part 2/notes.pdf"]
+        #expect(ChapterList.make(fromRelativePaths: paths).map(\.id) ==
+                ["01 Intro.MP3", "02 Lesson.m4b", "03 Lesson.WAV", "Part 2/01 Later.flac"])
     }
 }

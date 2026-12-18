@@ -33,6 +33,26 @@ struct PodcastLinkTests {
         #expect(PodcastLink.classify(url.absoluteString) == .audioFile(url))
     }
 
+    @Test(arguments: ["mp3", "M4A", "m4b", "aac", "wav", "aiff", "aif", "caf", "flac", "alac", "amr", "ac3",
+                      "mp2", "mp4", "m4v", "mov", "3gp", "3g2"])
+    func knownFormatsAreConsistentAcrossImports(ext: String) {
+        let url = URL(string: "https://cdn.example.com/episode.\(ext)?token=1")!
+        #expect(PodcastLink.classify(url.absoluteString) == .audioFile(url))
+        let episode = PodcastEpisode(id: "one", title: "Episode", audioURL: url)
+        #expect(episode.audioFileName == "Episode.\(ext.lowercased())")
+        #expect(episode.isPlayable)
+        #expect(ChapterList.make(fromFileNames: [episode.audioFileName]).count == 1)
+    }
+
+    @Test(arguments: ["ogg", "oga", "opus", "spx", "wma", "mka", "webm", "ape"])
+    func unsupportedEnclosuresCannotBeRenamedToMP3(ext: String) {
+        let url = URL(string: "https://cdn.example.com/episode.\(ext)")!
+        #expect(PodcastLink.classify(url.absoluteString) == .web(url))
+        let episode = PodcastEpisode(id: "one", title: "Episode", audioURL: url)
+        #expect(episode.audioFileName == "Episode.\(ext)")
+        #expect(!episode.isPlayable)
+    }
+
     @Test func namesAreSearches() {
         #expect(PodcastLink.classify("  huberman lab ") == .search("huberman lab"))
         #expect(PodcastLink.classify("TED") == .search("TED"))
@@ -95,6 +115,23 @@ struct EpisodeFileNameTests {
         let date = Date(timeIntervalSince1970: 1_710_374_400)  // 2024-03-14 UTC
         #expect(EpisodeFileName.base(title: "Why: we/forget?  ", published: date) == "2024-03-14 Why we forget")
         #expect(EpisodeFileName.base(title: "Plain", published: nil) == "Plain")
+    }
+
+    @Test(arguments: [("audio/flac", "flac"), ("audio/x-aiff", "aiff"), ("audio/x-caf", "caf"),
+                      ("audio/amr", "amr"), ("audio/ac-3", "ac3"), ("audio/x-ms-wma", "wma"),
+                      ("audio/webm", "webm")])
+    func extensionsFromKnownMIMETypes(type: String, ext: String) {
+        let page = URL(string: "https://x.com/download?id=3")!
+        #expect(EpisodeFileName.audioExtension(url: page, mimeType: type) == ext)
+    }
+
+    @Test(arguments: [("audio/FLAC; charset=utf-8", "flac", true), ("audio/x-wav", "wav", true),
+                      ("audio/ogg; codecs=opus", "ogg", false), ("audio/opus", "opus", false)])
+    func extensionlessDirectLinksPreserveTheirFormat(type: String, ext: String, playable: Bool) throws {
+        let page = URL(string: "https://x.com/download?id=3")!
+        let episode = try #require(PodcastFeed.single(audio: page, mimeType: type).episodes.first)
+        #expect(episode.audioFileName == "download.\(ext)")
+        #expect(episode.isPlayable == playable)
     }
 
     @Test func extensionFromLinkOrType() {

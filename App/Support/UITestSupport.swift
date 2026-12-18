@@ -79,8 +79,13 @@ enum UITestSupport {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 for index in 0..<episodes {
-                    try writeSilence(seconds: 5, to: folder.appending(path: "0\(index + 1) Lecture.wav"))
+                    // Real audio containers exercise format discovery in the batch import UI.
+                    let ext = ["wav", "aiff", "caf"][index % 3]
+                    try writeSilence(seconds: 5, to: folder.appending(path: "0\(index + 1) Lecture.\(ext)"))
                 }
+                // Sidecars and unsupported audio must never increase the episode count.
+                try Data().write(to: folder.appending(path: "01 Lecture.vtt"))
+                try Data().write(to: folder.appending(path: "Unsupported.ogg"))
                 return folder
             } catch {
                 return nil

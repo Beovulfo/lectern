@@ -22,10 +22,10 @@ public struct PodcastFeed: Equatable, Sendable {
     }
 
     /// A one-episode "feed" for a link straight to an audio file.
-    public static func single(audio url: URL) -> PodcastFeed {
+    public static func single(audio url: URL, mimeType: String? = nil) -> PodcastFeed {
         let name = url.deletingPathExtension().lastPathComponent.removingPercentEncoding
             ?? url.deletingPathExtension().lastPathComponent
-        let episode = PodcastEpisode(id: url.absoluteString, title: name, audioURL: url)
+        let episode = PodcastEpisode(id: url.absoluteString, title: name, audioURL: url, audioType: mimeType)
         return PodcastFeed(title: name, episodes: [episode])
     }
 }
