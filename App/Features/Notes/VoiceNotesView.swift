@@ -32,6 +32,9 @@ struct VoiceNotesView: View {
                     row(note)
                         .listRowBackground(Theme.panel)
                         .contextMenu {
+                            if !note.entry.isBookmark, !note.entry.isTranscribing {
+                                Button("Retry transcription", systemImage: "text.bubble") { store.transcribe(note) }
+                            }
                             Button("Share a clip from here", systemImage: "waveform.badge.plus") { clipNote = note }
                         }
                 }
@@ -104,7 +107,8 @@ struct VoiceNotesView: View {
                         Text(text)
                             .foregroundStyle(Theme.ink)
                     } else {
-                        Text(note.entry.isBookmark ? "Bookmark" : note.entry.isTranscribing ? "Transcribing…" : "Voice note")
+                        Text(note.entry.isBookmark ? "Bookmark" : note.entry.isTranscribing
+                             ? "Transcribing…" : "Audio only · Hold to retry transcription")
                             .italic()
                             .foregroundStyle(Theme.inkMuted)
                     }

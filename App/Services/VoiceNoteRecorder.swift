@@ -24,6 +24,7 @@ final class VoiceNoteRecorder {
         /// A temporary file; the notes store moves it into the playlist folder.
         let url: URL
         let duration: TimeInterval
+        let liveWords: [String]
     }
 
     private(set) var isRecording = false
@@ -49,11 +50,13 @@ final class VoiceNoteRecorder {
     private var currentTime: TimeInterval { capture?.currentTime ?? recorder?.currentTime ?? 0 }
 
     /// `onEnd`: hands-free, the recording ends by itself after the person has spoken and gone quiet
-    /// for 5 s, at once on a spoken "skip", or when nothing is said (see `HandsFreeListener`).
+    /// for 3 s, at once on a spoken "skip", or when nothing is said (see `HandsFreeListener`).
     func start(onEnd: ((HandsFreeListener.End) -> Void)? = nil,
-               timing: HandsFreeListener.Timing = .answer) async throws {
+               timing: HandsFreeListener.Timing = .answer, stillWanted: () -> Bool = { true }) async throws {
         guard !isRecording else { return }
-        guard await AVAudioApplication.requestRecordPermission() else { throw RecorderError.permissionDenied }
+        let granted = await AVAudioApplication.requestRecordPermission()
+        guard !isRecording, stillWanted() else { return }
+        guard granted else { throw RecorderError.permissionDenied }
         started = (onEnd, timing)
         try begin(onEnd: onEnd, timing: timing)
     }
@@ -61,11 +64,11 @@ final class VoiceNoteRecorder {
     /// "Try again": throws this take away and records again the same way. The recording sheet stays up.
     /// `after`: a pause before the new take, so a cue sound played meanwhile isn't recorded.
     func restart(after pause: Duration = .zero) async throws {
-        guard isRecording, fileURL != nil, let started else { return }
-        if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
+        guard isRecording, let discarded = fileURL, let started else { return }
         finish(stayingOpen: true)
+        try? FileManager.default.removeItem(at: discarded)
         try? await Task.sleep(for: pause)
-        guard isRecording else { return }  // saved, skipped or cancelled meanwhile
+        guard isRecording, fileURL == nil else { return }
         do {
             try begin(onEnd: started.onEnd, timing: started.timing)
         } catch {
@@ -138,13 +141,14 @@ final class VoiceNoteRecorder {
             if isRecording { finish() }  // between two takes of "Try again": nothing recorded yet
             return nil
         }
+        let liveWords = capture?.transcripts ?? []
         let duration = currentTime
         finish()
         guard duration > 0.3 else {
             try? FileManager.default.removeItem(at: fileURL)
             return nil
         }
-        return Recording(url: fileURL, duration: duration)
+        return Recording(url: fileURL, duration: duration, liveWords: liveWords)
     }
 
     /// Stops and throws the recording away.

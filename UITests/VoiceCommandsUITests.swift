@@ -47,13 +47,39 @@ final class VoiceCommandsUITests: XCTestCase {
         XCTAssertGreaterThan(Date.now.timeIntervalSince(opened), 4, "but gives 5 s to start talking")
     }
 
+    func testLecternKeepsLiveTextWhenFileTranscriptionIsEmpty() throws {
+        try launch(takes: ["Spacing improves recall. Save."], transcript: " ")
+        reachTheLastPause()
+        XCTAssertTrue(app.buttons["Save and share"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 20))
+        app.buttons["Notes"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@",
+            "Spacing improves recall.")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testConsecutiveLecternNotesKeepDistinctLiveTranscripts() throws {
+        try launch(takes: ["Spacing improves recall. Save.", "Practice strengthens memory. Save."],
+                   transcript: " ", episode: "Retrieval")
+        reachTheLastPause()
+        let prompt = app.staticTexts["Any notes?"]
+        XCTAssertTrue(prompt.waitForNonExistence(timeout: 20), "first note saved")
+        XCTAssertTrue(prompt.waitForExistence(timeout: 40), "next episode pauses")
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 25))
+        app.buttons["Notes"].tap()
+        for text in ["Spacing improves recall.", "Practice strengthens memory."] {
+            XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text))
+                .firstMatch.waitForExistence(timeout: 5))
+        }
+    }
+
     // MARK: Helpers
 
     /// Launches with the takes spoken into files, Lectern mode on, on the last episode.
-    private func launch(takes: [String]) throws {
+    private func launch(takes: [String], transcript: String = "Interleaving mixes problem types.",
+                        episode: String = "Review") throws {
         let files = try takes.map { $0.isEmpty ? "" : try Self.speak($0) }
         app.launchArguments = ["-uitest-sample", "-quizMode", "notesHandsFree",
-                               "-uitestTranscript", "Interleaving mixes problem types.",
+                               "-uitestTranscript", transcript,
                                "-uitestMicFiles", files.joined(separator: ","),
                                "-uitestLiveWords", takes.joined(separator: "|")]
         app.launch()
@@ -61,7 +87,7 @@ final class VoiceCommandsUITests: XCTestCase {
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
         playlist.tap()
         app.buttons["Episodes"].tap()
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Review'")).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", episode)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
         if app.buttons["Pause"].waitForExistence(timeout: 3) { app.buttons["Pause"].tap() }

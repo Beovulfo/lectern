@@ -121,11 +121,11 @@ extension AudioPlayer {
     }
 
     /// Keeps the voice note as the answer, then plays on, or shows the results after the last topic.
-    func answerQuiz(noteID: String) {
+    func answerQuiz(noteID: String, resume: Bool = true) {
         guard quiz.prompt != nil else { return }
         quiz.answer(noteID: noteID)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        if !quiz.showsResults { play() }
+        if resume, !quiz.showsResults { play() }
     }
 }
 

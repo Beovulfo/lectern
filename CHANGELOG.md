@@ -4,6 +4,13 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-18
+
+### Fixed
+- Keep each hands-free voice note's recognized text together with its audio, even when subsequent file transcription fails.
+- Queue note transcriptions, recover interrupted work, and offer Retry transcription for audio-only notes without losing recordings.
+- Restore Save and share in Lectern mode and keep the latest hands-free command handling.
+
 ## [0.8.3] - 2026-12-18
 
 ### Fixed

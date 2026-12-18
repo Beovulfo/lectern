@@ -98,6 +98,7 @@ struct PlayerView: View {
                 onCancel: { if player.quiz.prompt != nil { skipQuestion() } else { cancelNote() } },
                 onRetry: retryNote,
                 isAnswer: player.quiz.prompt != nil,
+                allowsSharing: player.quiz.prompt == nil || player.quizMode.kind == .notes,
                 answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer",
                 listensForCommands: recorder.isListeningForCommands
             )
@@ -210,7 +211,11 @@ struct PlayerView: View {
 // MARK: Voice notes and bookmarks
 
 extension PlayerView {
-    private func startNote(handsFree: Bool = false) {
+    private func startNote() {
+        guard !recorder.isRecording else { return }
+        let promptID = player.quiz.prompt?.id
+        let chapterID = player.currentChapter?.id
+        let handsFree = promptID != nil && player.quizMode.opensMic
         wasPlayingBeforeNote = player.isPlaying
         player.pause()
         Task {
@@ -224,7 +229,10 @@ extension PlayerView {
                     case .skip, .nothingSaid: skipQuestion()
                     }
                 } : nil
-                try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer)
+                try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer) {
+                    playerWasOpen && player.currentChapter?.id == chapterID && player.quiz.prompt?.id == promptID
+                        && !player.isPlaying && (!handsFree || player.quizMode.opensMic)
+                }
             } catch {
                 micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription
@@ -257,10 +265,11 @@ extension PlayerView {
         do {
             let note = try notes.add(recordingAt: recording.url, duration: recording.duration,
                                      chapter: current.chapter, position: player.currentTime,
-                                     dropIfSkip: player.quiz.prompt != nil)
+                                     handsFree: player.quiz.prompt != nil, liveWords: recording.liveWords)
             if let note, player.quiz.prompt != nil {
-                player.answerQuiz(noteID: note.id)
-            } else if share, let note {
+                player.answerQuiz(noteID: note.id, resume: !share)
+            }
+            if share, let note {
                 noteToShare = PendingNoteShare(
                     noteID: note.id, episodeTitle: current.chapter.displayTitle, playlistName: player.playlistName,
                     episodeURL: current.url, episodeLength: player.duration, position: note.entry.position
@@ -294,18 +303,23 @@ extension PlayerView {
 
     /// Hands-free: the mic opens by itself, just after the chime.
     private func openMicHandsFree() {
-        guard let prompt = player.quiz.prompt, player.quizMode.opensMic, !recorder.isRecording else { return }
+        guard let promptID = player.quiz.prompt?.id else { return }
+        func stillWanted() -> Bool {
+            playerWasOpen && player.quiz.prompt?.id == promptID && player.quizMode.opensMic && !recorder.isRecording
+        }
+        guard stillWanted() else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(700))
             // The first pause can come before the voice-command models are on the phone: say "one
             // moment", wait for them, then chime again so it's clear when to speak.
+            guard stillWanted() else { return }
             if VoiceCommandModels.shared.isDownloading {
-                await VoiceCommandModels.shared.waitIfDownloading { player.quiz.prompt == prompt }
-                guard player.quiz.prompt == prompt, !recorder.isRecording else { return }
+                await VoiceCommandModels.shared.waitIfDownloading { stillWanted() }
+                guard stillWanted() else { return }
                 QuizChime.shared.play()
                 try? await Task.sleep(for: .milliseconds(700))
             }
-            if player.quiz.prompt == prompt, player.quizMode.opensMic, !recorder.isRecording { startNote(handsFree: true) }
+            if stillWanted() { startNote() }
         }
     }
 

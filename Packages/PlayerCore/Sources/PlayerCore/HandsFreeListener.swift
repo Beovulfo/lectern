@@ -2,18 +2,8 @@ import Foundation
 
 /// Decides when a hands-free recording ends, from what the mic hears every fraction of a second.
 ///
-/// It used to end 2 s (Recall) or 2.6 s (Lectern mode) after the voice went quiet, which cut people
-/// off while they were thinking, and a spoken "skip" was only read after the recording had ended
-/// and been transcribed, so playback went on after a long silence instead of at once. Now it waits
-/// 5 s of quiet once the person has spoken, gives them 10 s to start, counts recognised words as
-/// speech even when the mic level is low (AirPods), and ends at once on a spoken "skip" or "next".
-///
-/// Now (Toni): 3 s without talking saves what was said; nothing said in the first 5 s skips.
-///
-/// The 5 s wait then never ended in a real room: voice was anything louder than a fixed −38 dBFS,
-/// and background noise (traffic, a fan, the AirPods' call-mode mic) sits above that, so the quiet
-/// never began. Voice is now measured against the room's own noise floor, and saying "save" or
-/// "done" at the end saves the note at once.
+/// Allow five seconds to start and three seconds of quiet to finish. Measure speech against the
+/// room's noise floor and accept recognised words even when a headset's mic level is low.
 public struct HandsFreeListener: Sendable {
     public enum End: Equatable, Sendable {
         /// The person spoke and went quiet: keep the recording.
@@ -73,7 +63,6 @@ public struct HandsFreeListener: Sendable {
     private var lastSound: TimeInterval = 0
     private var voiceTime: TimeInterval = 0
     private var lastTime: TimeInterval = 0
-    private var heardCount = 0
     private var lastWords: String?
     private var wordsChanged: TimeInterval = 0
     private var floor: Float?
@@ -92,7 +81,6 @@ public struct HandsFreeListener: Sendable {
     /// can come out of the Spanish recogniser as "esquí", so the longest transcript alone can miss it.
     /// Returns how the recording ends, or nil.
     public mutating func hear(at time: TimeInterval, level: Float, transcripts: [String]) -> End? {
-        let words = transcripts.max { $0.count < $1.count }
         let changeKey = transcripts.joined(separator: "\u{1F}")
         let step = max(0, time - lastTime)
         lastTime = time
@@ -103,14 +91,11 @@ public struct HandsFreeListener: Sendable {
             if voiceTime >= Self.speechNeeded { spoke = true }
         }
         // New words recognised: the person is talking, however quiet the mic.
-        let count = words?.count ?? 0
-        if count > heardCount {
-            heardCount = count
-            lastSound = time
-            spoke = true
-        }
         if changeKey != lastWords {
-            if count > 0 { lastSound = time }
+            if transcripts.contains(where: { !$0.isEmpty }) {
+                lastSound = time
+                spoke = true
+            }
             lastWords = changeKey
             wordsChanged = time
         }
