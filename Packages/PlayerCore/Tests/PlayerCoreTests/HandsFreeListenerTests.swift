@@ -132,6 +132,34 @@ struct HandsFreeNoiseAndSaveTests {
         #expect(HandsFreeListener.command(in: ["The next step is mixing", "El siguiente paso"]) == nil)
     }
 
+    @Test func liveBackupSurvivesReopeningAndFileFailure() {
+        let live = ["Spacing improves recall. Save."]
+        let backup = Quiz.noteTranscript(file: nil, live: live, handsFree: true)
+        #expect(backup == "Spacing improves recall.")
+        let entry = VoiceNoteEntry(position: 5, duration: 4, audioPath: "Lectern Notes/take.m4a", text: backup)
+        let document = NotesDocument.appending(entry, to: nil, chapterTitle: "Study")
+        let reopened = NotesDocument.parse(document).first
+        #expect(reopened?.text == backup)
+        #expect(reopened?.audioPath == entry.audioPath)
+        #expect(Quiz.noteTranscript(file: "Save.", live: live, handsFree: true) == backup)
+        #expect(Quiz.noteTranscript(file: "  ", live: live, handsFree: true) == backup)
+        #expect(Quiz.noteTranscript(file: "Complete note. Done.", live: live, handsFree: true) == "Complete note.")
+        #expect(Quiz.noteTranscript(file: "Done.", live: [], handsFree: false) == "Done.")
+    }
+
+    @Test func quietSpeechCanChangeWithoutGettingLonger() {
+        var listener = HandsFreeListener(timing: .note)
+        #expect(listener.hear(at: 1, level: -65, words: "cat") == nil)
+        #expect(listener.hear(at: 3, level: -65, words: "dog") == nil)
+        #expect(listener.hear(at: 4, level: -65, words: "dog") == nil)
+        #expect(listener.hear(at: 6, level: -65, words: "dog") == .spoke)
+    }
+
+    @Test func retryIsACommandAtTheEndOnly() {
+        #expect(HandsFreeListener.command(in: ["Wrong answer. Retry."]) == .retry)
+        #expect(HandsFreeListener.command(in: ["Retry the exercise tomorrow"]) == nil)
+    }
+
     @Test func saveIsTakenOffTheNote() {
         #expect(Quiz.endsWithSave("Quiz me on this tomorrow. Save."))
         #expect(Quiz.endsWithSave("vale, guardar"))

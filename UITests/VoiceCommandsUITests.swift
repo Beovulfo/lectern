@@ -47,13 +47,23 @@ final class VoiceCommandsUITests: XCTestCase {
         XCTAssertGreaterThan(Date.now.timeIntervalSince(opened), 4, "but gives 5 s to start talking")
     }
 
+    func testLecternKeepsLiveTextWhenFileTranscriptionIsEmpty() throws {
+        try launch(takes: ["Spacing improves recall. Save."], transcript: " ")
+        reachTheLastPause()
+        XCTAssertTrue(app.buttons["Save and share"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 20))
+        app.buttons["Notes"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@",
+            "Spacing improves recall.")).firstMatch.waitForExistence(timeout: 5))
+    }
+
     // MARK: Helpers
 
     /// Launches with the takes spoken into files, Lectern mode on, on the last episode.
-    private func launch(takes: [String]) throws {
+    private func launch(takes: [String], transcript: String = "Interleaving mixes problem types.") throws {
         let files = try takes.map { $0.isEmpty ? "" : try Self.speak($0) }
         app.launchArguments = ["-uitest-sample", "-quizMode", "notesHandsFree",
-                               "-uitestTranscript", "Interleaving mixes problem types.",
+                               "-uitestTranscript", transcript,
                                "-uitestMicFiles", files.joined(separator: ","),
                                "-uitestLiveWords", takes.joined(separator: "|")]
         app.launch()
