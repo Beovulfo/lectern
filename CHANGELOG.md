@@ -4,6 +4,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-18
+
 ### Changed
 - **Faster pauses**: once you've spoken, 3 seconds without talking saves (it was 5); say nothing for 5 seconds after the chime and the pause is skipped (it was 10).
 - **Recall and Lectern mode are always hands-free.** Pick a mode in the sparkles menu and the mic opens by itself at each pause; the Hands-free switch is gone (you can still tap the mic). A mode kept from before becomes hands-free.
@@ -231,7 +233,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/Beovulfo/lectern/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/Beovulfo/lectern/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Beovulfo/lectern/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Beovulfo/lectern/compare/v0.7.0...v0.7.1
