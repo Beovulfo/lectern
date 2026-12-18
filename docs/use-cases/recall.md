@@ -1,7 +1,7 @@
 # Check what you really understood
 
-1. Open an episode with topics, tap the **sparkles** next to the speed and choose **Recall**.
-2. After each topic, a chime plays and the mic glows: say what you learned. **Skip** if you like.
+1. Open an episode with chapters, tap the **sparkles** next to the speed and choose **Recall**.
+2. After each chapter, a chime plays and the mic glows: say what you learned. **Skip** if you like.
 
 ## With the AI connector
 
@@ -11,4 +11,4 @@
 
 ## Without the connector
 
-3. After the last topic, tap **Evaluate My Answers with AI** and pick your AI.
+3. After the last chapter, tap **Evaluate My Answers with AI** and pick your AI.

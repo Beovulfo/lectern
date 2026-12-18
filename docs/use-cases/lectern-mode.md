@@ -3,7 +3,7 @@
 Every note you speak is a message to your AI: *"quiz me on this"*, *"rehearse this with me"*, *"explain it with an example"*, *"remind me on Friday"*.
 
 1. Open an episode, tap the **sparkles** next to the speed and choose **Lectern mode**. Turn on **Hands-free** to keep your phone in your pocket.
-2. After each topic, Lectern asks *"Any notes?"*. Speak, or stay silent to go on. You can also tap the mic any time.
+2. After each chapter, Lectern asks *"Any notes?"*. Speak, or stay silent to go on. You can also tap the mic any time.
 
 ## With the AI connector
 

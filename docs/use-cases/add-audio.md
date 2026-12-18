@@ -12,4 +12,4 @@
 2. Pick the episodes. Lectern downloads them, with the show's transcript when it has one.
 3. Later, touch and hold the playlist › **Edit playlist** and tap **Check for new episodes**.
 
-Then: [learn it without listening](key-points.md), or [add topic maps](topic-maps.md).
+Then: [learn it without listening](key-points.md), or [add chapters](topic-maps.md).

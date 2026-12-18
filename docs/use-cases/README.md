@@ -11,7 +11,7 @@
 
 - [Key points and study guide](key-points.md)
 - [Create a podcast from a link, a PDF or a topic](create-podcast.md)
-- [Topic maps](topic-maps.md)
+- [Chapters](topic-maps.md)
 - [Lectern mode](lectern-mode.md)
 - [Recall](recall.md)
 - [Study recap](study-recap.md)
