@@ -29,7 +29,7 @@ Tap **+** in the library.
 
 ### Folders or files
 
-Pick a folder in Files or iCloud Drive. It becomes a playlist, every file a chapter, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
+Pick a folder in Files or iCloud Drive. It becomes a playlist, every file an episode, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
 
 </td>
 </tr>
@@ -143,7 +143,7 @@ Your notes become your AI's to-do list:
 - **Remind me.** You get a review list with real dates.
 - **Your answers.** You get them graded against what you heard.
 
-No topics yet? Tap **Add topics** on the transcript, and your AI makes them in a minute.
+No topics yet? Touch and hold the transcript › **Make Chapters with Your AI**, and your AI makes them in a minute (or let the AI connector add them).
 
 ## 6. Or connect your AI
 

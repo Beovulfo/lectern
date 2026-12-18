@@ -33,7 +33,7 @@ final class AddFoldersUITests: XCTestCase {
         app.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["1 playlist with 2 sections will be created"].waitForExistence(timeout: 5))
         app.navigationBars["Add Folders"].buttons["Add"].tap()  // the library's + is also "Add"
-        let chapter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Chapter 1 of 5'")).firstMatch
+        let chapter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Episode 1 of 5'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10),
                       "the merged playlist opens with both folders' episodes")
     }
@@ -48,7 +48,7 @@ final class AddFoldersUITests: XCTestCase {
         app.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertTrue(app.staticTexts["1 playlist with 3 sections will be created"].waitForExistence(timeout: 5))
         app.navigationBars["Add Folders"].buttons["Add"].tap()  // the library's + is also "Add"
-        let chapter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Chapter 1 of 7'")).firstMatch
+        let chapter = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Episode 1 of 7'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10), "merging every subfolder adds the parent as one playlist")
     }
 }

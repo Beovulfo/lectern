@@ -16,7 +16,7 @@ final class QuizUITests: XCTestCase {
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
         playlist.tap()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Recall"].tap()
         app.buttons["Play"].tap()
 
@@ -46,9 +46,9 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 20), "pauses at the episode's end")
         sleep(3)
         XCTAssertTrue(app.staticTexts["Any notes?"].exists, "the pause stays")
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 2 of 3"].exists, "and the next episode waits")
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].exists, "and the next episode waits")
         app.buttons["Skip"].tap()
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].waitForExistence(timeout: 5), "Skip moves on")
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 3 of 3"].waitForExistence(timeout: 5), "Skip moves on")
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "and plays")
     }
 
@@ -62,7 +62,7 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(waitAllowingMicrophone(for: save), "records the note")
         save.tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the end card can send")
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 5), "and so can the menu")
     }
 
@@ -77,20 +77,20 @@ final class QuizUITests: XCTestCase {
         app.buttons["Play"].tap()
         sleep(3)
         XCTAssertTrue(app.buttons["Pause"].exists, "Play plays the last episode again")
-        XCTAssertTrue(app.staticTexts["Part 1 · Chapter 3 of 3"].exists)
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 3 of 3"].exists)
         app.buttons["Pause"].tap()
 
         openChapter("Review", lectern: true, keepMode: true)
-        app.buttons["Forward 15 seconds"].tap()
+        app.buttons["Forward 10 seconds"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "pauses at the end again")
         app.buttons["Skip"].tap()
         XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 10), "the end card again")
-        app.buttons["Chapters"].tap()
+        app.buttons["Episodes"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Welcome'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
-        XCTAssertTrue(app.staticTexts["Chapter 1 of 3"].waitForExistence(timeout: 5), "the picked chapter plays")
+        XCTAssertTrue(app.staticTexts["Episode 1 of 3"].waitForExistence(timeout: 5), "the picked chapter plays")
         XCTAssertFalse(app.staticTexts["All done"].exists, "without the last playlist's end card")
     }
 
@@ -103,9 +103,9 @@ final class QuizUITests: XCTestCase {
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
         playlist.tap()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Lectern mode"].tap()
-        app.buttons["Pause after topics"].tap()
+        app.buttons["Pause after chapters"].tap()
         app.buttons["Hands-free"].tap()
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 10), "asks for the mic when hands-free is turned on")
@@ -122,10 +122,10 @@ final class QuizUITests: XCTestCase {
             let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
             XCTAssertTrue(playlist.waitForExistence(timeout: 10))
             playlist.tap()
-            app.buttons["Pause after topics"].tap()
+            app.buttons["Pause after chapters"].tap()
             app.buttons[lectern ? "Lectern mode" : "Recall"].tap()
         }
-        app.buttons["Chapters"].tap()
+        app.buttons["Episodes"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()

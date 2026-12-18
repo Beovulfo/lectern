@@ -120,8 +120,8 @@ public enum TopicNavigation {
 /// The prompt for making topics with any AI app from an episode's transcript.
 public enum TopicPrompt {
     public static let instructions = """
-    Split this podcast transcript into its main topics, so a student can jump straight to each one.
-    Give 4 to 12 topics. Each starts where the speaker moves on to something new.
+    Split this podcast transcript into its main chapters, so a student can jump straight to each one.
+    Give 4 to 12 chapters. Each starts where the speaker moves on to something new.
     Give each a short title (2 to 6 words) in the language of the transcript.
     Answer with a WebVTT file only, nothing before or after it, like this:
 

@@ -6,9 +6,13 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ### Added
 - **The AI connector** (optional, off by default): touch and hold a playlist › **Share with AI…** › **Share All Playlists** (or only that one), then add Lectern as a custom connector in Claude with the 6-digit code. Claude can read the shared playlists' transcripts, topics, notes, answers and bookmarks as text (never audio), and save topic maps that come back as `.chapters.vtt` files next to the audio. Ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the same prompts as the in-app buttons), **Key points and study guide**, **Study recap** and **Create podcast from…**. Up to 5 MB of text per account, encrypted, deleted 24 hours after the last sync. Episodes without a transcript can be transcribed on the iPhone first (**Transcribe Now** or **Not Now**). See the privacy policy's new AI connector section.
-- The chapter strip under the player's title works like the topic map: touch or slide to see each chapter with a haptic tick, let go on another chapter to play it. VoiceOver can step through chapters.
+- The episode bar under the player's title is thicker and works like the topic map: touch or slide to see each episode with a haptic tick, let go on another episode to play it. VoiceOver can step through episodes.
 
 ### Changed
+- The AI prompts (Recall and Lectern mode exports, and Make Chapters with Your AI) say "chapter" where they said "topic", to match the app's names. No other wording change.
+- A cleaner player, and one button style across the app: no glass circles or boxes around buttons; Play is the only round shape. The transcript sits right on the background with no card or title: the line being spoken is larger and the rest fade. One row at the bottom holds **Bookmark**, the skips, **Play** and **Record** (a line mic in the accent colour); **Clip** and **Notes** sit as small icons above the scrub bar. The episode bar at the top starts with the **Episodes** button and now stays on screen with topics too; the scrub bar is thicker and names the topic playing. Icons have no labels (names on hover and for VoiceOver). The previous and next buttons are gone: tap the episode bar under the title, use the Episodes list or your headphones.
+- **Playlist › Episode › Chapter**: each file in a playlist is now an **episode** ("Episode 2 of 5", the **Episodes** list, "End of episode" sleep timer, "Episodes done" in stats), and what used to be called topics inside an episode are **chapters** ("Chapter 2 · …" under the bar, "Chapters in this episode", **Pause after chapters**, **Make Chapters with Your AI**).
+- Skips are now 10 seconds, on the player, the lock screen and headphones. Tap as many times as you like, or hold to keep skipping: the running total shows above the arrow ("−30 s"). The ±30 buttons are gone. **Add topics** moved off the transcript: touch and hold the transcript › **Make Chapters with Your AI**, or let the AI connector add them.
 - Turning on Recall or Lectern mode asks for the microphone right away, not at the first pause. With the mic denied, Hands-free plays on instead of stopping, and the alert has an **Open Settings** button.
 - The sleep timer's moon is lit only while a timer is set, and the library marks the playing playlist with a waveform that dims when paused.
 - Picking a folder with no audio shows "No audio here" instead of "Something went wrong".
@@ -16,7 +20,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Notes that couldn't be turned into text still go to the AI, as a line saying to listen to them in Lectern.
 
 ### Fixed
-- In the library and the player, the buttons at the top right (stats and **+**; AirPlay, sleep timer, study menu and speed) are now separate buttons, so they no longer look like one.
+- In the library and the player, the buttons at the top right (stats and **+**; AirPlay, sleep timer, study menu and speed) are now separate plain icons, so they no longer look like one button.
 - **Play** on the end card of Recall or Lectern mode, at the end of a playlist, plays the last episode again. It played the last second and stopped, so it seemed to do nothing.
 - The end card no longer follows you into another playlist or a chapter picked from the list, and with nothing said it reads "All done" instead of "0 answers · Your notes are ready".
 - Where you are is saved however playback was started: from the library's mini player, the lock screen or CarPlay. With the player screen closed, closing the app lost it, and the playlist reopened on an earlier chapter or moment.

@@ -46,7 +46,7 @@ struct PlaylistRow: View {
         }
         .accessibilityAction(named: "Combine with another playlist") { combineWith(playlist.persistentModelID) }
         .contextMenu {
-            Button("Preview chapters", systemImage: "checklist", action: preview)
+            Button("Preview episodes", systemImage: "checklist", action: preview)
             Button("Edit playlist", systemImage: "list.bullet.indent", action: edit)
             Button("Combine with…", systemImage: "rectangle.stack.badge.plus") { combineWith(playlist.persistentModelID) }
             if Features.aiConnector {
@@ -187,12 +187,12 @@ struct PlaylistCard: View {
         !player.chapters.isEmpty && player.playlistName == playlist.name
     }
 
-    /// "Chapter 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
+    /// "Episode 2 of 3 · Part 1"; the count and section appear once the playlist has been opened.
     private var caption: String {
         if playlist.chapterCount == 1 {
             return playlist.listenedCount == 1 ? "Single episode · Listened" : "Single episode"
         }
-        var text = "Chapter \(playlist.currentChapterIndex + 1)"
+        var text = "Episode \(playlist.currentChapterIndex + 1)"
         if playlist.chapterCount > 0 { text += " of \(playlist.chapterCount)" }
         if let section = playlist.currentSectionTitle { text += " · \(section)" }
         return text

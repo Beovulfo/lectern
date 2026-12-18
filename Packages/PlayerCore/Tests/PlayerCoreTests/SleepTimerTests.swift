@@ -12,6 +12,6 @@ struct SleepTimerTests {
     }
 
     @Test func presetsMatchTheMenu() {
-        #expect(SleepTimer.presets.map(\.label) == ["5 min", "15 min", "30 min", "45 min", "60 min", "End of chapter"])
+        #expect(SleepTimer.presets.map(\.label) == ["5 min", "15 min", "30 min", "45 min", "60 min", "End of episode"])
     }
 }

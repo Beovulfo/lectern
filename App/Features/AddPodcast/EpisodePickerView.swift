@@ -93,6 +93,7 @@ struct EpisodePickerView: View {
                         .disabled(pickable.isEmpty)
                 }
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .safeAreaInset(edge: .bottom) { downloadBar }
         .navigationBarBackButtonHidden(downloader.isRunning)
