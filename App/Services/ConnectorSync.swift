@@ -156,10 +156,10 @@ final class ConnectorSync {
         saveVersions()
         try await client.acknowledge(done)
         if !kept.isEmpty {
-            notice = "Kept your own topics for “\(kept.joined(separator: "”, “"))”: "
+            notice = "Kept your own chapters for “\(kept.joined(separator: "”, “"))”: "
                 + "you changed them on this iPhone after the AI read them."
         } else if saved > 0 {
-            notice = saved == 1 ? "Your AI added topics to 1 episode." : "Your AI added topics to \(saved) episodes."
+            notice = saved == 1 ? "Your AI added chapters to 1 episode." : "Your AI added chapters to \(saved) episodes."
         }
     }
 

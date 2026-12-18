@@ -4,6 +4,8 @@ Lectern is **AI-ready**: after a study session, **Evaluate My Answers with AI** 
 
 ## Results (17 Dec 2026, final prompt at 7b2e211)
 
+> **Renamed after these results (18 Dec 2026):** the prompt now says "chapter" where it said "topic" (Lectern's names are Playlist › Episode › Chapter), with no other wording change. The v7 results below predate the rename and were not rerun (Toni's call); the fixtures were updated to match.
+
 Each export is pasted as the first message of a fresh chat, 3 runs per case and model. Code checks (`tools/check_actions.py`, no LLM, free) decide each run:
 
 - **Right actions:** every note is in the request list. Recall answers get whole-number scores from 0 to 5 on Completeness, Accuracy and Understanding. A reminder names the day and is never claimed as set. Added examples are marked "not from the episode". The reply ends with one question, starts no quiz nobody asked for, and never mixes two episodes.

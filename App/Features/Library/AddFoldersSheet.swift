@@ -84,11 +84,13 @@ struct AddFoldersSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add", action: done)
                         .fontWeight(.semibold)
                         .disabled(!canAdd)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .task { await scan() }
         }

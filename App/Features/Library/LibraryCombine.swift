@@ -45,6 +45,7 @@ struct LibraryCombining: ViewModifier {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Cancel") { endSelecting() }
                     }
+                    .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .bottomBar) {
                         Button {
                             let picked = playlists.filter { selection.contains($0.persistentModelID) }
@@ -56,6 +57,7 @@ struct LibraryCombining: ViewModifier {
                         .disabled(selection.count < 2)
                         .tint(Theme.accent)
                     }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
             .sheet(item: $request) { request in
@@ -132,11 +134,13 @@ private struct CombineSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Combine", action: done)
                         .fontWeight(.semibold)
                         .disabled(trimmedName.isEmpty)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .onAppear {
                 name = playlists.first?.name ?? ""

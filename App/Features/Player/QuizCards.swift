@@ -184,7 +184,7 @@ struct QuizMenu: View {
     var body: some View {
         let mode = player.quizMode
         Menu {
-            Picker("After each topic", selection: Binding(
+            Picker("After each chapter", selection: Binding(
                 get: { mode.kind }, set: { player.quizMode = QuizMode(kind: $0, handsFree: mode.opensMic) }
             )) {
                 ForEach(QuizMode.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -201,7 +201,7 @@ struct QuizMenu: View {
                     Label(contents.actionTitle, systemImage: "sparkles")
                 }
             }
-            Text("Pauses after each topic for you to speak")
+            Text("Pauses after each chapter for you to speak")
         } label: {
             // The AI sparkles, like the send buttons: muted when off, accent when a mode is on.
             Image(systemName: "sparkles")
@@ -210,7 +210,7 @@ struct QuizMenu: View {
         }
         .menuActionDismissBehavior(.automatic)
         .sensoryFeedback(.selection, trigger: mode)
-        .accessibilityLabel("Pause after topics")
+        .accessibilityLabel("Pause after chapters")
         .accessibilityValue(mode.label)
     }
 }

@@ -83,12 +83,12 @@ struct WaveformView: View {
     /// after picking another language; it keeps showing the old lines until the new ones are ready.
     private func transcript(time: TimeInterval, url: URL?) -> some View {
         VStack(spacing: 8) {
-            TranscriptLinesView(cues: cues, time: time, onMakeTopics: { showsTopicMaker = true })
+            TranscriptLinesView(cues: cues, time: time)
                 .contextMenu {
                     if url != nil {
                         Button("Transcribe Again", systemImage: "arrow.clockwise") { confirmsTranscribeAgain = true }
                             .disabled(transcriber.working != nil)
-                        Button(player.markers.isEmpty ? "Make Topics with Your AI" : "Make New Topics with Your AI",
+                        Button(player.markers.isEmpty ? "Make Chapters with Your AI" : "Make New Chapters with Your AI",
                                systemImage: "sparkles") { showsTopicMaker = true }
                     }
                 }

@@ -13,7 +13,7 @@ public enum SleepTimer: Hashable, Sendable {
     public var label: String {
         switch self {
         case .minutes(let minutes): "\(minutes) min"
-        case .endOfChapter: "End of chapter"
+        case .endOfChapter: "End of episode"
         }
     }
 

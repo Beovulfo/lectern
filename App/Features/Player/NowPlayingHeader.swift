@@ -106,7 +106,7 @@ struct ChapterStrip: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
-                bar(width: width).frame(height: touched == nil ? 3 : 5)
+                bar(width: width).frame(height: touched == nil ? 6 : 8)
                 if let touched {
                     Text("\(touched + 1) · \(titles[touched])")
                         .font(.caption.weight(.bold))
@@ -141,10 +141,10 @@ struct ChapterStrip: View {
         .animation(.easeOut(duration: 0.3), value: current)
         .animation(.easeOut(duration: 0.15), value: touched)
         .accessibilityElement()
-        .accessibilityLabel("Playlist chapters")
+        .accessibilityLabel("Playlist episodes")
         .accessibilityIdentifier("chapterStrip")
         .accessibilityValue(titles.indices.contains(current) ? "\(current + 1) of \(count), \(titles[current])" : "")
-        .accessibilityHint("Swipe up or down to play the next or previous chapter.")
+        .accessibilityHint("Swipe up or down to play the next or previous episode.")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment where current + 1 < count: onPick(current + 1)
@@ -171,7 +171,7 @@ struct ChapterStrip: View {
                 }
             }
         } else {
-            HStack(spacing: 3) {
+            HStack(spacing: 5) {
                 ForEach(0..<count, id: \.self) { index in
                     Capsule().fill(color(for: index))
                 }
@@ -182,17 +182,5 @@ struct ChapterStrip: View {
     private func color(for index: Int) -> Color {
         if index == current || index == touched { return Theme.accent }
         return index < current ? Theme.accent.opacity(0.35) : Theme.track
-    }
-}
-
-/// The transcript card: a panel washed with the palette's brand colour from the top, with a hairline edge.
-struct StageCardBackground: View {
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-        shape
-            .fill(LinearGradient(colors: [Theme.deep.opacity(0.30), Theme.panel.opacity(0.85)],
-                                 startPoint: .top, endPoint: .bottom))
-            .overlay(shape.strokeBorder(LinearGradient(colors: [Theme.deep.opacity(0.7), Theme.hairline],
-                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1))
     }
 }

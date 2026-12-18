@@ -68,10 +68,12 @@ struct VoiceNotesView: View {
                     }
                     .disabled(store.notes.isEmpty)
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .keyboardShortcut(.cancelAction)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
             .onDisappear { notePlayer?.stop() }
             .sheet(item: $clipNote) { note in

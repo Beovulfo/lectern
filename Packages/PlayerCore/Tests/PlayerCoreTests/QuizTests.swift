@@ -25,7 +25,7 @@ struct QuizTests {
         #expect(Quiz.topicEnded(from: 10, to: 150, in: topics, duration: 300) == nil)
         #expect(Quiz.topicEnded(from: 101, to: 99, in: topics, duration: 300) == nil)
         #expect(Quiz.topicEnded(from: 298.8, to: 299.2, in: [topics[0]], duration: 300) == 0,
-                "an episode without topics is one topic: it pauses at its end")
+                "an episode without chapters is one chapter: it pauses at its end")
     }
 
     @Test func answeringMovesOnAndShowsResultsAfterTheLastTopic() {
@@ -74,7 +74,7 @@ struct QuizTests {
         #expect(!report.contains("## What my notes mean"), "no note rules without notes")
         #expect(report.contains("### Episode: Interleaving"))
         #expect(report.contains("""
-        #### Topic 1: Why cramming feels good [0:00–1:40]
+        #### Chapter 1: Why cramming feels good [0:00–1:40]
 
         Transcript:
         [0:00] Episode: Cramming feels fluent.
@@ -85,14 +85,14 @@ struct QuizTests {
         [1:40] Learner's answer: Cramming fades.
         """), "a timed transcript, and the answer anchored at the moment it was said")
         #expect(report.contains("Every line starts with its time"))
-        #expect(report.contains("#### Topic 2: Blocked vs interleaved [1:40–5:00]"))
+        #expect(report.contains("#### Chapter 2: Blocked vs interleaved [1:40–5:00]"))
         #expect(report.contains("[5:00] Learner's answer: Mixing types helps you pick the method."))
-        #expect(!report.contains("Interleaving mixes problem types. But"), "each topic only gets its own part")
+        #expect(!report.contains("Interleaving mixes problem types. But"), "each chapter only gets its own part")
     }
 
     @Test func reportLeavesOutEmptyAndPendingAnswers() {
         let episode = Quiz.Episode(title: "E", topics: topics, cues: [], duration: 300, answers: [0: "  ", 1: nil])
-        #expect(!Quiz.report([episode]).contains("#### Topic"))
+        #expect(!Quiz.report([episode]).contains("#### Chapter"))
         #expect(Quiz.answerCount([episode]) == 0)
     }
 
@@ -109,23 +109,23 @@ struct QuizTests {
         )], playlist: "Learning science", date: Date(timeIntervalSince1970: 1_797_422_400))
         #expect(report.hasPrefix("## Context\nI am a learner"))
         #expect(report.contains("Today: Wednesday 16 December 2026"), "so \"tomorrow\" has a date")
-        #expect(report.hasSuffix("Now go through it as described at the top, topic by topic.\n"))
-        #expect(report.contains("I spoke a short note about the topic, hands-free"))
+        #expect(report.hasSuffix("Now go through it as described at the top, chapter by chapter.\n"))
+        #expect(report.contains("I spoke a short note about the chapter, hands-free"))
         #expect(report.contains("Quiz me on this"), "the AI is told notes can be requests")
         #expect(report.contains("Playlist: Learning science"))
-        #expect(report.contains("#### Topics\n1. Why cramming feels good [0:00–1:40]\n2. Blocked vs interleaved [1:40–5:00]"),
-                "the whole topic map, also topics without a note")
+        #expect(report.contains("#### Chapters\n1. Why cramming feels good [0:00–1:40]\n2. Blocked vs interleaved [1:40–5:00]"),
+                "the whole chapter map, also chapters without a note")
         #expect(report.contains("""
         #### Transcript, with what I said
-        [Topic 1: Why cramming feels good]
+        [Chapter 1: Why cramming feels good]
         [0:00] Episode: Cramming feels fluent.
 
         [1:40] Lectern: Anything to note, ask or review later?
         [1:40] Learner's note: Quiz me on this tomorrow.
 
-        [Topic 2: Blocked vs interleaved]
+        [Chapter 2: Blocked vs interleaved]
         (no transcript for this part)
-        """), "the note sits in the timeline, right after its topic")
+        """), "the note sits in the timeline, right after its chapter")
         #expect(report.contains("whole episode"), "the AI knows notes can be about the whole episode")
         #expect(!report.contains("What did you just learn?"))
         #expect(!report.contains("## Grading my answers"))
@@ -174,7 +174,7 @@ struct QuizTests {
 
         [1:10] Learner's note: So fluency isn't learning.
 
-        [Topic 2: Blocked vs interleaved]
+        [Chapter 2: Blocked vs interleaved]
         """), "a note recorded at 1:10 sits after what was heard by then, with no question before it")
         #expect(report.contains("recorded on my own while listening"))
     }
@@ -183,7 +183,7 @@ struct QuizTests {
         let cues = (0..<8).map { TranscriptCue(start: Double($0) * 10, end: Double($0) * 10 + 10, text: "c\($0).") }
         #expect(Quiz.timed(cues, from: 0, to: 80)
                 == "[0:00] Episode: c0. c1. c2.\n\n[0:30] Episode: c3. c4. c5.\n\n[1:00] Episode: c6. c7.")
-        #expect(Quiz.timed(cues, from: 35, to: 55) == "[0:35] Episode: c3. c4. c5.", "starts at the topic, not before")
+        #expect(Quiz.timed(cues, from: 35, to: 55) == "[0:35] Episode: c3. c4. c5.", "starts at the chapter, not before")
     }
 
     @Test func spokenSkipIsRecognised() {
