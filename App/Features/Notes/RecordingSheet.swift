@@ -76,10 +76,16 @@ struct RecordingSheet: View {
 
 /// What can be said while hands-free listens: the same three choices as the buttons below it.
 struct VoiceCommandHint: View {
-    private static let commands: [(word: String, does: String, icon: String)] = [
-        ("save", "keep it", "checkmark"),
-        ("try again", "start over", "arrow.counterclockwise"),
-        ("skip", "no note", "forward")
+    private struct Command {
+        let word: String
+        let does: String
+        let icon: String
+    }
+
+    private static let commands = [
+        Command(word: "save", does: "keep it", icon: "checkmark"),
+        Command(word: "try again", does: "start over", icon: "arrow.counterclockwise"),
+        Command(word: "skip", does: "no note", icon: "forward")
     ]
 
     var body: some View {
