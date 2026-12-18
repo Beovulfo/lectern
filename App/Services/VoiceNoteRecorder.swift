@@ -61,7 +61,7 @@ final class VoiceNoteRecorder {
     /// "Try again": throws this take away and records again the same way. The recording sheet stays up.
     /// `after`: a pause before the new take, so a cue sound played meanwhile isn't recorded.
     func restart(after pause: Duration = .zero) async throws {
-        guard isRecording, let started else { return }
+        guard isRecording, fileURL != nil, let started else { return }
         if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
         finish(stayingOpen: true)
         try? await Task.sleep(for: pause)
@@ -81,7 +81,7 @@ final class VoiceNoteRecorder {
         if onEnd != nil || HandsFreeMic.shared.isRunning, let capture = try? LiveCapture(writingTo: url) {
             self.capture = capture
             if onEnd != nil { Task.detached { await capture.listen() } }
-            isListeningForCommands = onEnd != nil
+            isListeningForCommands = onEnd != nil && capture.commandsReady
         } else {
             let session = AVAudioSession.sharedInstance()
             // AirPods and other headsets record with their own mic.
@@ -121,6 +121,7 @@ final class VoiceNoteRecorder {
         guard let onEnd else { return }
         let level: Float
         if let capture {
+            isListeningForCommands = capture.commandsReady
             level = capture.averagePower
         } else if let recorder {
             recorder.updateMeters()

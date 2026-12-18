@@ -16,12 +16,6 @@ final class NowPlayingController {
         registerCommands()
         observePlayer()
         showChapterButtonsInTheCar()
-        // While the mic is on (hands-free), iOS can send an AirPods press as "mute the mic" instead of
-        // play/pause. Treat it as the press: end the answer, or play/pause, and keep the mic on.
-        NotificationCenter.default.addObserver(forName: AVAudioApplication.inputMuteStateChangeNotification,
-                                               object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.airPodsPressedWhileMicOn() }
-        }
         NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil,
                                                queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.showChapterButtonsInTheCar() }
@@ -35,12 +29,6 @@ final class NowPlayingController {
         let center = MPRemoteCommandCenter.shared()
         center.skipBackwardCommand.isEnabled = !inCar
         center.skipForwardCommand.isEnabled = !inCar
-    }
-
-    private func airPodsPressedWhileMicOn() {
-        guard AVAudioApplication.shared.isInputMuted else { return }
-        try? AVAudioApplication.shared.setInputMuted(false)
-        if QuickActions.shared.finishAnswer?() != true { player.togglePlayPause() }
     }
 
     private func registerCommands() {

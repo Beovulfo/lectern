@@ -41,6 +41,11 @@ struct RecordingSheet: View {
 
             if listensForCommands {
                 VoiceCommandHint()
+            } else if recorder.isHandsFree {
+                Text("Voice controls aren’t ready. Use the buttons or pause for 3 seconds to save.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Theme.inkMuted)
             }
 
             HStack(spacing: 16) {
@@ -69,7 +74,7 @@ struct RecordingSheet: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { Theme.background }
-        .presentationDetents([.height(listensForCommands ? 450 : 370)])
+        .presentationDetents([.height(isAnswer ? 450 : 370)])
         .interactiveDismissDisabled()
     }
 }
@@ -84,7 +89,7 @@ struct VoiceCommandHint: View {
 
     private static let commands = [
         Command(word: "save", does: "keep it", icon: "checkmark"),
-        Command(word: "try again", does: "start over", icon: "arrow.counterclockwise"),
+        Command(word: "retry", does: "start over", icon: "arrow.counterclockwise"),
         Command(word: "skip", does: "no note", icon: "forward")
     ]
 
@@ -113,7 +118,7 @@ struct VoiceCommandHint: View {
                 .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Say save, try again or skip. "
+        .accessibilityLabel("Say save, retry or skip. "
                             + "Or stop talking for 3 seconds to save. Say nothing for 5 seconds to skip.")
     }
 }
