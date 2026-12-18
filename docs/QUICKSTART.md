@@ -29,7 +29,7 @@ Tap **+** in the library.
 
 ### Folders or files
 
-Pick a folder in Files or iCloud Drive. It becomes a playlist, every file a chapter, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
+Pick a folder in Files or iCloud Drive. It becomes a playlist, every file an episode, in order. Got a Gemini Notebook (NotebookLM) Audio Overview? Download it (**⋮** › **Download**) into a folder first.
 
 </td>
 </tr>

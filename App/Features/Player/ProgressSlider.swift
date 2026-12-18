@@ -75,7 +75,7 @@ struct ProgressSlider: View {
                     // Sleep timer countdown, centred between the elapsed and remaining times.
                     Label {
                         Text(player.sleepTimer == .endOfChapter
-                             ? "End of chapter"
+                             ? "End of episode"
                              : Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
                     } icon: {
                         Image(systemName: "moon.zzz.fill")

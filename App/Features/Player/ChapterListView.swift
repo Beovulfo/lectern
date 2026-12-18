@@ -54,7 +54,7 @@ struct ChapterListView: View {
             }
             .task { await loadChapters() }
             .onDisappear { folders?.stopAccessing() }
-            .navigationTitle("Chapters")
+            .navigationTitle("Episodes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { moreMenu }
@@ -68,7 +68,7 @@ struct ChapterListView: View {
             .confirmationDialog("Start a fresh pass?", isPresented: $confirmsFreshPass, titleVisibility: .visible) {
                 Button("Mark all unlistened", role: .destructive, action: markAllUnlistened)
             } message: {
-                Text("Every chapter is marked unlistened and starts from the beginning. Flags stay.")
+                Text("Every episode is marked unlistened and starts from the beginning. Flags stay.")
             }
         }
     }
@@ -160,7 +160,7 @@ extension ChapterListView {
 
     @ViewBuilder private var playButton: some View {
         if isInPlayer, player.navigator.focus != nil {
-            Button("Play every chapter", systemImage: "list.bullet") { player.endFocus() }
+            Button("Play every episode", systemImage: "list.bullet") { player.endFocus() }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 20)
@@ -196,10 +196,10 @@ extension ChapterListView {
             case .all: EmptyView()
             case .toListen:
                 ContentUnavailableView("All listened", systemImage: "checkmark.circle",
-                                       description: Text("Every chapter in this playlist is done."))
+                                       description: Text("Every episode in this playlist is done."))
             case .flagged:
                 ContentUnavailableView("Nothing flagged", systemImage: "flag",
-                                       description: Text("Swipe left on a chapter to flag it for review."))
+                                       description: Text("Swipe left on an episode to flag it for review."))
             }
         }
     }

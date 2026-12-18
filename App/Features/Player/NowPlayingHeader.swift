@@ -141,10 +141,10 @@ struct ChapterStrip: View {
         .animation(.easeOut(duration: 0.3), value: current)
         .animation(.easeOut(duration: 0.15), value: touched)
         .accessibilityElement()
-        .accessibilityLabel("Playlist chapters")
+        .accessibilityLabel("Playlist episodes")
         .accessibilityIdentifier("chapterStrip")
         .accessibilityValue(titles.indices.contains(current) ? "\(current + 1) of \(count), \(titles[current])" : "")
-        .accessibilityHint("Swipe up or down to play the next or previous chapter.")
+        .accessibilityHint("Swipe up or down to play the next or previous episode.")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment where current + 1 < count: onPick(current + 1)

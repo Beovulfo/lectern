@@ -37,7 +37,7 @@ struct StatsView: View {
                 tiles {
                     tile(value: ListeningStats.formatted(today?.seconds ?? 0), label: "Today")
                     tile(value: "\(ListeningStats.streak(days: secondsByDay, today: .now))", label: "Day streak")
-                    tile(value: "\(days.reduce(0) { $0 + $1.chaptersFinished })", label: "Chapters done")
+                    tile(value: "\(days.reduce(0) { $0 + $1.chaptersFinished })", label: "Episodes done")
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())

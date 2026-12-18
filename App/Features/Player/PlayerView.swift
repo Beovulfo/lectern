@@ -38,7 +38,7 @@ struct PlayerView: View {
             // Chapters at the top, the Chapters list just before the bar; topics split the scrub
             // bar at the bottom, so the two bars never mix.
             HStack(spacing: 12) {
-                iconButton("Chapters", systemImage: "list.bullet", size: 44) { showsChapters = true }
+                iconButton("Episodes", systemImage: "list.bullet", size: 44) { showsChapters = true }
                 if player.chapters.count > 1 {
                     ChapterStrip(titles: player.chapters.map(\.chapter.displayTitle),
                                  current: player.navigator.currentIndex) { player.playChapter(at: $0) }
@@ -256,10 +256,10 @@ struct PlayerView: View {
         .accessibilityLabel(spoken ?? title)
     }
 
-    /// "Chapter 3 of 12", with the subfolder in front when the chapter is in one, and
+    /// "Episode 3 of 12", with the subfolder in front when the episode is in one, and
     /// "3 left" while playing only what's left or what's flagged.
     private var chapterCaption: String {
-        var caption = "Chapter \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
+        var caption = "Episode \(player.navigator.currentIndex + 1) of \(player.chapters.count)"
         if let section = player.currentChapter?.chapter.sectionTitle { caption = "\(section) · \(caption)" }
         if let left = player.navigator.focusRemaining { caption += " · \(left) left" }
         return caption

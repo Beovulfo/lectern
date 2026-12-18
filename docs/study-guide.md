@@ -82,7 +82,7 @@ You write no prompt: Lectern prepares it after your notes. Then ask your AI for 
 
 ## 7. Review and repeat
 
-Put the "To review" dates in your calendar. When one comes up, open the playlist and replay the topics you missed. **Flag** a topic in **Chapters** to find it again. Then pause, explain, send again, and compare your scores with last time. Spaced out over days, that's how it stays.
+Put the "To review" dates in your calendar. When one comes up, open the playlist and replay the topics you missed. **Flag** a topic in **Episodes** to find it again. Then pause, explain, send again, and compare your scores with last time. Spaced out over days, that's how it stays.
 
 Need more on a topic? Ask your AI for a new episode about it, add it to the same folder, and go round the loop again.
 
