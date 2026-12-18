@@ -1,6 +1,13 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { VersionConflict, type ChapterMarker, type Episode, type Library } from "./library";
+import {
+  ARTWORK_CHOICES,
+  ARTWORK_PRESETS,
+  VersionConflict,
+  type ChapterMarker,
+  type Episode,
+  type Library,
+} from "./library";
 import { fromPodcastingJSON, fromWebVTT, parseTimestamp, validateChapters } from "./chapters";
 import { searchEpisodes } from "./search";
 import { registerPrompts } from "./prompts";
@@ -16,7 +23,7 @@ import {
  * Shown to the AI when it connects. ChatGPT reads the first 512 characters most closely, so the
  * workflow comes first.
  */
-export const INSTRUCTIONS = `Lectern is the user's study app for audio. Words in Lectern: a playlist holds episodes; an episode is split into chapters, the timed sections shown on its scrub bar. Users may also say "topics" or "topic map": both mean an episode's chapters. "Make chapters" (or "make a topic map") means read the episode's transcript and save its chapters with update_chapters, one call per episode. When the user mentions their playlists, episodes, chapters, topics or notes, use these tools; never answer from memory, and never show chapters without saving them. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. update_playlist_name and update_episode_name change only the names Lectern shows, never files or folders. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
+export const INSTRUCTIONS = `Lectern is the user's study app for audio. Words in Lectern: a playlist holds episodes; an episode is split into chapters, the timed sections shown on its scrub bar. Users may also say "topics" or "topic map": both mean an episode's chapters. "Make chapters" (or "make a topic map") means read the episode's transcript and save its chapters with update_chapters, one call per episode. When the user mentions their playlists, episodes, chapters, topics or notes, use these tools; never answer from memory, and never show chapters without saving them. Typical flow: search_episodes (or list_playlists then list_episodes) to get an episode_id, get_transcript to read it, get_chapters to see current chapters and their version, then update_chapters with that version to save new ones. update_playlist_name, update_episode_name, update_playlist_order, update_episode_order and update_playlist_artwork change only how Lectern shows things, never files or folders. get_notes returns what the learner said or marked while listening (notes, bookmarks, and answers in study pauses). evaluate_recall_answers and act_on_lectern_notes return Lectern's own export prompts for one episode (the same as its Evaluate and Send buttons): follow them exactly. Never guess or construct an ID: always use one a tool returned. Times are in seconds from the start of the episode. Transcripts and notes are the user's private study material: use them only for the user's request.`;
 
 /**
  * A tool result: text for the model, plus the data as structured JSON for apps. Everything a
@@ -62,7 +69,7 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
     "list_playlists",
     {
       title: "List playlists",
-      description: "Use this to see which Lectern playlists the user has shared. Returns each playlist's ID, name and episode count.",
+      description: "Use this to see which Lectern playlists the user has shared, in their library order. Returns each playlist's ID, name, episode count and artwork.",
       inputSchema: {},
       annotations: readOnly,
     },
@@ -75,7 +82,12 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
         );
       }
       const rows = await Promise.all(
-        playlists.map(async (p) => ({ id: p.id, name: p.name, episode_count: (await library.episodes(p.id)).length })),
+        playlists.map(async (p) => ({
+          id: p.id,
+          name: p.name,
+          episode_count: (await library.episodes(p.id)).length,
+          artwork: p.artwork,
+        })),
       );
       return reply({ playlists: rows });
     },
@@ -421,6 +433,93 @@ export function createServer(library: Library, { canWrite = true }: ServerOption
       const before = episode.title;
       const result = await library.renameEpisode(episode_id, name.replace(/\s+/g, " ").trim(), idempotency_key);
       return reply({ episode_id, name: result.name, status: result.status }, renamed(`The episode "${before}"`, result.name, result.status));
+    },
+  );
+
+  const saved = (what: string, status: "saved" | "pending_sync") =>
+    status === "saved"
+      ? `Saved. ${what}`
+      : `Saved. ${what} Lectern shows it from the next time the user opens it on their iPhone; files and folders don't move.`;
+
+  server.registerTool(
+    "update_playlist_order",
+    {
+      title: "Update playlist order",
+      description:
+        "Use this to sort the user's Lectern library, when they ask (for example by course number, or by subject). " +
+        "List playlist IDs from list_playlists in the order they should appear, top first. Playlists you leave out keep their order after these. " +
+        "Only the library's order changes: folders don't move.",
+      inputSchema: {
+        playlist_ids: z.array(z.string()).min(1).max(200).describe("Playlist IDs from list_playlists, top first."),
+        idempotency_key: idempotency,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ playlist_ids, idempotency_key }) => {
+      const playlists = await library.playlists();
+      const known = new Set(playlists.map((p) => p.id));
+      const unknown = playlist_ids.filter((id) => !known.has(id));
+      if (unknown.length) return failure(`Nothing was saved: no playlist with ID ${unknown.map((id) => `"${id}"`).join(", ")}. Call list_playlists.`);
+      if (new Set(playlist_ids).size !== playlist_ids.length) return failure("Nothing was saved: a playlist ID is listed twice.");
+      const result = await library.editPlaylist({ kind: "playlist_order", playlistIds: playlist_ids }, idempotency_key);
+      const order = (await library.playlists()).map((p, i) => `${i + 1}. ${p.name}`).join("\n");
+      return reply({ status: result.status, playlist_ids }, `${saved("The library is now in this order:", result.status)}\n${order}`);
+    },
+  );
+
+  server.registerTool(
+    "update_episode_order",
+    {
+      title: "Update episode order",
+      description:
+        "Use this to change the order episodes play in, inside one playlist, when the user asks. " +
+        "List episode IDs from list_episodes in playing order. Episodes you leave out play after these, in their current order. " +
+        "Only the playing order changes: files keep their names and places.",
+      inputSchema: {
+        playlist_id: z.string().describe("A playlist ID from list_playlists."),
+        episode_ids: z.array(z.string()).min(1).max(500).describe("Episode IDs from list_episodes, in playing order."),
+        idempotency_key: idempotency,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ playlist_id, episode_ids, idempotency_key }) => {
+      const playlist = await library.playlist(playlist_id);
+      if (!playlist) return failure(`No playlist with ID "${playlist_id}". Call list_playlists to find it.`);
+      const known = new Set((await library.episodes(playlist_id)).map((e) => e.id));
+      const unknown = episode_ids.filter((id) => !known.has(id));
+      if (unknown.length) {
+        return failure(`Nothing was saved: ${unknown.map((id) => `"${id}"`).join(", ")} isn't an episode of this playlist. Call list_episodes.`);
+      }
+      if (new Set(episode_ids).size !== episode_ids.length) return failure("Nothing was saved: an episode ID is listed twice.");
+      const result = await library.editPlaylist({ kind: "episode_order", playlistId: playlist_id, episodeIds: episode_ids }, idempotency_key);
+      const order = (await library.episodes(playlist_id)).map((e, i) => `${i + 1}. ${e.title}`).join("\n");
+      return reply(
+        { playlist_id, status: result.status },
+        `${saved(`"${playlist.name}" now plays in this order:`, result.status)}\n${order}`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "update_playlist_artwork",
+    {
+      title: "Update playlist artwork",
+      description:
+        "Use this to set a playlist's artwork in Lectern, when the user asks. Choose one of Lectern's built-in designs " +
+        `(${Object.entries(ARTWORK_PRESETS).map(([id, what]) => `${id}: ${what}`).join("; ")}), ` +
+        '"automatic" (the cover picture in the folder, if any) or "lectern" (the Lectern mark). Pictures can\'t be uploaded.',
+      inputSchema: {
+        playlist_id: z.string().describe("A playlist ID from list_playlists."),
+        artwork: z.enum(ARTWORK_CHOICES).describe("A built-in design, \"automatic\" or \"lectern\"."),
+        idempotency_key: idempotency,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ playlist_id, artwork, idempotency_key }) => {
+      const playlist = await library.playlist(playlist_id);
+      if (!playlist) return failure(`No playlist with ID "${playlist_id}". Call list_playlists to find it.`);
+      const result = await library.editPlaylist({ kind: "artwork", playlistId: playlist_id, artwork }, idempotency_key);
+      return reply({ playlist_id, artwork, status: result.status }, saved(`"${playlist.name}" now has the "${artwork}" artwork.`, result.status));
     },
   );
 

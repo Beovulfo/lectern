@@ -29,7 +29,8 @@ describe("Lectern MCP tools", () => {
     expect(tools.map((t) => t.name).sort()).toEqual(
       [
         "act_on_lectern_notes", "create_podcast_from_recipe", "evaluate_recall_answers", "get_chapters", "get_notes", "get_transcript", "list_episodes", "list_playlists",
-        "search_episodes", "update_chapters", "update_episode_name", "update_playlist_name",
+        "search_episodes", "update_chapters", "update_episode_name", "update_episode_order", "update_playlist_artwork",
+        "update_playlist_name", "update_playlist_order",
       ],
     );
     for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(!tool.name.startsWith("update_"));
@@ -292,5 +293,46 @@ describe("update_playlist_name and update_episode_name", () => {
     expect(ep.isError).toBe(true);
     const pl = await call(client, "update_playlist_name", { playlist_id: "nope", name: "X", idempotency_key: "rename-x-2" });
     expect(pl.isError).toBe(true);
+  });
+});
+
+describe("order and artwork", () => {
+  let client: Client;
+  beforeEach(async () => {
+    client = await connect();
+  });
+
+  it("reorders a playlist's episodes; the ones left out follow in their order", async () => {
+    const before = (await call(client, "list_episodes", { playlist_id: "pl_coding_agent" })).structuredContent.episodes.map((e: any) => e.id);
+    const last = before[before.length - 1];
+    const saved = await call(client, "update_episode_order", { playlist_id: "pl_coding_agent", episode_ids: [last], idempotency_key: "order-ep-1" });
+    expect(saved.isError).toBeFalsy();
+    const after = (await call(client, "list_episodes", { playlist_id: "pl_coding_agent" })).structuredContent.episodes.map((e: any) => e.id);
+    expect(after).toEqual([last, ...before.slice(0, -1)]);
+  });
+
+  it("refuses episodes from another playlist and repeated IDs", async () => {
+    const wrong = await call(client, "update_episode_order", { playlist_id: "pl_coding_agent", episode_ids: ["nope"], idempotency_key: "order-ep-2" });
+    expect(wrong.isError).toBe(true);
+    const ids = (await call(client, "list_episodes", { playlist_id: "pl_coding_agent" })).structuredContent.episodes.map((e: any) => e.id);
+    const twice = await call(client, "update_episode_order", { playlist_id: "pl_coding_agent", episode_ids: [ids[0], ids[0]], idempotency_key: "order-ep-3" });
+    expect(twice.isError).toBe(true);
+  });
+
+  it("sorts the library", async () => {
+    const ids = (await call(client, "list_playlists")).structuredContent.playlists.map((p: any) => p.id);
+    const wanted = [...ids].reverse();
+    const saved = await call(client, "update_playlist_order", { playlist_ids: wanted, idempotency_key: "order-pl-1" });
+    expect(saved.isError).toBeFalsy();
+    expect((await call(client, "list_playlists")).structuredContent.playlists.map((p: any) => p.id)).toEqual(wanted);
+  });
+
+  it("sets a built-in artwork, and only a known one", async () => {
+    const saved = await call(client, "update_playlist_artwork", { playlist_id: "pl_coding_agent", artwork: "code", idempotency_key: "artwork-1" });
+    expect(saved.structuredContent).toMatchObject({ artwork: "code" });
+    const listed = (await call(client, "list_playlists")).structuredContent.playlists.find((p: any) => p.id === "pl_coding_agent");
+    expect(listed.artwork).toBe("code");
+    const bad = await call(client, "update_playlist_artwork", { playlist_id: "pl_coding_agent", artwork: "my photo", idempotency_key: "artwork-2" });
+    expect(bad.isError).toBe(true);
   });
 });

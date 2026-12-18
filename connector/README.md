@@ -61,7 +61,7 @@ App endpoints (in `src/index.ts`):
 | `POST /app/pairing-code` | A 6-digit code for the sign-in page |
 | `PUT /app/playlists/{id}` | Share with AI on, or the app opened: upload that playlist |
 | `DELETE /app/playlists/{id}` | Share with AI off: delete it now |
-| `GET /app/changes` · `POST /app/changes/ack` | Chapters and names the AI saved (`changes`, `renames`), then deleted once the phone saved them (`applied`, `renamed`) |
+| `GET /app/changes` · `POST /app/changes/ack` | Chapters, names, orders and artwork the AI saved (`changes`, `renames`, `edits`), then deleted once the phone saved them (`applied`, `renamed`, `edited`) |
 | `GET /app/status` | What's shared and how much of the 5 MB it uses |
 | `DELETE /app/account` | Turn Off and Delete: everything goes |
 
@@ -103,6 +103,9 @@ running it, and it is offered only if you allowed saving at sign-in.
 | `update_chapters` | `episode_id`, `expected_version`, `idempotency_key`, one of `chapters` / `webvtt` / `podcasting20` | Saves new chapters after checking them; the phone picks them up and writes `Episode.chapters.vtt` next to the audio |
 | `update_playlist_name` | `playlist_id`, `name`, `idempotency_key` | The name Lectern shows for a playlist; the folder keeps its name. The phone saves it on its next sync (app build 32 and later) |
 | `update_episode_name` | `episode_id`, `name` (empty = back to the file's title), `idempotency_key` | The title Lectern shows for an episode; the audio file keeps its name. Last name given wins |
+| `update_playlist_order` | `playlist_ids` (top first), `idempotency_key` | The library's order; playlists left out follow in their order. Folders don't move |
+| `update_episode_order` | `playlist_id`, `episode_ids` (playing order), `idempotency_key` | A playlist's playing order, like reordering in Edit; episodes left out follow. Files don't move |
+| `update_playlist_artwork` | `playlist_id`, `artwork` (`automatic`, `lectern` or a built-in design: study, science, ideas, mind, languages, history, maths, code, world, health, business, talks), `idempotency_key` | The artwork Lectern shows; no uploads |
 
 ## The prompts
 

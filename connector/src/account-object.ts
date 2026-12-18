@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { accountKey } from "./crypto";
 import { DEFAULT_LIMITS, Store, type StoreLimits } from "./store";
+import type { PlaylistEdit } from "./library";
 
 export interface AccountEnv {
   /** 32 random bytes, base64. Set with `npx wrangler secret put ENCRYPTION_KEY`. */
@@ -51,6 +52,7 @@ export class AccountObject extends DurableObject<AccountEnv> {
   rename(kind: "playlist" | "episode", id: string, name: string, idempotencyKey: string) {
     return this.store.rename(kind, id, name, idempotencyKey);
   }
+  editPlaylist(edit: PlaylistEdit, idempotencyKey: string) { return this.store.editPlaylist(edit, idempotencyKey); }
   allowRequest() { return this.store.allowRequest(); }
 
   // What the iPhone calls.
@@ -59,6 +61,8 @@ export class AccountObject extends DurableObject<AccountEnv> {
   pendingChanges() { return this.store.pendingChanges(); }
   acknowledge(applied: { episodeId: string; version: number }[]) { return this.store.acknowledge(applied); }
   pendingRenames() { return this.store.pendingRenames(); }
+  pendingEdits() { return this.store.pendingEdits(); }
+  acknowledgeEdits(changeIds: string[]) { return this.store.acknowledgeEdits(changeIds); }
   acknowledgeRenames(changeIds: string[]) { return this.store.acknowledgeRenames(changeIds); }
   status() { return this.store.status(); }
   wipe() { return this.store.wipe(); }
@@ -73,7 +77,7 @@ export class AccountObject extends DurableObject<AccountEnv> {
 /** The methods above, which is what the Worker sees through a stub. */
 export type AccountApi = Pick<
   AccountObject,
-  | "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "rename" | "allowRequest"
-  | "sharePlaylist" | "unsharePlaylist" | "pendingChanges" | "acknowledge" | "pendingRenames" | "acknowledgeRenames"
+  | "playlists" | "playlist" | "episodes" | "episode" | "allEpisodes" | "updateChapters" | "rename" | "editPlaylist" | "allowRequest"
+  | "sharePlaylist" | "unsharePlaylist" | "pendingChanges" | "acknowledge" | "pendingRenames" | "acknowledgeRenames" | "pendingEdits" | "acknowledgeEdits"
   | "status" | "wipe"
 >;
