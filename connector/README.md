@@ -100,6 +100,7 @@ tells the AI which tools to call and what to give back. They live in `src/prompt
 | `lectern_notes`, "Act on my Lectern notes" | `episode?` (default: latest) | Calls `act_on_lectern_notes` and does every request in the notes, topic by topic |
 | `evaluate_recall`, "Evaluate my Recall answers" | `episode?` | Calls `evaluate_recall_answers` and grades each answer |
 | `key_points`, "Key points and study guide" | `what` (an episode or a playlist) | Episode by episode: 5–8 key points with times, terms, 3 questions with answers; offers to save topics |
+| `topic_map`, "Make a topic map" | `what` (an episode or a playlist) | Reads each transcript, saves 4–12 topics with `update_chapters`, then lists what it saved |
 | `study_recap`, "Study recap" | `episode?` (default: latest with notes) | Explains each bookmark and note with what the episode said there, with a question each |
 | `create_podcast_from`, "Create podcast from…" | `source`, `language?` | Makes a zip: ~5-minute episodes, each with audio, `.vtt` transcript and `.chapters.vtt` topics, plus `cover.png`. Checked by `Evals/create-podcast` |
 
