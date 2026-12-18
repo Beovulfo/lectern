@@ -1,0 +1,168 @@
+import AVFoundation
+import PlayerCore
+import Speech
+
+/// Hands-free recording: writes the mic to a file, measures how loud it is, and recognises the
+/// words live on the device, so a spoken "skip" or "next" is acted on at once instead of after the
+/// recording has ended and been transcribed. Used only while the mic opens by itself; a note
+/// recorded with a tap still uses AVAudioRecorder.
+final class LiveCapture: @unchecked Sendable {
+    private let engine = AVAudioEngine()
+    private let inputFormat: AVAudioFormat
+    private let lock = NSLock()
+    private var file: AVAudioFile?
+    private var level: Float = -160
+    private var frames: AVAudioFramePosition = 0
+    private var feeds: [Feed] = []
+    private var heard: [String] = []
+    private var listening: [Task<Void, Never>] = []
+    private var analyzers: [SpeechAnalyzer] = []
+    private var stopped = false
+
+    /// Starts recording at once; live recognition joins a moment later (see `listen`).
+    init(writingTo url: URL) throws {
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw CocoaError(.featureUnsupported) }
+        inputFormat = format
+        file = try AVAudioFile(forWriting: url, settings: [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: format.sampleRate,
+            AVNumberOfChannelsKey: format.channelCount,
+            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+        ], commonFormat: format.commonFormat, interleaved: format.isInterleaved)
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, _ in
+            self?.take(buffer)
+        }
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            throw error
+        }
+    }
+
+    /// Seconds recorded so far.
+    var currentTime: TimeInterval {
+        lock.withLock { Double(frames) } / inputFormat.sampleRate
+    }
+
+    /// The loudness of the latest stretch, in dBFS.
+    var averagePower: Float { lock.withLock { level } }
+
+    /// What has been recognised so far, in the language that heard the most (nil until anything is).
+    var words: String? {
+        lock.withLock { heard.max { $0.count < $1.count } }.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// Recognises speech live in the person's first two languages (a "skip" in English and a
+    /// "siguiente" in Spanish both count). Languages whose speech model isn't on the phone are left
+    /// out rather than downloaded mid-answer.
+    func listen() async {
+        for locale in await SpeechLanguage.candidates().prefix(2) {
+            let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
+                                                reportingOptions: [.volatileResults], attributeOptions: [])
+            guard case .installed = await AssetInventory.status(forModules: [transcriber]),
+                  let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]),
+                  let converter = AVAudioConverter(from: inputFormat, to: format)
+            else { continue }
+            let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
+            let analyzer = SpeechAnalyzer(modules: [transcriber])
+            do { try await analyzer.start(inputSequence: stream) } catch { continue }
+            let slot: Int? = lock.withLock {
+                guard !stopped else { return nil }
+                heard.append("")
+                feeds.append(Feed(converter: converter, format: format, continuation: continuation))
+                analyzers.append(analyzer)
+                return heard.count - 1
+            }
+            guard let slot else {
+                continuation.finish()
+                await analyzer.cancelAndFinishNow()
+                return
+            }
+            let task = Task { [weak self] in
+                var final = ""
+                do {
+                    for try await result in transcriber.results {
+                        let text = String(result.text.characters)
+                        if result.isFinal { final += text }
+                        let now = result.isFinal ? final : final + text
+                        self?.lock.withLock { self?.heard[slot] = now }
+                    }
+                } catch {}
+            }
+            lock.withLock { listening.append(task) }
+        }
+    }
+
+    /// Stops recording and listening, and closes the file so it can be moved or deleted.
+    func stop() {
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        let (feeds, analyzers, listening) = lock.withLock {
+            stopped = true
+            file = nil  // closes it
+            return (self.feeds, self.analyzers, self.listening)
+        }
+        feeds.forEach { $0.continuation.finish() }
+        listening.forEach { $0.cancel() }
+        for analyzer in analyzers {
+            Task { await analyzer.cancelAndFinishNow() }
+        }
+    }
+
+    // MARK: Audio thread
+
+    private func take(_ buffer: AVAudioPCMBuffer) {
+        let feeds: [Feed] = lock.withLock {
+            guard let file, !stopped else { return [] }
+            try? file.write(from: buffer)
+            frames += AVAudioFramePosition(buffer.frameLength)
+            level = Self.power(of: buffer)
+            return self.feeds
+        }
+        feeds.forEach { $0.send(buffer) }
+    }
+
+    /// Root-mean-square loudness of the first channel, in dBFS, like AVAudioRecorder's average power.
+    private static func power(of buffer: AVAudioPCMBuffer) -> Float {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return -160 }
+        var sum: Float = 0
+        for index in 0..<Int(buffer.frameLength) { sum += samples[index] * samples[index] }
+        let rms = (sum / Float(buffer.frameLength)).squareRoot()
+        return rms > 0 ? max(-160, 20 * log10(rms)) : -160
+    }
+
+    /// Converts the mic's audio to the format the speech recogniser wants and hands it over.
+    private final class Feed: @unchecked Sendable {
+        let converter: AVAudioConverter
+        let format: AVAudioFormat
+        let continuation: AsyncStream<AnalyzerInput>.Continuation
+
+        init(converter: AVAudioConverter, format: AVAudioFormat, continuation: AsyncStream<AnalyzerInput>.Continuation) {
+            self.converter = converter
+            self.format = format
+            self.continuation = continuation
+        }
+
+        func send(_ buffer: AVAudioPCMBuffer) {
+            let ratio = format.sampleRate / buffer.format.sampleRate
+            let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 16
+            guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return }
+            var given = false
+            var error: NSError?
+            converter.convert(to: output, error: &error) { _, status in
+                if given {
+                    status.pointee = .noDataNow
+                    return nil
+                }
+                given = true
+                status.pointee = .haveData
+                return buffer
+            }
+            if error == nil, output.frameLength > 0 { continuation.yield(AnalyzerInput(buffer: output)) }
+        }
+    }
+}

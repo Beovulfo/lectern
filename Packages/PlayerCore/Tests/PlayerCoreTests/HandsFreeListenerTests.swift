@@ -1,0 +1,72 @@
+import Foundation
+import Testing
+@testable import PlayerCore
+
+struct HandsFreeListenerTests {
+    /// Runs the listener every 0.2 s, as the app does, until it ends. Returns how and when.
+    private func run(_ timing: HandsFreeListener.Timing = .answer,
+                     voice: (TimeInterval) -> Bool,
+                     words: (TimeInterval) -> String? = { _ in nil }) -> (end: HandsFreeListener.End, at: TimeInterval)? {
+        var listener = HandsFreeListener(timing: timing)
+        for tick in 1...2_000 {
+            let time = Double(tick) * 0.2
+            if let end = listener.hear(at: time, level: voice(time) ? -20 : -60, words: words(time)) {
+                return (end, time)
+            }
+        }
+        return nil
+    }
+
+    @Test func waitsFiveSecondsOfQuietAfterSpeaking() {
+        let result = run(voice: { $0 < 3 })
+        #expect(result?.end == .spoke)
+        #expect(result.map { $0.at >= 7.8 && $0.at <= 8.2 } == true, "3 s of speech, then 5 s of quiet")
+    }
+
+    @Test func aThinkingPauseDoesNotEndTheAnswer() {
+        // Speaks, thinks for 4 s, speaks again.
+        let result = run(voice: { ($0 < 2) || ($0 > 6 && $0 < 9) })
+        #expect(result?.end == .spoke)
+        #expect((result?.at ?? 0) > 13.5)
+    }
+
+    @Test func givesTenSecondsToStartTalking() {
+        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 9.8 && $0.at <= 10.2 } == true)
+        // Starting after 8 s is still in time.
+        #expect(run(voice: { $0 > 8 && $0 < 10 })?.end == .spoke)
+    }
+
+    @Test func aSpokenSkipActsAtOnce() {
+        let result = run(voice: { $0 > 1 && $0 < 1.6 }, words: { $0 > 1.6 ? "Skip." : nil })
+        #expect(result?.end == .skip)
+        #expect((result?.at ?? 99) < 3, "within a second of the word, not after the 5 s wait")
+    }
+
+    @Test func skipIsHeardEvenWhenTheMicIsQuiet() {
+        // AirPods can measure below the voice level; the recognised word still counts.
+        let result = run(voice: { _ in false }, words: { $0 > 1.4 ? "next" : nil })
+        #expect(result?.end == .skip)
+    }
+
+    @Test func nextAtTheStartOfASentenceIsNotASkip() {
+        // "Next…" recognised first, then the rest of the sentence keeps coming.
+        let result = run(voice: { $0 < 6 }, words: { time in
+            time < 0.6 ? nil : time < 1.4 ? "Next" : "Next step is to mix problem types"
+        })
+        #expect(result?.end == .spoke)
+    }
+
+    @Test func recognisedWordsKeepTheRecordingOpen() {
+        // The level never crosses the threshold, but words keep arriving until 7 s.
+        let result = run(voice: { _ in false }, words: { time in
+            String(repeating: "word ", count: Int(min(time, 7)))
+        })
+        #expect(result?.end == .spoke)
+        #expect((result?.at ?? 0) >= 11.8)
+    }
+
+    @Test func stopsAtTheLongestRecording() {
+        let result = run(HandsFreeListener.Timing(quiet: 5, longest: 30), voice: { _ in true })
+        #expect(result.map { $0.end == .spoke && $0.at >= 30 && $0.at < 30.3 } == true)
+    }
+}

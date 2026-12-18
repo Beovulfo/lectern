@@ -1,5 +1,6 @@
 import AVFoundation
 import Observation
+import PlayerCore
 
 /// Records one voice note at a time into a temporary file.
 @MainActor
@@ -29,27 +30,20 @@ final class VoiceNoteRecorder {
     private(set) var elapsed: TimeInterval = 0
 
     @ObservationIgnored private var recorder: AVAudioRecorder?
+    /// Hands-free records through this instead, to hear a spoken "skip" live.
+    @ObservationIgnored private var capture: LiveCapture?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var fileURL: URL?
-    /// Hands-free: called once the person has spoken and gone quiet (true), or said nothing (false).
-    @ObservationIgnored private var onSilence: ((_ spoke: Bool) -> Void)?
-    @ObservationIgnored private var lastSound: TimeInterval = 0
-    @ObservationIgnored private var spoke = false
-    @ObservationIgnored private var speechTime: TimeInterval = 0
-    @ObservationIgnored private var handsFree = HandsFree.answer
+    /// Hands-free: called once, when the recording should end (see `HandsFreeListener.End`).
+    @ObservationIgnored private var onEnd: ((HandsFreeListener.End) -> Void)?
+    @ObservationIgnored private var listener = HandsFreeListener(timing: .answer)
 
-    /// How hands-free listening ends: after this much quiet once the person has spoken, or this long at most.
-    struct HandsFree {
-        var quiet: TimeInterval
-        var longest: TimeInterval
-        /// A quiz answer: short, so playback goes on quickly.
-        static let answer = HandsFree(quiet: 2, longest: 90)
-        /// A note: room to pause and think mid-sentence, and to say more.
-        static let note = HandsFree(quiet: 2.6, longest: 180)
-    }
+    private var currentTime: TimeInterval { capture?.currentTime ?? recorder?.currentTime ?? 0 }
 
-    /// `onSilence`: stop by itself, hands-free (see the property).
-    func start(onSilence: ((_ spoke: Bool) -> Void)? = nil, handsFree: HandsFree = .answer) async throws {
+    /// `onEnd`: hands-free, the recording ends by itself after the person has spoken and gone quiet
+    /// for 5 s, at once on a spoken "skip", or when nothing is said (see `HandsFreeListener`).
+    func start(onEnd: ((HandsFreeListener.End) -> Void)? = nil,
+               timing: HandsFreeListener.Timing = .answer) async throws {
         guard !isRecording else { return }
         guard await AVAudioApplication.requestRecordPermission() else { throw RecorderError.permissionDenied }
 
@@ -60,58 +54,58 @@ final class VoiceNoteRecorder {
         try session.setActive(true)
 
         let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).m4a")
-        let settings: [String: Any] = [
-            AVFormatIDKey: kAudioFormatMPEG4AAC,
-            AVSampleRateKey: 44_100,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
-        ]
-        let recorder = try AVAudioRecorder(url: url, settings: settings)
-        recorder.isMeteringEnabled = onSilence != nil
-        self.onSilence = onSilence
-        self.handsFree = handsFree
-        spoke = false
-        speechTime = 0
-        lastSound = 0
-        guard recorder.record() else {
-            AudioPlayer.configurePlaybackSession()
-            throw RecorderError.couldNotStart
+        if onEnd != nil, let capture = try? LiveCapture(writingTo: url) {
+            self.capture = capture
+            Task.detached { await capture.listen() }
+        } else {
+            let settings: [String: Any] = [
+                AVFormatIDKey: kAudioFormatMPEG4AAC,
+                AVSampleRateKey: 44_100,
+                AVNumberOfChannelsKey: 1,
+                AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+            ]
+            let recorder = try AVAudioRecorder(url: url, settings: settings)
+            recorder.isMeteringEnabled = onEnd != nil
+            guard recorder.record() else {
+                AudioPlayer.configurePlaybackSession()
+                throw RecorderError.couldNotStart
+            }
+            self.recorder = recorder
         }
-
-        self.recorder = recorder
+        self.onEnd = onEnd
+        listener = HandsFreeListener(timing: timing)
         fileURL = url
         elapsed = 0
         isRecording = true
         timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, let recorder = self.recorder else { return }
-                self.elapsed = recorder.currentTime
-                self.listenForSilence(recorder)
+                guard let self, self.isRecording else { return }
+                self.elapsed = self.currentTime
+                self.listen()
             }
         }
     }
 
-    /// Hands-free: quiet after speaking ends the recording; 6 s with nothing said gives up. Speech
-    /// counts after about half a second of voice, so a cough or a bump doesn't.
-    private func listenForSilence(_ recorder: AVAudioRecorder) {
-        guard let onSilence else { return }
-        recorder.updateMeters()
-        if recorder.averagePower(forChannel: 0) > -38 {
-            speechTime += 0.2
-            lastSound = recorder.currentTime
-            if speechTime >= 0.4 { spoke = true }
-        }
-        let done = spoke ? recorder.currentTime - lastSound > handsFree.quiet : recorder.currentTime - lastSound > 6
-        guard done || recorder.currentTime > handsFree.longest else { return }
-        self.onSilence = nil
-        onSilence(spoke)
+    /// Hands-free: asks the listener whether the recording is over, from the level and the live words.
+    private func listen() {
+        guard let onEnd else { return }
+        let level: Float
+        if let capture {
+            level = capture.averagePower
+        } else if let recorder {
+            recorder.updateMeters()
+            level = recorder.averagePower(forChannel: 0)
+        } else { return }
+        guard let end = listener.hear(at: currentTime, level: level, words: capture?.words) else { return }
+        self.onEnd = nil
+        onEnd(end)
     }
 
     /// Stops and keeps the recording. Returns nil if nothing was recorded.
     func stop() -> Recording? {
-        guard let recorder, let fileURL else { return nil }
-        let duration = recorder.currentTime
-        finish(recorder)
+        guard isRecording, let fileURL else { return nil }
+        let duration = currentTime
+        finish()
         guard duration > 0.3 else {
             try? FileManager.default.removeItem(at: fileURL)
             return nil
@@ -121,18 +115,20 @@ final class VoiceNoteRecorder {
 
     /// Stops and throws the recording away.
     func cancel() {
-        guard let recorder else { return }
-        finish(recorder)
-        recorder.deleteRecording()
+        guard isRecording, let fileURL else { return }
+        finish()
+        try? FileManager.default.removeItem(at: fileURL)
     }
 
-    private func finish(_ recorder: AVAudioRecorder) {
-        recorder.stop()
+    private func finish() {
+        recorder?.stop()
+        capture?.stop()
         timer?.invalidate()
         timer = nil
-        self.recorder = nil
+        recorder = nil
+        capture = nil
         fileURL = nil
-        onSilence = nil
+        onEnd = nil
         isRecording = false
         AudioPlayer.configurePlaybackSession()
     }
