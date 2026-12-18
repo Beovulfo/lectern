@@ -19,7 +19,22 @@
 
 <p align="center"><strong>New here? <a href="docs/QUICKSTART.md">Quick start →</a></strong> · <a href="https://testflight.apple.com/join/MbDAnbtj">Join the beta on TestFlight</a></p>
 
+[![Watch a medical graduate turn cardiology notes into a podcast, record two requests hands-free and take a rapid-fire quiz.](docs/walk.webp)](https://github.com/Beovulfo/lectern/raw/d1dcdcf73968c9c838fef212a1ff55b638a3f474/docs/Lectern-Web.webm)
+
+**Take your notes for a walk** · 59 seconds with sound · [WebM · 334 KB](https://github.com/Beovulfo/lectern/raw/d1dcdcf73968c9c838fef212a1ff55b638a3f474/docs/Lectern-Web.webm) · [MP4 · 2.71 MB](https://github.com/Beovulfo/lectern/raw/d1dcdcf73968c9c838fef212a1ff55b638a3f474/docs/Lectern-MIR.mp4)
+
+**What are you studying for?**
+
+- **School or university** · Turn lecture slides into short episodes. Ask for a quiz on the chapter you found hardest.
+- **Competitive civil service exams (*oposiciones*)** · Work through the official syllabus topic by topic. Ask your AI to test you on easily confused rules and exceptions.
+- **Job interviews** · Turn the job description into practice questions. Rehearse out loud and ask for feedback on your answers.
+
+<details>
+<summary>See the player and scrolling transcript</summary>
+
 <p align="center"><img src="docs/screenshots/player.gif" width="260" alt="Lectern playing a study episode, with the transcript following the voice in its own card"></p>
+
+</details>
 
 **Lectern is an iPhone app for learning any topic with your AI, by voice.** A player only plays. Lectern listens back: it keeps what you say while you listen, and hands it to ChatGPT, Claude or any AI with the transcript and a prompt ready.
 
@@ -266,7 +281,8 @@ Combine playlists into one, each kept as a section.
 </tr>
 </table>
 
-- **Skip 10 seconds back or ahead, as many taps as you like.** From the lock screen, your headphones or the car.<br><img src="docs/screenshots/lock-screen.png" width="380" alt="The lock screen: the playlist, the episode and its chapter, with 10-second skips">
+- **Skip 10 seconds back or ahead, as many taps as you like.** From the lock screen, your headphones or the car.
+<!-- shot (issue 100): lock screen or CarPlay showing the current chapter. -->
 - **CarPlay.** Browse your playlists and pick an episode from the car's screen.
 
 ## Light. Quiet. Yours.
