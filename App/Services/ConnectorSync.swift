@@ -118,10 +118,12 @@ final class ConnectorSync {
     }
 
     /// Topics Claude or ChatGPT saved: written as the episode's topic file, like topics made by hand.
+    /// Names it gave: kept in the library, shown instead of the file's or folder's name.
     private func applyChanges(context: ModelContext, player: AudioPlayer?) async throws {
-        let changes = try await client.changes()
-        guard !changes.isEmpty else { return }
+        let (changes, renames) = try await client.changes()
+        guard !changes.isEmpty || !renames.isEmpty else { return }
         let records = sharedPlaylists(context)
+        let renamed = applyRenames(renames, to: records, context: context)
         var done: [ConnectorChange] = []
         var kept: [String] = []
         var saved = 0
@@ -154,12 +156,14 @@ final class ConnectorSync {
             }
         }
         saveVersions()
-        try await client.acknowledge(done)
+        try await client.acknowledge(done, renamed: renames)
         if !kept.isEmpty {
             notice = "Kept your own topics for “\(kept.joined(separator: "”, “"))”: "
                 + "you changed them on this iPhone after the AI read them."
         } else if saved > 0 {
             notice = saved == 1 ? "Your AI added topics to 1 episode." : "Your AI added topics to \(saved) episodes."
+        } else if renamed > 0 {
+            notice = renamed == 1 ? "Your AI renamed 1 item." : "Your AI renamed \(renamed) items."
         }
     }
 
@@ -344,4 +348,35 @@ extension ConnectorSync {
 struct ConnectorMissingEpisodes {
     let playlist: PlaylistRecord
     let episodes: [(url: URL, duration: TimeInterval)]
+}
+
+// MARK: - Names the AI gave
+
+extension ConnectorSync {
+    /// Saves new playlist and episode names in the library. Files and folders keep their names.
+    /// Returns how many changed; every rename is acknowledged, applied or not (its playlist may be gone).
+    fileprivate func applyRenames(_ renames: [ConnectorRename], to records: [PlaylistRecord],
+                                  context: ModelContext) -> Int {
+        var changed = 0
+        for rename in renames {
+            guard let record = records.first(where: { $0.connectorID == rename.playlistID }) else { continue }
+            let name = rename.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            switch rename.kind {
+            case .playlist:
+                guard !name.isEmpty, record.name != name else { continue }
+                record.name = String(name.prefix(120))
+                changed += 1
+            case .episode:
+                guard let episodeID = rename.episodeID,
+                      let chapterID = Connector.chapterID(fromEpisodeID: episodeID, playlistID: rename.playlistID)
+                else { continue }
+                let new: String? = name.isEmpty ? nil : String(name.prefix(120))
+                guard record.episodeTitles[chapterID] != new else { continue }
+                record.episodeTitles[chapterID] = new
+                changed += 1
+            }
+        }
+        if changed > 0 { try? context.save() }
+        return changed
+    }
 }

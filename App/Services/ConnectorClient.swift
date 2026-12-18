@@ -76,14 +76,16 @@ struct ConnectorClient: Sendable {
         let _: EmptyResponse = try await send("DELETE", "app/playlists/\(Self.pathComponent(playlistID))")
     }
 
-    func changes() async throws -> [ConnectorChange] {
+    /// Chapters and names the AI saved, waiting for this iPhone.
+    func changes() async throws -> (chapters: [ConnectorChange], renames: [ConnectorRename]) {
         let result: ChangesResponse = try await send("GET", "app/changes")
-        return result.changes
+        return (result.changes, result.renames ?? [])
     }
 
-    func acknowledge(_ applied: [ConnectorChange]) async throws {
-        guard !applied.isEmpty else { return }
-        let body = AppliedChanges(applied: applied.map { AppliedChange(episodeID: $0.episodeID, version: $0.version) })
+    func acknowledge(_ applied: [ConnectorChange], renamed: [ConnectorRename] = []) async throws {
+        guard !applied.isEmpty || !renamed.isEmpty else { return }
+        let body = AppliedChanges(applied: applied.map { AppliedChange(episodeID: $0.episodeID, version: $0.version) },
+                                  renamed: renamed.map(\.changeID))
         let _: EmptyResponse = try await send("POST", "app/changes/ack", body: body)
     }
 
@@ -145,6 +147,7 @@ private struct CreatedAccount: Decodable {
 
 private struct ChangesResponse: Decodable {
     let changes: [ConnectorChange]
+    let renames: [ConnectorRename]?
 }
 
 private struct AppliedChange: Encodable {
@@ -159,6 +162,7 @@ private struct AppliedChange: Encodable {
 
 private struct AppliedChanges: Encodable {
     let applied: [AppliedChange]
+    let renamed: [String]
 }
 
 private struct ServerError: Decodable {
