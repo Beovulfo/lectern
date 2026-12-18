@@ -58,6 +58,15 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Episode 1 of 3"].waitForExistence(timeout: 5))
     }
 
+    /// With chapters the bar is drawn piece by piece; its touch area must still span the whole bar,
+    /// or a drag on its right part goes to the screen behind (swipe back) instead of scrubbing.
+    func testScrubBarSpansTheWidth() {
+        openSamplePlaylist()
+        let bar = app.sliders["Position"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(bar.frame.width, app.frame.width * 0.8)
+    }
+
     func testChapterListShowsSectionsAndJumps() {
         openSamplePlaylist()
         app.buttons["Episodes"].tap()
