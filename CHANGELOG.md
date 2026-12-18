@@ -4,13 +4,19 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-18
+
 ### Fixed
+- **The scrub bar is easy to drag.** A bigger dot and touch area, and the dot lands exactly where you let go (it snapped back to the chapter start before). Near a chapter start it sticks there with a light tick.
 - **Hands-free works with the phone locked.** iOS only lets an app turn the mic on while it is on screen, so at a pause on a locked phone the mic was refused and Lectern moved on at once (two pings, no time to speak). With Hands-free on, the mic now turns on when you press Play and stays on while you listen (the orange dot shows), sound thrown away until a pause; it turns off when you switch Hands-free off or stay paused for 10 minutes.
 - **Try again and Skip while recording**: the recording sheet has **Try again** (throws the take away and records a new one) and, at a pause, **Skip** (no note, playback goes on) next to **Save**. Hands-free, say *"try again"* (or *"otra vez"*).
 - **A press on your AirPods ends a hands-free pause**: it saves what you said, or, if you haven't spoken, moves on like "skip" (it used to save an empty note). Next on your headphones drops the answer and plays on. **"Skip" reacts faster**: it was timed from the mic level, which background noise kept up, and is now timed from your words (under a second after you say it).
 - **Say "save" (or "done") to finish a hands-free note**, and it's saved at once; the word is left out of the note. The 5-second wait never ended in a room with background noise, because anything louder than a fixed level counted as talking; talking is now measured against the room's own noise.
 - **Hands-free gives you time to talk.** The mic now waits for 5 seconds of quiet before it saves (it was 2 seconds, which cut you off mid-thought), and gives you 10 seconds to start. Words it recognises keep it open even when the mic sounds quiet (AirPods).
 - **Saying "skip" or "next" moves on at once**, with no tap: the mic recognises it live on the iPhone. Before, the word was only read after the recording had ended, so playback went on after a long silence and it seemed not to react.
+
+### Changed
+- A thicker scrub bar, and bookmarks show as small flags above it, also on the part already played.
 
 ## [0.8.0] - 2026-12-18
 
@@ -212,7 +218,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/Beovulfo/lectern/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Beovulfo/lectern/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Beovulfo/lectern/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Beovulfo/lectern/compare/v0.6.0...v0.7.0
