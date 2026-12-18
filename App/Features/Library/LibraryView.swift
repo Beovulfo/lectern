@@ -8,9 +8,15 @@ struct LibraryView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(AudioPlayer.self) var player
     @Environment(NotesStore.self) private var notes
+    @Environment(ConnectorSync.self) private var connector
     @Query(sort: \PlaylistRecord.addedAt, order: .reverse) var playlists: [PlaylistRecord]
 
     @State var isPickingFolder = false
+    /// What the add picker accepts. On a Mac the picker is the Mac's open panel: when it also takes
+    /// audio files, clicking a folder opens it and only files can be chosen. So on a Mac, "Folder"
+    /// asks for folders only (then a folder can be chosen) and "Audio files" for files.
+    @State var pickerTypes = LibraryView.folderOrAudio
+    static let folderOrAudio: [UTType] = [.folder, .audio, .audiovisualContent]
     /// "Add a podcast" is open; `podcastQuery` is what to look up first (a pasted link or a name).
     @State private var isAddingPodcast = false
     @State private var podcastQuery = ""
@@ -63,9 +69,12 @@ struct LibraryView: View {
             }
             .scrollContentBackground(.hidden)
             .background { Theme.background }
+            // Pull down: pick up topics your AI saved (Lectern also does this each time it opens).
+            .refreshable { await connector.syncAll(context: modelContext, player: player) }
             .overlay {
                 if playlists.isEmpty {
-                    LibraryWelcome(addFolder: { isPickingFolder = true }, findPodcast: { findPodcast("") })
+                    LibraryWelcome(addFolder: { pick(Self.isOnMac ? [.folder] : Self.folderOrAudio) },
+                                   findPodcast: { findPodcast("") })
                 }
             }
             .overlay {
@@ -115,7 +124,7 @@ struct LibraryView: View {
             .toolbar {
                 if !isSelecting { mainToolbar }
             }
-            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder, .audio, .audiovisualContent],
+            .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: pickerTypes,
                           allowsMultipleSelection: true) { result in
                 addPicked(result)
             }

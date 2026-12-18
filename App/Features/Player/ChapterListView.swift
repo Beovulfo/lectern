@@ -61,6 +61,7 @@ struct ChapterListView: View {
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
                 }
                 .sharedBackgroundVisibility(.hidden)
             }

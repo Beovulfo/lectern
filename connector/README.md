@@ -311,6 +311,6 @@ HTTPS address. A free Cloudflare account gives you one at `https://lectern-conne
 2. In `connector/`, run `npx wrangler login` (opens the browser), set `ENCRYPTION_KEY` as above,
    then `npm run deploy`. Wrangler prints the address.
 3. Check it: `npm run smoke -- https://lectern-connector.<you>.workers.dev/mcp`
-4. In Claude: **Settings › Connectors › Add custom connector**. Name it "Lectern",
+4. In Claude: open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) › **+ Add › Add custom connector**. Name it "Lectern",
    paste the address ending in `/mcp`, and add it. Claude finds the sign-in by itself.
    Run `npm run pair -- <address>` and type the code on the page that opens.

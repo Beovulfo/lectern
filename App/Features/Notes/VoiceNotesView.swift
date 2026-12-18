@@ -71,6 +71,7 @@ struct VoiceNotesView: View {
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
+                        .keyboardShortcut(.cancelAction)
                 }
                 .sharedBackgroundVisibility(.hidden)
             }

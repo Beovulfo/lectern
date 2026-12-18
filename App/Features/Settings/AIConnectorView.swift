@@ -34,7 +34,7 @@ struct AIConnectorView: View {
         .navigationTitle("Share with AI")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.keyboardShortcut(.cancelAction) }
             .sharedBackgroundVisibility(.hidden)
         }
         .modifier(MissingTranscriptsPrompt())
@@ -206,7 +206,8 @@ struct AIConnectorView: View {
 extension AIConnectorView {
     var connectSection: some View {
         Section {
-            step(1, "In Claude, open Settings › Connectors and tap **Add custom connector**. In ChatGPT, open Plugins.")
+            step(1, LocalizedStringKey("In Claude, open **Plugins**, tap **Find and add more plugins** at the bottom, then "
+                 + "**+ Add › Add custom connector** (or go to claude.ai/customize/connectors). In ChatGPT, open Plugins."))
             VStack(alignment: .leading, spacing: 8) {
                 step(2, "Paste this address:")
                 HStack {
