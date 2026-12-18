@@ -45,7 +45,7 @@ final class QuizUITests: XCTestCase {
         app.buttons["2x"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 20), "pauses at the episode's end")
-        sleep(1)  // hands-free skips by itself after 3 s of silence, so look before that
+        sleep(2)  // hands-free skips by itself after 5 s of silence, so look before that
         XCTAssertTrue(app.staticTexts["Any notes?"].exists, "the pause stays")
         XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].exists, "and the next episode waits")
         app.tapSkip()

@@ -8,7 +8,7 @@ import Foundation
 /// 5 s of quiet once the person has spoken, gives them 10 s to start, counts recognised words as
 /// speech even when the mic level is low (AirPods), and ends at once on a spoken "skip" or "next".
 ///
-/// Now (Toni): 3 s without talking saves what was said, or skips if nothing was.
+/// Now (Toni): 3 s without talking saves what was said; nothing said in the first 5 s skips.
 ///
 /// The 5 s wait then never ended in a real room: voice was anything louder than a fixed −38 dBFS,
 /// and background noise (traffic, a fan, the AirPods' call-mode mic) sits above that, so the quiet
@@ -49,10 +49,11 @@ public struct HandsFreeListener: Sendable {
         }
 
         /// A Recall answer.
-        /// Toni's rule (2026-12-18): 3 s without talking ends a pause: saved if they spoke, skipped if not.
-        public static let answer = Timing(quiet: 3, firstWords: 3, longest: 120)
+        /// Toni's rule (2026-12-18): 5 s to start talking after the chime, else skipped; once talking,
+        /// 3 s without talking saves.
+        public static let answer = Timing(quiet: 3, firstWords: 5, longest: 120)
         /// A note in Lectern mode: room to say more.
-        public static let note = Timing(quiet: 3, firstWords: 3, longest: 180)
+        public static let note = Timing(quiet: 3, firstWords: 5, longest: 180)
     }
 
     /// Voice must be this much louder than the room's noise floor (dB)…

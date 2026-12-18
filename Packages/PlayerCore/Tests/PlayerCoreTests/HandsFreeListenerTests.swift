@@ -30,10 +30,10 @@ struct HandsFreeListenerTests {
         #expect((result?.at ?? 0) > 9.5)
     }
 
-    @Test func skipsAfterThreeSecondsWithNothingSaid() {
-        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 2.8 && $0.at <= 3.2 } == true)
-        // Starting after 2 s is still in time.
-        #expect(run(voice: { $0 > 2 && $0 < 4 })?.end == .spoke)
+    @Test func skipsAfterFiveSecondsWithNothingSaid() {
+        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 4.8 && $0.at <= 5.2 } == true)
+        // Starting after 4 s is still in time.
+        #expect(run(voice: { $0 > 4 && $0 < 6 })?.end == .spoke)
     }
 
     @Test func aSpokenSkipActsAtOnce() {

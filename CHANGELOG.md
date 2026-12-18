@@ -5,11 +5,11 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 ## [Unreleased]
 
 ### Changed
-- **3 seconds without talking ends a pause**: what you said is saved, or, if you said nothing, the pause is skipped (it waited 5 seconds to save, and 10 to skip).
+- **Faster pauses**: once you've spoken, 3 seconds without talking saves (it was 5); say nothing for 5 seconds after the chime and the pause is skipped (it was 10).
 - **Recall and Lectern mode are always hands-free.** Pick a mode in the sparkles menu and the mic opens by itself at each pause; the Hands-free switch is gone (you can still tap the mic). A mode kept from before becomes hands-free.
 
 ### Added
-- **Voice commands on screen**: while hands-free listens, the recording sheet shows what you can say: *"save"*, *"try again"*, *"skip"* (or stop talking for 3 seconds). The sparkles menu lists them too.
+- **Voice commands on screen**: while hands-free listens, the recording sheet shows what you can say: *"save"*, *"try again"*, *"skip"* (or stop talking for 3 seconds to save; nothing said for 5 seconds skips). The sparkles menu lists them too.
 
 ### Fixed
 - **Try again, then the second take wasn't saved**, and the spoken *"try again"* did nothing unless said exactly; *"try it again"*, *"again"*, *"otra vez"*, *"repetir"* now work.
