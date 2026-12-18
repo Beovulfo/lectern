@@ -17,23 +17,23 @@ struct HandsFreeListenerTests {
         return nil
     }
 
-    @Test func waitsFiveSecondsOfQuietAfterSpeaking() {
+    @Test func savesAfterThreeSecondsOfQuiet() {
         let result = run(voice: { $0 < 3 })
         #expect(result?.end == .spoke)
-        #expect(result.map { $0.at >= 7.8 && $0.at <= 8.2 } == true, "3 s of speech, then 5 s of quiet")
+        #expect(result.map { $0.at >= 5.8 && $0.at <= 6.2 } == true, "3 s of speech, then 3 s of quiet")
     }
 
     @Test func aThinkingPauseDoesNotEndTheAnswer() {
-        // Speaks, thinks for 4 s, speaks again.
-        let result = run(voice: { ($0 < 2) || ($0 > 6 && $0 < 9) })
+        // Speaks, thinks for 2.4 s, speaks again.
+        let result = run(voice: { ($0 < 2) || ($0 > 4.2 && $0 < 7) })
         #expect(result?.end == .spoke)
-        #expect((result?.at ?? 0) > 13.5)
+        #expect((result?.at ?? 0) > 9.5)
     }
 
-    @Test func givesTenSecondsToStartTalking() {
-        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 9.8 && $0.at <= 10.2 } == true)
-        // Starting after 8 s is still in time.
-        #expect(run(voice: { $0 > 8 && $0 < 10 })?.end == .spoke)
+    @Test func skipsAfterFiveSecondsWithNothingSaid() {
+        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 4.8 && $0.at <= 5.2 } == true)
+        // Starting after 4 s is still in time.
+        #expect(run(voice: { $0 > 4 && $0 < 6 })?.end == .spoke)
     }
 
     @Test func aSpokenSkipActsAtOnce() {
@@ -62,12 +62,12 @@ struct HandsFreeListenerTests {
             String(repeating: "word ", count: Int(min(time, 7)))
         })
         #expect(result?.end == .spoke)
-        #expect((result?.at ?? 0) >= 11.8)
+        #expect((result?.at ?? 0) >= 9.8)
     }
 
     @Test func stopsAtTheLongestRecording() {
         // Speech dips between words; a level that never dips is the room, not a voice.
-        let result = run(HandsFreeListener.Timing(quiet: 5, longest: 30), voice: { Int(($0 * 5).rounded()) % 2 == 0 })
+        let result = run(HandsFreeListener.Timing(quiet: 3, longest: 30), voice: { Int(($0 * 5).rounded()) % 2 == 0 })
         #expect(result.map { $0.end == .spoke && $0.at >= 30 && $0.at < 30.3 } == true)
     }
 }
@@ -84,11 +84,11 @@ struct HandsFreeNoiseAndSaveTests {
         return nil
     }
 
-    @Test func aNoisyRoomStillEndsAfterFiveSecondsOfQuiet() {
+    @Test func aNoisyRoomStillEndsAfterThreeSecondsOfQuiet() {
         // A fan at −32 dBFS (above the old fixed −38 that counted as voice), speech at −15 for 3 s.
         let result = run(level: { $0 > 1 && $0 < 4 ? -15 : -32 })
         #expect(result?.end == .spoke)
-        #expect(result.map { $0.at >= 8.6 && $0.at <= 9.2 } == true, "5 s after the voice stops, not never")
+        #expect(result.map { $0.at >= 6.6 && $0.at <= 7.2 } == true, "3 s after the voice stops, not never")
     }
 
     @Test func noiseAloneIsNotSpeech() {
@@ -108,10 +108,28 @@ struct HandsFreeNoiseAndSaveTests {
     @Test func tryAgainRecordsAgain() {
         #expect(Quiz.endsWithRetry("No, that was wrong. Try again."))
         #expect(Quiz.endsWithRetry("otra vez"))
-        #expect(!Quiz.endsWithRetry("again"))
+        #expect(Quiz.endsWithRetry("Again."))
+        #expect(Quiz.endsWithRetry("Let me try it again"))
+        #expect(!Quiz.endsWithRetry("we see this again"))
+        #expect(Quiz.endsWithRetry("repetir"))
         #expect(!Quiz.endsWithRetry("Try again later with more examples"))
         let result = run(level: { $0 > 1 && $0 < 3 ? -15 : -40 }, words: { $0 > 2 ? "Hmm no. Try again." : nil })
         #expect(result?.end == .retry)
+    }
+
+    @Test func aCommandHeardByEitherLanguageCounts() {
+        // The Spanish recogniser makes "esquí" of an English "skip"; the English one hears it right.
+        var listener = HandsFreeListener(timing: .note)
+        var end: HandsFreeListener.End?
+        for tick in 1...20 where end == nil {
+            let time = Double(tick) * 0.2
+            let heard = time > 1 ? ["Esquí.", "Skip."] : []
+            end = listener.hear(at: time, level: time > 0.6 && time < 1.2 ? -15 : -40, transcripts: heard)
+        }
+        #expect(end == .skip)
+        #expect(HandsFreeListener.command(in: ["Bueno, eso es todo. Listo.", "Well that's it"]) == .save)
+        #expect(HandsFreeListener.command(in: ["Otra vez", "Other ways"]) == .retry)
+        #expect(HandsFreeListener.command(in: ["The next step is mixing", "El siguiente paso"]) == nil)
     }
 
     @Test func saveIsTakenOffTheNote() {

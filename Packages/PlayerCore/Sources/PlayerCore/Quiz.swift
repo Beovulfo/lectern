@@ -154,11 +154,16 @@ public enum Quiz {
     }
 
     /// Whether a short spoken answer is really "skip" or "next" (English or Spanish): that answer is
-    /// dropped and the topic counts as skipped.
+    /// dropped and the topic counts as skipped. The command must be the last word, give or take a
+    /// "one" or "please" ("next one", "skip please"): a skip word anywhere in three words took
+    /// "el siguiente paso" ("the next step") for a skip, and "paso" (I pass) ends such phrases too.
     public static func isSkip(_ text: String?) -> Bool {
-        let words = (text ?? "").lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
-        let skipWords: Set = ["skip", "next", "pass", "siguiente", "saltar", "salta", "paso", "pasa"]
-        return (1...3).contains(words.count) && words.contains(where: skipWords.contains)
+        var words = Self.words(text)
+        guard (1...3).contains(words.count) else { return false }
+        let trailing: Set = ["one", "please", "it", "this", "esto", "eso"]
+        if words.count > 1, let last = words.last, trailing.contains(last) { words.removeLast() }
+        let skipWords: Set = ["skip", "next", "pass", "siguiente", "saltar", "salta", "pasa"]
+        return words.last.map(skipWords.contains) ?? false
     }
 
     /// Words that, said last, end a hands-free note and save it ("…that's my note. Save.").
@@ -173,13 +178,21 @@ public enum Quiz {
         words(text).last.map(saveWords.contains) ?? false
     }
 
-    /// Whether the person ended with "try again" (or "start again", "start over", "otra vez", "de nuevo"):
-    /// the take is thrown away and the mic records again.
+    /// Whether the person ended with "try again" ("try it again", "start again", "start over", or
+    /// just "again"; "otra vez", "de nuevo", "repetir"): the take is thrown away and the mic records
+    /// again. Only the exact pair "try again" counted before, so "try it again" did nothing.
     public static func endsWithRetry(_ text: String?) -> Bool {
-        let last = words(text).suffix(2)
-        guard last.count == 2 else { return false }
-        return [["try", "again"], ["start", "again"], ["start", "over"], ["otra", "vez"], ["de", "nuevo"]]
-            .contains(Array(last))
+        let words = Self.words(text)
+        guard let last = words.last else { return false }
+        let before = words.dropLast().last
+        switch last {
+        case "again": return words.count == 1 || ["try", "it", "start", "that", "do"].contains(before ?? "")
+        case "over": return before == "start"
+        case "vez": return before == "otra"
+        case "nuevo": return before == "de"
+        case "repetir", "repite", "repito": return words.count <= 3
+        default: return false
+        }
     }
 
     /// The note without its closing "save" or "done", so the command isn't sent to the AI as part of it.

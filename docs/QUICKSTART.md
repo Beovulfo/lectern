@@ -98,7 +98,7 @@ This is where listening turns into learning.
 
 ### Tap the sparkles
 
-Next to the speed, when an episode has chapters. Pick a mode, and turn on **Hands-free** to keep your phone in your pocket: a chime, you speak, it moves on.
+Next to the speed, when an episode has chapters. Pick a mode and keep your phone in your pocket: it's hands-free. A chime, you speak, it moves on.
 
 </td>
 </tr>

@@ -21,15 +21,16 @@ final class QuizUITests: XCTestCase {
         app.buttons["Play"].tap()
 
         XCTAssertTrue(app.staticTexts["Your turn"].waitForExistence(timeout: 15), "stops after the first topic")
-        app.buttons["Record a note"].tap()
+        // Hands-free: the mic opens by itself. (The voice-command hint needs live recognition, which the
+        // simulator's mic can't drive, so it isn't checked here.)
         let save = app.buttons["Save answer"]
-        XCTAssertTrue(waitAllowingMicrophone(for: save), "records the answer")
+        XCTAssertTrue(waitAllowingMicrophone(for: save), "records the answer by itself")
         save.tap()
 
         XCTAssertTrue(app.staticTexts["How it works"].waitForExistence(timeout: 15), "asks after the second topic")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
         XCTAssertTrue(app.staticTexts["Next steps"].waitForExistence(timeout: 15), "and after the last one")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
 
         let check = app.buttons["Evaluate My Answers with AI"]
         XCTAssertTrue(check.waitForExistence(timeout: 10), "skipping the last topic still shows the results")
@@ -44,10 +45,10 @@ final class QuizUITests: XCTestCase {
         app.buttons["2x"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 20), "pauses at the episode's end")
-        sleep(3)
+        sleep(2)  // hands-free skips by itself after 5 s of silence, so look before that
         XCTAssertTrue(app.staticTexts["Any notes?"].exists, "the pause stays")
         XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].exists, "and the next episode waits")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
         XCTAssertTrue(app.staticTexts["Part 1 · Episode 3 of 3"].waitForExistence(timeout: 5), "Skip moves on")
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5), "and plays")
     }
@@ -57,13 +58,28 @@ final class QuizUITests: XCTestCase {
         openChapter("Review", lectern: true)
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
-        app.buttons["Record a note"].tap()
         let save = app.buttons["Save note"]
-        XCTAssertTrue(waitAllowingMicrophone(for: save), "records the note")
+        XCTAssertTrue(waitAllowingMicrophone(for: save), "records the note by itself")
         save.tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the end card can send")
         app.buttons["Pause after chapters"].tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 5), "and so can the menu")
+    }
+
+    /// Lectern mode: Try again throws the first take away, and the second take is saved (Toni,
+    /// build 35: after Try again, the new recording wasn't saved).
+    func testTryAgainThenSaveKeepsTheSecondTake() {
+        openChapter("Review", lectern: true)
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
+        let retry = app.buttons["Try again"]
+        XCTAssertTrue(waitAllowingMicrophone(for: retry), "records by itself")
+        retry.tap()
+        let save = app.buttons["Save note"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "records again")
+        usleep(1_500_000)  // the new take starts 0.7 s after the tap; saved before 3 s of silence skip it
+        save.tap()
+        XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the second take is saved")
     }
 
     /// Lectern mode, last episode, nothing said: the end card, then Play plays (it used to play the
@@ -72,7 +88,7 @@ final class QuizUITests: XCTestCase {
         openChapter("Review", lectern: true)
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
         XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 10), "the end card, nothing said")
         app.buttons["Play"].tap()
         sleep(3)
@@ -84,7 +100,7 @@ final class QuizUITests: XCTestCase {
         app.buttons["Forward 10 seconds"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 15), "pauses at the end again")
-        app.buttons["Skip"].tap()
+        app.tapSkip()
         XCTAssertTrue(app.staticTexts["All done"].waitForExistence(timeout: 10), "the end card again")
         app.buttons["Episodes"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Welcome'")).firstMatch
@@ -94,8 +110,8 @@ final class QuizUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["All done"].exists, "without the last playlist's end card")
     }
 
-    /// Hands-free asks for the mic when it's turned on. Denied, the pauses play on (they used to stop
-    /// at every topic, phone in a pocket), and the alert offers Settings.
+    /// Lectern mode (always hands-free) asks for the mic when it's picked. Denied, the pauses play on
+    /// (they used to stop at every topic, phone in a pocket), and the alert offers Settings.
     func testHandsFreeWithoutTheMicPlaysOn() {
         app.terminate()
         app.resetAuthorizationStatus(for: .microphone)
@@ -105,10 +121,8 @@ final class QuizUITests: XCTestCase {
         playlist.tap()
         app.buttons["Pause after chapters"].tap()
         app.buttons["Lectern mode"].tap()
-        app.buttons["Pause after chapters"].tap()
-        app.buttons["Hands-free"].tap()
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 10), "asks for the mic when hands-free is turned on")
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "asks for the mic when the mode is picked")
         // By name, and wait for the alert to go: on a slow simulator a tap by index can miss, and
         // Xcode's default interruption handler then taps "Allow".
         let dontAllow = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
@@ -148,5 +162,22 @@ final class QuizUITests: XCTestCase {
             if alert.exists { alert.buttons.element(boundBy: 1).tap() }
         }
         return element.exists
+    }
+}
+
+extension XCUIApplication {
+    /// Taps Skip at a pause: the one on the recording sheet when hands-free has opened the mic, or the
+    /// one on the pause card if it hasn't yet. Both play on without a note.
+    func tapSkip(file: StaticString = #filePath, line: UInt = #line) {
+        let skip = buttons.matching(identifier: "Skip")
+        let deadline = Date.now.addingTimeInterval(5)
+        while Date.now < deadline {
+            if let button = skip.allElementsBoundByIndex.last(where: { $0.isHittable }) {
+                button.tap()
+                return
+            }
+            usleep(200_000)
+        }
+        XCTFail("No Skip button to tap", file: file, line: line)
     }
 }

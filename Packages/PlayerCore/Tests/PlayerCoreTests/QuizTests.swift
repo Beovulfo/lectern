@@ -191,6 +191,10 @@ struct QuizTests {
         #expect(Quiz.isSkip("next one"))
         #expect(Quiz.isSkip("Siguiente"))
         #expect(!Quiz.isSkip("The next step is to mix problem types"))
+        #expect(!Quiz.isSkip("El siguiente paso"))
+        #expect(!Quiz.isSkip("Next step"))
+        #expect(Quiz.isSkip("skip please"))
+        #expect(Quiz.isSkip("vale, siguiente"))
         #expect(!Quiz.isSkip(""))
         #expect(!Quiz.isSkip(nil))
     }

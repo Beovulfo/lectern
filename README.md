@@ -114,7 +114,7 @@ Any time, one tap. Say what you wonder, what you doubt, what you want. It's tran
 
 ### Phone in your pocket.
 
-Pick your mode from the **sparkles** next to the speed. Turn on **Hands-free**: a chime, you speak, it moves on. A press on your AirPods, or saying *"save"*, saves. Say *"skip"* to move on.
+Pick your mode from the **sparkles** next to the speed. It's hands-free: a chime, you speak, it moves on. Say *"save"*, *"try again"* or *"skip"*, or press your AirPods. All the voice commands: [docs/lectern-mode.md](docs/lectern-mode.md).
 
 </td>
 </tr>
@@ -400,9 +400,9 @@ Chapters split an episode into the ideas it covers, so you can find your way aro
 - **Episodes** lists the episode's chapters on top. Tap one to play it, or swipe left to **flag** a hard chapter for review, just like an episode.
 - **Library search finds chapters** too: tap one to play from its start.
 
-**Recall.** Tap the **sparkles** next to the speed (it shows when an episode has chapters) and choose **Recall**; turn on **Hands-free** if you like. At the end of each chapter playback stops, a short chime plays (in your AirPods too) and the mic glows: tap it and say what you learned. Hands-free opens the mic by itself and saves after 5 seconds of quiet or when you say *"save"* (say *"skip"* to move on at once); a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last chapter, **Evaluate My Answers with AI** shares the transcript of each chapter you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped chapters and empty answers are left out.
+**Recall.** Tap the **sparkles** next to the speed (it shows when an episode has chapters) and choose **Recall**. At the end of each chapter playback stops, a short chime plays (in your AirPods too) and the mic opens by itself: say what you learned. It saves when you say *"save"* or stop talking for 3 seconds (say nothing for 5 seconds and it skips); say *"try again"* to start over, or *"skip"* to move on at once; a press on the AirPods saves too. **Skip**, Play or Next on your headphones moves on without answering. After the last chapter, **Evaluate My Answers with AI** shares the transcript of each chapter you answered, the question and your answer, with a prompt that grades each answer against its own part of the transcript. Skipped chapters and empty answers are left out.
 
-**Lectern mode.** Choose **Lectern mode** in the same menu, and turn on **Hands-free** to keep your phone in your pocket. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that chapter. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last chapter, **Send My Notes to AI** shares each noted chapter's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note chapter by chapter.
+**Lectern mode.** Choose **Lectern mode** in the same menu and keep your phone in your pocket: it's hands-free too. The pause asks "Any notes?" instead of a question, and whatever you say is saved as a voice note on that chapter. Your notes can be requests for your AI: "quiz me on this", "rehearse this with me", "I don't get it, more examples", "remind me to review this tomorrow". After the last chapter, **Send My Notes to AI** shares each noted chapter's transcript and your note, with a prompt that tells the AI who you are, what the recording is, and to act on each note chapter by chapter.
 
 **Where chapters come from**, in this order:
 
