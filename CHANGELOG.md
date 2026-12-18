@@ -4,9 +4,17 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18
+
 ### Added
-- **The AI connector** (optional, off by default): touch and hold a playlist › **Share with AI…** › **Share All Playlists** (or only that one), then add Lectern as a custom connector in Claude with the 6-digit code. Claude can read the shared playlists' transcripts, topics, notes, answers and bookmarks as text (never audio), and save topic maps that come back as `.chapters.vtt` files next to the audio. Ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the same prompts as the in-app buttons), **Key points and study guide**, **Study recap** and **Create podcast from…**. Up to 5 MB of text per account, encrypted, deleted 24 hours after the last sync. Episodes without a transcript can be transcribed on the iPhone first (**Transcribe Now** or **Not Now**). See the privacy policy's new AI connector section.
+- **The AI connector** (optional, off by default): touch and hold a playlist › **Share with AI…** › **Share All Playlists** (or only that one), then add Lectern as a custom connector in Claude with the 6-digit code. Claude can read the shared playlists' transcripts, chapters, notes, answers and bookmarks as text (never audio), and save chapters that come back as `.chapters.vtt` files next to the audio. Ready prompts: **Act on my Lectern notes** and **Evaluate my Recall answers** (the same prompts as the in-app buttons), **Key points and study guide**, **Study recap** and **Create podcast from…**. Up to 5 MB of text per account, encrypted, deleted 24 hours after the last sync. Episodes without a transcript can be transcribed on the iPhone first (**Transcribe Now** or **Not Now**). See the privacy policy's new AI connector section.
 - The episode bar under the player's title is thicker and works like the topic map: touch or slide to see each episode with a haptic tick, let go on another episode to play it. VoiceOver can step through episodes.
+- **Your AI can tidy your library** through the connector: rename playlists and episodes (names are kept in Lectern; files and folders are never renamed), sort your playlists, put a playlist's episodes in order, and pick its artwork. Changes arrive the next time Lectern syncs, with a short "Your AI tidied up…" note.
+- **Number artworks 0–9**, each in its own colour, for numbered courses, in a new **Numbers** row of the artwork picker.
+- **Tap the artwork in the player** to change it.
+- **Search finds chapters**: type in the library search and a **Chapters** section lists matching chapters; tap one to play from its start.
+- **iPad**: Lectern runs full screen on iPad, and on a Mac its window can be resized.
+- **Remove from Lectern…** in a playlist's touch-and-hold menu (the swipe still works on iPhone), so playlists can be removed on a Mac too.
 
 ### Changed
 - The AI prompts (Recall and Lectern mode exports, and Make Chapters with Your AI) say "chapter" where they said "topic", to match the app's names. No other wording change.
@@ -20,6 +28,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Notes that couldn't be turned into text still go to the AI, as a line saying to listen to them in Lectern.
 
 ### Fixed
+- Episodes that didn't finish transcribing (Low Power Mode, or Lectern closed mid-way) are now listed in **Share with AI…** with a **Transcribe Now** button, every time, not only when sharing was first switched on.
+- On a Mac, picking a folder no longer fails with "couldn't be opened", and the app icon choice is hidden there (macOS can't change it).
 - In the library and the player, the buttons at the top right (stats and **+**; AirPlay, sleep timer, study menu and speed) are now separate plain icons, so they no longer look like one button.
 - **Play** on the end card of Recall or Lectern mode, at the end of a playlist, plays the last episode again. It played the last second and stopped, so it seemed to do nothing.
 - The end card no longer follows you into another playlist or a chapter picked from the list, and with nothing said it reads "All done" instead of "0 answers · Your notes are ready".
@@ -194,7 +204,8 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - Background playback with lock screen, Control Center and headphone controls.
 - Core logic package with unit tests, and CI that builds the app.
 
-[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/Beovulfo/lectern/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Beovulfo/lectern/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Beovulfo/lectern/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Beovulfo/lectern/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Beovulfo/lectern/compare/v0.5.1...v0.6.0
