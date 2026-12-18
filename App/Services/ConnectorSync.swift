@@ -120,10 +120,11 @@ final class ConnectorSync {
     /// Topics Claude or ChatGPT saved: written as the episode's topic file, like topics made by hand.
     /// Names it gave: kept in the library, shown instead of the file's or folder's name.
     private func applyChanges(context: ModelContext, player: AudioPlayer?) async throws {
-        let (changes, renames) = try await client.changes()
-        guard !changes.isEmpty || !renames.isEmpty else { return }
+        let (changes, renames, edits) = try await client.changes()
+        guard !changes.isEmpty || !renames.isEmpty || !edits.isEmpty else { return }
         let records = sharedPlaylists(context)
         let renamed = applyRenames(renames, to: records, context: context)
+            + applyEdits(edits, to: records, context: context)
         var done: [ConnectorChange] = []
         var kept: [String] = []
         var saved = 0
@@ -156,14 +157,14 @@ final class ConnectorSync {
             }
         }
         saveVersions()
-        try await client.acknowledge(done, renamed: renames)
+        try await client.acknowledge(done, renamed: renames, edited: edits)
         if !kept.isEmpty {
             notice = "Kept your own chapters for “\(kept.joined(separator: "”, “"))”: "
                 + "you changed them on this iPhone after the AI read them."
         } else if saved > 0 {
             notice = saved == 1 ? "Your AI added chapters to 1 episode." : "Your AI added chapters to \(saved) episodes."
         } else if renamed > 0 {
-            notice = renamed == 1 ? "Your AI renamed 1 item." : "Your AI renamed \(renamed) items."
+            notice = renamed == 1 ? "Your AI tidied up 1 thing." : "Your AI tidied up \(renamed) things."
         }
     }
 
@@ -197,7 +198,9 @@ final class ConnectorSync {
                 answers: answers.filter { $0.chapterID == item.chapter.id }, playlist: record.name))
         }
         saveVersions()
-        let playlist = ConnectorPlaylistUpload(name: record.name, episodes: episodes)
+        let position = record.modelContext.flatMap { Self.library($0).firstIndex(of: record) }
+        let playlist = ConnectorPlaylistUpload(name: record.name, episodes: episodes, position: position,
+                                               artwork: record.connectorArtwork)
         let result = try await client.share(playlist, id: record.connectorID)
         usedBytes = result.usedBytes
         quotaBytes = result.quotaBytes
@@ -374,6 +377,54 @@ extension ConnectorSync {
                 guard record.episodeTitles[chapterID] != new else { continue }
                 record.episodeTitles[chapterID] = new
                 changed += 1
+            }
+        }
+        if changed > 0 { try? context.save() }
+        return changed
+    }
+
+    /// Every playlist in the library's order.
+    fileprivate static func library(_ context: ModelContext) -> [PlaylistRecord] {
+        let newestFirst = FetchDescriptor<PlaylistRecord>(sortBy: [SortDescriptor(\.addedAt, order: .reverse)])
+        return PlaylistRecord.libraryOrder((try? context.fetch(newestFirst)) ?? [])
+    }
+
+    /// Applies a library order, playing order or artwork. Returns how many changed.
+    fileprivate func applyEdits(_ edits: [ConnectorEdit], to records: [PlaylistRecord], context: ModelContext) -> Int {
+        var changed = 0
+        for edit in edits {
+            switch edit.kind {
+            case .playlistOrder:
+                guard let wanted = edit.playlistIDs else { continue }
+                let current = Self.library(context)
+                // A playlist that isn't shared has no connector ID: it keeps its place among the rest.
+                let ids = current.enumerated().map { $1.connectorID.isEmpty ? "#\($0)" : $1.connectorID }
+                let order = ConnectorEdit.reordered(ids, wanted: wanted)
+                for (index, id) in order.enumerated() {
+                    guard let at = ids.firstIndex(of: id) else { continue }
+                    if current[at].libraryPosition != index { current[at].libraryPosition = index }
+                }
+                changed += 1
+            case .episodeOrder:
+                guard let playlistID = edit.playlistID, let wanted = edit.episodeIDs,
+                      let record = records.first(where: { $0.connectorID == playlistID }) else { continue }
+                let chapterIDs = wanted.compactMap { Connector.chapterID(fromEpisodeID: $0, playlistID: playlistID) }
+                let current = record.chapterIDs.isEmpty ? record.chapterOrder : record.chapterIDs
+                record.chapterOrder = ConnectorEdit.reordered(current, wanted: chapterIDs)
+                changed += 1
+            case .artwork:
+                guard let playlistID = edit.playlistID, let artwork = edit.artwork,
+                      let record = records.first(where: { $0.connectorID == playlistID }) else { continue }
+                switch artwork {
+                case "automatic": record.artwork = .automatic
+                case "lectern": record.artwork = .lectern
+                default:
+                    guard let preset = ArtworkPreset.all.first(where: { $0.id == artwork }) else { continue }
+                    record.artwork = .preset(preset)
+                }
+                changed += 1
+            case .unknown:
+                continue
             }
         }
         if changed > 0 { try? context.save() }

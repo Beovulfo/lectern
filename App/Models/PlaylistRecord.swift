@@ -35,6 +35,9 @@ final class PlaylistRecord {
     var flaggedTopics: [String] = []
     /// Names given to episodes in Lectern (by the AI connector), by chapter ID. Files keep their names.
     var episodeTitles: [String: String] = [:]
+    /// Its place in the library, from the top, once the library was sorted (by the AI connector).
+    /// nil: newer than that sort, so it shows at the top, newest first.
+    var libraryPosition: Int?
     /// A combined playlist's section names, one per folder, the first for `bookmarkData`.
     /// Empty for an ordinary one-folder playlist, whose chapter ids have no section in front.
     var sourceKeys: [String] = []

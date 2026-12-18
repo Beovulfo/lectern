@@ -64,10 +64,20 @@ struct ArtworkPresetView: View {
                 .fill(LinearGradient(colors: [Color(hex: preset.top), Color(hex: preset.bottom)],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay {
-                    Image(systemName: preset.symbol)
-                        .font(.system(size: side * 0.42, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.92))
-                        .shadow(color: .black.opacity(0.25), radius: side * 0.03, y: side * 0.015)
+                    Group {
+                        if let glyph = preset.glyph {
+                            Text(verbatim: glyph)
+                                .font(.system(size: side * 0.5, weight: .bold, design: .rounded))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .padding(.horizontal, side * 0.08)
+                        } else {
+                            Image(systemName: preset.symbol)
+                                .font(.system(size: side * 0.42, weight: .semibold))
+                        }
+                    }
+                    .foregroundStyle(.white.opacity(0.92))
+                    .shadow(color: .black.opacity(0.25), radius: side * 0.03, y: side * 0.015)
                 }
         }
         .aspectRatio(1, contentMode: .fit)

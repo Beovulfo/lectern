@@ -77,15 +77,16 @@ struct ConnectorClient: Sendable {
     }
 
     /// Chapters and names the AI saved, waiting for this iPhone.
-    func changes() async throws -> (chapters: [ConnectorChange], renames: [ConnectorRename]) {
+    func changes() async throws -> (chapters: [ConnectorChange], renames: [ConnectorRename], edits: [ConnectorEdit]) {
         let result: ChangesResponse = try await send("GET", "app/changes")
-        return (result.changes, result.renames ?? [])
+        return (result.changes, result.renames ?? [], result.edits ?? [])
     }
 
-    func acknowledge(_ applied: [ConnectorChange], renamed: [ConnectorRename] = []) async throws {
-        guard !applied.isEmpty || !renamed.isEmpty else { return }
+    func acknowledge(_ applied: [ConnectorChange], renamed: [ConnectorRename] = [],
+                     edited: [ConnectorEdit] = []) async throws {
+        guard !applied.isEmpty || !renamed.isEmpty || !edited.isEmpty else { return }
         let body = AppliedChanges(applied: applied.map { AppliedChange(episodeID: $0.episodeID, version: $0.version) },
-                                  renamed: renamed.map(\.changeID))
+                                  renamed: renamed.map(\.changeID), edited: edited.map(\.changeID))
         let _: EmptyResponse = try await send("POST", "app/changes/ack", body: body)
     }
 
@@ -148,6 +149,7 @@ private struct CreatedAccount: Decodable {
 private struct ChangesResponse: Decodable {
     let changes: [ConnectorChange]
     let renames: [ConnectorRename]?
+    let edits: [ConnectorEdit]?
 }
 
 private struct AppliedChange: Encodable {
@@ -163,6 +165,7 @@ private struct AppliedChange: Encodable {
 private struct AppliedChanges: Encodable {
     let applied: [AppliedChange]
     let renamed: [String]
+    let edited: [String]
 }
 
 private struct ServerError: Decodable {

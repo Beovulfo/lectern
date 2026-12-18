@@ -9,7 +9,9 @@ struct LibraryView: View {
     @Environment(AudioPlayer.self) var player
     @Environment(NotesStore.self) private var notes
     @Environment(ConnectorSync.self) private var connector
-    @Query(sort: \PlaylistRecord.addedAt, order: .reverse) var playlists: [PlaylistRecord]
+    @Query(sort: \PlaylistRecord.addedAt, order: .reverse) private var newestFirst: [PlaylistRecord]
+    /// The library's order: playlists added since it was last sorted on top, newest first, then the sorted ones.
+    var playlists: [PlaylistRecord] { PlaylistRecord.libraryOrder(newestFirst) }
 
     @State var isPickingFolder = false
     /// What the add picker accepts. On a Mac the picker is the Mac's open panel: when it also takes
@@ -88,14 +90,14 @@ struct LibraryView: View {
             .overlay {
                 if !searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                     LibrarySearchResults(query: searchText, playlists: playlists, openPlaylist: open,
-                                         playEpisode: { playlist, id in
+                                         playEpisode: { playlist, id, seconds in
                                              open(playlist)
-                                             _ = player.jump(toChapterID: id, at: 0)
+                                             _ = player.jump(toChapterID: id, at: seconds)
                                          },
                                          findPodcast: findPodcast)
                 }
             }
-            .searchable(text: $searchText, prompt: "Playlists, episodes or a podcast link")
+            .searchable(text: $searchText, prompt: "Search, or paste a podcast link")
             .textInputAutocapitalization(.never)
             .onSubmit(of: .search) {
                 if case .search = PodcastLink.classify(searchText) { return }
