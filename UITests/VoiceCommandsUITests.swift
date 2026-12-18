@@ -2,8 +2,9 @@ import AVFoundation
 import XCTest
 
 /// Hands-free voice commands end to end, with spoken recordings in place of the mic: the app's real
-/// level detection, live speech recognition and commands hear them (`-uitestMicFiles`). The phrases
-/// are spoken by the simulator's own voice, so no audio files are kept in the repository.
+/// level detection and the voice commands run on them (`-uitestMicFiles`). The simulator has no speech
+/// recognition, so the words the live recogniser would hear are given too (`-uitestLiveWords`); on an
+/// iPhone the recogniser itself hears them. The phrases are spoken by the simulator's own voice.
 final class VoiceCommandsUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -16,7 +17,10 @@ final class VoiceCommandsUITests: XCTestCase {
     func testSayingSaveKeepsTheNote() throws {
         try launch(takes: ["This is my note about spacing. Save."])
         reachTheLastPause()
+        let paused = Date.now
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 30), "the note is saved")
+        // The spoken take lasts about 3 s; the 3 s quiet rule alone would end it after 6 s or more.
+        XCTAssertLessThan(Date.now.timeIntervalSince(paused), 5.5, "by the word, not the 3 s wait")
     }
 
     /// "Skip." drops the take and plays on: at the last episode, the end card says nothing was noted.
@@ -50,7 +54,8 @@ final class VoiceCommandsUITests: XCTestCase {
         let files = try takes.map { $0.isEmpty ? "" : try Self.speak($0) }
         app.launchArguments = ["-uitest-sample", "-quizMode", "notesHandsFree",
                                "-uitestTranscript", "Interleaving mixes problem types.",
-                               "-uitestMicFiles", files.joined(separator: ",")]
+                               "-uitestMicFiles", files.joined(separator: ","),
+                               "-uitestLiveWords", takes.joined(separator: "|")]
         app.launch()
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LecternSample'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))

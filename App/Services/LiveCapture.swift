@@ -18,6 +18,9 @@ final class LiveCapture: @unchecked Sendable {
     private var listening: [Task<Void, Never>] = []
     private var analyzers: [SpeechAnalyzer] = []
     private var stopped = false
+    /// Sound from before the recognisers were ready (they start a moment after the mic), handed to
+    /// them when they attach, so a "skip" said right at the chime isn't lost. At most 10 s.
+    private var early: [AVAudioPCMBuffer] = []
 
     /// Starts recording at once, from the running mic (or starts it, which only works in the
     /// foreground); live recognition joins a moment later (see `listen`).
@@ -31,6 +34,10 @@ final class LiveCapture: @unchecked Sendable {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ], commonFormat: format.commonFormat, interleaved: format.isInterleaved)
         mic.setSink { [weak self] buffer in self?.take(buffer) }
+        if let words = UITestSupport.liveWords {
+            fakeWords = Self.takes < words.count ? words[Self.takes] : ""
+            Self.takes += 1
+        }
     }
 
     /// Seconds recorded so far.
@@ -43,8 +50,13 @@ final class LiveCapture: @unchecked Sendable {
 
     /// What each language's recogniser has heard so far.
     var transcripts: [String] {
-        lock.withLock { heard.filter { !$0.isEmpty } }
+        if let fake = fakeWords { return currentTime >= 1.5 && !fake.isEmpty ? [fake] : [] }
+        return lock.withLock { heard.filter { !$0.isEmpty } }
     }
+
+    /// UI tests: the words this take "says" (see `UITestSupport.liveWords`), from 1.5 s in.
+    private var fakeWords: String?
+    nonisolated(unsafe) private static var takes = 0
 
     /// The languages listened in: the person's first language, plus English, whose "skip", "save" and
     /// "try again" are the commands Lectern shows, or else their second language.
@@ -72,7 +84,9 @@ final class LiveCapture: @unchecked Sendable {
             let slot: Int? = lock.withLock {
                 guard !stopped else { return nil }
                 heard.append("")
-                feeds.append(Feed(converter: converter, format: format, continuation: continuation))
+                let feed = Feed(converter: converter, format: format, continuation: continuation)
+                early.forEach(feed.send)
+                feeds.append(feed)
                 analyzers.append(analyzer)
                 return heard.count - 1
             }
@@ -120,9 +134,21 @@ final class LiveCapture: @unchecked Sendable {
             try? file.write(from: buffer)
             frames += AVAudioFramePosition(buffer.frameLength)
             level = Self.power(of: buffer)
+            if self.feeds.isEmpty, Double(frames) / inputFormat.sampleRate < 10, let copy = Self.copy(buffer) { early.append(copy) }
             return self.feeds
         }
         feeds.forEach { $0.send(buffer) }
+    }
+
+    /// The tap's buffer is reused by the engine, so early sound is kept as a copy.
+    private static func copy(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength),
+              let from = buffer.floatChannelData, let to = copy.floatChannelData else { return nil }
+        copy.frameLength = buffer.frameLength
+        for channel in 0..<Int(buffer.format.channelCount) {
+            to[channel].update(from: from[channel], count: Int(buffer.frameLength))
+        }
+        return copy
     }
 
     /// Root-mean-square loudness of the first channel, in dBFS, like AVAudioRecorder's average power.

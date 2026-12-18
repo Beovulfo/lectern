@@ -29,6 +29,13 @@ enum UITestSupport {
         return list.components(separatedBy: ",")
     }
 
+    /// With `-uitestLiveWords "Skip.|Try again.|…"`, what the live recogniser "hears" in each hands-free
+    /// take, one entry per take: the simulator has no speech recognition, so UI tests give the words.
+    static var liveWords: [String]? {
+        guard isActive, let list = UserDefaults.standard.string(forKey: "uitestLiveWords") else { return nil }
+        return list.components(separatedBy: "|")
+    }
+
     /// Writes the sample folder and returns a playlist pointing at it.
     @MainActor
     static func makeSamplePlaylist() -> PlaylistRecord? {
