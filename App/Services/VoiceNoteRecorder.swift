@@ -65,6 +65,7 @@ final class VoiceNoteRecorder {
         if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
         finish(stayingOpen: true)
         try? await Task.sleep(for: pause)
+        guard isRecording else { return }  // saved, skipped or cancelled meanwhile
         do {
             try begin(onEnd: started.onEnd, timing: started.timing)
         } catch {
@@ -132,7 +133,10 @@ final class VoiceNoteRecorder {
 
     /// Stops and keeps the recording. Returns nil if nothing was recorded.
     func stop() -> Recording? {
-        guard isRecording, let fileURL else { return nil }
+        guard isRecording, let fileURL else {
+            if isRecording { finish() }  // between two takes of "Try again": nothing recorded yet
+            return nil
+        }
         let duration = currentTime
         finish()
         guard duration > 0.3 else {
@@ -144,7 +148,10 @@ final class VoiceNoteRecorder {
 
     /// Stops and throws the recording away.
     func cancel() {
-        guard isRecording, let fileURL else { return }
+        guard isRecording, let fileURL else {
+            if isRecording { finish() }
+            return
+        }
         finish()
         try? FileManager.default.removeItem(at: fileURL)
     }

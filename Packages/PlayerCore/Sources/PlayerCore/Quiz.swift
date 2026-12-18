@@ -178,13 +178,21 @@ public enum Quiz {
         words(text).last.map(saveWords.contains) ?? false
     }
 
-    /// Whether the person ended with "try again" (or "start again", "start over", "otra vez", "de nuevo"):
-    /// the take is thrown away and the mic records again.
+    /// Whether the person ended with "try again" ("try it again", "start again", "start over", or
+    /// just "again"; "otra vez", "de nuevo", "repetir"): the take is thrown away and the mic records
+    /// again. Only the exact pair "try again" counted before, so "try it again" did nothing.
     public static func endsWithRetry(_ text: String?) -> Bool {
-        let last = words(text).suffix(2)
-        guard last.count == 2 else { return false }
-        return [["try", "again"], ["start", "again"], ["start", "over"], ["otra", "vez"], ["de", "nuevo"]]
-            .contains(Array(last))
+        let words = Self.words(text)
+        guard let last = words.last else { return false }
+        let before = words.dropLast().last
+        switch last {
+        case "again": return words.count == 1 || ["try", "it", "start", "that", "do"].contains(before ?? "")
+        case "over": return before == "start"
+        case "vez": return before == "otra"
+        case "nuevo": return before == "de"
+        case "repetir", "repite", "repito": return words.count <= 3
+        default: return false
+        }
     }
 
     /// The note without its closing "save" or "done", so the command isn't sent to the AI as part of it.
