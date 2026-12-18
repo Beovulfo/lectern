@@ -211,9 +211,10 @@ extension PlayerView {
         player.pause()
         Task {
             do {
-                // Hands-free stops by itself: saved once the person has spoken, dropped if they said nothing.
-                try await recorder.start(onSilence: handsFree ? { spoke in spoke ? saveNote() : skipQuestion() } : nil,
-                                         handsFree: player.quizMode.kind == .notes ? .note : .answer)
+                // Hands-free stops by itself: saved once the person has spoken and gone quiet, dropped
+                // (playing on) if they said nothing or said "skip".
+                try await recorder.start(onEnd: handsFree ? { $0 == .spoke ? saveNote() : skipQuestion() } : nil,
+                                         timing: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
                 micDenied = (error as? VoiceNoteRecorder.RecorderError) == .permissionDenied
                 errorMessage = error.localizedDescription
@@ -276,7 +277,7 @@ extension PlayerView {
         }
     }
 
-    /// Nothing said: drop the recording and play on after a soft tone, as Skip does.
+    /// Nothing said, or "skip" said: drop the recording and play on after a soft tone, as Skip does.
     private func skipQuestion() {
         recorder.cancel()
         QuizChime.shared.play()

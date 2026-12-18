@@ -4,6 +4,10 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+- **Hands-free gives you time to talk.** The mic now waits for 5 seconds of quiet before it saves (it was 2 seconds, which cut you off mid-thought), and gives you 10 seconds to start. Words it recognises keep it open even when the mic sounds quiet (AirPods).
+- **Saying "skip" or "next" moves on at once**, with no tap: the mic recognises it live on the iPhone. Before, the word was only read after the recording had ended, so playback went on after a long silence and it seemed not to react.
+
 ## [0.8.0] - 2026-12-18
 
 ### Added
