@@ -98,32 +98,32 @@ This is where listening turns into learning.
 
 ### Tap the sparkles
 
-Next to the speed, when an episode has topics. Pick a mode, and turn on **Hands-free** to keep your phone in your pocket: a chime, you speak, it moves on.
+Next to the speed, when an episode has chapters. Pick a mode, and turn on **Hands-free** to keep your phone in your pocket: a chime, you speak, it moves on.
 
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a topic, Any notes?"></td>
+<td width="210" align="center"><img src="screenshots/lectern-mode.png" width="190" alt="Lectern mode: after a chapter, Any notes?"></td>
 <td>
 
 ### Lectern mode
 
-After each topic: *"Any notes?"* Talk to your AI: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
+After each chapter: *"Any notes?"* Talk to your AI: *"quiz me hard on this"*, *"rehearse this for my interview"*, *"give me more examples"*.
 
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="screenshots/recall-turn.png" width="190" alt="Recall: the pause after a topic asks what you just learned"></td>
+<td width="210" align="center"><img src="screenshots/recall-turn.png" width="190" alt="Recall: the pause after a chapter asks what you just learned"></td>
 <td>
 
 ### Recall
 
-After each topic: *"What did you just learn?"* Say it in your own words.
+After each chapter: *"What did you just learn?"* Say it in your own words.
 
 </td>
 </tr>
 <tr>
-<td width="210" align="center"><img src="screenshots/send-to-ai.png" width="190" alt="After the last topic: Evaluate My Answers with AI"></td>
+<td width="210" align="center"><img src="screenshots/send-to-ai.png" width="190" alt="After the last chapter: Evaluate My Answers with AI"></td>
 <td>
 
 ### Send
@@ -137,13 +137,13 @@ At the end, tap **Send My Notes to AI** or **Evaluate My Answers with AI** and p
 <!-- shot (issue 100): the AI's reply after Send My Notes (quiz or rehearsal). -->
 Your notes become your AI's to-do list:
 
-- **Quiz me.** You get a quiz on that topic.
+- **Quiz me.** You get a quiz on that chapter.
 - **Rehearse.** You get a rehearsal, one question at a time.
 - **Explain again.** You get new examples, a new angle.
 - **Remind me.** You get a review list with real dates.
 - **Your answers.** You get them graded against what you heard.
 
-No topics yet? Touch and hold the transcript › **Make Chapters with Your AI**, and your AI makes them in a minute (or let the AI connector add them).
+No chapters yet? Touch and hold the transcript › **Make Chapters with Your AI**, and your AI makes them in a minute (or let the AI connector add them).
 
 ## 6. Or connect your AI
 
@@ -163,7 +163,7 @@ Later, touch and hold a playlist to switch **Share with AI** on or off for it al
 
 ## Words in Lectern
 
-A **playlist** holds **episodes**, and each episode is split into **chapters**: the sections on its scrub bar. Lectern often calls chapters **topics** (an episode's chapters are its topic map). They're saved next to the audio as `Episode.chapters.vtt`, the standard WebVTT chapters format.
+A **playlist** holds **episodes**, and each episode is split into **chapters**: the sections on its scrub bar. Some people say **topics** or **topic map**: same thing. They're saved next to the audio as `Episode.chapters.vtt`, the standard WebVTT chapters format.
 
 ## Go further
 

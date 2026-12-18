@@ -1,6 +1,6 @@
 # Turn a link, a PDF or a topic into a study podcast
 
-Short episodes, about five minutes each, one chapter each, with audio, transcript, topics and a cover.
+Short episodes, about five minutes each, one chapter each, with audio, transcript, chapters and a cover.
 
 ## With the AI connector
 
