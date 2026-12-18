@@ -55,8 +55,10 @@ extension AudioPlayer {
               case let points = pauseMarkers,
               let index = Quiz.topicEnded(from: before, to: currentTime, in: points, duration: duration)
         else { return }
-        pause()
-        seek(to: index + 1 < points.count ? points[index + 1].start : currentTime)  // no rewind into this topic
+        guard quiz.pauseProgress.claim(index, in: points, at: currentTime) else { return }
+        // Playback has already crossed the boundary. Do not seek back to it, and do not
+        // apply the normal resume rewind after an automatic recording pause.
+        pauseForStudy()
         ask(index, of: points)
     }
 
@@ -64,7 +66,6 @@ extension AudioPlayer {
     private func ask(_ index: Int, of points: [EpisodeMarker]) {
         guard let current = currentChapter else { return }
         let isLastTopic = index == points.count - 1
-        if isLastTopic { quiz.askedEndOf = current.id }
         quiz.prompt = .init(chapterID: current.id, topicIndex: index, title: points[index].title,
                             isLast: isLastTopic && (quizMode.kind == .quiz || listeningEndsHere))
         quiz.showsResults = false
@@ -78,14 +79,14 @@ extension AudioPlayer {
     /// being recorded and the Send card. Now the end waits while a pause is open, and asks the last
     /// pause itself if it was missed. The next episode starts when the pause is done (see `play`).
     func holdsForPauseAtEnd() -> Bool {
-        guard quizMode != .off, let current = currentChapter else { return false }
+        guard quizMode != .off, currentChapter != nil else { return false }
         if quiz.prompt == nil {
-            guard quiz.askedEndOf != current.id else { return false }
             let points = pauseMarkers
-            pause()
+            guard quiz.pauseProgress.claim(points.count - 1, in: points, at: currentTime) else { return false }
+            pauseForStudy()
             ask(points.count - 1, of: points)
         } else {
-            pause()
+            pauseForStudy()
         }
         quiz.waitsAtEnd = true
         return true
@@ -132,6 +133,14 @@ extension AudioPlayer {
 // MARK: Hands-free mic
 
 extension AudioPlayer {
+    /// Puts the audio session back into long-form spoken playback (also after recording a voice note).
+    /// Not while the hands-free mic runs: it needs the record category.
+    static func configurePlaybackSession() {
+        guard !HandsFreeMic.shared.isRunning else { return }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
+    }
+
     /// How long playback may stay paused, outside a pause for speaking, before the mic stops.
     static let micIdleLimit: Duration = .seconds(10 * 60)
 

@@ -147,8 +147,11 @@ final class AudioPlayer {
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(
             forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.chapterDidFinish() }
+        ) { [weak self, weak item] _ in
+            MainActor.assumeIsolated {
+                guard let self, let item, self.player.currentItem === item else { return }
+                self.chapterDidFinish()
+            }
         }
     }
 
@@ -163,7 +166,7 @@ final class AudioPlayer {
         guard currentChapter != nil else { return }
         // At the episode's last pause (a second before its end) or its held end, finish it, then play:
         // the next episode, or the last one again. Playing the last second seemed to do nothing.
-        let atLastPause = quiz.showsResults && quiz.askedEndOf == currentChapter?.id && duration - currentTime < 1.5
+        let atLastPause = quiz.showsResults && quiz.pauseProgress.hasAskedEpisodeEnd && duration - currentTime < 1.5
         if quiz.waitsAtEnd || atLastPause {
             finishHeldEpisode()
             if isPlaying { return }
@@ -171,9 +174,15 @@ final class AudioPlayer {
         endQuizPause()  // playing on skips the question
         startHandsFreeMic()
         try? AVAudioSession.sharedInstance().setActive(true)
-        if let pausedAt {
+        if let floor = quiz.pauseProgress.takeResumeFloor() {
+            // Recover from a stale periodic timestamp or a transport reset during recording.
+            // Never resume an automatic study pause behind the position already reached.
+            let actual = untrackedTime
+            if actual < floor { seek(to: floor, rearmStudyPauses: false) } else { currentTime = actual }
+            pausedAt = nil
+        } else if let pausedAt {
             let rewind = ResumeRewind.seconds(afterPause: Date.now.timeIntervalSince(pausedAt))
-            if rewind > 0 { seek(to: max(currentTime - rewind, 0)) }
+            if rewind > 0 { seek(to: max(currentTime - rewind, 0), rearmStudyPauses: false) }
             self.pausedAt = nil
         }
         player.playImmediately(atRate: rate)
@@ -218,36 +227,17 @@ final class AudioPlayer {
         player.volume = 1
     }
 
-    func seek(to seconds: TimeInterval) {
+    func seek(to seconds: TimeInterval, rearmStudyPauses: Bool = true) {
+        if rearmStudyPauses {
+            quiz.pauseProgress.clearResumeFloor()
+            if seconds < currentTime { quiz.pauseProgress.rewind(to: seconds, duration: duration) }
+        }
         pausedAt = nil  // a moment picked by hand plays from exactly there
         if quiz.waitsAtEnd { quiz.waitsAtEnd = false }  // no longer at the end of the episode
-        // Back before the last pause (a replay): its end asks again if the pause is missed.
-        if quiz.askedEndOf != nil, seconds < duration - 1.5 { quiz.askedEndOf = nil }
         currentTime = seconds
         seekCount += 1
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600),
                     toleranceBefore: .zero, toleranceAfter: .zero)
-    }
-
-    func nextChapter() {
-        guard navigator.next() != nil else { return }
-        changeChapter()
-    }
-
-    func previousChapter() {
-        switch navigator.previous(elapsed: currentTime) {
-        case .restartCurrent: seek(to: 0)
-        case .goTo: changeChapter()
-        }
-    }
-
-    /// Jumps to a moment in a chapter, by chapter ID, and plays from there.
-    @discardableResult
-    func jump(toChapterID id: String, at position: TimeInterval) -> Bool {
-        guard let index = chapters.firstIndex(where: { $0.id == id }), navigator.jump(to: index) else { return false }
-        loadCurrentChapter(at: position)
-        play()
-        return true
     }
 
     /// Plays a chapter picked from a list: from its resume point, or carrying on if it is the current one.
@@ -321,17 +311,36 @@ final class AudioPlayer {
             ChapterListenedKey.playlist: playlistName, ChapterListenedKey.chapterID: current.id
         ])
     }
-
-    /// Puts the audio session back into long-form spoken playback (also after recording a voice note).
-    /// Not while the hands-free mic runs: it needs the record category.
-    static func configurePlaybackSession() {
-        guard !HandsFreeMic.shared.isRunning else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
-    }
 }
 
 extension AudioPlayer {
+    /// Study pauses resume at the position reached, even after a long recording.
+    func pauseForStudy() {
+        pause()
+        pausedAt = nil
+    }
+
+    func nextChapter() {
+        guard navigator.next() != nil else { return }
+        changeChapter()
+    }
+
+    func previousChapter() {
+        switch navigator.previous(elapsed: currentTime) {
+        case .restartCurrent: seek(to: 0)
+        case .goTo: changeChapter()
+        }
+    }
+
+    /// Jumps to a moment in a chapter, by chapter ID, and plays from there.
+    @discardableResult
+    func jump(toChapterID id: String, at position: TimeInterval) -> Bool {
+        guard let index = chapters.firstIndex(where: { $0.id == id }), navigator.jump(to: index) else { return false }
+        loadCurrentChapter(at: position)
+        play()
+        return true
+    }
+
     /// The episode played to its end: held for an open pause (`holdsForPauseAtEnd`), else moves on.
     fileprivate func chapterDidFinish() {
         reportListened()  // normally at 95% already; this covers files whose length was never known
@@ -364,7 +373,7 @@ extension AudioPlayer {
     fileprivate func loadTopics(of item: AVPlayerItem, audio: URL) {
         // A question, the results and a held end belong to their episode, not the next one picked.
         if quiz.prompt != nil { quiz.prompt = nil }
-        if quiz.askedEndOf != nil { quiz.askedEndOf = nil }
+        quiz.pauseProgress = QuizPauseProgress()
         if quiz.showsResults { quiz.showsResults = false }
         if quiz.waitsAtEnd { quiz.waitsAtEnd = false }
         Task { [weak self] in

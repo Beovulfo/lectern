@@ -72,6 +72,39 @@ final class VoiceCommandsUITests: XCTestCase {
         }
     }
 
+    /// Saving at an actual topic boundary must resume into the next topic, not reopen the mic
+    /// at the same timestamp. Earlier tests only covered the end of an entire episode.
+    func testLecternSaveResumesIntoNextTopicWithoutReopening() throws {
+        try launch(takes: ["Remember this point. Save.", "Skip.", "Final point. Save."],
+                   transcript: " ", episode: "Welcome")
+        app.buttons["Play"].tap()
+        let first = app.staticTexts["Any notes? · Hello"]
+        let second = app.staticTexts["Any notes? · How it works"]
+        let third = app.staticTexts["Any notes? · Next steps"]
+        XCTAssertTrue(first.waitForExistence(timeout: 20), "the first topic opens a recording")
+        XCTAssertTrue(first.waitForNonExistence(timeout: 20), "saving closes the first recording")
+        assertResumedWithoutReopening(first)
+        XCTAssertTrue(second.waitForExistence(timeout: 15), "the next recording belongs to the second topic")
+        XCTAssertTrue(second.waitForNonExistence(timeout: 20), "skip closes the second recording")
+        assertResumedWithoutReopening(second)
+        XCTAssertTrue(third.waitForExistence(timeout: 15), "the third topic can still open a recording")
+        XCTAssertTrue(third.waitForNonExistence(timeout: 20))
+        // There are more episodes in the playlist, so playback must move to the next one.
+        XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+    }
+
+    private func assertResumedWithoutReopening(_ finished: XCUIElement,
+                                               file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 3), "playback resumes", file: file, line: line)
+        let deadline = Date.now.addingTimeInterval(2)
+        while Date.now < deadline {
+            XCTAssertFalse(finished.exists, "the finished topic must not reopen", file: file, line: line)
+            XCTAssertTrue(app.buttons["Pause"].exists, "audio keeps playing", file: file, line: line)
+            usleep(100_000)
+        }
+    }
+
     // MARK: Helpers
 
     /// Launches with the takes spoken into files, Lectern mode on, on the last episode.
@@ -79,7 +112,7 @@ final class VoiceCommandsUITests: XCTestCase {
                         episode: String = "Review") throws {
         let files = try takes.map { $0.isEmpty ? "" : try Self.speak($0) }
         app.launchArguments = ["-uitest-sample", "-quizMode", "notesHandsFree",
-                               "-uitestTranscript", transcript,
+                               "-playbackRate", "1.0", "-uitestTranscript", transcript,
                                "-uitestMicFiles", files.joined(separator: ","),
                                "-uitestLiveWords", takes.joined(separator: "|")]
         app.launch()
