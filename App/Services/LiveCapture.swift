@@ -56,16 +56,6 @@ final class LiveCapture: @unchecked Sendable {
         return [first] + [english ?? candidates.dropFirst().first].compactMap { $0 }
     }
 
-    /// Downloads the speech models hands-free listens with, while the phone is in hand (hands-free just
-    /// turned on), so live commands work at the first pause. Without a model a language isn't listened in.
-    static func prepareLanguages() async {
-        for locale in await languages() {
-            let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
-                                                reportingOptions: [.volatileResults], attributeOptions: [])
-            try? await SpeechLanguage.install(transcriber)
-        }
-    }
-
     /// Recognises speech live in the person's language and English (see `languages`). Languages whose
     /// speech model isn't on the phone are left out rather than downloaded mid-answer.
     func listen() async {

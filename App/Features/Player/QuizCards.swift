@@ -41,6 +41,11 @@ struct QuizTurnCard: View {
                 .symbolEffect(.variableColor.iterative, options: .repeating, isActive: handsFree)
                 .padding(.top, 14)
                 .accessibilityHidden(true)
+            if handsFree, VoiceCommandModels.shared.isDownloading {
+                Label("One moment: getting voice commands ready", systemImage: "arrow.down.circle")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkMuted)
+            }
             Button("Skip") { player.skipQuizQuestion() }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.inkSubtle)

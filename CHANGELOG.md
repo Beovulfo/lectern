@@ -11,7 +11,7 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 - **Voice commands on screen**: while hands-free listens, the recording sheet shows what you can say: *"save"*, *"try again"*, *"skip"* (or stay quiet 5 seconds). The sparkles menu lists them too.
 
 ### Fixed
-- Voice commands are heard in English as well as your own language (an English *"skip"* could be missed when your phone's first language is Spanish), and the speech models they need are downloaded when a mode is picked, so they work from the first pause.
+- Voice commands are heard in English as well as your own language (an English *"skip"* could be missed when your phone's first language is Spanish), and the speech models they need are downloaded when a mode is picked, so they work from the first pause. If that first pause comes before the download is done, Lectern says "One moment" (on screen and out loud), waits, then chimes when you can speak.
 - A short phrase with "next" or "siguiente" inside, like *"el siguiente paso"*, no longer counts as "skip": the command must be the last word.
 
 ## [0.8.1] - 2026-12-18

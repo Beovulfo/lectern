@@ -297,6 +297,13 @@ extension PlayerView {
         guard player.quiz.prompt != nil, player.quizMode.opensMic, !recorder.isRecording else { return }
         Task {
             try? await Task.sleep(for: .milliseconds(700))
+            // The first pause can come before the voice-command models are on the phone: say "one
+            // moment", wait for them, then chime again so it's clear when to speak.
+            if VoiceCommandModels.shared.isDownloading {
+                await VoiceCommandModels.shared.waitIfDownloading { player.quiz.prompt != nil }
+                QuizChime.shared.play()
+                try? await Task.sleep(for: .milliseconds(700))
+            }
             if player.quiz.prompt != nil, !recorder.isRecording { startNote(handsFree: true) }
         }
     }
