@@ -114,7 +114,7 @@ Any time, one tap. Say what you wonder, what you doubt, what you want. It's tran
 
 ### Phone in your pocket.
 
-Pick your mode from the **sparkles** next to the speed. It's hands-free: a chime, you speak, it moves on. Say *"save"*, *"try again"* or *"skip"*, or press your AirPods.
+Pick your mode from the **sparkles** next to the speed. It's hands-free: a chime, you speak, it moves on. Say *"save"*, *"try again"* or *"skip"*, or press your AirPods. All the voice commands: [docs/lectern-mode.md](docs/lectern-mode.md).
 
 </td>
 </tr>
