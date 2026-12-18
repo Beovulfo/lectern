@@ -10,10 +10,10 @@ struct ProgressSlider: View {
     }
 
     var marks: [Mark] = []
-    /// The episode's topics: the bar is split into one piece per topic. Touch the bar and slide
-    /// along it to browse: the topic under the finger is named above it, with a tick at each topic.
-    /// Letting go in another topic starts it; letting go in the topic playing, or well away from the
-    /// bar, changes nothing. A touch must move a little before browsing starts.
+    /// The episode's chapters: the bar is split into one piece per chapter. Grab the dot (or the bar
+    /// anywhere) and drag: playback goes exactly where you let go, and the chapter under the finger is
+    /// named above it. Near a chapter's start the dot sticks to it, with a tick. Letting go well away
+    /// from the bar changes nothing.
     var topics: [EpisodeMarker] = []
     @State private var scrubPosition: Double?
 
@@ -49,16 +49,7 @@ struct ProgressSlider: View {
                 },
                 onScrub: { scrubPosition = $0 },
                 onEnd: { cancelled in
-                    if !cancelled, let position = scrubPosition {
-                        if topicStarts.count > 1 {
-                            if let start = TopicStudy.releaseTarget(playingAt: player.currentTime, releasedAt: position,
-                                                                    pieceStarts: topicStarts) {
-                                player.seek(to: start)
-                            }
-                        } else {
-                            player.seek(to: position)
-                        }
-                    }
+                    if !cancelled, let position = scrubPosition { player.seek(to: position) }
                     scrubPosition = nil
                 }
             )
@@ -105,7 +96,9 @@ struct ProgressSlider: View {
     }
 }
 
-/// A thin progress track with a small thumb; the system slider's thumb is too large for this screen.
+/// The progress bar: a thick track, a dot that is easy to grab, and a tall touch area (44 pt, the
+/// iOS minimum) so the finger never misses it. The whole bar is the handle: touching anywhere on it
+/// picks up the dot there.
 private struct ScrubBar: View {
     let value: Double
     let total: Double
@@ -117,31 +110,58 @@ private struct ScrubBar: View {
     /// Whether the finger was let go well away from the bar, which cancels.
     let onEnd: (_ cancelled: Bool) -> Void
     @State private var isDragging = false
+    /// The chapter start the dot is stuck to while dragging, for a tick each time it sticks.
+    @State private var stuckTo: TimeInterval?
+
+    static let height: CGFloat = 44
+    static let track: CGFloat = 8
+    private static let thumb: CGFloat = 20
+    private static let thumbDragging: CGFloat = 30
+    /// How close (in points) the finger must come to a chapter start for the dot to stick to it.
+    private static let stickiness: CGFloat = 8
 
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let fraction = min(max(value / total, 0), 1)
+            let thumb = isDragging ? Self.thumbDragging : Self.thumb
             ZStack(alignment: .leading) {
                 if topicStarts.count > 1 {
                     TopicTrack(value: value, total: total, starts: topicStarts, width: width)
                 } else {
-                    Capsule().fill(Theme.track).frame(height: 6)
-                    Capsule().fill(Theme.accent).frame(width: width * fraction, height: 6)
+                    Capsule().fill(Theme.track).frame(height: Self.track)
+                    Capsule().fill(Theme.accent).frame(width: width * fraction, height: Self.track)
                 }
-                // Notes are quiet grey ticks; bookmarks stand out in the accent colour.
-                ForEach(marks.sorted { !$0.isBookmark && $1.isBookmark }, id: \.self) { mark in
+                // Notes are quiet grey ticks on the bar.
+                ForEach(marks.filter { !$0.isBookmark }, id: \.self) { mark in
                     Capsule()
-                        .fill(mark.isBookmark ? Theme.accent : Theme.inkSubtle)
-                        .frame(width: 3, height: mark.isBookmark ? 14 : 10)
-                        // A dark edge keeps the tick visible on the yellow, played part of the bar.
+                        .fill(Theme.inkSubtle)
+                        .frame(width: 3, height: Self.track + 6)
                         .overlay(Capsule().strokeBorder(Theme.canvas, lineWidth: 0.75))
-                        .offset(x: width * min(max(mark.position / total, 0), 1) - 1.5)
+                        .offset(x: x(of: mark.position, width: width) - 1.5)
+                }
+                // Bookmarks stand out: a white line through the bar (it shows on the played part
+                // too) under a small bookmark flag above it.
+                ForEach(marks.filter(\.isBookmark), id: \.self) { mark in
+                    VStack(spacing: 1) {
+                        Image(systemName: "bookmark.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(Theme.accent)
+                        Capsule()
+                            .fill(Theme.ink)
+                            .frame(width: 3, height: Self.track + 8)
+                            .overlay(Capsule().strokeBorder(Theme.canvas, lineWidth: 0.75))
+                    }
+                    .frame(width: 14)
+                    .offset(x: x(of: mark.position, width: width) - 7, y: -7)
+                    .accessibilityHidden(true)
                 }
                 Circle()
                     .fill(Theme.ink)
-                    .frame(width: isDragging ? 20 : 14, height: isDragging ? 20 : 14)
-                    .offset(x: width * fraction - (isDragging ? 10 : 7))
+                    .overlay(Circle().strokeBorder(Theme.canvas.opacity(0.6), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.35), radius: isDragging ? 6 : 3, y: 1)
+                    .frame(width: thumb, height: thumb)
+                    .offset(x: width * fraction - thumb / 2)
                 if isDragging, let label {
                     Text(label)
                         .font(.caption.weight(.bold))
@@ -152,28 +172,43 @@ private struct ScrubBar: View {
                         .background(Capsule().fill(Theme.accent))
                         .fixedSize()
                         .frame(width: 260)
-                        .offset(x: min(max(width * fraction - 130, -60), width - 200), y: -32)
+                        .offset(x: min(max(width * fraction - 130, -60), width - 200), y: -38)
                         .transition(.opacity)
                         .accessibilityHidden(true)
                 }
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .gesture(
-                // With topics a stray touch does nothing: browsing starts after a small move.
-                DragGesture(minimumDistance: topicStarts.count > 1 ? 8 : 0)
+            // High priority, so a drag on the bar is never taken by the screen behind it.
+            .highPriorityGesture(
+                // A tiny move first, so a stray tap never moves playback; after that the dot
+                // follows the finger anywhere along the bar.
+                DragGesture(minimumDistance: 2, coordinateSpace: .local)
                     .onChanged { drag in
-                        isDragging = true
-                        onScrub(min(max(drag.location.x / width, 0), 1) * total)
+                        if !isDragging { isDragging = true }
+                        let raw = min(max(drag.location.x / max(width, 1), 0), 1) * total
+                        let target = TopicStudy.dragTarget(
+                            raw, pieceStarts: topicStarts.count > 1 ? topicStarts : [],
+                            tolerance: Double(Self.stickiness / max(width, 1)) * total)
+                        let stuck = target != raw ? target : nil
+                        if stuck != stuckTo { stuckTo = stuck }
+                        onScrub(target)
                     }
                     .onEnded { drag in
                         isDragging = false
-                        onEnd(abs(drag.location.y - proxy.size.height / 2) > 70)
+                        stuckTo = nil
+                        onEnd(abs(drag.location.y - proxy.size.height / 2) > 90)
                     }
             )
+            .sensoryFeedback(.impact(weight: .light), trigger: stuckTo) { _, new in new != nil }
+            .sensoryFeedback(.impact(weight: .medium), trigger: isDragging) { _, new in new }
             .animation(.easeOut(duration: 0.15), value: isDragging)
         }
-        .frame(height: 28)
+        .frame(height: Self.height)
+    }
+
+    private func x(of position: Double, width: CGFloat) -> CGFloat {
+        width * min(max(position / total, 0), 1)
     }
 }
 
@@ -197,7 +232,7 @@ private struct TopicTrack: View {
                 let pieceWidth = max(right - left - (index + 1 < starts.count ? Self.gap : 0), 1)
                 let filled = pieceWidth * min(max((value - start) / max(end - start, 0.001), 0), 1)
                 let isCurrent = value >= start && value < end
-                let height: CGFloat = isCurrent ? 9 : 7
+                let height: CGFloat = isCurrent ? ScrubBar.track + 4 : ScrubBar.track
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.track)
                     Capsule().fill(Theme.accent.opacity(isCurrent ? 1 : 0.75)).frame(width: filled)
