@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// A playlist's menu › Share with AI…: connect Claude or ChatGPT to Lectern, and choose which
+/// A playlist's menu › Share with AI…: connect Claude, Codex or ChatGPT to Lectern, and choose which
 /// playlists it can read. Off, it explains what it does in three lines: Share All Playlists, or only
 /// the one it was opened from. On, it is three short steps and a switch per playlist.
 struct AIConnectorView: View {
@@ -16,6 +16,11 @@ struct AIConnectorView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \PlaylistRecord.addedAt) private var playlists: [PlaylistRecord]
     @State private var confirmsDelete = false
+    private enum Client {
+        case claude, codex, chatGPT
+    }
+
+    @State private var client: Client = .claude
     @State private var copied = false
     @Environment(\.dismiss) private var dismiss
 
@@ -44,7 +49,7 @@ struct AIConnectorView: View {
                 Task { await sync.turnOffAndDelete(context: modelContext) }
             }
         } message: {
-            Text("Everything Lectern shared is deleted from the connector, and Claude or ChatGPT can't reach Lectern any more. "
+            Text("This deletes all shared data from the connector and disconnects every AI app. "
                 + "Your playlists, chapters and notes on this iPhone stay as they are.")
         }
         .task {
@@ -62,7 +67,7 @@ struct AIConnectorView: View {
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
-                Text("Study with Claude or ChatGPT")
+                Text("Study with Claude, Codex or ChatGPT")
                     .font(.title2.bold())
                     .foregroundStyle(Theme.ink)
                 VStack(alignment: .leading, spacing: 10) {
@@ -216,20 +221,30 @@ struct AIConnectorView: View {
 extension AIConnectorView {
     var connectSection: some View {
         Section {
-            step(1, LocalizedStringKey("In Claude, open **Plugins**, tap **Find and add more plugins** at the bottom, then "
-                 + "**+ Add › Add custom connector** (or go to claude.ai/customize/connectors). In ChatGPT, open Plugins."))
+            Picker("AI app", selection: $client) {
+                Text("Claude").tag(Client.claude)
+                Text("Codex").tag(Client.codex)
+                Text("ChatGPT").tag(Client.chatGPT)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: client) { copied = false }
+            firstStep
             VStack(alignment: .leading, spacing: 8) {
-                step(2, "Paste this address:")
+                switch client {
+                case .claude: step(2, "Paste this server URL and click Connect:")
+                case .codex: step(2, "Run this command and open the sign-in link:")
+                case .chatGPT: step(2, "Paste this server URL, review the warning and choose Create as a plugin:")
+                }
                 HStack {
-                    Text(sync.mcpURL.absoluteString)
+                    Text(connectionText)
                         .font(.footnote.monospaced())
                         .foregroundStyle(Theme.inkMuted)
-                        .lineLimit(1)
+                        .lineLimit(client == .codex ? nil : 1)
                         .truncationMode(.middle)
                         .textSelection(.enabled)
                     Spacer(minLength: 8)
                     Button(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
-                        UIPasteboard.general.string = sync.mcpURL.absoluteString
+                        UIPasteboard.general.string = connectionText
                         copied = true
                     }
                     .labelStyle(.titleAndIcon)
@@ -239,7 +254,7 @@ extension AIConnectorView {
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                step(3, "When the Lectern page opens, type this code:")
+                step(3, "On the Lectern page, choose whether to allow edits, enter this code and tap Connect:")
                 codeRow
             }
         } header: {
@@ -248,6 +263,24 @@ extension AIConnectorView {
             Text("Do this once. Your AI stays connected; make a new code only to connect another app.")
         }
         .listRowBackground(Theme.panel)
+    }
+
+    private var connectionText: String {
+        let address = sync.mcpURL.absoluteString
+        return client == .codex ? "codex mcp add lectern --url \(address)" : address
+    }
+
+    @ViewBuilder
+    private var firstStep: some View {
+        switch client {
+        case .claude:
+            step(1, "Open claude.ai/customize/connectors, choose **+ Add › Add custom connector** and name it Lectern.")
+        case .codex:
+            step(1, "On your computer, open a terminal with the Codex CLI installed.")
+        case .chatGPT:
+            step(1, LocalizedStringKey("Open chatgpt.com/plugins, choose **+ › Add custom MCP server**, "
+                 + "name it Lectern and select **OAuth**."))
+        }
     }
 
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {

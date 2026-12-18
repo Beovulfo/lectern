@@ -51,10 +51,10 @@ export async function handleAuthorize(request: Request, env: AuthEnv): Promise<R
 ${details.redirectIsLoopback ? '<p class="warn">This sends access to an app on this computer. Continue only if you just started connecting from it.</p>' : ""}
 <form method="post">
   <input type="hidden" name="handle" value="${escape(consent.handle)}">
-  <p>In Lectern, open <strong>Settings › AI connectors</strong> and type the pairing code it shows.</p>
+  <p>In Lectern, touch and hold a playlist and choose <strong>Share with AI…</strong> or <strong>AI Connector…</strong>. Enter the six-digit code here.</p>
   <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000000" required autofocus>
-  <label><input type="checkbox" checked disabled> Read the playlists you share: titles, transcripts and chapters</label>
-  <label><input type="checkbox" name="write" value="1" ${wantsWrite ? "checked" : ""}> Let it save new chapters to your episodes</label>
+  <label><input type="checkbox" checked disabled> Read the playlists you share: titles, transcripts, chapters, notes, bookmarks and Recall answers</label>
+  <label><input type="checkbox" name="write" value="1" ${wantsWrite ? "checked" : ""}> Allow edits to chapters, playlist and episode names and order, and playlist artwork</label>
   <div class="row"><button class="deny" name="decision" value="deny" formnovalidate>Cancel</button><button class="allow" name="decision" value="approve">Connect</button></div>
 </form>`,
         200,

@@ -40,14 +40,18 @@ async function share(auth: Record<string, string>) {
 }
 
 /** What the AI app does, up to the sign-in page. Returns what it needs to finish. */
-async function startSignIn(scope = "lectern.read lectern.write offline_access") {
+async function startSignIn(
+  scope = "lectern.read lectern.write offline_access",
+  clientName = "Claude",
+  redirect = REDIRECT,
+) {
   const client: any = await (
     await send("/oauth/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        client_name: "Claude",
-        redirect_uris: [REDIRECT],
+        client_name: clientName,
+        redirect_uris: [redirect],
         token_endpoint_auth_method: "none",
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
@@ -59,7 +63,7 @@ async function startSignIn(scope = "lectern.read lectern.write offline_access") 
   const query = new URLSearchParams({
     response_type: "code",
     client_id: client.client_id,
-    redirect_uri: REDIRECT,
+    redirect_uri: redirect,
     scope,
     state: "state-123",
     code_challenge: challenge,
@@ -70,7 +74,7 @@ async function startSignIn(scope = "lectern.read lectern.write offline_access") 
   const html = await page.text();
   const handle = html.match(/name="handle" value="([^"]+)"/)?.[1] ?? "";
   const cookie = (page.headers.get("set-cookie") ?? "").split(";")[0]!;
-  return { client, verifier, page, html, handle, cookie };
+  return { client, redirect, verifier, page, html, handle, cookie };
 }
 
 async function submitCode(signIn: Awaited<ReturnType<typeof startSignIn>>, code: string, write = true) {
@@ -91,7 +95,7 @@ async function exchange(signIn: Awaited<ReturnType<typeof startSignIn>>, locatio
     body: new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      redirect_uri: REDIRECT,
+      redirect_uri: signIn.redirect,
       client_id: signIn.client.client_id,
       code_verifier: signIn.verifier,
       resource: `${ORIGIN}/mcp`,
@@ -245,6 +249,31 @@ describe("signing in with a pairing code", () => {
 
 describe("the Lectern app and the AI, together (lesson 4)", () => {
   const EP = "pl_coding_agent:4c - Coding agent the details we skipped.mp3";
+
+  it("pairs a Codex loopback client and delivers its approved rename on the next sync", async () => {
+    const { auth, code } = await newAccountAndCode();
+    expect((await share(auth)).status).toBe(200);
+    // Codex requests the advertised resource scope plus offline access at registration.
+    const login = await startSignIn("lectern.read offline_access", "Codex", "http://127.0.0.1:44363/callback");
+    expect(login.html).toContain("app on this computer");
+    expect(login.html).toContain("playlist and episode names");
+    const approved = await submitCode(login, code, true);
+    const { access_token: token } = await exchange(login, approved.headers.get("location")!);
+    const list = await callTool(token, "list_playlists", {});
+    const playlist = list.result.structuredContent.playlists[0];
+    expect(playlist.id).toBe("pl_coding_agent");
+    const chapters = await callTool(token, "get_chapters", { episode_id: EP });
+    expect(chapters.result.structuredContent.episode_id).toBe(EP);
+    const transcript = await callTool(token, "get_transcript", { episode_id: EP });
+    expect(transcript.result.content[0].text).toContain("Welcome back");
+    const recipe = await callTool(token, "create_podcast_from_recipe", { source: "photosynthesis" });
+    expect(recipe.result.content[0].text).toContain("photosynthesis");
+    await callTool(token, "update_playlist_name", {
+      playlist_id: playlist.id, name: "Demo Codex", idempotency_key: "codex-demo-test",
+    });
+    const pending: any = await (await send("/app/changes", { headers: auth })).json();
+    expect(pending.renames).toMatchObject([{ kind: "playlist", playlist_id: playlist.id, name: "Demo Codex" }]);
+  });
 
   it("tells the AI how to share when nothing is shared yet", async () => {
     const { tokens } = await signedIn(true, false);

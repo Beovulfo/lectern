@@ -339,16 +339,27 @@ To add a show to an existing playlist, use **Add from a podcast or link** in its
 
 ## The AI connector
 
-Lectern's connector lets Claude read the playlists you share, and add chapters to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
+Lectern's connector lets Claude and Codex read the playlists you share, and add chapters to them. It speaks MCP, the open standard AI apps use for tools. In the TestFlight beta; tested with Claude on the web, desktop and iPhone.
 
 **Set it up (once)**
 
 1. In Lectern, touch and hold any playlist and tap **Share with AI…**, then **Share All Playlists** (or only that one). A 6-digit pairing code appears, valid for 15 minutes. If an episode has no transcript yet, Lectern offers to transcribe it on your iPhone and saves it as a `.vtt` file next to the audio.
-2. In Claude, open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (or **Plugins**, then **Find and add more plugins** at the bottom) and choose **+ Add › Add custom connector**. Name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Tap **Connect** and type the code.
+2. Choose your app in **Connect your AI**. Use a fresh code for each app.
+   - **Claude** — Open [Connectors](https://claude.ai/customize/connectors), choose **+ Add › Add custom connector**, name it Lectern and paste `https://lectern-connector.lectern-connector.workers.dev/mcp`. Click **Connect**.
+   - **Codex CLI** — On your computer, run the command below and open the sign-in link. If you already added the server, run `codex mcp login lectern` instead.
+
+     ```sh
+     codex mcp add lectern --url https://lectern-connector.lectern-connector.workers.dev/mcp
+     ```
+
+   - **ChatGPT web** — In [Plugins](https://chatgpt.com/plugins), choose **+ › Add custom MCP server**. Name it Lectern, paste the same server URL as for Claude and select **OAuth**. Review the warning, acknowledge it and select **Create as a plugin**. [Full MCP access](https://help.openai.com/en/articles/12584461) depends on your plan and workspace permissions.
+3. On the Lectern page, choose whether to allow edits, enter the six-digit code and click **Connect**. Enter the code only on that page.
+
+**Try Codex.** Start a fresh session and ask *“Use Lectern to list my playlists. Pick an episode with a transcript and summarize it by chapter.”* To test edits, ask it to rename a demo playlist, then reopen Lectern to sync.
 
 After that, the same menu has a **Share with AI** switch for that playlist alone, and **AI Connector…** for a new code or a switch for every playlist. Each account can share up to 5 MB of text. If it no longer fits, the most recently played playlists go first and Lectern tells you which ones didn't fit.
 
-**Use it.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save chapters. The **+** menu › Lectern has ready prompts: **Make chapters**, **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Chapters Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
+**Try Claude.** Start a new chat, make sure Lectern is on in the chat's connectors, and ask. Claude can list and search your shared episodes, read transcripts, notes, answers and bookmarks, and save chapters. The **+** menu › Lectern has ready prompts: **Make chapters**, **Act on my Lectern notes** and **Evaluate my Recall answers** (the in-app Send and Evaluate buttons, same prompts), **Key points and study guide**, **Study recap** and **Create podcast from…**. Chapters Claude saves reach Lectern the next time you open it, as `.chapters.vtt` files next to the audio, so they stay yours.
 
 **What's shared, and for how long.** Only playlists switched on: their names, episode titles, lengths, transcripts, topics, notes, answers and bookmarks, as text. Never audio. It's stored encrypted, refreshed each time you open Lectern, and deleted 24 hours after your iPhone last synced. Switch off Share with AI to delete a playlist now; **Turn Off and Delete** removes everything. How it's built: [connector/README.md](connector/README.md).
 

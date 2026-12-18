@@ -1,6 +1,6 @@
 # Lectern connector (MCP server)
 
-This folder is a small web service that lets AI chat apps (Claude today, ChatGPT next) study with
+This folder is a small web service that lets MCP clients such as Claude and Codex study with
 your Lectern library: find an episode, read its transcript, chapters, notes, bookmarks and Recall
 answers, and save new chapters back to Lectern.
 
@@ -83,11 +83,44 @@ App endpoints (in `src/index.ts`):
 The transport is **Streamable HTTP**: plain HTTPS POSTs to one URL. We run it **stateless**:
 each request builds a fresh server, so any Cloudflare machine can answer any request.
 
+## Connect Claude or Codex
+
+Follow the [pairing steps](../README.md#the-ai-connector) for each client. Claude uses a custom
+connector. For Codex CLI, run this on the computer where you use Codex.
+
+```sh
+codex mcp add lectern --url https://lectern-connector.lectern-connector.workers.dev/mcp
+```
+
+Codex opens an OAuth flow. Only approve the localhost callback if you started it yourself.
+Enter the one-time code from **Share with AI…**, choose whether to allow edits and click
+**Connect**. To reconnect an existing entry, use `codex mcp login lectern`. Start a new
+Codex session and ask it to list your Lectern playlists. For a podcast, ask it to use
+`create_podcast_from_recipe` with your topic. The tool returns instructions for the AI.
+
+**Local verification.** Codex CLI 0.172.0-alpha.2 paired with a local Wrangler Worker using
+the sample upload in `test/fake-accounts.ts`. Using the Codex app server, we called
+`list_playlists`, `list_episodes`, `get_chapters` and `get_transcript` for episode 4c,
+then `create_podcast_from_recipe` and `update_playlist_name`. The rename appeared in
+`GET /app/changes`, ready for the phone. The loopback test in `test/http.test.ts`
+replays this OAuth flow with a simulated client. Device sync still needs an iOS check.
+
+### ChatGPT web
+
+OpenAI [documents full MCP support](https://help.openai.com/en/articles/12584461) for
+Business, Enterprise and Edu on the web, subject to workspace permissions. Use
+[Plugins](https://chatgpt.com/plugins) › **+ › Add custom MCP server**, enter Lectern and
+the HTTPS URL above, select **OAuth**, review and acknowledge the warning, then select
+**Create as a plugin**. Pair as above. In a new chat, select Lectern and ask for a
+playlist by name. If there is no prompt menu, request `create_podcast_from_recipe`
+directly. ChatGPT web has not been verified end to end. Modes requiring standard
+`search` and `fetch` tools are unsupported. Lectern provides `search_episodes` instead.
+
 ## The tools
 
-All tools take IDs that earlier tools return; the AI never guesses them. Read tools are marked
-`readOnlyHint: true`. `update_chapters` is a write tool, so Claude and ChatGPT ask you before
-running it, and it is offered only if you allowed saving at sign-in.
+Use IDs returned by earlier tools. Read tools are marked
+`readOnlyHint: true`. The server offers `update_*` tools only if you allowed edits at sign-in.
+Your client may also ask you to confirm individual changes.
 
 | Tool | Inputs | Returns |
 | --- | --- | --- |
