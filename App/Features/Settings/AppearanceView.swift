@@ -31,18 +31,22 @@ struct AppearanceView: View {
             }
             .listRowBackground(Theme.panel)
 
-            Section("App icon") {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                    ForEach(AppIconOption.all) { option in
-                        Button { setIcon(option) } label: { iconTile(option) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("\(option.name) icon")
-                            .accessibilityAddTraits(option.iconName == iconName ? .isSelected : [])
+            // An iPhone app on a Mac can't change its Dock icon (supportsAlternateIcons is false there),
+            // so the choice is only offered where it works.
+            if Self.canChangeIcon {
+                Section("App icon") {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+                        ForEach(AppIconOption.all) { option in
+                            Button { setIcon(option) } label: { iconTile(option) }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("\(option.name) icon")
+                                .accessibilityAddTraits(option.iconName == iconName ? .isSelected : [])
+                        }
                     }
+                    .padding(.vertical, 8)
                 }
-                .padding(.vertical, 8)
+                .listRowBackground(Theme.panel)
             }
-            .listRowBackground(Theme.panel)
 
             Section {
                 Toggle("Transcribe short episodes", isOn: $autoTranscribe)
@@ -111,6 +115,10 @@ struct AppearanceView: View {
                 .font(.caption2)
                 .foregroundStyle(selected ? Theme.ink : Theme.inkSubtle)
         }
+    }
+
+    private static var canChangeIcon: Bool {
+        UIApplication.shared.supportsAlternateIcons && !ProcessInfo.processInfo.isiOSAppOnMac
     }
 
     private func setIcon(_ option: AppIconOption) {

@@ -12,6 +12,8 @@ struct PlaylistFolders {
     }
 
     let sources: [Source]
+    /// Names given to episodes in Lectern, by chapter ID (PlaylistRecord.episodeTitles).
+    var titles: [String: String] = [:]
 
     /// The first source's folder: new files added in Edit go here.
     var primary: URL { sources[0].folder }
@@ -20,13 +22,19 @@ struct PlaylistFolders {
 
     /// Every chapter of every source, source by source, with ids that name the source when combined.
     func chapters() throws -> [(chapter: Chapter, url: URL)] {
-        guard isCombined else { return try FolderAccess.chapters(in: primary) }
-        return sources.flatMap { source in
-            ((try? FolderAccess.chapters(in: source.folder)) ?? []).map { item in
-                (Chapter(relativePath: PlaylistSources.chapterID(key: source.key, path: item.chapter.relativePath)),
-                 item.url)
+        let all: [(chapter: Chapter, url: URL)]
+        if isCombined {
+            all = sources.flatMap { source in
+                ((try? FolderAccess.chapters(in: source.folder)) ?? []).map { item in
+                    (Chapter(relativePath: PlaylistSources.chapterID(key: source.key, path: item.chapter.relativePath)),
+                     item.url)
+                }
             }
+        } else {
+            all = try FolderAccess.chapters(in: primary)
         }
+        guard !titles.isEmpty else { return all }
+        return all.map { ($0.chapter.named(titles[$0.chapter.id]), $0.url) }
     }
 
     /// The source folder a chapter is in, and its path there: where its notes and recordings live.
@@ -52,14 +60,14 @@ extension PlaylistRecord {
     /// (removed from iCloud Drive, say) are left out, so the rest still plays.
     func openFolders() throws -> PlaylistFolders {
         let primary = try FolderAccess.openFolder(bookmark: bookmarkData)
-        guard isCombined else { return PlaylistFolders(sources: [.init(key: "", folder: primary)]) }
+        guard isCombined else { return PlaylistFolders(sources: [.init(key: "", folder: primary)], titles: episodeTitles) }
         var sources = [PlaylistFolders.Source(key: sourceKeys[0], folder: primary)]
         for (index, bookmark) in extraBookmarks.enumerated() where index + 1 < sourceKeys.count {
             if let folder = try? FolderAccess.openFolder(bookmark: bookmark) {
                 sources.append(.init(key: sourceKeys[index + 1], folder: folder))
             }
         }
-        return PlaylistFolders(sources: sources)
+        return PlaylistFolders(sources: sources, titles: episodeTitles)
     }
 
     /// Every folder's bookmark, the first one first.

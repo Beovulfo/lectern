@@ -84,6 +84,43 @@ struct ConnectorUploadTests {
     }
 }
 
+struct ConnectorRenameTests {
+    let chapter = Chapter(relativePath: "Week 1/04 rec_0412.mp3")
+
+    @Test func aGivenNameIsShownAndTheFileTitleKept() {
+        #expect(chapter.displayTitle == "rec_0412")
+        let named = chapter.named("  Sandboxes and budgets ")
+        #expect(named.displayTitle == "Sandboxes and budgets")
+        #expect(named.fileTitle == "rec_0412")
+        #expect(named.id == chapter.id)
+        #expect(named.named("").displayTitle == "rec_0412")
+        #expect(chapter.named(nil).customTitle == nil)
+    }
+
+    @Test func sendsTheFileTitleOnlyForARenamedEpisode() throws {
+        let plain = ConnectorEpisodeUpload(playlistID: "p", chapter: chapter, chapterID: chapter.id,
+                                           duration: 60, topics: [], version: 0, cues: [], notes: [], answers: [])
+        #expect(plain.fileTitle == nil)
+        #expect(!(String(bytes: try JSONEncoder().encode(plain), encoding: .utf8) ?? "").contains("file_title"))
+        let named = ConnectorEpisodeUpload(playlistID: "p", chapter: chapter.named("Sandboxes"), chapterID: chapter.id,
+                                           duration: 60, topics: [], version: 0, cues: [], notes: [], answers: [])
+        #expect(named.title == "Sandboxes")
+        #expect(named.fileTitle == "rec_0412")
+    }
+
+    @Test func decodesTheServersRenames() throws {
+        let json = """
+        [{"change_id":"c1","kind":"episode","playlist_id":"p","episode_id":"p:a.mp3","name":"Sandboxes"},
+         {"change_id":"c2","kind":"playlist","playlist_id":"p","name":"Agents"}]
+        """
+        let renames = try JSONDecoder().decode([ConnectorRename].self, from: Data(json.utf8))
+        #expect(renames == [
+            ConnectorRename(changeID: "c1", kind: .episode, playlistID: "p", episodeID: "p:a.mp3", name: "Sandboxes"),
+            ConnectorRename(changeID: "c2", kind: .playlist, playlistID: "p", episodeID: nil, name: "Agents"),
+        ])
+    }
+}
+
 struct ConnectorVersionBookTests {
     let intro = [EpisodeMarker(title: "Intro", start: 0)]
     let mine = [EpisodeMarker(title: "Mine", start: 0)]

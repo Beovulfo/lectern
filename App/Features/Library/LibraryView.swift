@@ -62,7 +62,8 @@ struct LibraryView: View {
                         PlaylistRow(playlist: playlist, open: { open(playlist) },
                                     edit: { editingPlaylist = playlist }, preview: { previewingPlaylist = playlist },
                                     share: { sharingPlaylist = playlist },
-                                    combineWith: { combine(playlist, with: $0) })
+                                    combineWith: { combine(playlist, with: $0) },
+                                    remove: { pendingDelete = playlist })
                     }
                     .onDelete(perform: delete)
                     // Select mode is for combining: no delete buttons beside the tick circles.
