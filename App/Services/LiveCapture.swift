@@ -134,7 +134,9 @@ final class LiveCapture: @unchecked Sendable {
             try? file.write(from: buffer)
             frames += AVAudioFramePosition(buffer.frameLength)
             level = Self.power(of: buffer)
-            if self.feeds.isEmpty, Double(frames) / inputFormat.sampleRate < 10, let copy = Self.copy(buffer) { early.append(copy) }
+            if self.feeds.isEmpty, Double(frames) / inputFormat.sampleRate < 10, let copy = Self.copy(buffer) {
+                early.append(copy)
+            }
             return self.feeds
         }
         feeds.forEach { $0.send(buffer) }
