@@ -107,12 +107,13 @@ struct VoiceCommandHint: View {
                     }
                 }
             }
-            Text("Or stay quiet for 5 seconds to save. A press on your AirPods saves.")
+            Text("Or stop talking: after 3 seconds it saves (or skips, if you said nothing). AirPods press saves too.")
                 .font(.caption2)
                 .foregroundStyle(Theme.inkSubtle)
                 .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Say save, try again or skip. Or stay quiet for 5 seconds to save.")
+        .accessibilityLabel("Say save, try again or skip. "
+                            + "Or stop talking: after 3 seconds it saves, or skips if you said nothing.")
     }
 }

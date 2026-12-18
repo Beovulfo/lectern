@@ -17,23 +17,23 @@ struct HandsFreeListenerTests {
         return nil
     }
 
-    @Test func waitsFiveSecondsOfQuietAfterSpeaking() {
+    @Test func savesAfterThreeSecondsOfQuiet() {
         let result = run(voice: { $0 < 3 })
         #expect(result?.end == .spoke)
-        #expect(result.map { $0.at >= 7.8 && $0.at <= 8.2 } == true, "3 s of speech, then 5 s of quiet")
+        #expect(result.map { $0.at >= 5.8 && $0.at <= 6.2 } == true, "3 s of speech, then 3 s of quiet")
     }
 
     @Test func aThinkingPauseDoesNotEndTheAnswer() {
-        // Speaks, thinks for 4 s, speaks again.
-        let result = run(voice: { ($0 < 2) || ($0 > 6 && $0 < 9) })
+        // Speaks, thinks for 2.4 s, speaks again.
+        let result = run(voice: { ($0 < 2) || ($0 > 4.2 && $0 < 7) })
         #expect(result?.end == .spoke)
-        #expect((result?.at ?? 0) > 13.5)
+        #expect((result?.at ?? 0) > 9.5)
     }
 
-    @Test func givesTenSecondsToStartTalking() {
-        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 9.8 && $0.at <= 10.2 } == true)
-        // Starting after 8 s is still in time.
-        #expect(run(voice: { $0 > 8 && $0 < 10 })?.end == .spoke)
+    @Test func skipsAfterThreeSecondsWithNothingSaid() {
+        #expect(run(voice: { _ in false }).map { $0.end == .nothingSaid && $0.at >= 2.8 && $0.at <= 3.2 } == true)
+        // Starting after 2 s is still in time.
+        #expect(run(voice: { $0 > 2 && $0 < 4 })?.end == .spoke)
     }
 
     @Test func aSpokenSkipActsAtOnce() {
@@ -62,12 +62,12 @@ struct HandsFreeListenerTests {
             String(repeating: "word ", count: Int(min(time, 7)))
         })
         #expect(result?.end == .spoke)
-        #expect((result?.at ?? 0) >= 11.8)
+        #expect((result?.at ?? 0) >= 9.8)
     }
 
     @Test func stopsAtTheLongestRecording() {
         // Speech dips between words; a level that never dips is the room, not a voice.
-        let result = run(HandsFreeListener.Timing(quiet: 5, longest: 30), voice: { Int(($0 * 5).rounded()) % 2 == 0 })
+        let result = run(HandsFreeListener.Timing(quiet: 3, longest: 30), voice: { Int(($0 * 5).rounded()) % 2 == 0 })
         #expect(result.map { $0.end == .spoke && $0.at >= 30 && $0.at < 30.3 } == true)
     }
 }
@@ -84,11 +84,11 @@ struct HandsFreeNoiseAndSaveTests {
         return nil
     }
 
-    @Test func aNoisyRoomStillEndsAfterFiveSecondsOfQuiet() {
+    @Test func aNoisyRoomStillEndsAfterThreeSecondsOfQuiet() {
         // A fan at −32 dBFS (above the old fixed −38 that counted as voice), speech at −15 for 3 s.
         let result = run(level: { $0 > 1 && $0 < 4 ? -15 : -32 })
         #expect(result?.end == .spoke)
-        #expect(result.map { $0.at >= 8.6 && $0.at <= 9.2 } == true, "5 s after the voice stops, not never")
+        #expect(result.map { $0.at >= 6.6 && $0.at <= 7.2 } == true, "3 s after the voice stops, not never")
     }
 
     @Test func noiseAloneIsNotSpeech() {

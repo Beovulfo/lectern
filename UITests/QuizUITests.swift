@@ -45,7 +45,7 @@ final class QuizUITests: XCTestCase {
         app.buttons["2x"].tap()
         app.buttons["Play"].tap()
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 20), "pauses at the episode's end")
-        sleep(3)
+        sleep(1)  // hands-free skips by itself after 3 s of silence, so look before that
         XCTAssertTrue(app.staticTexts["Any notes?"].exists, "the pause stays")
         XCTAssertTrue(app.staticTexts["Part 1 · Episode 2 of 3"].exists, "and the next episode waits")
         app.tapSkip()
@@ -74,11 +74,10 @@ final class QuizUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Any notes?"].waitForExistence(timeout: 30), "pauses at the episode's end")
         let retry = app.buttons["Try again"]
         XCTAssertTrue(waitAllowingMicrophone(for: retry), "records by itself")
-        sleep(1)
         retry.tap()
         let save = app.buttons["Save note"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), "records again")
-        sleep(2)
+        usleep(1_500_000)  // the new take starts 0.7 s after the tap; saved before 3 s of silence skip it
         save.tap()
         XCTAssertTrue(app.buttons["Send My Notes to AI"].waitForExistence(timeout: 15), "the second take is saved")
     }
