@@ -98,6 +98,7 @@ struct PlayerView: View {
                 onCancel: { if player.quiz.prompt != nil { skipQuestion() } else { cancelNote() } },
                 onRetry: retryNote,
                 isAnswer: player.quiz.prompt != nil,
+                allowsSharing: player.quiz.prompt == nil || player.quizMode.kind == .notes,
                 answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer",
                 listensForCommands: recorder.isListeningForCommands
             )
@@ -257,10 +258,11 @@ extension PlayerView {
         do {
             let note = try notes.add(recordingAt: recording.url, duration: recording.duration,
                                      chapter: current.chapter, position: player.currentTime,
-                                     dropIfSkip: player.quiz.prompt != nil)
+                                     handsFree: player.quiz.prompt != nil, liveWords: recording.liveWords)
             if let note, player.quiz.prompt != nil {
-                player.answerQuiz(noteID: note.id)
-            } else if share, let note {
+                player.answerQuiz(noteID: note.id, resume: !share)
+            }
+            if share, let note {
                 noteToShare = PendingNoteShare(
                     noteID: note.id, episodeTitle: current.chapter.displayTitle, playlistName: player.playlistName,
                     episodeURL: current.url, episodeLength: player.duration, position: note.entry.position

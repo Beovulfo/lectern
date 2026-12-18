@@ -18,6 +18,7 @@ final class LiveCapture: @unchecked Sendable {
     private var listening: [Task<Void, Never>] = []
     private var analyzers: [SpeechAnalyzer] = []
     private var stopped = false
+    private var attaching = true
     /// Sound from before the recognisers were ready (they start a moment after the mic), handed to
     /// them when they attach, so a "skip" said right at the chime isn't lost. At most 10 s.
     private var early: [AVAudioPCMBuffer] = []
@@ -71,7 +72,14 @@ final class LiveCapture: @unchecked Sendable {
     /// Recognises speech live in the person's language and English (see `languages`). Languages whose
     /// speech model isn't on the phone are left out rather than downloaded mid-answer.
     func listen() async {
+        defer {
+            lock.withLock {
+                attaching = false
+                early.removeAll()
+            }
+        }
         for locale in await Self.languages() {
+            guard !lock.withLock({ stopped }) else { return }
             let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
                                                 reportingOptions: [.volatileResults], attributeOptions: [])
             guard case .installed = await AssetInventory.status(forModules: [transcriber]),
@@ -116,6 +124,7 @@ final class LiveCapture: @unchecked Sendable {
         mic.setSink(nil)
         let (feeds, analyzers, listening) = lock.withLock {
             stopped = true
+            early.removeAll()
             file = nil  // closes it
             return (self.feeds, self.analyzers, self.listening)
         }
@@ -134,7 +143,7 @@ final class LiveCapture: @unchecked Sendable {
             try? file.write(from: buffer)
             frames += AVAudioFramePosition(buffer.frameLength)
             level = Self.power(of: buffer)
-            if self.feeds.isEmpty, Double(frames) / inputFormat.sampleRate < 10, let copy = Self.copy(buffer) {
+            if attaching, Double(frames) / inputFormat.sampleRate < 10, let copy = Self.copy(buffer) {
                 early.append(copy)
             }
             return self.feeds

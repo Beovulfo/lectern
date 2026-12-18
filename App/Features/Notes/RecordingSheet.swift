@@ -10,8 +10,9 @@ struct RecordingSheet: View {
     let onCancel: () -> Void
     /// Throws the take away and records again.
     let onRetry: () -> Void
-    /// Recording after a topic (Recall or Notes): no sharing, and this save button title.
+    /// Recording after a topic (Recall or Notes): Skip replaces Cancel.
     var isAnswer = false
+    var allowsSharing = true
     var answerSaveTitle = "Save answer"
     /// Hands-free: the mic ends by itself, so show what can be said instead of tapped.
     var listensForCommands = false
@@ -59,7 +60,7 @@ struct RecordingSheet: View {
 
             HStack(spacing: 24) {
                 Button("Try again", systemImage: "arrow.counterclockwise", action: onRetry)
-                if !isAnswer {
+                if allowsSharing {
                     Button("Save and share", systemImage: "square.and.arrow.up", action: onShare)
                 }
             }

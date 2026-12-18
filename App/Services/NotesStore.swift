@@ -21,6 +21,8 @@ final class NotesStore {
     @ObservationIgnored private var folders: PlaylistFolders?
     @ObservationIgnored private var chapters: [Chapter] = []
 
+    @ObservationIgnored private var active = Set<String>()
+
     /// Reads every episode's notes file in the playlist's folders.
     func load(folders: PlaylistFolders, chapters: [Chapter]) {
         self.folders = folders
@@ -33,14 +35,15 @@ final class NotesStore {
             }
         }
         notes = loaded.sorted { $0.entry.createdAt > $1.entry.createdAt }
+        for note in notes where note.entry.isTranscribing && !note.entry.isBookmark {
+            transcribe(note)
+        }
     }
 
     /// Saves a new recording next to its episode, then transcribes it on the device.
     @discardableResult
-    /// `dropIfSkip`: a Recall answer; if all it says is "skip" or "next" (or only "save"), it is deleted
-    /// once transcribed, and a closing "save" or "done" is taken off its text.
     func add(recordingAt tempURL: URL, duration: TimeInterval, chapter: Chapter, position: TimeInterval,
-             dropIfSkip: Bool = false) throws -> Note? {
+             handsFree: Bool = false, liveWords: [String] = []) throws -> Note? {
         guard let folder = folders?.location(ofChapterID: chapter.id)?.folder else { return nil }
         let id = UUID().uuidString
         let audioPath = "\(NotesDocument.audioFolder)/\(id).m4a"
@@ -49,34 +52,49 @@ final class NotesStore {
                                                 withIntermediateDirectories: true)
         try FileManager.default.moveItem(at: tempURL, to: audioURL)
 
-        let entry = VoiceNoteEntry(id: id, position: position, duration: duration, audioPath: audioPath)
-        try updateFile(forChapterPath: chapter.relativePath) {
+        let backup = Quiz.noteTranscript(file: nil, live: liveWords, handsFree: handsFree)
+        let entry = VoiceNoteEntry(id: id, position: position, duration: duration, audioPath: audioPath, text: backup)
+        try updateFile(forChapterPath: chapter.id) {
             NotesDocument.appending(entry, to: $0, chapterTitle: chapter.title)
         }
         let note = Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: entry)
         notes.insert(note, at: 0)
 
-        Task { [weak self] in
-            // The simulator's mic records silence, so UI tests can give the words instead.
-            let transcript = if let fake = UITestSupport.fakeTranscript { fake } else {
-                await NoteTranscriber.transcribe(fileAt: audioURL)
-            }
-            // A hands-free note ends with "save" or "done": that word is a command, not part of the note.
-            let text = dropIfSkip ? Quiz.withoutSaveCommand(transcript) : transcript
-            self?.setTranscript(text, noteID: id, chapterPath: chapter.relativePath)
-            let saidNothingElse = transcript != nil && text == nil
-            if dropIfSkip, Quiz.isSkip(transcript) || saidNothingElse, let self,
-               let note = notes.first(where: { $0.id == id }) {
-                delete(note)
-            }
-        }
+        transcribe(note, handsFree: handsFree)
         return note
+    }
+
+    /// Reuse the saved audio for interrupted work and user-initiated retries.
+    func transcribe(_ note: Note, handsFree: Bool = false) {
+        guard let url = audioURL(for: note), let index = notes.firstIndex(where: { $0.id == note.id }),
+              active.insert(note.id).inserted else { return }
+        notes[index].entry.isTranscribing = true
+        Task {
+            defer { active.remove(note.id) }
+            let transcript = if let fake = UITestSupport.fakeTranscript { fake } else {
+                await NoteTranscriber.transcribe(fileAt: url)
+            }
+            guard let current = notes.firstIndex(where: { $0.id == note.id }),
+                  audioURL(for: notes[current]) == url else { return }
+            // Only a live Skip discards a take. Never delete saved audio based on a later guess.
+            let text = Quiz.noteTranscript(file: transcript, live: [], handsFree: handsFree) ?? note.entry.text
+            do {
+                try updateFile(forChapterPath: note.chapterID) { existing in
+                    guard let existing else { return "" }
+                    return NotesDocument.settingText(text, forNoteID: note.id, in: existing)
+                }
+                notes[current].entry.text = text
+            } catch {
+                // Keep the original text and allow another attempt from Notes.
+            }
+            notes[current].entry.isTranscribing = false
+        }
     }
 
     /// Marks the moment in the episode's notes file, without pausing or recording.
     func addBookmark(chapter: Chapter, position: TimeInterval) throws {
         let entry = VoiceNoteEntry.bookmark(at: position)
-        try updateFile(forChapterPath: chapter.relativePath) {
+        try updateFile(forChapterPath: chapter.id) {
             NotesDocument.appending(entry, to: $0, chapterTitle: chapter.title)
         }
         notes.insert(Note(chapterID: chapter.id, chapterTitle: chapter.displayTitle, entry: entry), at: 0)
@@ -108,16 +126,6 @@ final class NotesStore {
         folders?.location(ofChapterID: id).map { $0.folder.appending(path: NotesDocument.path(forChapterPath: $0.path)) }
     }
 
-    private func setTranscript(_ transcript: String?, noteID: String, chapterPath: String) {
-        try? updateFile(forChapterPath: chapterPath) {
-            NotesDocument.settingText(transcript, forNoteID: noteID, in: $0 ?? "")
-        }
-        if let index = notes.firstIndex(where: { $0.id == noteID }) {
-            notes[index].entry.text = transcript
-            notes[index].entry.isTranscribing = false
-        }
-    }
-
     // MARK: Files
 
     private func read(_ url: URL) -> String? {
@@ -136,7 +144,8 @@ final class NotesStore {
         var writeError: Error?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { writeURL in
             do {
-                let existing = try? String(contentsOf: writeURL, encoding: .utf8)
+                let existing = FileManager.default.fileExists(atPath: writeURL.path)
+                    ? try String(contentsOf: writeURL, encoding: .utf8) : nil
                 try transform(existing).write(to: writeURL, atomically: true, encoding: .utf8)
             } catch {
                 writeError = error

@@ -186,6 +186,7 @@ public enum Quiz {
         guard let last = words.last else { return false }
         let before = words.dropLast().last
         switch last {
+        case "retry": return true
         case "again": return words.count == 1 || ["try", "it", "start", "that", "do"].contains(before ?? "")
         case "over": return before == "start"
         case "vez": return before == "otra"
@@ -207,6 +208,18 @@ public enum Quiz {
         while let last = trimmed.last, !last.isLetter, !".?!".contains(last) { trimmed.removeLast() }
         let result = trimmed.trimmingCharacters(in: .whitespacesAndNewlines)
         return result.isEmpty ? nil : result
+    }
+
+    /// Prefer the full recording. Keep live speech if file recognition fails or only hears a command.
+    public static func noteTranscript(file: String?, live: [String], handsFree: Bool) -> String? {
+        func content(_ raw: String?) -> String? {
+            guard let text = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+            guard handsFree else { return text }
+            guard !isSkip(text) else { return nil }
+            return withoutSaveCommand(text)
+        }
+        if let result = content(file) { return result }
+        return live.compactMap { content($0) }.max { $0.count < $1.count }
     }
 
     /// A soft two-note chime as a WAV file (16-bit mono), made in code so the app carries no sound file.
