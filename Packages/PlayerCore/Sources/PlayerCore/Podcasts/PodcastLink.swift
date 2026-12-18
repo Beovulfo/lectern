@@ -27,11 +27,9 @@ public enum PodcastLink: Equatable, Sendable {
         return .web(url)
     }
 
-    /// Audio file extensions podcast enclosures use.
-    static let audioExtensions: Set<String> = ["mp3", "m4a", "m4b", "aac", "mp4", "wav", "flac"]
-
     static func isAudioFile(_ url: URL) -> Bool {
-        audioExtensions.contains(url.pathExtension.lowercased())
+        // For remote URLs only use known extensions; an unfamiliar suffix might be a web page.
+        AudioFileFormat.supportedExtensions.contains(url.pathExtension.lowercased())
     }
 
     /// A URL for text that looks like a link: has a scheme, or is one word with a dot ("example.com/feed").

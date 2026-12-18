@@ -1,5 +1,4 @@
 import Foundation
-import UniformTypeIdentifiers
 
 /// One audio file in a playlist folder, possibly inside a subfolder.
 public struct Chapter: Identifiable, Hashable, Sendable {
@@ -68,18 +67,10 @@ public struct ChapterSection: Equatable, Sendable {
 }
 
 public enum ChapterList {
-    /// Audio and video containers AVFoundation plays, beyond what the system calls audio.
-    static let extraExtensions: Set<String> = ["mp4", "m4v", "mov", "3gp", "3g2"]
-    /// Audio the system knows but AVFoundation can't play: Ogg, Opus in Ogg, Windows Media, Matroska.
-    static let unplayableExtensions: Set<String> = ["ogg", "oga", "opus", "spx", "wma", "mka", "webm", "ape"]
-
-    /// True for files AVFoundation plays: anything the system types as audio (mp3, m4a, m4b, aac,
-    /// wav, aiff, caf, flac, alac, amr, ac3, mp2…) and the audio in mp4, mov and 3gp files.
+    /// Recognizes candidate audio files by extension, including familiar AVFoundation containers
+    /// and other system audio types. Does not require the system type registry for known formats.
     public static func isAudioFile(_ fileName: String) -> Bool {
-        let ext = (fileName as NSString).pathExtension.lowercased()
-        guard !ext.isEmpty, !unplayableExtensions.contains(ext) else { return false }
-        if extraExtensions.contains(ext) { return true }
-        return UTType(filenameExtension: ext)?.conforms(to: .audio) == true
+        AudioFileFormat.canImport(extension: (fileName as NSString).pathExtension)
     }
 
     /// Builds the ordered chapter list from the file names in a single folder.

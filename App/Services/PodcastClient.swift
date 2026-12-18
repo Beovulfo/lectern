@@ -63,7 +63,7 @@ enum PodcastClient {
     private static func feedOrPage(at url: URL) async throws -> PodcastFeed {
         let (body, response) = try await fetch(url, peek: true)
         if let type = response.mimeType?.lowercased(), type.hasPrefix("audio/") || type == "video/mp4" {
-            return .single(audio: url)
+            return .single(audio: url, mimeType: type)
         }
         if PodcastFeedParser.looksLikeFeed(body) {
             return try PodcastFeedParser.parse(body, feedURL: response.url ?? url)

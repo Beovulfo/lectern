@@ -4,6 +4,10 @@ All notable changes to Lectern are listed here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+- Recognize common audio formats consistently even when the system's file-type lookup is unavailable.
+- Use the same known formats for folder imports and podcast links, preserving unsupported extensions so they cannot be mistaken for MP3 files.
+
 ## [0.8.4] - 2026-12-18
 
 ### Fixed
