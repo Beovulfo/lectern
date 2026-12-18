@@ -112,7 +112,7 @@ final class VoiceCommandsUITests: XCTestCase {
                         episode: String = "Review") throws {
         let files = try takes.map { $0.isEmpty ? "" : try Self.speak($0) }
         app.launchArguments = ["-uitest-sample", "-quizMode", "notesHandsFree",
-                               "-uitestTranscript", transcript,
+                               "-playbackRate", "1.0", "-uitestTranscript", transcript,
                                "-uitestMicFiles", files.joined(separator: ","),
                                "-uitestLiveWords", takes.joined(separator: "|")]
         app.launch()
