@@ -173,6 +173,15 @@ public enum Quiz {
         words(text).last.map(saveWords.contains) ?? false
     }
 
+    /// Whether the person ended with "try again" (or "start again", "start over", "otra vez", "de nuevo"):
+    /// the take is thrown away and the mic records again.
+    public static func endsWithRetry(_ text: String?) -> Bool {
+        let last = words(text).suffix(2)
+        guard last.count == 2 else { return false }
+        return [["try", "again"], ["start", "again"], ["start", "over"], ["otra", "vez"], ["de", "nuevo"]]
+            .contains(Array(last))
+    }
+
     /// The note without its closing "save" or "done", so the command isn't sent to the AI as part of it.
     /// Nil when nothing else was said.
     public static func withoutSaveCommand(_ text: String?) -> String? {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shown while a voice note records: elapsed time, Done and Cancel.
+/// Shown while a voice note records: elapsed time, Save, Try again, and Cancel (Skip at a pause).
 struct RecordingSheet: View {
     let recorder: VoiceNoteRecorder
     let chapterTitle: String
@@ -8,6 +8,8 @@ struct RecordingSheet: View {
     /// Saves, then opens the share sheet, for example to ask an AI app about this moment.
     let onShare: () -> Void
     let onCancel: () -> Void
+    /// Throws the take away and records again.
+    let onRetry: () -> Void
     /// Recording after a topic (Recall or Notes): no sharing, and this save button title.
     var isAnswer = false
     var answerSaveTitle = "Save answer"
@@ -36,7 +38,8 @@ struct RecordingSheet: View {
                 .accessibilityLabel("Recording")
 
             HStack(spacing: 16) {
-                Button("Cancel", role: .cancel, action: onCancel)
+                // At a pause, not answering is "Skip": no note, playback goes on.
+                Button(isAnswer ? "Skip" : "Cancel", role: .cancel, action: onCancel)
                     .foregroundStyle(Theme.inkSubtle)
                     .frame(maxWidth: .infinity)
                 Button(action: onDone) {
@@ -48,11 +51,14 @@ struct RecordingSheet: View {
                 }
             }
 
-            if !isAnswer {
-                Button("Save and share", systemImage: "square.and.arrow.up", action: onShare)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.inkMuted)
+            HStack(spacing: 24) {
+                Button("Try again", systemImage: "arrow.counterclockwise", action: onRetry)
+                if !isAnswer {
+                    Button("Save and share", systemImage: "square.and.arrow.up", action: onShare)
+                }
             }
+            .font(.subheadline)
+            .foregroundStyle(Theme.inkMuted)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

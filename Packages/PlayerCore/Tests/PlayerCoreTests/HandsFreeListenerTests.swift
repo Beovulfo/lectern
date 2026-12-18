@@ -105,6 +105,15 @@ struct HandsFreeNoiseAndSaveTests {
         #expect((ended?.at ?? 99) < 7.5)
     }
 
+    @Test func tryAgainRecordsAgain() {
+        #expect(Quiz.endsWithRetry("No, that was wrong. Try again."))
+        #expect(Quiz.endsWithRetry("otra vez"))
+        #expect(!Quiz.endsWithRetry("again"))
+        #expect(!Quiz.endsWithRetry("Try again later with more examples"))
+        let result = run(level: { $0 > 1 && $0 < 3 ? -15 : -40 }, words: { $0 > 2 ? "Hmm no. Try again." : nil })
+        #expect(result?.end == .retry)
+    }
+
     @Test func saveIsTakenOffTheNote() {
         #expect(Quiz.endsWithSave("Quiz me on this tomorrow. Save."))
         #expect(Quiz.endsWithSave("vale, guardar"))

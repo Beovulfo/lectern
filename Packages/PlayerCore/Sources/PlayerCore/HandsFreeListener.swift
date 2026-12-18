@@ -22,6 +22,8 @@ public struct HandsFreeListener: Sendable {
         case skip
         /// The person ended with "save" or "done": keep it now (the word is taken off the note).
         case save
+        /// The person ended with "try again": throw this take away and record again.
+        case retry
     }
 
     public struct Timing: Equatable, Sendable {
@@ -101,6 +103,7 @@ public struct HandsFreeListener: Sendable {
         let wordsSettled = time - wordsChanged >= timing.afterSkip
         if Quiz.isSkip(words), wordsSettled { return .skip }
         if Quiz.endsWithSave(words), wordsSettled { return .save }
+        if Quiz.endsWithRetry(words), wordsSettled { return .retry }
         if spoke, time - lastSound >= timing.quiet { return .spoke }
         if !spoke, time - lastSound >= timing.firstWords { return .nothingSaid }
         if time >= timing.longest { return spoke ? .spoke : .nothingSaid }

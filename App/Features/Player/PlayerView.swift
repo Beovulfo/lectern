@@ -95,7 +95,8 @@ struct PlayerView: View {
                     ?? player.currentChapter?.chapter.displayTitle ?? "",
                 onDone: { saveNote() },
                 onShare: { saveNote(share: true) },
-                onCancel: cancelNote,
+                onCancel: { if player.quiz.prompt != nil { skipQuestion() } else { cancelNote() } },
+                onRetry: retryNote,
                 isAnswer: player.quiz.prompt != nil,
                 answerSaveTitle: player.quizMode.kind == .notes ? "Save note" : "Save answer"
             )
@@ -214,9 +215,13 @@ extension PlayerView {
         Task {
             do {
                 // Hands-free stops by itself: saved once the person has spoken and gone quiet or said
-                // "save", dropped (playing on) if they said nothing or said "skip".
+                // "save", recorded again on "try again", dropped (playing on) on "skip" or nothing said.
                 let onEnd: ((HandsFreeListener.End) -> Void)? = handsFree ? { end in
-                    if end == .spoke || end == .save { saveNote() } else { skipQuestion() }
+                    switch end {
+                    case .spoke, .save: saveNote()
+                    case .retry: retryNote()
+                    case .skip, .nothingSaid: skipQuestion()
+                    }
                 } : nil
                 try await recorder.start(onEnd: onEnd, timing: player.quizMode.kind == .notes ? .note : .answer)
             } catch {
@@ -262,6 +267,20 @@ extension PlayerView {
             }
         } catch {
             errorMessage = "The note could not be saved in the folder. \(error.localizedDescription)"
+        }
+    }
+
+    /// "Try again" (button or spoken): a soft tone, then the mic records a new take; the old one is gone.
+    private func retryNote() {
+        guard recorder.isRecording else { return }
+        Task {
+            QuizChime.shared.play()  // the old take, with the chime in it, is thrown away
+            do {
+                try await recorder.restart(after: .milliseconds(700))  // the new one starts after the chime
+            } catch {
+                errorMessage = error.localizedDescription
+                if player.quiz.prompt != nil, player.quizMode.opensMic { skipQuestion() } else { resumeAfterNote() }
+            }
         }
     }
 
